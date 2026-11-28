@@ -1,5 +1,8 @@
 "use client";
-import Link, { useAdminPathname } from "@/features/admin/admin-routing";
+import Link, { useAdminPathname, useAdminRouter } from "@/features/admin/admin-routing";
+import { useRef, useState } from "react";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import * as Tooltip from "@radix-ui/react-tooltip";
 import { CreditCard, FileText, Home, Inbox, Percent, Settings, Store, Tag, Users, type LucideIcon } from "lucide-react";
 import { SETTINGS_GROUPS } from "@/features/admin/settings-sections";
 
@@ -48,29 +51,87 @@ function activeChild(pathname: string, children: AdminDestination[]) {
   return children.filter((child) => isWithin(pathname, child.href)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
 }
 
-/**
- * Sidebar navigation. A group shows its pages only while you are inside it, so the menu stays short
- * and the open group always says where you are.
- */
 /** Colour of each group's icon tile, in the Jelly style (one colour per area). */
 const NAV_TONES: Record<string, string> = {
   "/admin": "lime", "/admin/orders": "blue", "/admin/products": "peach", "/admin/customers": "pink",
   "/admin/content/pages": "violet", "/admin/payments": "mint", "/admin/online-store": "lime", "/admin/settings": "neutral",
 };
 
-export function AdminNav({ onNavigate }: { onNavigate?: () => void }) {
+function NavIcon({ group }: { group: AdminNavGroup }) {
+  return <span className="admin-nav-icon" data-tone={NAV_TONES[group.href] ?? "neutral"} aria-hidden="true"><group.icon size={15} /></span>;
+}
+
+/** Name shown beside the icon in rail mode (hover and keyboard focus). */
+export function RailTooltip({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  return <Tooltip.Root>
+    <Tooltip.Trigger asChild>{children}</Tooltip.Trigger>
+    <Tooltip.Portal><Tooltip.Content side="right" sideOffset={10} className="admin-rail-tooltip">
+      {label}{hint && <kbd>{hint}</kbd>}
+    </Tooltip.Content></Tooltip.Portal>
+  </Tooltip.Root>;
+}
+
+/**
+ * Rail item with sub-pages: hovering (mouse) or pressing Enter, Space or the down arrow opens a menu beside it.
+ * A mouse click on the icon itself goes to the group's main page, as the full sidebar does.
+ */
+function RailFlyout({ group, childHref, active, onNavigate }: { group: AdminNavGroup; childHref?: string; active: boolean; onNavigate?: () => void }) {
+  const [open, setOpen] = useState(false);
+  const router = useAdminRouter();
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const pointer = useRef("");
+  const hold = () => clearTimeout(timer.current);
+  const later = (next: boolean, ms: number) => { hold(); timer.current = setTimeout(() => setOpen(next), ms); };
+  const onEnter = (event: React.PointerEvent) => { if (event.pointerType === "mouse") later(true, 80); };
+  const onLeave = (event: React.PointerEvent) => { if (event.pointerType === "mouse") later(false, 160); };
+  return <DropdownMenu.Root open={open} onOpenChange={(next) => { hold(); setOpen(next); }} modal={false}>
+    <DropdownMenu.Trigger asChild>
+      <button type="button" aria-label={group.label} aria-current={active ? "page" : undefined}
+        className={`admin-nav-link admin-rail-trigger ${active ? "is-open" : ""}`}
+        onPointerEnter={onEnter} onPointerLeave={onLeave}
+        onPointerDown={(event) => { pointer.current = event.pointerType; if (event.pointerType === "mouse") event.preventDefault(); }}
+        onClick={(event) => {
+          // A mouse click goes to the page; touch and keyboard open the menu (handled by the menu itself).
+          if (pointer.current === "mouse" && event.detail > 0) { hold(); setOpen(false); onNavigate?.(); router.push(group.href); }
+          pointer.current = "";
+        }}>
+        <NavIcon group={group} /><span className="admin-nav-label">{group.label}</span>
+      </button>
+    </DropdownMenu.Trigger>
+    <DropdownMenu.Portal>
+      <DropdownMenu.Content side="right" align="start" sideOffset={10} className="admin-rail-flyout"
+        onPointerEnter={hold} onPointerLeave={onLeave} onCloseAutoFocus={(event) => { if (pointer.current === "mouse") event.preventDefault(); }}>
+        <DropdownMenu.Label className="admin-rail-flyout-label">{group.label}</DropdownMenu.Label>
+        {group.children!.map((child) => <DropdownMenu.Item key={child.href} asChild>
+          <Link href={child.href} onClick={onNavigate} aria-current={child.href === childHref ? "page" : undefined}
+            className={`admin-rail-flyout-item ${child.href === childHref ? "is-active" : ""}`}>{child.label}</Link>
+        </DropdownMenu.Item>)}
+      </DropdownMenu.Content>
+    </DropdownMenu.Portal>
+  </DropdownMenu.Root>;
+}
+
+/**
+ * Sidebar navigation. Full: icon and name, and a group shows its pages only while you are inside it, so the
+ * menu stays short and the open group always says where you are. Rail (`rail`): icons only, names in tooltips,
+ * sub-pages in a menu beside the icon, section headings become thin dividers.
+ */
+export function AdminNav({ onNavigate, rail = false }: { onNavigate?: () => void; rail?: boolean }) {
   const pathname = useAdminPathname();
   const item = (group: AdminNavGroup) => {
     const childHref = group.children ? activeChild(pathname, group.children) : undefined;
     const open = Boolean(childHref) || (group.children ? isWithin(pathname, group.href) : false);
     const exact = !group.children && isWithin(pathname, group.href);
+    const link = <Link href={group.href} onClick={onNavigate} aria-current={exact ? "page" : undefined} aria-label={rail ? group.label : undefined}
+      className={`admin-nav-link ${exact ? "is-active" : ""} ${open ? "is-open" : ""}`}>
+      <NavIcon group={group} /><span className="admin-nav-label">{group.label}</span>
+    </Link>;
     return <li key={group.href}>
-      {group.section && <p className="admin-nav-section">{group.section}</p>}
-      <Link href={group.href} onClick={onNavigate} aria-current={exact ? "page" : undefined}
-        className={`admin-nav-link ${exact ? "is-active" : ""} ${open ? "is-open" : ""}`}>
-        <span className="admin-nav-icon" data-tone={NAV_TONES[group.href] ?? "neutral"} aria-hidden="true"><group.icon size={15} /></span>{group.label}
-      </Link>
-      {open && group.children && <ul className="admin-nav-children" aria-label={group.label}>
+      {group.section && <p className="admin-nav-section"><span className="admin-nav-label">{group.section}</span></p>}
+      {rail
+        ? group.children ? <RailFlyout group={group} childHref={childHref} active={open} onNavigate={onNavigate} /> : <RailTooltip label={group.label}>{link}</RailTooltip>
+        : link}
+      {!rail && open && group.children && <ul className="admin-nav-children" aria-label={group.label}>
         {group.children.map((child) => <li key={child.href}>
           <Link href={child.href} onClick={onNavigate} aria-current={child.href === childHref ? "page" : undefined}
             className={`admin-nav-link admin-nav-child ${child.href === childHref ? "is-active" : ""}`}>{child.label}</Link>
