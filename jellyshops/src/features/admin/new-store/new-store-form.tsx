@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AdminPage, Banner, Button, Card, Field } from "@/components/admin";
 import { markets, type SetupMarket } from "@/features/auth/api/onboarding-api";
 import { authApiOrigin, useAuth } from "@/features/auth/providers/auth-provider";
+import { loadNewStoreTerms, type NewStoreTerms } from "@/features/auth/api/merchant-api";
 import { createStore, isAddressFree, newStoreProblems, slugFromName, type NewStoreInput } from "./new-store-api";
 
 /** Designs a new store can start with. Empty id = choose later in Online Store. */
@@ -33,6 +34,16 @@ export function NewStoreForm() {
   const [shown, setShown] = useState<Partial<Record<keyof NewStoreInput, string>>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [terms, setTerms] = useState<NewStoreTerms | null>(null);
+  const atLimit = Boolean(terms && terms.storeCount >= terms.storeLimit);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void getAccessToken().then((token) => loadNewStoreTerms(authApiOrigin(), token, controller.signal))
+      .then((next) => { if (!controller.signal.aborted) setTerms(next); })
+      .catch(() => { /* the note falls back to general wording */ });
+    return () => controller.abort();
+  }, [getAccessToken]);
 
   useEffect(() => {
     if (!slugValid) return;
@@ -73,9 +84,10 @@ export function NewStoreForm() {
   }
 
   const addressHelp = { idle: "Your store will be at jelly.shop/" + (input.slug || "your-store"), checking: "Checking…", free: `jelly.shop/${input.slug} is free.`, taken: "", error: "Could not check the address. You can still try." }[address];
-  return <AdminPage title="Add another store" description="Create a separate store with its own products, orders and design. You can switch between stores from the sidebar." back={{ href: "/admin", label: "Home" }} width="narrow">
+  return <AdminPage title="Create new store" description="A separate store with its own products, orders and design. Switch between your stores from the top of the sidebar." back={{ href: "/admin", label: "Home" }} width="narrow">
     <form onSubmit={submit} noValidate className="jk-stack">
       {error && <Banner tone="critical" title="The store was not created">{error}</Banner>}
+      {atLimit && terms && <Banner tone="warning" title="You have reached the store limit">You have {terms.storeCount} stores, the most one account can have. Contact us if you need more.</Banner>}
       <Card title="Store details">
         <div className="jk-stack">
           <Field id="new-store-name" label="Store name" required error={shown.name}>
@@ -100,10 +112,30 @@ export function NewStoreForm() {
           </label>)}
         </fieldset>
       </Card>
+      <PricingNote terms={terms} />
       <div className="jk-new-store-actions">
         <Button variant="secondary" onClick={() => router.push("/admin")} disabled={busy}>Cancel</Button>
-        <Button type="submit" variant="primary" loading={busy} loadingLabel="Creating store…">Create store</Button>
+        <Button type="submit" variant="primary" loading={busy} loadingLabel="Creating store…" disabled={atLimit}>Create store</Button>
       </div>
     </form>
   </AdminPage>;
+}
+
+function money(minor: number, currency: string) {
+  return new Intl.NumberFormat("en-GB", { style: "currency", currency, minimumFractionDigits: minor % 100 ? 2 : 0 }).format(minor / 100);
+}
+
+/** What the new store will cost: every store is priced on its own; the free trial is once per person. */
+export function PricingNote({ terms }: { terms: NewStoreTerms | null }) {
+  if (!terms) return <Card title="Pricing"><p className="jk-muted">Each store has its own plan. There is no free plan.</p></Card>;
+  const month = money(terms.prices.monthMinor, terms.prices.currency);
+  const year = money(terms.prices.yearMinor, terms.prices.currency);
+  return <Card title="Pricing">
+    <div className="jk-stack-sm">
+      <p><strong>{month} a month</strong> for this store, or {year} a year. There is no free plan.</p>
+      {terms.trialAvailable
+        ? <p>It starts with a <strong>{terms.trialDays}-day free trial</strong>, no card needed. Choose a plan before the trial ends to keep the store open.</p>
+        : <p>You have already used your free trial, so this store needs a plan from the start. You can set it up and add products straight away; choose a plan in Settings, Plan and billing.</p>}
+    </div>
+  </Card>;
 }

@@ -21,6 +21,8 @@ export const BILLING_CONFIG = {
   /** Trial days on which the owner is reminded; the expiry day itself is always reminded too (step 2). */
   reminderDays: [10, 13],
   prices: { currency: "GBP", monthMinor: 1500, yearMinor: 15000 },
+  /** Stores one person may own (not archived), and new stores they may create in any 24 hours (abuse limit). */
+  storeLimits: { perOwner: 10, perDay: 3 },
 } as const;
 
 /** Totals a store may hold (counted from the database). */

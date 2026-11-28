@@ -1,3 +1,5 @@
+import type { StoreBillingBadge } from "../billing/store-badges.js";
+
 export type StoreRole = "OWNER" | "ADMIN" | "DESIGNER" | "DEVELOPER" | "ORDER_MANAGER" | "STAFF";
 
 export interface VerifiedMerchantIdentity {
@@ -13,6 +15,8 @@ export interface StoreSummary {
   currency: string;
   country: string;
   role: StoreRole;
+  /** Plan status for the store switcher (absent where billing is not set up). */
+  billing?: StoreBillingBadge;
 }
 
 export interface MerchantAccount {

@@ -34,7 +34,8 @@ export function createMerchantRouter(
 
   router.get("/me", merchant, async (request, response) => {
     const id = merchantId(request.merchant?.userId);
-    response.json({ merchantId: id, stores: await tenants.listStores(id) });
+    const [stores, newStore] = await Promise.all([tenants.listStores(id), tenants.newStoreTerms?.(id)]);
+    response.json({ merchantId: id, stores, ...(newStore ? { newStore } : {}) });
   });
 
   router.get("/stores", merchant, async (request, response) => {

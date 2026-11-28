@@ -1,6 +1,7 @@
 import pg from "pg";
 import { startTrial } from "../billing/store-billing.js";
 import { claimTrial } from "../billing/trial-claims.js";
+import { assertCanCreateStore, newStoreTerms, storeBillingBadges, type NewStoreTerms } from "../billing/store-badges.js";
 import { randomUUID } from "node:crypto";
 import type {
   CreateStoreInput,
@@ -57,6 +58,10 @@ export class PostgresTenantRepository implements TenantRepository {
     return this._listOwnedStores(userId);
   }
 
+  async newStoreTerms(userId: string): Promise<NewStoreTerms> {
+    return newStoreTerms(this.pool, userId);
+  }
+
   async createStore(
     userId: string,
     input: CreateStoreInput,
@@ -91,13 +96,15 @@ export class PostgresTenantRepository implements TenantRepository {
       [userId],
     );
 
+    const badges = await storeBillingBadges(this.pool, result.rows.map((row) => row.id));
     return result.rows.map((row) => ({
       id: row.id,
       name: row.name,
       slug: row.slug,
       currency: row.currency,
       country: row.country,
-      role: "OWNER",
+      role: "OWNER" as const,
+      ...(badges.has(row.id) ? { billing: badges.get(row.id) } : {}),
     }));
   }
 }
@@ -109,6 +116,9 @@ export async function createOwnedStore(sql: SqlExecutor, userId: string, input: 
   );
   const internalId = user.rows[0]?.id;
   if (!internalId) throw new ApiError(409, "MERCHANT_NOT_FOUND", "Sign in again before creating a store.");
+
+  const blocked = await assertCanCreateStore(sql, userId);
+  if (blocked) throw new ApiError(blocked.status, blocked.code, blocked.message);
 
   if (await isRetiredAddress(sql, input.slug)) throw new ApiError(409, "STORE_SLUG_TAKEN", "That store address is already in use. Choose another.");
   const storeId = `store-${randomUUID()}`;
