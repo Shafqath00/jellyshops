@@ -14,9 +14,9 @@ function setup(rows: unknown[][]) {
 
 describe("AdminSummaryService", () => {
   it("reports persisted setup and verified payment readiness", async () => {
-    const { repository } = setup([[{ revenueMinor: 0, orderCount: 0 }], [{ publishedProductCount: 2 }], [], [], [{ timezone: "Europe/London", details: true, publication: true, shipping: true }]]);
+    const { repository } = setup([[{ revenueMinor: 0, orderCount: 0 }], [{ publishedProductCount: 2 }], [], [], [{ timezone: "Europe/London", details: true, publication: true, shipping: true, business: true, policies: true }]]);
     const paymentReady = vi.fn(async () => true);
-    await expect(new AdminSummaryService(repository, paymentReady).getSummary("store-a")).resolves.toMatchObject({ timezone: "Europe/London", setup: { details: true, products: true, publication: true, shipping: true, payments: true } });
+    await expect(new AdminSummaryService(repository, paymentReady).getSummary("store-a")).resolves.toMatchObject({ timezone: "Europe/London", setup: { details: true, products: true, publication: true, shipping: true, payments: true, business: true, policies: true } });
     expect(paymentReady).toHaveBeenCalledWith("store-a");
   });
 
@@ -34,7 +34,7 @@ describe("AdminSummaryService", () => {
       actionableOrders: [],
       lowStock: [],
       timezone: "UTC",
-      setup: { details: false, products: false, publication: false, shipping: false, payments: false },
+      setup: { details: false, products: false, publication: false, shipping: false, payments: false, business: false, policies: false },
     });
   });
 

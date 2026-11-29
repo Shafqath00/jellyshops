@@ -16,7 +16,7 @@ afterEach(() => { vi.unstubAllGlobals(); });
 
 const summary = {
   timezone: "Europe/London",
-  setup: { details: true, products: true, publication: false, shipping: true, payments: true },
+  setup: { details: true, products: true, publication: false, shipping: true, payments: true, business: true, policies: true },
   revenueMinor: 204800, orderCount: 5, publishedProductCount: 3,
   actionableOrders: [{ id: "o1", number: "JS-000004", status: "PROCESSING", customerSnapshot: { name: "Rahul Kumar" }, totalMinor: 162400, currency: "GBP", createdAt: "2026-10-26T20:42:00.000Z" }],
   lowStock: [{ productId: "p1", variantId: "v1", title: "Utah Ottoman Divan Bed", variantTitle: "Double / Without storage", sku: null, available: 0, quantity: 2 }],
@@ -38,9 +38,9 @@ describe("Home", () => {
     vi.stubGlobal("fetch", fetchMock);
     const { container } = render(<DashboardPage />);
     expect(await screen.findByRole("heading", { name: "Set up your store" })).toBeVisible();
-    expect(screen.getByText("4 of 5 done")).toBeVisible();
+    expect(screen.getByText("6 of 7 done")).toBeVisible();
     expectNoRawCodes();
-    expect(screen.getByRole("progressbar", { name: "Setup progress" })).toHaveAttribute("aria-valuenow", "4");
+    expect(screen.getByRole("progressbar", { name: "Setup progress" })).toHaveAttribute("aria-valuenow", "6");
     expect(screen.getByRole("link", { name: "Publish your store design" })).toHaveAttribute("href", "/admin/online-store");
     expect(screen.getByRole("link", { name: "Choose a design" })).toHaveAttribute("href", "/admin/online-store");
     expect(screen.getByRole("link", { name: /Orders to send/ })).toHaveTextContent("1");

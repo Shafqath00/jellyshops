@@ -50,12 +50,12 @@ Legend: **Pass** works and is clear · **Pass with issues** works but has proble
 | --- | --- | --- | --- |
 | **Blocker** | Subscription checkout charges £19/month | Settings → Plan and billing → Choose a plan → Stripe page shows £19.00 | Open: create £15/£150 prices in Stripe and update `STRIPE_BILLING_PRICE_ID` / `_ANNUAL_PRICE_ID` (and `PLAN_PRICES`) everywhere they're set ([screenshot](launch-readiness/10-stripe-checkout-19-pounds.jpg)) |
 | **Blocker** | No order emails unless "order workspace" is switched on | New shop → place a paid order → no `OrderNotification` row; `jelly_queue_notification` returns early when `StoreOrderManagementSettings.enabled` is not true (off by default) | **Fixed in code** (migration `20261129000000_order_emails_default_on.sql`): on unless switched off. Needs applying to staging/production and a backend deploy |
-| **Blocker** | Policy, About and FAQ pages installed as drafts; footer shows no legal links | Create a shop → publish → footer has no links; `/about` is a 404 | Open: publish starter policies at install, or force them into the launch checklist |
+| **Blocker** | Policy, About and FAQ pages installed as drafts; footer shows no legal links | Create a shop → publish → footer has no links; `/about` is a 404 | **Partly fixed:** business name, address, email and phone now show under the footer (Settings > General), and the home setup guide has "Add your business address" and "Publish your shop policies" steps. Policies still start as drafts on purpose: the owner should read them before they go live |
 | High | Marketing site advertises a free plan and £19/£49 tiers | Visit `/` → pricing and FAQ | Open: copy rewrite needed (owner to approve wording) |
 | High | Shopper only learns the shop can't take payments after entering their details | Shop without Stripe → checkout step 2 | Open: hide Add to cart / show a notice when payments are off |
 | Medium | Product without a photo shows an unrelated stock photo at checkout | Product with no photo → bag → checkout | Open ([screenshot](launch-readiness/08-checkout-no-payments-wrong-photo.jpg)) |
 | Medium | Shipment quantities default to 0 | Order → Create shipment | Open ([screenshot](launch-readiness/09-create-shipment-zero-qty.jpg)) |
-| Medium | Setup guide marks "Set your delivery charge" done when it was never set (£0 default) | New shop → Home | Open |
+| Medium | Setup guide marked "Set your delivery charge" done when it was never set (£0 default) | New shop → Home | **Fixed**: done once a charge or delivery details are saved |
 | Medium | Old "Payment pending" orders (18 Nov, 21 Oct) never expire in store "new" | Orders → Waiting for payment | Open: check that the sweeper runs on the deployed API |
 | Medium | Email preview uses USD for every store | Settings → Notifications → Preview email | Open (`backend/src/commerce/notification-routes.ts:28`) |
 | Low | Discount form showed a false "code already used" after saving | Create discount, type a code and save straight away | **Fixed** |
@@ -64,6 +64,7 @@ Legend: **Pass** works and is clear · **Pass with issues** works but has proble
 | Low | Order timeline in US date format; "Jelly" name in messages | Order page timeline | **Fixed** |
 | Low | Sign-up screens said "Free plan" | `/signup` | **Fixed** |
 | Low | Raw email provider errors shown to owners | Order with a failed email | Open |
+| Low | A store made with "Add another store" has no contact email, and General shows "Country and currency: ." empty | Create new store → Settings > General | Open |
 
 ---
 
@@ -197,6 +198,6 @@ Based on Shopify's public feature set and help centre as of late 2026 (from my k
 Checks: targeted unit tests (onboarding, new store, auth, orders, discounts, product builder) pass, `tsc` is clean, and lint shows no new problems. Variant order and the address wording were checked in the running app.
 
 ## 8. Test data created on staging
-- Store **"Audit Test Shop"** (`audit-test-shop`), published, under the owner's account: one product "Audit Linen Tee" (S/M/L, £25, 20 each) and discount `AUDIT10`. No orders were placed.
+- Store **"Audit Test Shop"** (`audit-test-shop`), published, under the owner's account: one product "Audit Linen Tee" (S/M/L, £25, 20 each) and discount `AUDIT10`. No orders were placed. Later given test business details (Audit Test Shop Ltd, 1 Example Road, London, EC1A 1BB) and contact email `audit.owner@example.test`.
 - Order **JS-000004** in store "new" now has a Royal Mail test shipment (`AUDITTEST123GB`) and is marked Shipped; its shipping email was queued to an `example.com` address that the provider refuses.
 - A Stripe test checkout session for a subscription was opened and abandoned (nothing was charged).

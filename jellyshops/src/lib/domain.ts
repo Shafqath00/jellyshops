@@ -14,6 +14,8 @@ export interface StoreTheme {
 
 export interface Store {
   country?: string;
+  /** Contact email shown to shoppers (Settings > General); only set on stores read from the API. */
+  contactEmail?: string;
   id: string;
   businessId: string;
   name: string;

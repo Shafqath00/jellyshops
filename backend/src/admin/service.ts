@@ -42,7 +42,7 @@ export interface AdminSales {
 
 export interface AdminSummary {
   timezone: string;
-  setup: { details: boolean; products: boolean; publication: boolean; shipping: boolean; payments: boolean };
+  setup: { details: boolean; products: boolean; publication: boolean; shipping: boolean; payments: boolean; business: boolean; policies: boolean };
   revenueMinor: number;
   orderCount: number;
   publishedProductCount: number;
@@ -104,16 +104,24 @@ export class AdminSummaryService {
         WHERE i."storeId" = $1 AND v."trackInventory" = true AND i."quantity" - i."reserved" <= COALESCE(v."lowStockThreshold", 3)
           AND p."status" = 'ACTIVE' AND v."archivedAt" IS NULL
         ORDER BY i."quantity" - i."reserved", p."title", v."title" LIMIT 5`, [storeId]);
-      const configuration = await tx.query<{ timezone: string; details: boolean; publication: boolean; shipping: boolean }>(`
+      const configuration = await tx.query<{ timezone: string; details: boolean; publication: boolean; shipping: boolean; business: boolean; policies: boolean }>(`
         SELECT COALESCE(ss."timezone", 'UTC') AS "timezone",
           (length(trim(s."name")) > 0 AND length(trim(s."slug")) > 0) AS "details",
           (s."currentPublicationId" IS NOT NULL) AS "publication",
-          (ss."storeId" IS NOT NULL AND ss."shippingMinor" >= 0) AS "shipping"
-        FROM "Store" s LEFT JOIN "StoreSettings" ss ON ss."storeId" = s."id"
+          (ss."storeId" IS NOT NULL AND (ss."shippingMinor" > 0 OR length(trim(COALESCE(ss."shippingCopy", ''))) > 0)) AS "shipping",
+          (length(trim(COALESCE(ss."contactEmail", ''))) > 0
+            AND length(trim(COALESCE(sp."document"->'business'->'address'->>'line1', ''))) > 0
+            AND length(trim(COALESCE(sp."document"->'business'->'address'->>'postalCode', ''))) > 0) AS "business",
+          ((SELECT COUNT(*) FROM unnest(ARRAY[
+              COALESCE(sp."document"->'policies'->>'refund', 'returns'), COALESCE(sp."document"->'policies'->>'privacy', 'privacy'),
+              COALESCE(sp."document"->'policies'->>'terms', 'terms'), COALESCE(sp."document"->'policies'->>'shipping', 'shipping')]) AS policy(handle)
+            WHERE EXISTS (SELECT 1 FROM "StorePage" page WHERE page."storeId" = s."id" AND page."handle" = policy.handle
+              AND page."status" = 'PUBLISHED' AND page."archivedAt" IS NULL)) = 4) AS "policies"
+        FROM "Store" s LEFT JOIN "StoreSettings" ss ON ss."storeId" = s."id" LEFT JOIN "StorePreferences" sp ON sp."storeId" = s."id"
         WHERE s."id" = $1`, [storeId]);
       const settings = configuration.rows[0];
       const publishedProductCount = products.rows[0]?.publishedProductCount ?? 0;
-      return { timezone: settings?.timezone ?? "UTC", setup: { details: settings?.details ?? false, products: publishedProductCount > 0, publication: settings?.publication ?? false, shipping: settings?.shipping ?? false, payments }, revenueMinor: totals.rows[0]?.revenueMinor ?? 0, orderCount: totals.rows[0]?.orderCount ?? 0, publishedProductCount, actionableOrders: actionableOrders.rows, lowStock: lowStock.rows };
+      return { timezone: settings?.timezone ?? "UTC", setup: { details: settings?.details ?? false, products: publishedProductCount > 0, publication: settings?.publication ?? false, shipping: settings?.shipping ?? false, payments, business: settings?.business ?? false, policies: settings?.policies ?? false }, revenueMinor: totals.rows[0]?.revenueMinor ?? 0, orderCount: totals.rows[0]?.orderCount ?? 0, publishedProductCount, actionableOrders: actionableOrders.rows, lowStock: lowStock.rows };
     });
   }
 }

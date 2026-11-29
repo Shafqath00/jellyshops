@@ -89,6 +89,8 @@ export interface PublicCollectionsResponse {
 }
 
 export interface PublicStoreDetails {
+  /** The store's contact email (Settings > General), shown to shoppers in the footer and on receipts. */
+  contactEmail?: string | null;
   shippingMinor?: number;
   shippingCopy?: string;
   id: string;

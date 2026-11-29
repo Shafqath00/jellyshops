@@ -1,6 +1,6 @@
 export interface AdminSummary {
   timezone?: string;
-  setup?: { details: boolean; products: boolean; publication: boolean; shipping: boolean; payments: boolean };
+  setup?: { details: boolean; products: boolean; publication: boolean; shipping: boolean; payments: boolean; business?: boolean; policies?: boolean };
   revenueMinor: number;
   orderCount: number;
   publishedProductCount: number;

@@ -2704,6 +2704,9 @@ html[data-jelly-menu-open]:has([data-jelly-legacy-styles="off"] .jelly-mobile-na
 :where([data-jelly-theme]) .jelly-legal-links ul {display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:0;padding:0;list-style:none}
 :where([data-jelly-theme]) .jelly-legal-links a,
 :where([data-jelly-theme]) .jelly-legal-links-button {display:inline-flex;align-items:center;min-height:24px;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+:where([data-jelly-theme]) .jelly-business-details {display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;margin:8px auto 0;max-width:min(72rem, 100%);font-style:normal;text-align:center;overflow-wrap:break-word}
+:where([data-jelly-theme]) .jelly-business-details > * {display:inline-flex;align-items:center;min-height:24px}
+:where([data-jelly-theme]) .jelly-business-details a {color:inherit;text-decoration:underline;text-underline-offset:3px}
 :where([data-jelly-theme]) .jelly-cookie-banner {position:fixed;z-index:60;left:max(16px, env(safe-area-inset-left));right:max(16px, env(safe-area-inset-right));bottom:max(16px, env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;max-width:760px;margin:0 auto;padding:16px 20px;border-radius:var(--j-radius-md, 8px);background:var(--j-color-bg, #fff);color:var(--j-color-text, #1a1a1a);box-shadow:0 0 0 1px var(--j-color-border, rgba(0,0,0,.12)), var(--j-shadow-overlay, 0 12px 32px rgba(0,0,0,.18));font-size:0.9375rem;line-height:1.5}
 :where([data-jelly-theme]) .jelly-cookie-banner p {flex:1 1 280px;margin:0}
 :where([data-jelly-theme]) .jelly-cookie-banner a {color:inherit;text-decoration:underline;text-underline-offset:3px}
