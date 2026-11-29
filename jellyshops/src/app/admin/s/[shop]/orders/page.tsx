@@ -327,16 +327,16 @@ export default function OrdersPage() {
       {result?.featureEnabled === false && (
         <Banner
           tone="warning"
-          title="Order workspace is in preview"
+          title="Order management is switched off"
           action={canEnableWorkspace ? (
             <button type="button" className="jk-button" disabled={enabling || loading} onClick={() => void enableWorkspace()}>
-              {enabling ? "Enabling…" : "Enable order workspace"}
+              {enabling ? "Switching on…" : "Switch on order management"}
             </button>
           ) : undefined}
         >
           {canEnableWorkspace
-            ? "Enable it for this store to manage shipments, order edits and customer emails."
-            : "An owner or administrator can enable order management for this store."}
+            ? "Customers get no order confirmation or shipping emails, and you can’t add shipments or refunds here, until it’s switched back on."
+            : "Customers get no order emails until an owner or administrator switches order management back on."}
         </Banner>
       )}
 

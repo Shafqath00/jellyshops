@@ -22,6 +22,7 @@ import { authApiOrigin, useAuth } from "@/features/auth/providers/auth-provider"
 import {
   SetupFields, slugFromName, stepContent, stepVisual, suggestedTheme, themeCover, themes, validateStep, visibleStep, visibleSteps, type VisibleStep,
 } from "./steps";
+import { storeAddressLabel } from "@/lib/store-address-label";
 import styles from "./onboarding.module.css";
 import { openAdmin } from "@/features/auth/lib/admin-handoff";
 import { toShopAdmin } from "@/features/admin/admin-paths";
@@ -434,7 +435,7 @@ function Stage({ step, answers, logo, active, reduced }: { step: VisibleStep; an
         </AnimatePresence>
       </div>
       <figure className={styles.preview}>
-        <div className={styles.previewBar}><span aria-hidden="true" />jelly.shop/{answers.slug || "your-store"}</div>
+        <div className={styles.previewBar}><span aria-hidden="true" />{storeAddressLabel(answers.slug ?? "")}</div>
         <div className={styles.previewBody}>
           <div className={styles.previewName}>
             {logo ? <Image src={logo} width={28} height={28} alt="" unoptimized /> : <span aria-hidden="true">{(answers.name?.trim() || "Y").slice(0, 1).toUpperCase()}</span>}

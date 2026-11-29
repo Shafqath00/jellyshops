@@ -37,7 +37,7 @@ async function queueShipmentNotification(tx: SqlExecutor, storeId: string, order
 }
 export class OrderManagementService {
     constructor(private readonly repository: CommerceRepository, private readonly stripe: StripeGateway) { }
-    async settings(storeId: string) { return this.repository.transaction(async (tx) => { const row = (await tx.query<Row>(`SELECT enabled FROM "StoreOrderManagementSettings" WHERE "storeId"=$1`, [storeId])).rows[0]; return { enabled: row?.enabled ?? false }; }); }
+    async settings(storeId: string) { return this.repository.transaction(async (tx) => { const row = (await tx.query<Row>(`SELECT enabled FROM "StoreOrderManagementSettings" WHERE "storeId"=$1`, [storeId])).rows[0]; return { enabled: row?.enabled ?? true }; }); }
     async updateSettings(storeId: string, enabled: boolean) { return this.repository.transaction(async (tx) => { await tx.query(`INSERT INTO "StoreOrderManagementSettings" ("storeId",enabled) VALUES ($1,$2) ON CONFLICT ("storeId") DO UPDATE SET enabled=EXCLUDED.enabled`, [storeId, enabled]); return { enabled }; }); }
     private async lock(tx: SqlExecutor, storeId: string, orderId: string, revision?: number): Promise<Row> {
         const order = (await tx.query<Row>(`SELECT * FROM "Order" WHERE "storeId"=$1 AND id=$2 FOR UPDATE`, [storeId, orderId])).rows[0];
@@ -82,7 +82,7 @@ export class OrderManagementService {
                 summary.total += row.count;
             }
             const settings = extras?.timezone ? { timezone: extras.timezone } : undefined;
-            return { orders, total, page, pageSize, summary, timeZone: settings?.timezone ?? "UTC", featureEnabled: extras?.enabled ?? false };
+            return { orders, total, page, pageSize, summary, timeZone: settings?.timezone ?? "UTC", featureEnabled: extras?.enabled ?? true };
         });
     }
     async details(storeId: string, orderId: string, executor?: SqlExecutor) {
@@ -94,7 +94,7 @@ export class OrderManagementService {
             const exists = (await tx.query<Row>(`SELECT to_regclass('"OrderNotification"') AS name`)).rows[0]?.name;
             result.notifications = exists ? (await tx.query<Row>(`SELECT * FROM "OrderNotification" WHERE "storeId"=$1 AND "orderId"=$2 ORDER BY "createdAt" DESC`, [storeId, orderId])).rows : [];
             result.operations = (await tx.query<Row>(`SELECT id,kind,status,attempts,"lastError","createdAt","updatedAt" FROM "OrderOperation" WHERE "storeId"=$1 AND "orderId"=$2 ORDER BY "createdAt" DESC`, [storeId, orderId])).rows;
-            result.featureEnabled = (await tx.query<Row>(`SELECT enabled FROM "StoreOrderManagementSettings" WHERE "storeId"=$1`, [storeId])).rows[0]?.enabled ?? false;
+            result.featureEnabled = (await tx.query<Row>(`SELECT enabled FROM "StoreOrderManagementSettings" WHERE "storeId"=$1`, [storeId])).rows[0]?.enabled ?? true;
             result.timeZone = (await tx.query<Row>(`SELECT timezone FROM "StoreSettings" WHERE "storeId"=$1`, [storeId])).rows[0]?.timezone ?? 'UTC';
             return result;
         };

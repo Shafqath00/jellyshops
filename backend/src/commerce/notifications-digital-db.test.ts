@@ -14,6 +14,7 @@ describe("transactional notifications and private digital access", () => {
   await db.exec(`CREATE TABLE "OrderRevision"("id" TEXT PRIMARY KEY,"storeId" TEXT,"orderId" TEXT,"status" TEXT)`);
   await db.exec(await readFile(new URL("../../sql/migrations/20261022010000_notifications_digital.sql", import.meta.url), "utf8"));
   await db.exec(await readFile(new URL("../../sql/migrations/20261027131838_order_notification_templates.sql", import.meta.url), "utf8"));
+  await db.exec(await readFile(new URL("../../sql/migrations/20261129000000_order_emails_default_on.sql", import.meta.url), "utf8"));
   await seedStore(db, "s", "shop");
   await db.exec(`INSERT INTO "StoreOrderManagementSettings" VALUES('s',TRUE)`);
   await db.exec(`INSERT INTO "Product"("id","storeId","title","description","status","slug","updatedAt","fulfillmentType") VALUES('p','s','Guide','','ACTIVE','guide',CURRENT_TIMESTAMP,'DIGITAL'); INSERT INTO "ProductVariant"("id","storeId","productId","title","priceMinor","updatedAt","options") VALUES('v','s','p','PDF',100,CURRENT_TIMESTAMP,'{}'); INSERT INTO "StripeConnectedAccount"("storeId","stripeAccountId") VALUES('s','acct'); INSERT INTO "Order"("id","storeId","number","publicToken","customerSnapshot","subtotalMinor","shippingMinor","totalMinor","currency") VALUES('o','s','001','public','{"name":"Buyer","email":"buyer@example.test"}',100,0,100,'USD'); INSERT INTO "OrderItem"("storeId","orderId","variantId","titleSnapshot","unitPriceMinor","quantity","fulfillmentType") VALUES('s','o','v','Guide',100,1,'DIGITAL'); INSERT INTO "DigitalAsset"("id","storeId","productId","storageKey","filename","mimeType","sizeBytes","maxDownloads") VALUES('asset','s','p','private/key','guide.pdf','application/pdf',3,1); INSERT INTO "Payment"("id","storeId","orderId","stripeAccountId","amountMinor","currency") VALUES('pay','s','o','acct',100,'USD')`);
@@ -71,6 +72,12 @@ describe("transactional notifications and private digital access", () => {
   expect((await db.query(`SELECT * FROM "OrderNotification"`)).rows).toHaveLength(0);
   await db.exec(`UPDATE "StoreOrderManagementSettings" SET enabled=TRUE; UPDATE "Order" SET "status"='SHIPPED'; UPDATE "Order" SET "status"='SHIPPED'`);
   expect((await db.query(`SELECT "type" FROM "OrderNotification"`)).rows).toEqual([{ type: "SHIPPED" }]);
+ });
+ it("sends order emails for a store that never touched the order setting, but not for one that switched it off", async () => {
+  await db.exec(`DELETE FROM "OrderNotification"; DELETE FROM "StoreOrderManagementSettings"; UPDATE "Order" SET "status"='PROCESSING'`);
+  expect((await db.query(`SELECT "type" FROM "OrderNotification"`)).rows).toEqual([{ type: "PROCESSING" }]);
+  await db.exec(`DELETE FROM "OrderNotification"; INSERT INTO "StoreOrderManagementSettings" VALUES('s',FALSE); UPDATE "Order" SET "status"='SHIPPED'`);
+  expect((await db.query(`SELECT * FROM "OrderNotification"`)).rows).toHaveLength(0);
  });
  it("queues a refund once and revokes paid download access on a full refund", async () => {
   await db.exec(`UPDATE "Payment" SET "status"='PAID'; INSERT INTO "Refund"("id","storeId","orderId","paymentId","amountMinor","status") VALUES('refund','s','o','pay',100,'SUCCEEDED'); UPDATE "Refund" SET "status"='SUCCEEDED'`);

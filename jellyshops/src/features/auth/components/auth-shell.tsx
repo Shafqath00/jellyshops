@@ -70,7 +70,7 @@ function AuthVisual() {
           </motion.div>
         ))}
       </motion.div>
-      <p className={styles.artNote}>Free plan · No card needed · Live in minutes</p>
+      <p className={styles.artNote}>Free trial · No card needed · Live in minutes</p>
     </aside>
   );
 }

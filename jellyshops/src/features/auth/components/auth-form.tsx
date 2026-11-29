@@ -259,11 +259,11 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
 
   const title = recovery ? "Reset your password" : signup ? "Create your store account" : "Welcome back";
   const subtitle = recovery ? "Enter the email you sign in with and we’ll send you a reset link."
-    : signup ? "Start free. No card needed. Your store can be live in minutes."
+    : signup ? "Start with a free trial. No card needed. Your store can be live in minutes."
       : "Sign in to manage your store, products and orders.";
 
   return (
-    <MerchantAuthShell title={title} eyebrow={signup ? "Start free" : recovery ? "Password help" : "Log in"} subtitle={subtitle}>
+    <MerchantAuthShell title={title} eyebrow={signup ? "Free trial" : recovery ? "Password help" : "Log in"} subtitle={subtitle}>
       {!configured ? <p className={styles.alert} role="alert">Merchant sign-in is temporarily unavailable. Try again later.</p> : (
         <>
           {!recovery && googleEnabled && (
@@ -322,7 +322,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       <p className={styles.switch}>
         {recovery ? <button className={styles.textLink} type="button" onClick={() => openRecovery(false)} disabled={busy}>Back to sign in</button> : <>
           {signup ? "Already have an account?" : "New to Jellyshop?"}{" "}
-          <Link className={styles.textLink} href={signup ? "/login" : "/signup"}>{signup ? "Log in" : "Start free"}</Link>
+          <Link className={styles.textLink} href={signup ? "/login" : "/signup"}>{signup ? "Log in" : "Start free trial"}</Link>
         </>}
       </p>
     </MerchantAuthShell>

@@ -5,6 +5,7 @@ import {
   BedDouble, Check, Gem, Headphones, Laptop, Palette, Rocket, Shirt, ShoppingBag, Smartphone, Sofa, Sparkles, Store, Truck, Utensils,
 } from "lucide-react";
 import { markets, type SellingChannel, type SetupAnswers, type SetupMarket, type SetupStep } from "@/features/auth/api/onboarding-api";
+import { storeAddressPrefix } from "@/lib/store-address-label";
 import styles from "./onboarding.module.css";
 
 /**
@@ -133,9 +134,10 @@ export function SetupFields({ step, answers, change, changeSlug, fieldErrors, ad
         </Field>
         <Field field="slug" label="Store web address" hint="Lowercase letters, numbers and hyphens." error={fieldErrors.slug}>
           <div className={styles.slugField}>
-            <span aria-hidden="true">jelly.shop/</span>
+            <span aria-hidden="true">{storeAddressPrefix().before}</span>
             <input {...attrs("slug", true)} required maxLength={STORE_ADDRESS_MAX_LENGTH} autoCapitalize="none" spellCheck={false}
               value={answers.slug ?? ""} onChange={(event) => changeSlug(event.target.value.toLowerCase())} />
+            {storeAddressPrefix().after && <span aria-hidden="true">{storeAddressPrefix().after}</span>}
           </div>
           <p role="status" className={styles.address} data-state={addressState ?? undefined}>
             {addressState === "checking" ? "Checking it’s free…" : addressState === "available" ? <><Check size={14} aria-hidden="true" /> This address is free.</>

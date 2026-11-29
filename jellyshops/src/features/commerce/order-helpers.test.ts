@@ -7,9 +7,9 @@ describe("describeActivity", () => {
   const notifications = [{ id: "n1", type: "PLACED", status: "FAILED", lastError: "SMTP 535 authentication failed" }];
   it("names the email, gives the reason and says what happens next", () => {
     expect(describeActivity({ id: "1", type: "NOTIFICATION_FAILED", createdAt: "", payload: { notificationId: "n1", type: "PLACED", status: "QUEUED", attempts: 2 } }, notifications))
-      .toBe("Order confirmation email could not be sent (attempt 2). Reason: SMTP 535 authentication failed. Jelly will try again automatically.");
+      .toBe("Order confirmation email could not be sent (attempt 2). Reason: SMTP 535 authentication failed. Jellyshop will try again automatically.");
     expect(describeActivity({ id: "2", type: "NOTIFICATION_FAILED", createdAt: "", payload: { notificationId: "n1", type: "PLACED", status: "FAILED", attempts: 5 } }, notifications))
-      .toMatch(/Jelly has stopped trying\. Use Retry under Customer emails\.$/);
+      .toMatch(/Jellyshop has stopped trying\. Use Retry under Customer emails\.$/);
     expect(describeActivity({ id: "3", type: "NOTIFICATION_ACCEPTED", createdAt: "", payload: { type: "SHIPPED" } })).toBe("Shipping confirmation email sent to the customer.");
     expect(describeActivity({ id: "4", type: "ORDER_CONFIRMED", createdAt: "" })).toBe("Order confirmed");
     expect(describeActivity({ id: "5", type: "X", createdAt: "", message: "Custom words" })).toBe("Custom words");

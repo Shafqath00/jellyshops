@@ -1,6 +1,6 @@
 # Email notifications and digital delivery
 
-Short operator notes also live in [../../backend/docs/order-notifications-digital.md](../../backend/docs/order-notifications-digital.md). Migration: `backend/sql/migrations/20261022010000_notifications_digital.sql` (apply after the order-management migration). Both features are gated per store by `StoreOrderManagementSettings.enabled`; enabling a store does not send historical emails.
+Short operator notes also live in [../../backend/docs/order-notifications-digital.md](../../backend/docs/order-notifications-digital.md). Migration: `backend/sql/migrations/20261022010000_notifications_digital.sql` (apply after the order-management migration). Both features are on for every store unless it switches order management off (`StoreOrderManagementSettings.enabled = FALSE`). Since `20261129000000_order_emails_default_on.sql` a store with no settings row counts as on; before it, new stores sent no order emails at all. Switching back on does not send historical emails.
 
 ## Notifications
 

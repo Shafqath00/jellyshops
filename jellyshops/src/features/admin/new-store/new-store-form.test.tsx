@@ -37,7 +37,7 @@ describe("Add another store", () => {
     render(<NewStoreForm />);
     await user.type(screen.getByLabelText(/Store name/), "Second shop");
     expect(screen.getByLabelText(/Web address/)).toHaveValue("second-shop");
-    expect(await screen.findByText("jelly.shop/second-shop is free.")).toBeVisible();
+    expect(await screen.findByText("jellyshop.io/second-shop is free.")).toBeVisible();
     await user.click(screen.getByRole("radio", { name: /Resthaven/ }));
     await user.click(screen.getByRole("button", { name: "Create store" }));
     await waitFor(() => expect(push).toHaveBeenCalledWith("/admin?welcome=1"));

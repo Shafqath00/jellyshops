@@ -134,6 +134,16 @@ export function draftToVariant(draft: ProductDraft, id = ""): ProductVariant {
   return { id, name: "Standard", sku: draft.sku.trim(), priceMinor: majorToMinor(draft.price), stock: Number(draft.stock || 0), options: {} };
 }
 
+/** Saved combinations come back in no particular order; list them in the order of the choices (S, M, L). */
+export function inOptionOrder(variants: ProductVariant[], options: ProductOption[]): ProductVariant[] {
+  const axes = [...options].filter((option) => option.type === "variant").sort((a, b) => a.position - b.position);
+  const rank = (variant: ProductVariant) => axes.map((axis) => { const index = axis.values.findIndex((value) => value.id === variant.options?.[axis.id]); return index < 0 ? Number.MAX_SAFE_INTEGER : index; });
+  return variants.map((variant, index) => ({ variant, index, key: rank(variant) })).sort((a, b) => {
+    for (let i = 0; i < a.key.length; i += 1) if (a.key[i] !== b.key[i]) return a.key[i] - b.key[i];
+    return a.index - b.index;
+  }).map((entry) => entry.variant);
+}
+
 /** The variants that will actually be sold: the combinations table, or the single Standard variant. */
 export function effectiveVariants(draft: ProductDraft): ProductVariant[] {
   return hasVariantAxes(draft) ? draft.variants : [draftToVariant(draft)];
@@ -287,7 +297,7 @@ export function productToDraft(product: Product): { draft: ProductDraft; persist
     stock: !axes && first && Number.isFinite(first.stock) && first.stock < Number.MAX_SAFE_INTEGER ? String(first.stock) : "",
     published: product.published,
     options,
-    variants: axes ? product.variants : [],
+    variants: axes ? inOptionOrder(product.variants, options) : [],
   };
   return {
     draft,

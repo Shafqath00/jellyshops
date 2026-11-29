@@ -36,8 +36,8 @@ describe("OrdersPage", () => {
         } return Promise.resolve(new Response(JSON.stringify({ orders: [], total: 0, page: 1, pageSize: 25, summary: {}, featureEnabled: enabled }))); });
         vi.stubGlobal("fetch", mock);
         render(<OrdersPage />);
-        await user.click(await screen.findByRole("button", { name: "Enable order workspace" }));
+        await user.click(await screen.findByRole("button", { name: "Switch on order management" }));
         await waitFor(() => expect(mock).toHaveBeenCalledWith(expect.stringContaining("/orders/settings"), expect.objectContaining({ method: "PATCH", body: JSON.stringify({ enabled: true }) })));
-        await waitFor(() => expect(screen.queryByRole("button", { name: "Enable order workspace" })).toBeNull());
+        await waitFor(() => expect(screen.queryByRole("button", { name: "Switch on order management" })).toBeNull());
     });
 });

@@ -76,11 +76,14 @@ export function DiscountForm({ discount, initial, data, currency, side, onChange
 
   // Is the code free? Checked a moment after typing stops (case doesn't matter).
   const code = draft.method === "code" ? draft.code.trim().toUpperCase() : "";
+  // Once a save has started, a late check would find this discount itself and wrongly say the code is taken.
+  const savingRef = useRef(false);
   useEffect(() => {
     if (!code || code === discount?.code || !/^[A-Z0-9_-]{2,40}$/.test(code)) return;
     let active = true;
     const timer = window.setTimeout(() => {
-      api.codeCheck(code, discount?.id).then((result) => { if (active) setCodeState({ code, taken: !result.available }); }).catch(() => undefined);
+      if (savingRef.current) return;
+      api.codeCheck(code, discount?.id).then((result) => { if (active && !savingRef.current) setCodeState({ code, taken: !result.available }); }).catch(() => undefined);
     }, 400);
     return () => { active = false; window.clearTimeout(timer); };
   }, [code, discount?.code, discount?.id, api]);
@@ -115,10 +118,14 @@ export function DiscountForm({ discount, initial, data, currency, side, onChange
       focusFirst(found);
       throw new Error("Some details need a look. They're marked below.");
     }
+    savingRef.current = true;
     try {
       const saved = discount ? await api.update(discount.id, input as DiscountInput) : await api.create(input as DiscountInput);
       onSaved(saved);
+      // An existing discount stays on this page and its check leaves itself out, so checks can carry on.
+      if (discount) savingRef.current = false;
     } catch (failure) {
+      savingRef.current = false;
       if (failure instanceof DiscountRequestError && failure.issues.length) {
         const server: DraftProblems = {};
         for (const issue of failure.issues) server[fieldForPath(issue.path)] ??= issue.message;

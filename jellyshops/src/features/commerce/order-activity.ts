@@ -27,7 +27,7 @@ const reasonFor = (notification?: Notification) => {
 
 /**
  * Turns a timeline event into a sentence. Email events name the email and, when sending failed,
- * say why and whether Jelly will try again.
+ * say why and whether Jellyshop will try again.
  */
 export function describeActivity(event: OrderActivity, notifications: Notification[] = []): string {
   if (event.message) return event.message;
@@ -40,7 +40,7 @@ export function describeActivity(event: OrderActivity, notifications: Notificati
     if (payload.uncertain === true) return `${name}: the email service did not confirm delivery, so it may not have arrived. Check with the customer or resend it.`;
     const attempts = typeof payload.attempts === "number" ? ` (attempt ${payload.attempts})` : "";
     const final = payload.status === "FAILED" || payload.status === "UNCERTAIN";
-    return `${name} could not be sent${attempts}.${reasonFor(notification)} ${final ? "Jelly has stopped trying. Use Retry under Customer emails." : "Jelly will try again automatically."}`;
+    return `${name} could not be sent${attempts}.${reasonFor(notification)} ${final ? "Jellyshop has stopped trying. Use Retry under Customer emails." : "Jellyshop will try again automatically."}`;
   }
   return humanizeCode(event.type);
 }

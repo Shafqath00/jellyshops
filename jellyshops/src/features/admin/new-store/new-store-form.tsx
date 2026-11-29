@@ -6,6 +6,7 @@ import { AdminPage, Banner, Button, Card, Field } from "@/components/admin";
 import { markets, type SetupMarket } from "@/features/auth/api/onboarding-api";
 import { authApiOrigin, useAuth } from "@/features/auth/providers/auth-provider";
 import { loadNewStoreTerms, type NewStoreTerms } from "@/features/auth/api/merchant-api";
+import { storeAddressLabel } from "@/lib/store-address-label";
 import { createStore, isAddressFree, newStoreProblems, slugFromName, type NewStoreInput } from "./new-store-api";
 
 /** Designs a new store can start with. Empty id = choose later in Online Store. */
@@ -83,7 +84,7 @@ export function NewStoreForm() {
     }
   }
 
-  const addressHelp = { idle: "Your store will be at jelly.shop/" + (input.slug || "your-store"), checking: "Checking…", free: `jelly.shop/${input.slug} is free.`, taken: "", error: "Could not check the address. You can still try." }[address];
+  const addressHelp = { idle: "Your store will be at " + storeAddressLabel(input.slug), checking: "Checking…", free: `${storeAddressLabel(input.slug)} is free.`, taken: "", error: "Could not check the address. You can still try." }[address];
   return <AdminPage title="Create new store" description="A separate store with its own products, orders and design. Switch between your stores from the top of the sidebar." back={{ href: "/admin", label: "Home" }} width="narrow">
     <form onSubmit={submit} noValidate className="jk-stack">
       {error && <Banner tone="critical" title="The store was not created">{error}</Banner>}

@@ -635,7 +635,7 @@ export function OrderDetailView({ orderId }: { orderId: string; }) {
             </form>}
             <ol className="jk-timeline">{(allEvents ? timeline : timeline.slice(0, 8)).map(event => <li key={event.id}>
               <p className="whitespace-pre-wrap">{event.text}</p>
-              <time className="mt-1 block text-xs text-muted-foreground">{new Date(event.date).toLocaleString()}</time>
+              <time className="mt-1 block text-xs text-muted-foreground">{new Date(event.date).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</time>
             </li>)}
               {!timeline.length && <li className="text-xs text-muted-foreground">No activity recorded yet.</li>}</ol>
             {timeline.length > 8 && <button type="button" className="jk-link mt-3" aria-expanded={allEvents} onClick={() => setAllEvents(value => !value)}>{allEvents ? "Show fewer" : `Show all ${timeline.length} events`}</button>}
