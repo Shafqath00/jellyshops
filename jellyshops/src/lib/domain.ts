@@ -16,6 +16,10 @@ export interface Store {
   country?: string;
   /** Contact email shown to shoppers (Settings > General); only set on stores read from the API. */
   contactEmail?: string;
+  /** Shipping basics (Settings > Shipping and delivery); absent = home delivery only at `shippingMinor`. */
+  freeShippingOverMinor?: number | null;
+  internationalShippingMinor?: number | null;
+  deliveryCountries?: string[];
   id: string;
   businessId: string;
   name: string;

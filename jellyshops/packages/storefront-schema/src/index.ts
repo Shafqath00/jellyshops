@@ -146,3 +146,5 @@ export type {
 } from "./discount-rules.js";
 export { DISCOUNT_LIMITS, discountInputSchema, validateDiscountInput } from "./discounts.js";
 export type { DiscountFieldProblem, DiscountInput } from "./discounts.js";
+export { MAX_DELIVERY_COUNTRIES, deliveryChargeFor, deliveryCountries, freeDeliveryShortfall, normaliseDeliveryCountries } from "./delivery-rates.js";
+export type { DeliveryRates } from "./delivery-rates.js";

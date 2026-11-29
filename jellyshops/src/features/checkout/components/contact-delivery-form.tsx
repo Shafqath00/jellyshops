@@ -135,11 +135,14 @@ export function ContactForm(props: FormProps & {
 /** Card 2: where it goes, the delivery method and an optional note. */
 export function DeliveryForm(props: FormProps & {
   country: string;
+  /** Countries the shop delivers to; with more than one, the shopper picks. */
+  countries?: string[];
+  onCountry?: (country: string) => void;
   onContinue: () => Promise<CheckoutField | null>;
   shippingMethod?: { name: string; price: string; detail?: string };
   footer?: ReactNode;
 }) {
-  const { country, onContinue, pending, options, shippingMethod, footer } = props;
+  const { country, countries = [country], onCountry, onContinue, pending, options, shippingMethod, footer } = props;
   const form = useRef<HTMLFormElement>(null);
   const field = useFields(props);
   const wording = addressWording(country);
@@ -150,7 +153,14 @@ export function DeliveryForm(props: FormProps & {
   }
   return (
     <form ref={form} className="jelly-checkout__form" onSubmit={submit} noValidate aria-busy={pending}>
-      <p className="jelly-checkout__note">Delivering to {wording.countryName}</p>
+      {countries.length > 1 && onCountry ? (
+        <div className="jelly-checkout__field jelly-checkout__country" data-wide="">
+          <label htmlFor="checkout-country">Country</label>
+          <select id="checkout-country" autoComplete="shipping country" value={country} onChange={(event) => onCountry(event.target.value)}>
+            {countries.map((code) => <option key={code} value={code}>{addressWording(code).countryName}</option>)}
+          </select>
+        </div>
+      ) : <p className="jelly-checkout__note">Delivering to {wording.countryName}</p>}
       <div className="jelly-checkout__fields">
         <Field {...field("line1")} label="Address" autoComplete="shipping address-line1" enterKeyHint="next" required wide />
         {options.addressLine2 && <Field {...field("line2")} label="Flat, suite or building" autoComplete="shipping address-line2" wide />}

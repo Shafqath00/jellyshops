@@ -6,8 +6,12 @@ export interface StoreSettings {
   id: string; name: string; slug: string; currency: string; country: string;
   shippingMinor: number; shippingCopy: string; contactEmail: string | null; timezone: string; revision: number;
   description?: string; category?: string; businessType?: string;
+  /** Shipping basics; absent from backends without the delivery migration. */
+  freeShippingOverMinor?: number | null; internationalShippingMinor?: number | null; deliveryCountries?: string[];
+  /** True once the backend can save the delivery settings above. */
+  deliveryRatesAvailable?: boolean;
 }
-export type StoreSettingsPatch = Partial<Pick<StoreSettings, "name" | "slug" | "contactEmail" | "timezone" | "shippingMinor" | "shippingCopy" | "description" | "category" | "businessType">>;
+export type StoreSettingsPatch = Partial<Pick<StoreSettings, "name" | "slug" | "contactEmail" | "timezone" | "shippingMinor" | "shippingCopy" | "freeShippingOverMinor" | "internationalShippingMinor" | "deliveryCountries" | "description" | "category" | "businessType">>;
 
 async function read(response: Response): Promise<StoreSettings> {
   const body = await response.json().catch(() => ({})) as { settings?: StoreSettings; error?: { message?: string } };

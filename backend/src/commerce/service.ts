@@ -9,6 +9,12 @@ import type { CatalogReader } from "../catalog/service.js";
 import { ApiError } from "../http/errors.js";
 import type { StripeAccountService } from "../stripe/accounts/service.js";
 import type { CheckoutPolicy } from "../tenants/settings.js";
+import { deliveryChargeFor, type DeliveryRates } from "@jelly/storefront-schema";
+
+/** The policy's delivery rules; a policy without them (older callers) means home delivery only at the flat charge. */
+function ratesOf(policy: CheckoutPolicy): DeliveryRates {
+  return policy.delivery ?? { country: policy.country, domesticMinor: policy.shippingMinor, freeOverMinor: null, internationalMinor: null, countries: [] };
+}
 
 import {
   PaymentIntentService,
@@ -195,13 +201,15 @@ export class CheckoutService {
    * The discounts on this bag for the bag page and the order summary: the store's automatic discounts plus the typed code,
    * if any. A typed code that can't be used throws a 422 in the shopper's words. The order itself works them out again.
    */
-  async previewDiscount(storeId: string, input: { code?: string; currency: string; items: BeginCheckoutInput["items"]; email?: string }) {
+  async previewDiscount(storeId: string, input: { code?: string; currency: string; items: BeginCheckoutInput["items"]; email?: string; country?: string }) {
     const policy = await this.deps.checkoutPolicy.getCheckoutPolicy(storeId);
     const currency = input.currency.toUpperCase();
     if (currency !== policy.currency) throw new ApiError(422, "CHECKOUT_CURRENCY_MISMATCH", "Use the store's currency to check out.");
     const parsedItems = checkoutInputSchema.shape.items.safeParse(input.items);
     if (!parsedItems.success) throw new ApiError(422, "DISCOUNT_INPUT_INVALID", "Enter a discount code.");
-    const cart = await validateCart(this.deps, storeId, currency, parsedItems.data, policy.shippingMinor);
+    // The bag page has no address yet: home delivery unless checkout says where.
+    const country = input.country?.toUpperCase() ?? policy.country;
+    const cart = await validateCart(this.deps, storeId, currency, parsedItems.data, (subtotalMinor) => deliveryChargeFor(ratesOf(policy), country, subtotalMinor) ?? policy.shippingMinor);
     const result = await this.deps.repository.transaction((tx) => requireBagDiscounts(tx as unknown as DiscountSql, storeId, bagOf(cart, currency, input.email, input.code)));
     if (result.discounts.length) assertChargeable(result);
     return {
@@ -220,7 +228,9 @@ export class CheckoutService {
     const policy = await this.deps.checkoutPolicy.getCheckoutPolicy(input.storeId);
     if (input.currency !== policy.currency) throw new ApiError(422, "CHECKOUT_CURRENCY_MISMATCH", "Use the store's currency to check out.");
     const countries = [input.deliverySnapshot?.country, (input.deliverySnapshot?.address as Record<string, unknown> | undefined)?.country, (input.customerSnapshot.address as Record<string, unknown> | undefined)?.country].filter((value) => value !== undefined);
-    if (countries.some((country) => String(country).toUpperCase() !== policy.country)) throw new ApiError(422, "CHECKOUT_DELIVERY_COUNTRY_INVALID", "An address within the store's country is required.");
+    // One delivery country per order, and only one the shop delivers to (its own, or one it listed in Shipping and delivery).
+    const deliveryCountry = countries.length ? String(countries[0]).toUpperCase() : policy.country;
+    if (countries.some((country) => String(country).toUpperCase() !== deliveryCountry) || deliveryChargeFor(ratesOf(policy), deliveryCountry, 0) === null) throw new ApiError(422, "CHECKOUT_DELIVERY_COUNTRY_INVALID", "This shop doesn't deliver to that country.");
     if (this.deps.enabledCountries && !this.deps.enabledCountries.includes(policy.country)) throw new ApiError(409, "MARKET_PAYMENTS_UNAVAILABLE", "Payments are not yet available for this store's country.");
 
     const cart = await validateCart(
@@ -228,9 +238,9 @@ export class CheckoutService {
       input.storeId,
       input.currency,
       input.items,
-      policy.shippingMinor,
+      (subtotalMinor) => deliveryChargeFor(ratesOf(policy), deliveryCountry, subtotalMinor) ?? policy.shippingMinor,
     );
-    if (cart.lines.some((line) => line.fulfillmentType !== "DIGITAL") && !countries.length) throw new ApiError(422, "CHECKOUT_DELIVERY_COUNTRY_INVALID", "A delivery address within the store's country is required.");
+    if (cart.lines.some((line) => line.fulfillmentType !== "DIGITAL") && !countries.length) throw new ApiError(422, "CHECKOUT_DELIVERY_COUNTRY_INVALID", "Enter a delivery address.");
     const stripeAccountId = await this.getStripeAccountId(input.storeId);
 
     // Buyer/delivery changes must not reuse an attempt holding an older snapshot.

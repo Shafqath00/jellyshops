@@ -951,3 +951,10 @@ fieldset.jk-field {border:0;padding:0;margin:0;min-width:0}
   .jk-launch-list li {grid-template-columns:20px 1fr}
   .jk-launch-action {grid-column:2;justify-self:start}
 }
+
+/* Shipping and delivery: countries a shop delivers to (app/admin/s/[shop]/settings/shipping) */
+.jk-country-picker {margin:0;padding:0;border:0;min-width:0}
+.jk-country-picker legend {margin-bottom:8px;font-size:13px;font-weight:600}
+.jk-country-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 16px;max-height:280px;overflow:auto;padding:4px 2px}
+.jk-country-grid .jk-check {align-items:center;min-height:28px}
+.jk-country-grid input {width:16px;height:16px;accent-color:var(--jk-accent)}

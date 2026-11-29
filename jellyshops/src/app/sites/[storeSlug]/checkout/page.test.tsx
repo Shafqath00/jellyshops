@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { vi } from "vitest";
@@ -61,6 +61,32 @@ async function fillDelivery(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText(/^state/i), "Karnataka");
   await user.type(screen.getByLabelText(/^pin code/i), "560001");
 }
+
+it("lets the shopper pick a country the shop delivers to, shows its charge and sends it with the order", async () => {
+  const repository = bag();
+  const store = repository.getStoreBySlug("sweet-bakes")!;
+  repository.saveStore({ ...store, internationalShippingMinor: 2000, deliveryCountries: ["AE"] });
+  const fetcher = vi.fn()
+    .mockResolvedValueOnce(new Response(JSON.stringify({ attemptId: "attempt-1", orderId: "order-1", publicToken: "a-token" }), { status: 201 }))
+    .mockResolvedValueOnce(new Response(JSON.stringify(prepared), { status: 200 }));
+  vi.stubGlobal("fetch", withBagCheck(fetcher));
+  const user = userEvent.setup();
+  render(<ShopProvider><CheckoutView storeSlug="sweet-bakes" /></ShopProvider>);
+  await user.type(await screen.findByLabelText(/^email/i), "riya@example.com");
+  await user.type(screen.getByLabelText(/^full name/i), "Riya Menon");
+  await user.type(screen.getByLabelText(/^phone/i), "+971 50 000 0000");
+  await user.click(screen.getByRole("button", { name: /continue to delivery/i }));
+  await user.selectOptions(await screen.findByLabelText("Country"), "AE");
+  expect(screen.getByRole("group", { name: "Delivery method" })).toHaveTextContent("₹20.00");
+  await user.type(screen.getByLabelText(/^address$/i), "1 Marina Walk");
+  await user.type(screen.getByLabelText(/^town or city/i), "Dubai");
+  await user.type(screen.getByLabelText(/^postcode/i), "00000");
+  await user.click(screen.getByRole("button", { name: /continue to payment/i }));
+  await waitFor(() => expect(fetcher).toHaveBeenCalled());
+  const body = JSON.parse(String(fetcher.mock.calls[0]![1]!.body));
+  expect(body.deliverySnapshot.country).toBe("AE");
+  expect(body.customerSnapshot.address.country).toBe("AE");
+});
 
 it("prices the order on the server, then shows the payment step with the server total", async () => {
   bag();

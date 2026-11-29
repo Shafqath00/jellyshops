@@ -75,7 +75,8 @@ export function CheckoutView({ storeSlug, settings }: { storeSlug: string; setti
   const position = ORDER.indexOf(section);
   const stateOf = (key: CheckoutSection): StepState => (key === section ? "open" : ORDER.indexOf(key) < position ? "done" : "waiting");
   const problem = checkout.problem ? <CheckoutProblemBanner problem={checkout.problem} /> : null;
-  const shipping = store.shippingMinor === 0 ? "Free" : formatMoney(store.shippingMinor, store.currency);
+  const shipping = checkout.estimatedShipping === 0 ? "Free" : formatMoney(checkout.estimatedShipping, store.currency);
+  const freeNote = checkout.freeDeliveryLeft ? `Spend ${formatMoney(checkout.freeDeliveryLeft, store.currency)} more for free delivery` : undefined;
   const { details } = checkout;
   const arrives = delivery ? expectedDelivery(new Date(), choices.deliveryDays) : undefined;
   const address = [details.line1, details.line2, details.city, details.region, details.postalCode, addressWording(checkout.country).countryName].filter((part) => part.trim()).join(", ");
@@ -86,7 +87,7 @@ export function CheckoutView({ storeSlug, settings }: { storeSlug: string; setti
       lines={checkout.lines}
       currency={store.currency}
       estimatedSubtotal={checkout.estimatedSubtotal}
-      estimatedShipping={store.shippingMinor}
+      estimatedShipping={checkout.estimatedShipping}
       delivery={delivery}
       totals={prepared?.totals}
       discount={{ applied: checkout.discount, pending: checkout.discountPending, error: checkout.discountError, editable: checkout.step === "details", onApply: checkout.applyDiscount, onRemove: checkout.removeDiscount }}
@@ -125,7 +126,7 @@ export function CheckoutView({ storeSlug, settings }: { storeSlug: string; setti
             onEdit={() => checkout.editSection("delivery")} editLabel="Change the delivery address"
             recap={<p>{address}<br /><span className="jelly-checkout__muted">Standard delivery · {shipping}{arrives ? ` · arrives ${arrives}` : ""}</span></p>}
           >
-            <DeliveryForm {...formProps} country={checkout.country} onContinue={checkout.continueToPayment} shippingMethod={{ name: "Standard delivery", price: shipping, detail: arrives ? `Arrives ${arrives}` : undefined }} footer={problem} />
+            <DeliveryForm {...formProps} country={checkout.country} countries={checkout.countries} onCountry={checkout.setCountry} onContinue={checkout.continueToPayment} shippingMethod={{ name: "Standard delivery", price: shipping, detail: [arrives ? `Arrives ${arrives}` : "", freeNote ?? ""].filter(Boolean).join(" · ") || undefined }} footer={problem} />
           </StepCard>
         )}
         {!delivery && section !== "payment" && <p className="jelly-checkout__note jelly-checkout__note--panel">Nothing to deliver: your downloads arrive by email once you’ve paid.</p>}

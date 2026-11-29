@@ -104,7 +104,8 @@
 .jelly-checkout .jelly-checkout__field { display: grid; gap: 6px; align-content: start; min-width: 0; }
 .jelly-checkout .jelly-checkout__field > label { color: var(--checkout-text); font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; }
 .jelly-checkout .jelly-checkout__optional { color: var(--checkout-muted); font-weight: 400; }
-.jelly-checkout.jelly-checkout .jelly-checkout__field > input {
+.jelly-checkout.jelly-checkout .jelly-checkout__field > input,
+.jelly-checkout.jelly-checkout .jelly-checkout__field > select {
   width: 100%;
   min-height: var(--checkout-field-height);
   margin: 0;
@@ -118,6 +119,7 @@
   box-shadow: none;
   transition: border-color 120ms ease, box-shadow 120ms ease;
 }
+.jelly-checkout.jelly-checkout .jelly-checkout__field > select:focus,
 .jelly-checkout.jelly-checkout .jelly-checkout__field > input:focus { outline: none; border-color: var(--checkout-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--checkout-focus) 25%, transparent); }
 .jelly-checkout.jelly-checkout .jelly-checkout__field[data-invalid] > input { border-color: var(--checkout-danger); }
 .jelly-checkout.jelly-checkout .jelly-checkout__field[data-invalid] > input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--checkout-danger) 22%, transparent); }
@@ -525,3 +527,6 @@
 .jelly-order .jelly-order__tracking :is(.jelly-order-shipments, .jelly-order-timeline) > h2 { margin: 0 0 8px; font-family: var(--checkout-font-body); font-size: var(--checkout-text-md); font-weight: var(--checkout-weight-bold); letter-spacing: 0; line-height: 1.4; text-transform: none; }
 .jelly-order .jelly-order__tracking :is(.jelly-order-shipments, .jelly-order-timeline) { margin: 0; padding: 0; border: 0; background: none; }
 .jelly-checkout[data-flow="cards"] .jelly-checkout__already-paid { max-width: 640px; margin: 0 auto; }
+
+/* Delivery country (shops that deliver abroad): the form's own field grid gives it the full width. */
+.jelly-checkout .jelly-checkout__country { margin-bottom: calc(var(--checkout-space) * 2); }

@@ -8,8 +8,9 @@ import { useCustomer } from "@/features/customers/providers/customer-provider";
 import { checkoutProblem, type CheckoutProblem } from "./checkout-errors";
 import { forgetDetails, readSavedDetails, saveDetails } from "./checkout-memory";
 import { useBagDiscounts } from "./use-bag-discounts";
+import { deliveryChargeFor, deliveryCountries, freeDeliveryShortfall } from "@jelly/storefront-schema";
 import {
-  attemptInput, bagItems, checkoutLines, CONTACT_FIELDS, DEFAULT_CHECKOUT_OPTIONS, EMPTY_DETAILS, needsDelivery, problemsFor, storeCountry, validateDetails,
+  attemptInput, bagItems, checkoutLines, CONTACT_FIELDS, DEFAULT_CHECKOUT_OPTIONS, EMPTY_DETAILS, needsDelivery, problemsFor, storeCountry, storeDeliveryRates, validateDetails,
   type CheckoutDetails, type CheckoutField, type CheckoutOptions,
 } from "./checkout-model";
 
@@ -30,8 +31,16 @@ export function useCheckout(storeSlug: string, options: CheckoutOptions = DEFAUL
   const cart = repository.getCartForStore(storeSlug);
   const lines = useMemo(() => checkoutLines(cart, state.products), [cart, state.products]);
   const delivery = needsDelivery(lines);
-  const country = store ? storeCountry(store) : "GB";
+  const [chosenCountry, setChosenCountry] = useState<string | null>(null);
+  const rates = store ? storeDeliveryRates(store) : null;
+  const countries = rates ? deliveryCountries(rates) : [];
+  const homeCountry = store ? storeCountry(store) : "GB";
+  // A country the shop no longer lists falls back to the shop's own.
+  const country = chosenCountry && countries.includes(chosenCountry) ? chosenCountry : homeCountry;
   const estimatedSubtotal = lines.reduce((sum, line) => sum + line.lineMinor, 0);
+  /** Delivery to the chosen country for this bag (the server's total on the payment step is the final word). */
+  const estimatedShipping = rates ? deliveryChargeFor(rates, country, estimatedSubtotal) ?? store?.shippingMinor ?? 0 : 0;
+  const freeDeliveryLeft = rates && country === homeCountry ? freeDeliveryShortfall(rates, estimatedSubtotal) : null;
 
   const [details, setDetails] = useState<CheckoutDetails>(() => ({ ...EMPTY_DETAILS, email: session?.user.email ?? "" }));
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<CheckoutField, string>>>({});
@@ -51,7 +60,7 @@ export function useCheckout(storeSlug: string, options: CheckoutOptions = DEFAUL
   const items = useMemo(() => bagItems(lines), [lines]);
   // Email only counts once it looks complete (discounts for chosen customers), so typing it doesn't send a request per key.
   const discountEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(details.email.trim()) ? details.email.trim() : undefined;
-  const bag = useBagDiscounts({ storeId: store?.id, currency: store?.currency, items, code: appliedCode, email: discountEmail, enabled: step === "details", token });
+  const bag = useBagDiscounts({ storeId: store?.id, currency: store?.currency, items, code: appliedCode, email: discountEmail, country, enabled: step === "details", token });
   const discount = bag.preview;
 
   // The applied code stopped working for this bag (items changed, used up): drop it and say why next to the field.
@@ -134,7 +143,7 @@ export function useCheckout(storeSlug: string, options: CheckoutOptions = DEFAUL
     setProblem(null);
     try {
       const api = commerceApi();
-      const attempt = await api.createAttempt(store.id, attemptInput(cart, lines, details, delivery, store, appliedCode ?? undefined));
+      const attempt = await api.createAttempt(store.id, attemptInput(cart, lines, details, delivery, store, appliedCode ?? undefined, country));
       const payment = await api.preparePayment(store.id, attempt.attemptId);
       if (remember) saveDetails(storeSlug, details); else forgetDetails(storeSlug);
       setPrepared(payment);
@@ -177,7 +186,7 @@ export function useCheckout(storeSlug: string, options: CheckoutOptions = DEFAUL
 
   return {
     ready: hydrated,
-    store, cart, lines, delivery, country, estimatedSubtotal, options,
+    store, cart, lines, delivery, country, countries, setCountry: setChosenCountry, estimatedSubtotal, estimatedShipping, freeDeliveryLeft, options,
     details, setField, checkField, fieldErrors,
     section, step, pending, problem, prepared,
     discount, appliedCode, discountPending, discountUpdating: bag.pending, discountError, applyDiscount, removeDiscount,

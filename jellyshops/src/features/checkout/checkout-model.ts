@@ -4,6 +4,7 @@
  */
 import type { Cart, CartItem, Product, ProductVariant, Store } from "@/lib/domain";
 import type { CommerceAttemptInput } from "@/features/commerce/api/types";
+import type { DeliveryRates } from "@jelly/storefront-schema";
 
 export interface CheckoutLine {
   item: CartItem;
@@ -57,6 +58,11 @@ export function needsDelivery(lines: CheckoutLine[]): boolean {
   return lines.some((line) => line.product.fulfillmentType !== "DIGITAL");
 }
 
+/** The store's delivery rules for checkout estimates (the server prices the order with the same rule). */
+export function storeDeliveryRates(store: Pick<Store, "country" | "currency" | "shippingMinor" | "freeShippingOverMinor" | "internationalShippingMinor" | "deliveryCountries">): DeliveryRates {
+  return { country: storeCountry(store), domesticMinor: store.shippingMinor, freeOverMinor: store.freeShippingOverMinor ?? null, internationalMinor: store.internationalShippingMinor ?? null, countries: store.deliveryCountries ?? [] };
+}
+
 export function storeCountry(store: Pick<Store, "country" | "currency">): string {
   return (store.country ?? (store.currency === "GBP" ? "GB" : store.currency === "USD" ? "US" : "IN")).toUpperCase();
 }
@@ -95,9 +101,9 @@ export function validateDetails(details: CheckoutDetails, delivery: boolean, cou
 }
 
 /** The request body for a checkout attempt. Prices are left out: the server sets them. */
-export function attemptInput(cart: Cart, lines: CheckoutLine[], details: CheckoutDetails, delivery: boolean, store: Store, discountCode?: string): CommerceAttemptInput {
+export function attemptInput(cart: Cart, lines: CheckoutLine[], details: CheckoutDetails, delivery: boolean, store: Store, discountCode?: string, country: string = storeCountry(store)): CommerceAttemptInput {
   const trimmed = Object.fromEntries(Object.entries(details).map(([key, value]) => [key, value.trim()])) as unknown as CheckoutDetails;
-  const address = delivery ? { line1: trimmed.line1, ...(trimmed.line2 ? { line2: trimmed.line2 } : {}), city: trimmed.city, region: trimmed.region, postalCode: trimmed.postalCode, country: storeCountry(store) } : undefined;
+  const address = delivery ? { line1: trimmed.line1, ...(trimmed.line2 ? { line2: trimmed.line2 } : {}), city: trimmed.city, region: trimmed.region, postalCode: trimmed.postalCode, country } : undefined;
   const customer = { name: trimmed.name, email: trimmed.email, ...(trimmed.phone ? { phone: trimmed.phone } : {}), ...(address ? { address } : {}), ...(trimmed.note ? { note: trimmed.note.slice(0, 1000) } : {}) };
   return { cartKey: cart.id, currency: store.currency.toUpperCase(), items: bagItems(lines), customerSnapshot: customer, ...(address ? { deliverySnapshot: address } : {}), ...(discountCode ? { discountCode } : {}) };
 }

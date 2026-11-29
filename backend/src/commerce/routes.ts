@@ -28,6 +28,8 @@ const discountCheckSchema = z.object({
   currency: z.string().length(3),
   items: z.array(checkoutLineSchema).min(1).max(50),
   email: z.string().trim().max(254).optional(),
+  /** Delivery country once the shopper has chosen one (delivery is priced per country). */
+  country: z.string().regex(/^[A-Za-z]{2}$/).optional(),
 });
 
 const preparePaymentSchema = z.object({

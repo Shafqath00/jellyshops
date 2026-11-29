@@ -113,7 +113,8 @@ export async function validateCart(
   storeId: string,
   currency: string,
   items: BeginCheckoutInput["items"],
-  shippingMinor: number,
+  /** A fixed charge, or one worked out from the item total (free delivery over an amount). */
+  shipping: number | ((subtotalMinor: number) => number),
 ): Promise<ValidatedCart> {
   // Quantity rules (minimum, steps, most per order) apply per variant, adding up every line of that variant.
   const ruled = new Map<string, { rule: ReturnType<typeof readQuantityRule>; name: string; quantity: number }>();
@@ -212,6 +213,7 @@ export async function validateCart(
     0,
   );
 
+  let shippingMinor = typeof shipping === "function" ? shipping(subtotalMinor) : shipping;
   if (lines.every((line) => line.fulfillmentType === "DIGITAL")) shippingMinor = 0;
   const totalMinor = subtotalMinor + shippingMinor;
   if (!Number.isSafeInteger(totalMinor) || totalMinor < 0) throw new ApiError(422, "CHECKOUT_PRICE_INVALID", "The checkout total is invalid.");

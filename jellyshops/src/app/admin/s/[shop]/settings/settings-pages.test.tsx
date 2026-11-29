@@ -18,6 +18,29 @@ const settings = { id: "store-a", name: "Jelly Beds", slug: "jelly-beds", curren
 const stub = () => { const fetchMock = vi.fn((_url: string, init?: RequestInit) => Promise.resolve(new Response(JSON.stringify({ settings: init?.method === "PATCH" ? { ...settings, ...JSON.parse(String(init.body)), revision: 4 } : settings })))); vi.stubGlobal("fetch", fetchMock); return fetchMock; };
 const patchBody = (fetchMock: ReturnType<typeof stub>) => JSON.parse(String(fetchMock.mock.calls.find(([, init]) => init?.method === "PATCH")![1]!.body));
 
+describe("shipping basics", () => {
+  const withRates = { ...settings, freeShippingOverMinor: null, internationalShippingMinor: null, deliveryCountries: [], deliveryRatesAvailable: true };
+  const stubRates = () => { const fetchMock = vi.fn((_url: string, init?: RequestInit) => Promise.resolve(new Response(JSON.stringify({ settings: init?.method === "PATCH" ? { ...withRates, ...JSON.parse(String(init.body)), revision: 4 } : withRates })))); vi.stubGlobal("fetch", fetchMock); return fetchMock; };
+
+  it("saves free delivery over an amount and delivery to chosen countries, and asks for a country first", async () => {
+    const fetchMock = stubRates();
+    const user = userEvent.setup();
+    render(<ShippingSettingsPage />);
+    await user.click(await screen.findByLabelText("Free delivery on bigger orders"));
+    await user.type(screen.getByLabelText("Free when the items come to (GBP)"), "50");
+    expect(screen.getByText(/Orders of £50.00 or more get free delivery in United Kingdom/)).toBeVisible();
+    await user.click(screen.getByLabelText("I deliver to other countries"));
+    await user.type(screen.getByLabelText("Charge per order abroad (GBP)"), "12");
+    expect(screen.queryByLabelText("United Kingdom")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText("Choose at least one country, or switch off delivery abroad.")).toBeVisible();
+    await user.click(screen.getByLabelText("Ireland"));
+    await user.click(screen.getByLabelText("France"));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(patchBody(fetchMock)).toEqual({ revision: 3, shippingMinor: 499, shippingCopy: "", freeShippingOverMinor: 5000, internationalShippingMinor: 1200, deliveryCountries: ["IE", "FR"] }));
+  });
+});
+
 describe("settings pages", () => {
   it("saves only the delivery fields, in minor units, with the revision", async () => {
     const fetchMock = stub();

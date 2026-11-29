@@ -98,6 +98,29 @@ describe("CheckoutService", () => {
     expect(order?.[1]?.[8]).toBe(4975);
   });
 
+  it("makes home delivery free once the items reach the shop's free delivery amount", async () => {
+    const { service, tx, checkoutPolicy } = setup();
+    checkoutPolicy.getCheckoutPolicy.mockResolvedValue({ currency: "USD", country: "US", shippingMinor: 475, delivery: { country: "US", domesticMinor: 475, freeOverMinor: 4000, internationalMinor: null, countries: [] } } as never);
+    await service.begin(validCart);
+    const order = vi.mocked(tx.query).mock.calls.find(([sql]) => sql.includes('INSERT INTO "Order"'));
+    expect(order?.[1]?.[7]).toBe(0);
+    expect(order?.[1]?.[8]).toBe(4500);
+  });
+
+  it("charges the international rate for a listed country and refuses an unlisted one", async () => {
+    const abroad = { currency: "USD", country: "US", shippingMinor: 475, delivery: { country: "US", domesticMinor: 475, freeOverMinor: 1000, internationalMinor: 1500, countries: ["CA"] } } as never;
+    const listed = setup();
+    listed.checkoutPolicy.getCheckoutPolicy.mockResolvedValue(abroad);
+    await listed.service.begin({ ...validCart, customerSnapshot: { email: "test@example.com", address: { country: "CA" } }, deliverySnapshot: { country: "CA" } });
+    const order = vi.mocked(listed.tx.query).mock.calls.find(([sql]) => sql.includes('INSERT INTO "Order"'));
+    expect(order?.[1]?.[7]).toBe(1500);
+
+    const unlisted = setup();
+    unlisted.checkoutPolicy.getCheckoutPolicy.mockResolvedValue(abroad);
+    await expect(unlisted.service.begin({ ...validCart, customerSnapshot: { email: "test@example.com", address: { country: "MX" } }, deliverySnapshot: { country: "MX" } })).rejects.toMatchObject({ code: "CHECKOUT_DELIVERY_COUNTRY_INVALID" });
+    expect(unlisted.tx.reserveVariants).not.toHaveBeenCalled();
+  });
+
   it("rejects a foreign delivery country before Stripe or reservations", async () => {
     const { service, stripe, tx } = setup();
     await expect(service.begin({ ...validCart, deliverySnapshot: { country: "GB" } })).rejects.toMatchObject({ code: "CHECKOUT_DELIVERY_COUNTRY_INVALID" });

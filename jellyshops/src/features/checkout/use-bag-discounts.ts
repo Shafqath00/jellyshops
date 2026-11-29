@@ -14,6 +14,8 @@ export interface BagDiscountsInput {
   /** The code the shopper applied, if any. */
   code: string | null;
   email?: string;
+  /** Delivery country once chosen at checkout (delivery is priced per country). */
+  country?: string;
   /** Off while the payment is being taken (the order's discounts are fixed then). */
   enabled?: boolean;
   token?: string;
@@ -31,20 +33,20 @@ export interface BagDiscountsState {
  * (after a short pause) whenever the bag, the email or the code changes. A shop whose server has no discount check
  * yet simply shows no discounts.
  */
-export function useBagDiscounts({ storeId, currency, items, code, email, enabled = true, token }: BagDiscountsInput): BagDiscountsState {
-  const key = useMemo(() => JSON.stringify([storeId, currency, items, code, email?.trim().toLowerCase() ?? "", enabled]), [storeId, currency, items, code, email, enabled]);
+export function useBagDiscounts({ storeId, currency, items, code, email, country, enabled = true, token }: BagDiscountsInput): BagDiscountsState {
+  const key = useMemo(() => JSON.stringify([storeId, currency, items, code, email?.trim().toLowerCase() ?? "", enabled, country ?? ""]), [storeId, currency, items, code, email, enabled, country]);
   const [state, setState] = useState<BagDiscountsState & { key: string }>({ key: "", preview: null, codeProblem: null, pending: false });
 
   useEffect(() => {
     // Everything the request needs is in the key, so a new array with the same bag doesn't start a new request.
-    const [storeId, currency, items, code, email, enabled] = JSON.parse(key) as [string | undefined, string | undefined, CommerceAttemptInput["items"], string | null, string, boolean];
+    const [storeId, currency, items, code, email, enabled, country] = JSON.parse(key) as [string | undefined, string | undefined, CommerceAttemptInput["items"], string | null, string, boolean, string];
     if (!storeId || !currency || !items.length || !enabled) return;
     let current = true;
     const timer = setTimeout(async () => {
       setState((previous) => ({ ...previous, pending: true }));
       try {
         const api = createCommerceApi({ token, baseUrl: API_URL });
-        const preview = await api.checkDiscount(storeId, { currency: currency.toUpperCase(), items, ...(code ? { code } : {}), ...(email ? { email } : {}) });
+        const preview = await api.checkDiscount(storeId, { currency: currency.toUpperCase(), items, ...(code ? { code } : {}), ...(email ? { email } : {}), ...(country ? { country } : {}) });
         if (current) setState({ key, preview, codeProblem: null, pending: false });
       } catch (error) {
         if (!current) return;
