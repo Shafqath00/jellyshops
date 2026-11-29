@@ -269,6 +269,22 @@ describe("StripeAccountService", () => {
     });
   });
 
+  describe("getStoredPaymentReadiness", () => {
+    it("reads the saved state only: active and open is ready, never calls Stripe", async () => {
+      const { service, gateway, sql } = setup();
+      vi.mocked(sql.query)
+        .mockResolvedValueOnce({ rows: [{ ...baseRow, cardPaymentsStatus: "active" }] })
+        .mockResolvedValueOnce({ rows: [{ ...baseRow, cardPaymentsStatus: "pending" }] })
+        .mockResolvedValueOnce({ rows: [{ ...baseRow, cardPaymentsStatus: "active", closedAt: new Date() }] })
+        .mockResolvedValueOnce({ rows: [] });
+      expect(await service.getStoredPaymentReadiness("store-1")).toBe(true);
+      expect(await service.getStoredPaymentReadiness("store-1")).toBe(false);
+      expect(await service.getStoredPaymentReadiness("store-1")).toBe(false);
+      expect(await service.getStoredPaymentReadiness("store-1")).toBe(false);
+      expect(gateway.retrieveAccountV2).not.toHaveBeenCalled();
+    });
+  });
+
   describe("getLivePaymentReadiness", () => {
     it("12. returns true only when live card_payments.status === active and not closed", async () => {
       const { service, gateway, sql } = setup();

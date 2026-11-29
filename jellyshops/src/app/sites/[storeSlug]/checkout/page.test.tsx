@@ -20,9 +20,12 @@ const prepared = { clientSecret: "cs_test", connectedAccountId: "acct_123", orde
  * applied). Those questions are answered here so each test's own answers stay in order: a check without a code gets
  * "no discount route" (no automatic discounts), and asking again about the code just applied repeats the last answer.
  */
+let paymentsReady = true;
 function withBagCheck(fetcher: (url: string, init?: RequestInit) => Promise<Response>) {
   let last: { code: string; status: number; body: string } | null = null;
   return vi.fn(async (url: string, init?: RequestInit) => {
+    // Checkout asks once whether the shop takes payments; tests that care set paymentsReady.
+    if (String(url).includes("/payments-ready")) return new Response(JSON.stringify({ ready: paymentsReady }), { status: 200 });
     if (String(url).includes("/checkout/discount")) {
       const code = String(JSON.parse(String(init?.body ?? "{}")).code ?? "").toUpperCase();
       if (!code) return new Response(JSON.stringify({ error: { code: "NOT_FOUND", message: "Not found" } }), { status: 404 });
@@ -102,6 +105,19 @@ it("shows a plain message when the shop can't take payments", async () => {
   await fillDelivery(user);
   await user.click(screen.getByRole("button", { name: /continue to payment/i }));
   expect(await screen.findByRole("alert")).toHaveTextContent("This shop isn't taking payments yet");
+});
+
+it("says up front, before any details are typed, when the shop can't take payments", async () => {
+  bag();
+  paymentsReady = false;
+  try {
+    vi.stubGlobal("fetch", withBagCheck(vi.fn()));
+    render(<ShopProvider><CheckoutView storeSlug="sweet-bakes" /></ShopProvider>);
+    expect(await screen.findByText(/This shop isn.t taking payments yet/)).toBeVisible();
+    expect(screen.getByText(/You can.t place an order right now/)).toBeVisible();
+  } finally {
+    paymentsReady = true;
+  }
 });
 
 it("does not ask for an address for digital-only bags", async () => {

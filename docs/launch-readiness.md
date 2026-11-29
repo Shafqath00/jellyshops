@@ -52,7 +52,7 @@ Legend: **Pass** works and is clear · **Pass with issues** works but has proble
 | **Blocker** | No order emails unless "order workspace" is switched on | New shop → place a paid order → no `OrderNotification` row; `jelly_queue_notification` returns early when `StoreOrderManagementSettings.enabled` is not true (off by default) | **Fixed in code** (migration `20261129000000_order_emails_default_on.sql`): on unless switched off. Needs applying to staging/production and a backend deploy |
 | **Blocker** | Policy, About and FAQ pages installed as drafts; footer shows no legal links | Create a shop → publish → footer has no links; `/about` is a 404 | **Partly fixed:** business name, address, email and phone now show under the footer (Settings > General), and the home setup guide has "Add your business address" and "Publish your shop policies" steps. Policies still start as drafts on purpose: the owner should read them before they go live |
 | High | Marketing site advertises a free plan and £19/£49 tiers | Visit `/` → pricing and FAQ | Open: copy rewrite needed (owner to approve wording) |
-| High | Shopper only learns the shop can't take payments after entering their details | Shop without Stripe → checkout step 2 | Open: hide Add to cart / show a notice when payments are off |
+| High | Shopper only learns the shop can't take payments after entering their details | Shop without Stripe → checkout step 2 | **Fixed**: checkout says so at the top, before any details are typed, with the shop's email ([screenshot](launch-readiness/15-checkout-payments-off-notice.jpg)). Add to cart still shows |
 | Medium | Product without a photo shows an unrelated stock photo at checkout | Product with no photo → bag → checkout | Open ([screenshot](launch-readiness/08-checkout-no-payments-wrong-photo.jpg)) |
 | Medium | Shipment quantities default to 0 | Order → Create shipment | Open ([screenshot](launch-readiness/09-create-shipment-zero-qty.jpg)) |
 | Medium | Setup guide marked "Set your delivery charge" done when it was never set (£0 default) | New shop → Home | **Fixed**: done once a charge or delivery details are saved |
@@ -156,7 +156,7 @@ Based on Shopify's public feature set and help centre as of late 2026 (from my k
 3. Policies and business details: publish starter policy pages at install (or block launch until reviewed), show the business name, address and email in the footer, and add a policy line at checkout. Legal review of templates and Jellyshop's own terms.
 4. VAT basics: a "prices include VAT" setting, VAT rate and VAT number shown on checkout, emails and invoices.
 5. Shipping basics: free delivery over an amount, a choice of countries, and correct setup-guide status.
-6. A "Ready to launch" checklist before Publish: Stripe connected, plan chosen, policies published, delivery set, product live. Hide Add to cart (or show a notice) while payments aren't set up.
+6. **Built (2026-11-29):** "Before you go live" check on Publish in the editor ([screenshot](launch-readiness/14-before-you-go-live.jpg)); was: A "Ready to launch" checklist before Publish: Stripe connected, plan chosen, policies published, delivery set, product live. Hide Add to cart (or show a notice) while payments aren't set up.
 7. Production readiness: RLS on production, `BILLING_ENFORCED` decision, SMTP with SPF/DKIM/DMARC, error and uptime monitoring, confirmed database backups, a paid Vercel plan, subdomains switched on.
 
 **Should have soon**

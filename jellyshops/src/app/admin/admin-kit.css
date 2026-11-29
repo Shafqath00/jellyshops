@@ -936,3 +936,18 @@ fieldset.jk-field {border:0;padding:0;margin:0;min-width:0}
 .jk-pref-note {margin:0;font-size:var(--jk-text-sm)}
 @media(max-width:640px){.jk-pref-score-line .jk-link{margin-left:0;flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){.jk-pref-more-body{animation:none}.jk-pref-tab-link,.jk-pref-more > summary svg{transition:none}}
+
+/* Before you go live (editor Publish check, features/store-editor/components/launch-checklist-dialog.tsx) */
+.jk-launch-dialog {width:min(560px,calc(100vw - 32px))}
+.jk-launch-list {display:grid;gap:4px;margin:16px 0 0;padding:0;list-style:none}
+.jk-launch-list li {display:grid;grid-template-columns:20px 1fr auto;align-items:start;gap:4px 12px;padding:10px 0;border-top:1px solid var(--jk-border)}
+.jk-launch-list li:first-child {border-top:0}
+.jk-launch-icon {width:20px;height:20px;margin-top:1px;color:var(--jk-text-subdued)}
+.jk-launch-list li[data-done] .jk-launch-icon {color:var(--jk-success-dot)}
+.jk-launch-list li[data-done] strong {font-weight:500;color:var(--jk-text-subdued)}
+.jk-launch-text {display:grid;gap:2px;min-width:0}
+.jk-launch-action {align-self:center;min-height:24px;white-space:nowrap}
+@media (max-width: 480px) {
+  .jk-launch-list li {grid-template-columns:20px 1fr}
+  .jk-launch-action {grid-column:2;justify-self:start}
+}

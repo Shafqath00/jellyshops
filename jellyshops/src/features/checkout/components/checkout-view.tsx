@@ -9,6 +9,7 @@ import { formatMoney } from "@/lib/domain";
 import { addressWording, expectedDelivery } from "../checkout-model";
 import { bagKey, forgetPaidOrder, markOrderPaid, readPaidOrder, rememberPaidOrder, type PaidOrderNote } from "../checkout-memory";
 import { useCheckout, type CheckoutSection } from "../use-checkout";
+import { usePaymentsReady } from "../use-payments-ready";
 import { CheckoutLayout } from "./checkout-layout";
 import { CheckoutEmpty, CheckoutLoading, CheckoutProblemBanner } from "./checkout-states";
 import { ContactForm, DeliveryForm, StepCard, type StepState } from "./contact-delivery-form";
@@ -30,6 +31,8 @@ export function CheckoutView({ storeSlug, settings }: { storeSlug: string; setti
   const router = useRouter();
   const column = useRef<HTMLDivElement>(null);
   const { store, section, prepared, delivery } = checkout;
+  // A shop that can't take payments yet says so before the shopper types anything (the payment step still checks).
+  const paymentsReady = usePaymentsReady(store?.id);
   // An order this tab has already paid for (Back or a refresh after paying lands here): read once in the browser.
   const [paidNote, setPaidNote] = useState<PaidOrderNote | null>(null);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- read once from this tab's own storage after hydration
@@ -95,6 +98,9 @@ export function CheckoutView({ storeSlug, settings }: { storeSlug: string; setti
   return (
     <CheckoutLayout storeSlug={storeSlug} section={section} delivery={delivery} summary={summary} style={accent}>
       <div ref={column} className="jelly-checkout__steps-list">
+        {paymentsReady === false && <div className="jelly-checkout__alert" role="status">
+          <p><strong>This shop isn&apos;t taking payments yet.</strong> You can&apos;t place an order right now.{store.contactEmail ? <> Questions? Email <a className="jelly-checkout__link" href={`mailto:${store.contactEmail}`}>{store.contactEmail}</a>.</> : null}</p>
+        </div>}
         <StepCard
           id="checkout-contact" number={1} title="Your details" state={stateOf("contact")}
           onEdit={() => checkout.editSection("contact")} editLabel="Change your details"

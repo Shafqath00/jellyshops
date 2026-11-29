@@ -24,6 +24,7 @@ export function PublishControls({
   onSaveDraft,
   mobileActions,
   historyMenu,
+  beforePublish,
 }: {
   generation: number;
   diagnostics: CompilationDiagnostic[];
@@ -42,6 +43,8 @@ export function PublishControls({
   mobileActions?: Array<{ label: string; action(): void; disabled?: boolean }>;
   /** Extra "More actions" entry, e.g. the version history. */
   historyMenu?: ReactNode;
+  /** Runs before publishing (the "Before you go live" checks); resolving false stops the publish. */
+  beforePublish?(): Promise<boolean>;
 }) {
   const [busy, setBusy] = useState<"validate" | "preview" | "publish" | null>(null);
   const [status, setStatus] = useState<string>();
@@ -87,6 +90,7 @@ export function PublishControls({
     setStatus(undefined);
     setFailed(false);
     try {
+      if (beforePublish && !(await beforePublish())) return;
       let publishGeneration = generation;
       if (flushDraft) {
         if (!await flushDraft()) {

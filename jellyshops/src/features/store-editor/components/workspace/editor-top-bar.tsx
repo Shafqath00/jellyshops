@@ -6,6 +6,7 @@ import { pickInitialTemplate, pickTemplateForType } from "@/features/store-edito
 import { mainLanguageName } from "@jelly/storefront-themes";
 import { PublishControls } from "@/features/store-editor/components/publish-controls";
 import { PublishHistory } from "@/features/store-editor/components/publish-history";
+import { useLaunchCheck } from "@/features/store-editor/components/launch-checklist-dialog";
 import { TemplateActions } from "@/features/store-editor/components/template-actions";
 import { EditorPagePicker } from "@/features/store-editor/components/editor-page-picker";
 import { WorkspaceToolbar } from "@/features/store-editor/components/workspace-toolbar";
@@ -18,8 +19,10 @@ import type { EditorViewContext } from "../../hooks/use-editor-controller";
 /** The toolbar (page picker, language, undo, publish), the restore-session offer and the save-error banner. */
 export function EditorTopBar({ ctx }: { ctx: EditorViewContext }) {
   const { editorNotice, setEditorNotice, router, backendStoreId, api, workspace, setWorkspace, templates, templateDrafts, globalDrafts, setTemplates, themeConfiguration, themeDraft, setActiveTemplateId, previewResourceId, setPreviewResourceId, previewQuery, setPreviewQuery, selection, setSelection, setActiveGlobalId, viewport, setViewport, setEditLanguage, setMobilePanel, setDesktopSidebarOpen, previewInspectorEnabled, setPreviewInspectorEnabled, diagnostics, setDiagnostics, setPreviewSnapshot, previewVersion, invalidatePreview, setLibraryRegion, setBlockPickerSectionId, saveState, setSaveState, saveError, setSaveError, isConverting, isPublishing, setIsPublishing, setLoadAttempt, history, refreshHistory, historyScope, saveQueueRef, restorable, activeTemplate, previewResources, languages, activeLanguage, selectedTheme, restoreLastSession, discardLastSession, playHistory } = ctx;
+  const launch = useLaunchCheck();
   return (
 <>
+      {launch.dialog}
       <WorkspaceToolbar
         themeName={selectedTheme?.name ?? "Theme"}
         viewport={viewport}
@@ -130,6 +133,7 @@ export function EditorTopBar({ ctx }: { ctx: EditorViewContext }) {
             saveState={saveState}
             flushDraft={() => saveQueueRef.current?.flush() ?? Promise.resolve(false)}
             onPublishingChange={setIsPublishing}
+            beforePublish={launch.beforePublish}
             generation={workspace.generation}
             diagnostics={diagnostics}
             validate={(generation) => api.validate(backendStoreId, generation)}

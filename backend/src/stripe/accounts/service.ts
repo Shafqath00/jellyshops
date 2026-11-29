@@ -213,6 +213,13 @@ export class StripeAccountService {
     }
   }
 
+  /** Whether card payments were active the last time Stripe told us (webhooks and status checks keep it current). Reads
+   * the database only, never Stripe, so storefront pages can ask it freely. Checkout still asks Stripe itself. */
+  async getStoredPaymentReadiness(storeId: string): Promise<boolean> {
+    const row = await this.repo.findByStoreId(storeId);
+    return Boolean(row && row.closedAt === null && row.cardPaymentsStatus === "active");
+  }
+
   /** Retrieves the live Accounts v2 state, synchronizes local model, and returns
    * whether card payments are active. Used by Task 4 checkout gating. */
   async getLivePaymentReadiness(storeId: string): Promise<boolean> {

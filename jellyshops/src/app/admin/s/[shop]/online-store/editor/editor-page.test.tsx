@@ -31,7 +31,7 @@ const api = {
 };
 
 vi.mock("@/features/store-editor/api/client", () => ({ createStoreEditorApi: () => api }));
-vi.mock("@/features/auth/providers/auth-provider", () => ({ useAuth: () => ({ session: { access_token: "token" }, activeStore: { id: "s1", name: "Oak & Ash", slug: "oak" } }) }));
+vi.mock("@/features/auth/providers/auth-provider", () => ({ useAuth: () => ({ session: { access_token: "token" }, activeStore: { id: "s1", name: "Oak & Ash", slug: "oak" } }), authApiOrigin: () => "http://api.test" }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 import OnlineStoreEditorPage from "./page";

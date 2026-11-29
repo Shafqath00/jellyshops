@@ -101,6 +101,13 @@ export function mountCommerceRoutes(app: Express, context: AppContext): void {
     );
   }
 
+  // Can this shop take card payments? Storefronts ask before a shopper types their details (database only, no Stripe call).
+  const accounts = deps.stripeAccountService;
+  app.get("/api/public/stores/:storeId/payments-ready", (request, response, next) => {
+    const ready = accounts && deps.stripeGateway ? accounts.getStoredPaymentReadiness(String(request.params.storeId)) : Promise.resolve(false);
+    ready.then((value) => { response.set("Cache-Control", "public, max-age=60").json({ ready: value }); }).catch(next);
+  });
+
   if (deps.checkoutService) {
     // A paused shop (trial ended or payment stopped, with BILLING_ENFORCED on) takes no new orders.
     if (deps.storeBilling) app.use("/api/public/stores/:storeId/checkout", pausedShopCheckoutGuard(deps.storeBilling));
