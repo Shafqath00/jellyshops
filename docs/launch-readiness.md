@@ -132,7 +132,7 @@ Based on Shopify's public feature set and help centre as of late 2026 (from my k
 | Checkout | Shop Pay, express wallets, one-page | Stripe card (+ wallets via Stripe Elements), cards-style checkout, discount codes | No accelerated checkout like Shop Pay; payment step gated by Stripe onboarding | Soon |
 | Payments | Shopify Payments + 100 gateways | Stripe Connect only (Klarna planned) | Klarna/PayPal | Soon |
 | Taxes/VAT | Automatic VAT, inclusive pricing, VAT on invoices | None | Everything | **Blocker** (at least VAT-inclusive pricing and a VAT number) |
-| Shipping | Zones, rates by weight/price, free-over, carrier rates, labels, local pickup/delivery | One flat rate, domestic only | Zones/countries, free-over threshold, collection in store; labels later | **Blocker** (free-over + countries), labels later |
+| Shipping | Zones, rates by weight/price, free-over, carrier rates, labels, local pickup/delivery | Flat home rate, free over an amount, other countries at one charge (built 2026-11-29) | Per-country charges, weight rates, collection in store; labels later | Soon (per-country), labels later |
 | Domains | Buy or connect custom domain, free SSL | Path today; subdomains built behind a switch; no custom domains | Custom domain connect | **Blocker** for serious sellers; at least subdomains at launch |
 | Orders and fulfilment | Fulfil, track, refunds, returns, edits, packing slips, labels | All except labels; the order workspace must be switched on | Switch on by default; shipping labels later | **Blocker** (default on) |
 | Notifications | Owner and customer emails, SMS, staff alerts, push app | Customer emails only (gated) | New-order email to owner, in-app alert | **Blocker** (owner email) |
@@ -155,7 +155,7 @@ Based on Shopify's public feature set and help centre as of late 2026 (from my k
 2. Order emails on by default (switch on order management for every store, or remove the switch from email sending) and add a **new-order email to the owner**.
 3. Policies and business details: publish starter policy pages at install (or block launch until reviewed), show the business name, address and email in the footer, and add a policy line at checkout. Legal review of templates and Jellyshop's own terms.
 4. VAT basics: a "prices include VAT" setting, VAT rate and VAT number shown on checkout, emails and invoices.
-5. Shipping basics: free delivery over an amount, a choice of countries, and correct setup-guide status.
+5. **Built (2026-11-29):** Shipping basics: free delivery over an amount, a choice of countries at one international charge, and correct setup-guide status ([settings](launch-readiness/16-shipping-settings.jpg), [checkout](launch-readiness/18-checkout-country-ireland.jpg)). Still missing: a charge per country, weight-based rates, collection in store.
 6. **Built (2026-11-29):** "Before you go live" check on Publish in the editor ([screenshot](launch-readiness/14-before-you-go-live.jpg)); was: A "Ready to launch" checklist before Publish: Stripe connected, plan chosen, policies published, delivery set, product live. Hide Add to cart (or show a notice) while payments aren't set up.
 7. Production readiness: RLS on production, `BILLING_ENFORCED` decision, SMTP with SPF/DKIM/DMARC, error and uptime monitoring, confirmed database backups, a paid Vercel plan, subdomains switched on.
 
