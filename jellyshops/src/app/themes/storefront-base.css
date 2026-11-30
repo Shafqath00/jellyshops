@@ -1536,6 +1536,7 @@ body:has(.jelly-sticky-purchase[data-visible]) { padding-bottom: 72px; }
 .jelly-photo-grid { display: contents; }
 .jelly-photo-grid[style*="--jelly-gallery-ratio"] .jelly-product-gallery-item { aspect-ratio: var(--jelly-gallery-ratio) !important; overflow: hidden; }
 .jelly-photo-grid[style*="--jelly-gallery-ratio"] .jelly-product-gallery-item img { width: 100%; height: 100% !important; max-height: none !important; object-fit: var(--jelly-gallery-fit, cover) !important; }
+.jelly-photo-grid > .jelly-gallery-empty { grid-column: 1 / -1; width: 100%; }
 .jelly-product-gallery-item > button { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: inherit; cursor: zoom-in; }
 .jelly-product-gallery-item > button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 /* Themes without their own gallery grid: one column on phones, two from tablet; Large first image spans the row. */

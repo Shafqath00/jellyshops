@@ -1,5 +1,6 @@
 import { humanizeCode } from "@/components/admin/status";
 import type { MerchantOrderDetail, OrderActivity } from "./api/types";
+import { plainEmailError } from "./email-error";
 
 type Notification = NonNullable<MerchantOrderDetail["notifications"]>[number];
 
@@ -21,8 +22,8 @@ export const emailName = (type?: string | null) => `${type ? EMAIL_NAMES[type] ?
 export const needsRetry = (notification: Notification) => notification.status === "FAILED" || notification.status === "UNCERTAIN";
 
 const reasonFor = (notification?: Notification) => {
-  const reason = notification?.lastError || notification?.error;
-  return reason ? ` Reason: ${reason.replace(/\s+/g, " ").trim()}.` : "";
+  const reason = plainEmailError(notification?.lastError || notification?.error);
+  return reason ? ` ${reason}.` : "";
 };
 
 /**
