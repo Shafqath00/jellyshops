@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import TaxSettingsPage from "./page";
+import TaxSettingsPage from "./taxes/page";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn(), prefetch: vi.fn() }), useParams: () => ({ shop: "jelly-beds" }), usePathname: () => "/admin/s/jelly-beds/settings/taxes" }));
 vi.mock("@/features/auth/providers/auth-provider", () => {
