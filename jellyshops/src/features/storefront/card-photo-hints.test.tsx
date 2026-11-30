@@ -49,4 +49,10 @@ describe("photos on the public photo domain", () => {
     expect(product.imageUrl).toBe(cdn);
     expect(product.media?.[0].url).toBe(cdn);
   });
+
+  it("leaves a product with no photo without one (no stock picture)", async () => {
+    const { catalogProductToStorefrontProduct } = await import("@/features/commerce/api/client");
+    const product = catalogProductToStorefrontProduct({ id: "p2", storeId: "s1", handle: "tee", title: "Tee", description: "", status: "ACTIVE", available: true, variants: [], media: [] } as never);
+    expect(product.imageUrl).toBe("");
+  });
 });

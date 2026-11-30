@@ -7,6 +7,7 @@ import { Package, X } from "lucide-react";
 
 import { useAuth } from "@/features/auth/providers/auth-provider";
 import { ShipmentActions } from "@/features/commerce/components/shipment-actions";
+import { remainingShipmentQuantities } from "@/features/commerce/shipment-quantities";
 import { AdminPage, Banner, StatusBadge, statusLabel } from "@/components/admin";
 import { describeActivity, emailName, needsRetry } from "@/features/commerce/order-activity";
 import { printPackingSlips } from "@/features/commerce/packing-slip";
@@ -209,7 +210,7 @@ export function OrderDetailView({ orderId }: { orderId: string; }) {
     setCatalog([]);
     key.current = crypto.randomUUID();
 
-    setQuantities(detail.items.map((item) => (next === "edit" ? item.quantity : 0)));
+    setQuantities(next === "edit" ? detail.items.map((item) => item.quantity) : next === "fulfil" ? remainingShipmentQuantities(detail.items, detail.fulfilments) : detail.items.map(() => 0));
 
     const firstShipment = detail.fulfilments?.[0];
     const addresses = Object.fromEntries(

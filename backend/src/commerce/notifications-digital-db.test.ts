@@ -21,6 +21,12 @@ describe("transactional notifications and private digital access", () => {
   transactions = { transaction: (work) => db.transaction((tx) => work({ query: async (sql, values) => tx.query(sql, values) as never })) };
  });
  afterEach(async () => { await db.close(); });
+ it("previews emails in the shop's own currency", async () => {
+  await db.query(`UPDATE "Store" SET "currency"='EUR' WHERE "id"='s'`);
+  const service = createNotificationService(transactions, new CaptureNotificationTransport(), { publicBaseUrl: "https://example.test", tokenSecret: "x".repeat(32) });
+  expect(await service.storeCurrency("s")).toBe("EUR");
+  expect(await service.storeCurrency("missing")).toBe("GBP");
+ });
  it("stores wording per shop and applies it to queued order confirmations", async () => {
   const capture = new CaptureNotificationTransport();
   const service = createNotificationService(transactions, capture, { publicBaseUrl: "https://example.test", tokenSecret: "x".repeat(32) });

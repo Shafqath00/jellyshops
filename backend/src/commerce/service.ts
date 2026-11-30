@@ -9,7 +9,7 @@ import type { CatalogReader } from "../catalog/service.js";
 import { ApiError } from "../http/errors.js";
 import type { StripeAccountService } from "../stripe/accounts/service.js";
 import type { CheckoutPolicy } from "../tenants/settings.js";
-import { deliveryChargeFor, type DeliveryRates, type VatDetails } from "@jelly/storefront-schema";
+import { deliveryChargeFor, includedVat, readVatSnapshot, type DeliveryRates, type VatDetails } from "@jelly/storefront-schema";
 
 /** The policy's delivery rules; a policy without them (older callers) means home delivery only at the flat charge. */
 function ratesOf(policy: CheckoutPolicy): DeliveryRates {
@@ -153,6 +153,8 @@ export class CheckoutService {
     const source = order.order;
     const shipments = buildPublicShipments(order.shipments, order.items);
     const timeline = buildPublicTimeline(source.createdAt, order.events);
+    // The VAT the order was sold under (prices include it), as on the receipt email.
+    const vat = readVatSnapshot((source as { vatSnapshot?: unknown }).vatSnapshot);
     return {
       order: {
         number: source.number, status: source.status, currency: source.currency,
@@ -162,6 +164,7 @@ export class CheckoutService {
         // The delivery address the shopper typed, shown back to the holder of the private order link (never the email or phone).
         delivery: publicDelivery((source as { deliverySnapshot?: unknown }).deliverySnapshot, (source as { customerSnapshot?: { name?: unknown } }).customerSnapshot?.name),
         ...("balanceDueMinor" in source ? { balanceDueMinor: source.balanceDueMinor } : {}),
+        ...(vat ? { vat: { rate: vat.rate, number: vat.number ?? null, includedMinor: includedVat(Number(source.totalMinor), vat.rate) } } : {}),
       },
       items: order.items.map((item) => {
         const { titleSnapshot, imageSnapshot, unitPriceMinor, quantity, configurationSnapshot } = item;

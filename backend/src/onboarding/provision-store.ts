@@ -35,7 +35,7 @@ export function createOnboardingProvisioner(storage: MediaStorage) {
 
     await sql.query(
       `UPDATE "StoreSettings" SET "description"=$2, "category"=$3, "businessType"=$4,
-        "contactEmail"=$5, "timezone"=COALESCE($6, "timezone") WHERE "storeId"=$1`,
+        "contactEmail"=COALESCE($5, "contactEmail"), "timezone"=COALESCE($6, "timezone") WHERE "storeId"=$1`,
       [store.id, answers.description ?? "", answers.category ?? "", answers.businessType ?? "",
         answers.contactEmail ?? null, answers.timezone ?? null],
     );

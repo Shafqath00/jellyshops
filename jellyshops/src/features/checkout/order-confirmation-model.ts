@@ -1,3 +1,4 @@
+import { vatRateLabel } from "@jelly/storefront-schema";
 import type { PublicOrderResult } from "@/features/commerce/api/types";
 import type { ConfirmationState } from "./components/checkout-confirmation";
 
@@ -67,4 +68,17 @@ export function deliveryExpectation(result: PublicOrderResult, state: Confirmati
   const shipped = shipments.map((shipment) => shipment.shippedAt).filter(Boolean).sort().at(-1);
   if (shipments.length > 0) return `On its way${shortDate(shipped) ? `, sent ${shortDate(shipped)}` : ""}`;
   return "We’ll email tracking details when it’s sent";
+}
+
+/**
+ * The order's VAT line ("Includes VAT (20%) £4.17", VAT number) for VAT-registered shops, from the server's copy of
+ * what the order was sold under; nothing for other shops or older orders.
+ */
+export function orderVat(value: unknown, money: (minor: number) => string): { rateLabel: string; amountLabel: string; number?: string } | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const vat = value as { rate?: unknown; number?: unknown; includedMinor?: unknown };
+  const rate = Number(vat.rate);
+  const included = Number(vat.includedMinor);
+  if (!Number.isFinite(rate) || rate <= 0 || !Number.isFinite(included)) return undefined;
+  return { rateLabel: vatRateLabel(rate), amountLabel: money(included), ...(typeof vat.number === "string" && vat.number ? { number: vat.number } : {}) };
 }
