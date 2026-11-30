@@ -92,6 +92,7 @@ export function CheckoutView({ storeSlug, settings }: { storeSlug: string; setti
       totals={prepared?.totals}
       discount={{ applied: checkout.discount, pending: checkout.discountPending, error: checkout.discountError, editable: checkout.step === "details", onApply: checkout.applyDiscount, onRemove: checkout.removeDiscount }}
       arrives={arrives}
+      vatRate={store.vatRegistered ? store.vatRatePercent ?? 20 : null}
       trust={{ delivery: choices.deliveryNote || undefined, returns: choices.returnsNote || undefined, returnsHref: storePath(store.slug, "/pages/returns") }}
     />
   );

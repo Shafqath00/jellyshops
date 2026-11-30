@@ -47,19 +47,19 @@ function countryName(value: string): string {
   try { return new Intl.DisplayNames(["en-GB"], { type: "region" }).of(code.toUpperCase()) ?? code; } catch { return code; }
 }
 
-export interface BusinessDetails { name: string; address: string; email: string; phone: string }
+export interface BusinessDetails { name: string; address: string; email: string; phone: string; /** Shown when the store is VAT registered and has entered its number. */ vatNumber: string }
 
 /**
  * Who runs the store, for the line under the footer: the legal name (else the store name), the business address,
  * the contact email and the phone, from Settings > General. UK e-commerce rules expect shoppers to be able to find the
  * seller's name, address and email easily. Null when the store has given no address or email to show.
  */
-export function businessDetails(preferences: Pick<StorePreferences, "business">, store: { name: string; contactEmail?: string | null }): BusinessDetails | null {
+export function businessDetails(preferences: Pick<StorePreferences, "business">, store: { name: string; contactEmail?: string | null; vatRegistered?: boolean; vatNumber?: string | null }): BusinessDetails | null {
   const { legalName, phone, address } = preferences.business;
   const place = [address.line1, address.line2, address.city, address.region, address.postalCode, countryName(address.country)].map((part) => part.trim()).filter(Boolean).join(", ");
   const email = store.contactEmail?.trim() ?? "";
   if (!place && !email) return null;
-  return { name: legalName.trim() || store.name, address: place, email, phone: phone.trim() };
+  return { name: legalName.trim() || store.name, address: place, email, phone: phone.trim(), vatNumber: store.vatRegistered ? store.vatNumber?.trim() ?? "" : "" };
 }
 
 const SOCIAL_LABELS: Record<string, string> ={ instagram: "Instagram", facebook: "Facebook", x: "X", youtube: "YouTube", tiktok: "TikTok", pinterest: "Pinterest", linkedin: "LinkedIn", threads: "Threads" };

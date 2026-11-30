@@ -20,6 +20,10 @@ export interface Store {
   freeShippingOverMinor?: number | null;
   internationalShippingMinor?: number | null;
   deliveryCountries?: string[];
+  /** VAT basics (Settings > Taxes and VAT): prices include VAT; checkout and the footer show it. */
+  vatRegistered?: boolean;
+  vatNumber?: string | null;
+  vatRatePercent?: number;
   id: string;
   businessId: string;
   name: string;

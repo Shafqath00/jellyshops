@@ -9,7 +9,7 @@ import type { CatalogReader } from "../catalog/service.js";
 import { ApiError } from "../http/errors.js";
 import type { StripeAccountService } from "../stripe/accounts/service.js";
 import type { CheckoutPolicy } from "../tenants/settings.js";
-import { deliveryChargeFor, type DeliveryRates } from "@jelly/storefront-schema";
+import { deliveryChargeFor, type DeliveryRates, type VatDetails } from "@jelly/storefront-schema";
 
 /** The policy's delivery rules; a policy without them (older callers) means home delivery only at the flat charge. */
 function ratesOf(policy: CheckoutPolicy): DeliveryRates {
@@ -290,6 +290,7 @@ export class CheckoutService {
           discount ? { ...cart, shippingMinor: discount.shippingMinor, totalMinor: discount.totalMinor } : cart,
           stripeAccountId,
           discount,
+          policy.vat ?? null,
         );
       },
     );
@@ -349,6 +350,7 @@ export class CheckoutService {
     cart: ValidatedCart,
     stripeAccountId: string,
     discount?: BagDiscounts,
+    vat: VatDetails | null = null,
   ): Promise<CheckoutAttemptResult> {
     const orderId =
       `order-${randomUUID()}`;
@@ -394,6 +396,9 @@ export class CheckoutService {
       await tx.query('UPDATE "Order" SET "discountCode" = $3, "discountMinor" = $4, "taxMinor" = 0 WHERE "storeId" = $1 AND "id" = $2', [input.storeId, orderId, discount.code, discount.discountMinor]);
       await recordOrderDiscounts(tx as unknown as DiscountSql, input.storeId, orderId, discount.applied);
     }
+    // A copy of the VAT the order is sold under (VAT-inclusive prices: the total does not change). Only written for VAT
+    // registered stores, which exist only once the VAT migration is applied.
+    if (vat) await tx.query('UPDATE "Order" SET "vatSnapshot" = $3::jsonb WHERE "storeId" = $1 AND "id" = $2', [input.storeId, orderId, JSON.stringify({ rate: vat.rate, number: vat.number })]);
     if (input.customerId) await tx.query('UPDATE "Order" SET "customerId" = $3 WHERE "storeId" = $1 AND "id" = $2', [input.storeId, orderId, input.customerId]);
     if (this.deps.enhancedSnapshots) {
       await tx.query('UPDATE "Order" SET "deliverySnapshot"=$3::jsonb,"billingAddress"=$4::jsonb,"customerNote"=$5,"isTest"=$6 WHERE "storeId"=$1 AND "id"=$2', [input.storeId, orderId, input.deliverySnapshot ? JSON.stringify(input.deliverySnapshot) : null, input.customerSnapshot.billingAddress ? JSON.stringify(input.customerSnapshot.billingAddress) : null, typeof input.customerSnapshot.note === "string" ? input.customerSnapshot.note.slice(0,10000) : null, this.deps.isTest ?? false]);

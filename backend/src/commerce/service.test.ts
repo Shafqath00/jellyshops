@@ -107,6 +107,22 @@ describe("CheckoutService", () => {
     expect(order?.[1]?.[8]).toBe(4500);
   });
 
+  it("keeps a copy of the shop's VAT rate and number on the order without changing the total", async () => {
+    const { service, tx, checkoutPolicy } = setup();
+    checkoutPolicy.getCheckoutPolicy.mockResolvedValue({ currency: "USD", country: "US", shippingMinor: 475, vat: { rate: 20, number: "GB123456789" } } as never);
+    await service.begin(validCart);
+    const order = vi.mocked(tx.query).mock.calls.find(([sql]) => sql.includes('INSERT INTO "Order"'));
+    expect(order?.[1]?.[8]).toBe(4975);
+    const vat = vi.mocked(tx.query).mock.calls.find(([sql]) => sql.includes('"vatSnapshot"'));
+    expect(JSON.parse(String(vat?.[1]?.[2]))).toEqual({ rate: 20, number: "GB123456789" });
+  });
+
+  it("writes no VAT copy for a shop that is not VAT registered", async () => {
+    const { service, tx } = setup();
+    await service.begin(validCart);
+    expect(vi.mocked(tx.query).mock.calls.some(([sql]) => sql.includes('"vatSnapshot"'))).toBe(false);
+  });
+
   it("charges the international rate for a listed country and refuses an unlisted one", async () => {
     const abroad = { currency: "USD", country: "US", shippingMinor: 475, delivery: { country: "US", domesticMinor: 475, freeOverMinor: 1000, internationalMinor: 1500, countries: ["CA"] } } as never;
     const listed = setup();

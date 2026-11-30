@@ -148,3 +148,5 @@ export { DISCOUNT_LIMITS, discountInputSchema, validateDiscountInput } from "./d
 export type { DiscountFieldProblem, DiscountInput } from "./discounts.js";
 export { MAX_DELIVERY_COUNTRIES, deliveryChargeFor, deliveryCountries, freeDeliveryShortfall, normaliseDeliveryCountries } from "./delivery-rates.js";
 export type { DeliveryRates } from "./delivery-rates.js";
+export { DEFAULT_VAT_RATE, MAX_VAT_RATE, includedVat, normaliseVatNumber, readVatSnapshot, vatNumberProblem, vatRateLabel } from "./vat.js";
+export type { VatDetails } from "./vat.js";

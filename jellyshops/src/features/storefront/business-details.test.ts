@@ -11,7 +11,13 @@ describe("businessDetails", () => {
       p.business.phone = "+44 20 7946 0000";
       p.business.address = { line1: "1 Quay Street", line2: "", city: "Bristol", region: "", postalCode: "BS1 4XX", country: "GB" };
     }), { name: "Harbour", contactEmail: "hello@harbour.example" });
-    expect(details).toEqual({ name: "Harbour Goods Ltd", address: "1 Quay Street, Bristol, BS1 4XX, United Kingdom", email: "hello@harbour.example", phone: "+44 20 7946 0000" });
+    expect(details).toEqual({ name: "Harbour Goods Ltd", address: "1 Quay Street, Bristol, BS1 4XX, United Kingdom", email: "hello@harbour.example", phone: "+44 20 7946 0000", vatNumber: "" });
+  });
+
+  it("adds the VAT number only for a VAT-registered store", () => {
+    const prefs1 = prefs((p) => { p.business.address.line1 = "1 Quay Street"; });
+    expect(businessDetails(prefs1, { name: "Harbour", vatRegistered: true, vatNumber: "GB123456789" })?.vatNumber).toBe("GB123456789");
+    expect(businessDetails(prefs1, { name: "Harbour", vatRegistered: false, vatNumber: "GB123456789" })?.vatNumber).toBe("");
   });
 
   it("falls back to the store name when there is no legal name", () => {

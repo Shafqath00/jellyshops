@@ -94,6 +94,9 @@ export interface PublicStoreDetails {
   freeShippingOverMinor?: number | null;
   internationalShippingMinor?: number | null;
   deliveryCountries?: string[];
+  vatRegistered?: boolean;
+  vatNumber?: string | null;
+  vatRatePercent?: number;
   shippingMinor?: number;
   shippingCopy?: string;
   id: string;

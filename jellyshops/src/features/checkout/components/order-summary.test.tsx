@@ -44,3 +44,18 @@ describe("order summary discounts", () => {
     expect(summary.getByText("Total").nextSibling).toHaveTextContent("£54.95");
   });
 });
+
+describe("order summary VAT", () => {
+  it("says how much of the total is VAT for a VAT-registered shop, without adding it", () => {
+    render(<OrderSummary lines={[line]} currency="GBP" estimatedSubtotal={5000} estimatedShipping={400} delivery vatRate={20} discount={{ applied: null, pending: false, error: "", editable: true, onApply: async () => true, onRemove: () => undefined }} />);
+    const summary = within(screen.getByRole("complementary"));
+    expect(summary.getAllByText("£54.00").length).toBeGreaterThan(0);
+    expect(summary.getByText("Includes VAT (20%)")).toBeVisible();
+    expect(summary.getByText("£9.00")).toBeVisible();
+  });
+
+  it("shows no VAT line when the shop is not VAT registered", () => {
+    render(<OrderSummary lines={[line]} currency="GBP" estimatedSubtotal={5000} estimatedShipping={1000} delivery discount={{ applied: null, pending: false, error: "", editable: true, onApply: async () => true, onRemove: () => undefined }} />);
+    expect(screen.queryByText(/Includes VAT/)).toBeNull();
+  });
+});

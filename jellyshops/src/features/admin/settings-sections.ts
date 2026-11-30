@@ -1,4 +1,4 @@
-import { Bell, Braces, CreditCard, KeyRound, ReceiptText, SlidersHorizontal, Store, Truck, UserRound, type LucideIcon } from "lucide-react";
+import { Bell, Braces, CreditCard, KeyRound, Percent, ReceiptText, SlidersHorizontal, Store, Truck, UserRound, type LucideIcon } from "lucide-react";
 
 export type SettingsLink = { label: string; href: string; description: string; icon: LucideIcon };
 export type SettingsGroup = { label: string; items: SettingsLink[] };
@@ -16,6 +16,7 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
   { label: "Selling", items: [
     { label: "Payments", href: "/admin/payments", description: "How customers pay you and when you get paid.", icon: CreditCard },
     { label: "Shipping and delivery", href: "/admin/settings/shipping", description: "What customers pay for delivery and what they read about it.", icon: Truck },
+    { label: "Taxes and VAT", href: "/admin/settings/taxes", description: "Whether you charge VAT, your VAT number and the rate on receipts.", icon: Percent },
   ] },
   { label: "Customers", items: [
     { label: "Notifications", href: "/admin/settings/notifications", description: "The emails customers get about their orders.", icon: Bell },

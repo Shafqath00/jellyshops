@@ -530,3 +530,7 @@
 
 /* Delivery country (shops that deliver abroad): the form's own field grid gives it the full width. */
 .jelly-checkout .jelly-checkout__country { margin-bottom: calc(var(--checkout-space) * 2); }
+
+/* VAT included (VAT-registered shops; prices include VAT, so this is part of the total, not added to it). */
+.jelly-checkout .jelly-checkout__vat { margin-top: -4px; color: var(--checkout-muted); font-size: 13px; }
+.jelly-checkout .jelly-checkout__vat dt, .jelly-checkout .jelly-checkout__vat dd { font-weight: 400; color: inherit; }

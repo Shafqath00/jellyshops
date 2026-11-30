@@ -1,5 +1,6 @@
 "use client";
 
+import { includedVat, vatRateLabel } from "@jelly/storefront-schema";
 import { cardPhotoSrcSet } from "@jelly/storefront-ui";
 import { useId, useState, type FormEvent } from "react";
 import { ChevronDown, LockKeyhole, RotateCcw, Tag, Truck, X } from "lucide-react";
@@ -21,6 +22,8 @@ interface OrderSummaryProps {
   trust?: { delivery?: string; returns?: string; returnsHref?: string };
   /** Expected delivery window ("Tue 25 – Thu 27 Nov"), when the shop gives a delivery time. */
   arrives?: string;
+  /** VAT rate when the shop is VAT registered: prices include VAT, so the summary says how much of the total is VAT. */
+  vatRate?: number | null;
 }
 
 export interface DiscountControls {
@@ -99,7 +102,7 @@ function lineDetail(line: CheckoutLine): string {
 }
 
 /** The bag as a bar at the top of the checkout column on every screen: item count and total, opening in place. */
-export function OrderSummary({ lines, currency, estimatedSubtotal, estimatedShipping, delivery, totals, discount, trust, arrives }: OrderSummaryProps) {
+export function OrderSummary({ lines, currency, estimatedSubtotal, estimatedShipping, delivery, totals, discount, trust, arrives, vatRate }: OrderSummaryProps) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const money = (minor: number) => formatMoney(minor, currency);
@@ -162,6 +165,7 @@ export function OrderSummary({ lines, currency, estimatedSubtotal, estimatedShip
           {delivery && <div><dt>Delivery{arrives ? <span className="jelly-checkout__arrives">Arrives {arrives}</span> : null}</dt><dd>{shipping === 0 ? (shippingDiscount ? <><s className="jelly-checkout__was">{money(shippingDiscount.shippingMinor)}</s> Free</> : "Free") : money(shipping)}</dd></div>}
           {(discountMinor > 0 || shippingDiscount) && <div className="jelly-checkout__saved"><dt>You save</dt><dd>{money(discountMinor + (shipping === 0 && shippingDiscount ? shippingDiscount.shippingMinor : 0))}</dd></div>}
           <div className="jelly-checkout__total"><dt>Total</dt><dd><span className="jelly-checkout__currency">{currency}</span> {money(total)}</dd></div>
+          {vatRate ? <div className="jelly-checkout__vat"><dt>Includes VAT ({vatRateLabel(vatRate)})</dt><dd>{money(includedVat(total, vatRate))}</dd></div> : null}
         </dl>
         <p className="jelly-checkout__hint" aria-live="polite">
           {totals ? (changed ? "Prices were updated by the shop. This is the amount you'll pay." : "This is the amount you'll pay.") : "The final total is confirmed before you pay."}

@@ -137,5 +137,6 @@ function BusinessLine({ details }: { details: BusinessDetails }) {
     {details.address && <span>{details.address}</span>}
     {details.email && <a href={`mailto:${details.email}`}>{details.email}</a>}
     {details.phone && <a href={`tel:${details.phone.replace(/[^+\d]/g, "")}`}>{details.phone}</a>}
+    {details.vatNumber && <span>VAT number {details.vatNumber}</span>}
   </address>;
 }
