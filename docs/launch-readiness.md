@@ -109,7 +109,7 @@ Legend: **Pass** works and is clear · **Pass with issues** works but has proble
 | Shipments, tracking number and link, packed / out for delivery / delivered, delay and failed delivery | Pass, after switching on "order workspace" |
 | Refunds (by amount or items) and cancellations | Built; refund dialog opened, not executed |
 | Customer emails: confirmation, payment, preparing, packed, shipped, out for delivery, delivered, delay, failed delivery, cancelled, refunded, downloads | Built, with editable subject/heading/message and branding. **Blocked by the order-workspace switch.** The logo is a typed web address, not an upload. |
-| **Owner alerts for new orders (email or in-app)** | **Built (2026-11-30), not yet on staging.** One email to the owner per paid order (or another address, or off, in Settings > Order emails), and a bell in the admin top bar with unread orders and a message when an order is paid while the admin is open. Needs migration `20261130010000_owner_order_alerts.sql` and a backend deploy; the email also needs SMTP on the deployed API. |
+| **Owner alerts for new orders (email or in-app)** | **Built (2026-11-30); migration on staging.** One email to the owner per paid order (or another address, or off, in Settings > Order emails), and a bell in the admin top bar with unread orders and a message when an order is paid while the admin is open. Migration `20261130010000_owner_order_alerts.sql` is applied to staging; production and the deployed API still need it (the email also needs SMTP there). Not yet seen with a real paid order. |
 | Inventory updates on orders, reservations during checkout, low-stock list | Pass (from code and earlier QA) |
 | Back-in-stock alerts | Built |
 | Abandoned cart emails | **Missing** |
@@ -152,7 +152,7 @@ Based on Shopify's public feature set and help centre as of late 2026 (from my k
 
 **Must have for launch (blockers)**
 1. Fix the subscription price (£15/£150) in Stripe and every setting; make the marketing site match (one plan, trial length decided: 14 or 15).
-2. **Built:** order emails on by default (2026-11-29) and a new-order email to the owner plus an in-app bell (2026-11-30; migration not yet on staging).
+2. **Built:** order emails on by default (2026-11-29) and a new-order email to the owner plus an in-app bell (2026-11-30; migration on staging, not production).
 3. Policies and business details: publish starter policy pages at install (or block launch until reviewed), show the business name, address and email in the footer, and add a policy line at checkout. Legal review of templates and Jellyshop's own terms.
 4. **Built (2026-11-30):** VAT basics: a VAT registered switch, rate and number shown on checkout, emails, invoices and the footer ([settings](launch-readiness/19-taxes-settings.jpg)). Still missing: zero-rated products and VAT on the order page.
 5. **Built (2026-11-29):** Shipping basics: free delivery over an amount, a choice of countries at one international charge, and correct setup-guide status ([settings](launch-readiness/16-shipping-settings.jpg), [checkout](launch-readiness/18-checkout-country-ireland.jpg)). Still missing: a charge per country, weight-based rates, collection in store.
