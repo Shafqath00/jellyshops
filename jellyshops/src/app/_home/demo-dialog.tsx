@@ -97,7 +97,7 @@ export function DemoDialog({ variant = "outline" }: { variant?: "outline" | "gho
             <button type="button" className={styles.iconButton} onClick={() => setIndex((index + 1) % features.length)}>
               <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" /><span className={styles.srOnly}>Next</span>
             </button>
-            <Link href="/signup" className={`${styles.btn} ${styles.btnSolid}`}>Start free</Link>
+            <Link href="/signup" className={`${styles.btn} ${styles.btnSolid}`}>Start free trial</Link>
           </div>
         </div>
       </dialog>

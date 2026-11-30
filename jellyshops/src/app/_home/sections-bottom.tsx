@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useId, useState } from "react";
-import { channels, codeLines, faqs, footer, integrations, plans, social, stories, trust } from "../home-content";
+import { channels, codeLines, faqs, footer, integrations, plan, social, stories, trust } from "../home-content";
 import { DemoDialog } from "./demo-dialog";
 import { BrandMark, Icon } from "./icons";
 import { JellyShopLogo } from "@/features/brand/logo";
@@ -181,8 +181,8 @@ export function Pricing() {
       <div className={styles.container}>
         <Reveal className={`${styles.sectionHead} ${styles.center}`}>
           <p className={styles.label}>Pricing</p>
-          <h2 id="pricing-title" className={styles.h2}>Simple pricing that grows with you.</h2>
-          <p className={styles.sectionText}>Start free. Upgrade when you&apos;re selling more.</p>
+          <h2 id="pricing-title" className={styles.h2}>One simple plan.</h2>
+          <p className={styles.sectionText}>Try everything free for {plan.trialDays} days. No card needed.</p>
         </Reveal>
         <div className={styles.billing} role="radiogroup" aria-label="Billing period">
           {[{ v: false, label: "Monthly" }, { v: true, label: "Yearly" }].map(({ v, label }) => (
@@ -192,34 +192,28 @@ export function Pricing() {
             </button>
           ))}
         </div>
-        <motion.ul role="list" className={styles.planGrid} variants={staggerParent} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-10%" }}>
-          {plans.map((plan) => {
-            const price = yearly ? Math.round((plan.monthly * 10) / 12) : plan.monthly;
-            return (
-              <motion.li key={plan.name} variants={staggerChild} className={`${styles.plan} ${plan.featured ? styles.planFeatured : ""}`}>
-                <div className={styles.planHead}>
-                  <h3>{plan.name}</h3>
-                  {plan.featured ? <span className={styles.badge}>Most popular</span> : null}
-                </div>
-                <p className={styles.planText}>{plan.text}</p>
-                <p className={styles.price} aria-live="polite">
-                  <span className={styles.priceNumber}>
-                    <AnimatePresence mode="popLayout" initial={false}>
-                      <motion.strong key={price} initial={reduced ? { opacity: 0 } : { y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={reduced ? { opacity: 0 } : { y: -16, opacity: 0 }} transition={{ duration: 0.3, ease: EASE }}>
-                        £{price}
-                      </motion.strong>
-                    </AnimatePresence>
-                  </span>
-                  <span>{plan.monthly === 0 ? "for ever" : yearly ? "a month, billed yearly" : "a month"}</span>
-                </p>
-                <Link href="/signup" className={`${styles.btn} ${plan.featured ? styles.btnSolid : styles.btnOutline} ${styles.btnBlock}`}>{plan.cta}</Link>
-                <ul role="list" className={styles.checkList}>
-                  {plan.items.map((item) => <li key={item}><Check size={14} strokeWidth={1.5} aria-hidden="true" />{item}</li>)}
-                </ul>
-              </motion.li>
-            );
-          })}
-        </motion.ul>
+        <Reveal className={`${styles.plan} ${styles.planFeatured} ${styles.planSingle}`}>
+          <div className={styles.planHead}>
+            <h3>{plan.name}</h3>
+            <span className={styles.badge}>{plan.trialDays}-day free trial</span>
+          </div>
+          <p className={styles.planText}>{plan.text}</p>
+          <p className={styles.price} aria-live="polite">
+            <span className={styles.priceNumber}>
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.strong key={String(yearly)} initial={reduced ? { opacity: 0 } : { y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={reduced ? { opacity: 0 } : { y: -16, opacity: 0 }} transition={{ duration: 0.3, ease: EASE }}>
+                  £{yearly ? plan.yearly : plan.monthly}
+                </motion.strong>
+              </AnimatePresence>
+            </span>
+            <span>{yearly ? "a year" : "a month"}</span>
+          </p>
+          <Link href="/signup" className={`${styles.btn} ${styles.btnSolid} ${styles.btnBlock}`}>{plan.cta}</Link>
+          <ul role="list" className={styles.checkList}>
+            {plan.items.map((item) => <li key={item}><Check size={14} strokeWidth={1.5} aria-hidden="true" />{item}</li>)}
+          </ul>
+          <p className={styles.planNote}>{plan.note}</p>
+        </Reveal>
       </div>
     </section>
   );
@@ -310,10 +304,10 @@ export function FinalCta() {
           <Reveal>
             <h2 id="cta-title" className={styles.ctaTitle}>Your store could be <span className={styles.accentWord}>live this afternoon.</span></h2>
           </Reveal>
-          <Reveal delay={0.1}><p>Start free, pick a design and add your first product. No card needed.</p></Reveal>
+          <Reveal delay={0.1}><p>Start your free trial, pick a design and add your first product. No card needed.</p></Reveal>
           <Reveal delay={0.2} className={styles.heroActions}>
             <motion.span whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} transition={SPRING}>
-              <Link href="/signup" className={`${styles.btn} ${styles.btnSolid} ${styles.btnLarge}`}>Start free <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" /></Link>
+              <Link href="/signup" className={`${styles.btn} ${styles.btnSolid} ${styles.btnLarge}`}>Start free trial <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" /></Link>
             </motion.span>
             <DemoDialog />
           </Reveal>

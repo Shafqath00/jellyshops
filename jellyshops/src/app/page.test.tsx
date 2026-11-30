@@ -19,14 +19,14 @@ it("says what Jellyshop does and who it is for in the hero", () => {
   render(<HomePage />);
   expect(screen.getByRole("heading", { level: 1 }).textContent?.replace(/\s+/g, " ").trim()).toBe("Launch your store. Sell from day one.");
   expect(screen.getByText(/all-in-one platform for independent brands/i)).toBeInTheDocument();
-  expect(screen.getAllByRole("link", { name: /start free/i })[0]).toHaveAttribute("href", "/signup");
+  expect(screen.getAllByRole("link", { name: /start free trial/i })[0]).toHaveAttribute("href", "/signup");
   expect(screen.getAllByRole("button", { name: /take the tour/i }).length).toBeGreaterThan(0);
 });
 
 it("has every section in the agreed order", () => {
   render(<HomePage />);
   const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent ?? "");
-  const expected = [/four steps/i, /every tool/i, /design made for your shop/i, /every place your customers/i, /tools you already use/i, /measurable results/i, /pricing/i, /trusted/i, /frequently asked/i, /live this afternoon/i];
+  const expected = [/four steps/i, /every tool/i, /design made for your shop/i, /every place your customers/i, /tools you already use/i, /measurable results/i, /one simple plan/i, /trusted/i, /frequently asked/i, /live this afternoon/i];
   let from = 0;
   for (const pattern of expected) {
     const index = headings.findIndex((text, i) => i >= from && pattern.test(text));
@@ -50,7 +50,9 @@ it("switches pricing to yearly", () => {
   render(<HomePage />);
   fireEvent.click(screen.getByRole("radio", { name: /yearly/i }));
   expect(screen.getByRole("radio", { name: /yearly/i })).toHaveAttribute("aria-checked", "true");
-  expect(screen.getAllByText(/billed yearly/i).length).toBe(2);
+  expect(screen.getByText("£150")).toBeInTheDocument();
+  expect(screen.getByText("a year")).toBeInTheDocument();
+  expect(screen.queryByText(/free plan/i)).not.toBeInTheDocument();
 });
 
 it("expands an FAQ answer", () => {

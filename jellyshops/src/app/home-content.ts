@@ -168,11 +168,28 @@ export const stories = [
   { name: "Sofia Lind", role: "Co-founder, Kindly Skin", avatar: "avatar-sofia", quote: "I imported 140 products from a spreadsheet before lunch. Every row was checked first.", metric: 140, prefix: "", suffix: "", metricLabel: "products imported in one go" },
 ] as const;
 
-export const plans = [
-  { name: "Starter", monthly: 0, text: "Everything to open your first shop.", items: ["1 store, up to 25 products", "Stripe checkout", "All store designs", "Email support"], cta: "Start free", featured: false },
-  { name: "Grow", monthly: 19, text: "For shops selling every week.", items: ["Unlimited products", "Reviews and back-in-stock emails", "Bulk import and export", "Password page before launch"], cta: "Start 14-day trial", featured: true },
-  { name: "Studio", monthly: 49, text: "For teams and bigger catalogues.", items: ["Staff accounts and roles", "Upload your own themes", "Developer access tokens", "Priority support"], cta: "Start 14-day trial", featured: false },
-] as const;
+/**
+ * The one Jellyshop plan. Must match the backend (backend/src/billing/limits-config.ts: trial length, product limits,
+ * team size) and the Stripe prices (PLAN_PRICES in backend/src/billing/billing-summary.ts).
+ */
+export const plan = {
+  name: "Jellyshop",
+  monthly: 15,
+  yearly: 150,
+  trialDays: 14,
+  text: "Everything you need to run your shop.",
+  items: [
+    "Up to 5,000 products",
+    "Every store design and the visual editor",
+    "Stripe checkout and order emails",
+    "Discount codes, reviews and back-in-stock emails",
+    "Bulk import and export",
+    "Up to 3 people on your team",
+    "Email support",
+  ],
+  cta: "Start your free trial",
+  note: "During the trial you can add up to 50 products. After 14 days, choose monthly or yearly to keep your shop open. Cancel any time.",
+} as const;
 
 export const trust = [
   { title: "Secure payments", text: "Card details go straight to Stripe (PCI DSS Level 1). We never see or store them.", icon: "lock" },
@@ -186,7 +203,7 @@ export const faqs = [
   { q: "Do I need to code?", a: "No. Pick a design, then change words, photos and layout in the visual editor. Developers can go further with the theme kit." },
   { q: "How do I get paid?", a: "Connect a Stripe account during setup. Customers pay by card and the money goes to your Stripe balance." },
   { q: "Can I move from another platform?", a: "Yes. Export a CSV or Excel file from your old shop and import it. Every row is checked before anything is saved." },
-  { q: "Is there really a free plan?", a: "Yes. Starter is free with up to 25 products. Upgrade when you need more and cancel any time." },
+  { q: "How much does it cost?", a: "One plan: £15 a month or £150 a year. Every new shop starts with a 14-day free trial and no card. Cancel any time." },
   { q: "Can I use my own domain?", a: "Every store gets a Jellyshop web address straight away. Connecting your own domain is coming soon." },
 ] as const;
 

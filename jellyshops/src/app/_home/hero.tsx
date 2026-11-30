@@ -81,13 +81,13 @@ export function Hero() {
         >
           <motion.span whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} transition={SPRING}>
             <Link href="/signup" className={`${styles.btn} ${styles.btnSolid} ${styles.btnLarge}`}>
-              Start free <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />
+              Start free trial <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />
             </Link>
           </motion.span>
           <DemoDialog />
         </motion.div>
         <motion.p className={styles.heroNote} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.05, duration: 0.6 }}>
-          Free plan · No card needed · Live in minutes
+          14-day free trial · No card needed · Live in minutes
         </motion.p>
 
         <div className={styles.heroStage} ref={visualRef}>

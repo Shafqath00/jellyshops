@@ -539,6 +539,8 @@
 .planGrid { display: grid; gap: 16px; }
 .plan { display: grid; align-content: start; gap: 20px; padding: clamp(20px, 6vw, 28px); border: 1px solid var(--line); border-radius: 20px; background: var(--bg-raised); box-shadow: var(--card-shadow); }
 .planFeatured { border-color: var(--line-strong); }
+.planSingle { width: 100%; max-width: 520px; margin-inline: auto; }
+.planNote { font-size: .8125rem; color: var(--fg-muted); }
 .planHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .badge { padding: 4px 10px; border-radius: 999px; background: var(--fg); color: var(--bg); font: 500 .6875rem/1.2 var(--mono); letter-spacing: .03em; text-transform: uppercase; }
 .planText { font-size: .9375rem; }

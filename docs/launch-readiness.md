@@ -32,7 +32,7 @@ Legend: **Pass** works and is clear · **Pass with issues** works but has proble
 
 | # | Step | Result | Notes |
 | --- | --- | --- | --- |
-| 1 | Sign up and onboard | **Not tested in the browser** (existing account used, because I can't submit passwords to Supabase). Wording **fail**. | The sign-up screens said "Start free" and "Free plan · No card needed" (**fixed**, now "free trial"). The **marketing home page still advertises three plans, £0, £19 and £49, and says "Yes, Starter is free"** (`src/app/home-content.ts`, `_home/hero.tsx`, `sections-bottom.tsx`, `site-header.tsx`), which contradicts £15 a month and no free plan. The trial is **14 days** in code and in the Terms; the brief says 15. Onboarding was covered by `e2e/onboarding.spec.ts` on 15 November. |
+| 1 | Sign up and onboard | **Not tested in the browser** (existing account used, because I can't submit passwords to Supabase). Wording **fail**. | The sign-up screens said "Start free" and "Free plan · No card needed" (**fixed**, now "free trial"). The marketing home page advertised three plans, £0, £19 and £49, and a free Starter plan; **fixed 2026-11-30** (owner-approved wording): one plan, 14-day free trial with no card, then £15 a month or £150 a year, buttons say "Start free trial". The trial is **14 days** in code and in the Terms; the brief says 15. Onboarding was covered by `e2e/onboarding.spec.ts` on 15 November. |
 | 2 | Create a store and pick a template | **Pass with issues** | Works, and the second store correctly got no trial (trial-abuse protection works). The page said the address would be `jelly.shop/…` (**fixed**, now `jellyshop.io/…`). The "Create new store" page lists 7 designs with names only: **no preview**, and the default is "Choose later". Store designs lists 9; Fresh Market, Artisan Boutique and Harbour are missing from the create page. Minimal is tagged "Fashion" on one page and "Any shop" on the other. The design preview shows "Jelly Minimal", not the shop's name. |
 | 3 | Customise in the editor | **Pass** (short check; the editor has had extensive earlier QA) | The edit autosaved and the preview updated with the shop name. The label "Use store data" on the hero means nothing to a beginner. |
 | 4 | Products, collections, discounts | **Pass with issues** | Product with Size S/M/L, price and stock: clear, with a good "Ready to sell?" card. After saving, the variant table showed S, L, M (**fixed**). Discount: the type picker and form are very clear, but after **Save** the form stayed open showing "Another discount already uses this code" even though it had saved (**fixed**, a race with the code check). **Not tested:** photo upload (the browser pane can't attach files) and collections (time). |
@@ -51,7 +51,7 @@ Legend: **Pass** works and is clear · **Pass with issues** works but has proble
 | **Blocker** | Subscription checkout charges £19/month | Settings → Plan and billing → Choose a plan → Stripe page shows £19.00 | Open: create £15/£150 prices in Stripe and update `STRIPE_BILLING_PRICE_ID` / `_ANNUAL_PRICE_ID` (and `PLAN_PRICES`) everywhere they're set ([screenshot](launch-readiness/10-stripe-checkout-19-pounds.jpg)) |
 | **Blocker** | No order emails unless "order workspace" is switched on | New shop → place a paid order → no `OrderNotification` row; `jelly_queue_notification` returns early when `StoreOrderManagementSettings.enabled` is not true (off by default) | **Fixed in code** (migration `20261129000000_order_emails_default_on.sql`): on unless switched off. Needs applying to staging/production and a backend deploy |
 | **Blocker** | Policy, About and FAQ pages installed as drafts; footer shows no legal links | Create a shop → publish → footer has no links; `/about` is a 404 | **Partly fixed:** business name, address, email and phone now show under the footer (Settings > General), and the home setup guide has "Add your business address" and "Publish your shop policies" steps. Policies still start as drafts on purpose: the owner should read them before they go live |
-| High | Marketing site advertises a free plan and £19/£49 tiers | Visit `/` → pricing and FAQ | Open: copy rewrite needed (owner to approve wording) |
+| High | Marketing site advertises a free plan and £19/£49 tiers | Visit `/` → pricing and FAQ | **Fixed** 2026-11-30: one plan card, trial, £15/£150, FAQ "How much does it cost?" (`home-content.ts` `plan`) |
 | High | Shopper only learns the shop can't take payments after entering their details | Shop without Stripe → checkout step 2 | **Fixed**: checkout says so at the top, before any details are typed, with the shop's email ([screenshot](launch-readiness/15-checkout-payments-off-notice.jpg)). Add to cart still shows |
 | Medium | Product without a photo shows an unrelated stock photo at checkout | Product with no photo → bag → checkout | Open ([screenshot](launch-readiness/08-checkout-no-payments-wrong-photo.jpg)) |
 | Medium | Shipment quantities default to 0 | Order → Create shipment | Open ([screenshot](launch-readiness/09-create-shipment-zero-qty.jpg)) |
@@ -124,7 +124,7 @@ Based on Shopify's public feature set and help centre as of late 2026 (from my k
 | Feature area | Shopify | Jellyshop today | Gap | Priority |
 | --- | --- | --- | --- | --- |
 | Sign-up and guided setup | Trial, setup guide, sample-free start | Onboarding, setup guide (5 steps), templates with sample content | Setup guide misses policies, plan, VAT, domain; marks delivery done wrongly | **Blocker** (checklist) |
-| Pricing clarity | One plan list everywhere | Marketing site (free/£19/£49), Stripe (£19) and app (£15) disagree | Make them agree | **Blocker** |
+| Pricing clarity | One plan list everywhere | Marketing site and app say £15/£150 (fixed 2026-11-30); Stripe still charges £19 | Make them agree | **Blocker** |
 | Themes and editor | Theme store, sections and blocks, app blocks | 9+ designs, full section/block editor, phone/tablet values, custom CSS, version history | Smaller theme choice; no theme app ecosystem | Later |
 | Products and variants | Up to 2,048 variants, media, metafields, bulk editor | Options and variants, personalisation, quantity rules, custom data, bulk import/export/edit, reviews | Photo upload works; no video/3D media | Later |
 | Collections | Manual and automated (rules) | Manual only | Automated (smart) collections | Soon |
@@ -179,7 +179,7 @@ Based on Shopify's public feature set and help centre as of late 2026 (from my k
 1. Update Stripe billing prices to £15/£150 (owner, in Stripe + environment settings).
 2. Switch on order management for all stores by default (one-line default plus a backfill migration), so confirmations send.
 3. Publish the starter policy pages at install, and show business details in the footer.
-4. Rewrite the marketing pricing section and FAQ to one plan and a trial.
+4. ~~Rewrite the marketing pricing section and FAQ to one plan and a trial.~~ Done 2026-11-30.
 5. Replace the stock-photo fallback with a neutral placeholder.
 6. Default shipment quantities to the remaining quantity.
 7. Fix the setup guide's delivery step (done only when the owner saved a delivery setting).
