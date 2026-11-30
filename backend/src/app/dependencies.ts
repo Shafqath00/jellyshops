@@ -54,6 +54,7 @@ import { StoreBillingService } from "../billing/store-billing.js";
 import { StripeBillingService, type BillingStripeClient } from "../billing/stripe-billing.js";
 import { BillingJobs } from "../billing/billing-jobs.js";
 import { DiscountEndReminders } from "../discounts/end-reminders.js";
+import { OwnerOrderAlertService } from "../order-alerts/owner-alerts.js";
 import Stripe from "stripe";
 
 export function createDefaultMediaStorage(
@@ -342,6 +343,11 @@ export function resolveAppDependencies(dependencies: Partial<AppDependencies> = 
     ? new DiscountEndReminders(supabasePool, orderRuntime?.transport, { adminBaseUrl: orderRuntime?.publicBaseUrl || process.env.STOREFRONT_PUBLIC_URL || "" })
     : undefined);
 
+  // New-order alerts for the owner: the admin bell, and an email through the same sender and admin address.
+  const ownerOrderAlerts = dependencies.ownerOrderAlerts ?? (commerceDatabase
+    ? new OwnerOrderAlertService(commerceDatabase, orderRuntime?.transport, { adminBaseUrl: orderRuntime?.publicBaseUrl || process.env.STOREFRONT_PUBLIC_URL || "" })
+    : undefined);
+
   const adminServices = commerceRepository
     ? {
       summary: new AdminSummaryService(commerceRepository, async (storeId) => {
@@ -397,6 +403,7 @@ export function resolveAppDependencies(dependencies: Partial<AppDependencies> = 
     stripeBilling,
     billingJobs,
     discountReminders,
+    ownerOrderAlerts,
   };
 
   return { config, authProvider, routeDependencies: commerceDeps, catalogService, storefrontService, publicStorefrontApi, storefrontStarterApi, mediaService, mediaStorage, publicStorefrontContextService, adminServices, commerceRepository, customerService, verifyCustomer };

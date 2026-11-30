@@ -3,6 +3,7 @@ import { createMerchantBackInStockRouter, createPublicBackInStockRouter } from "
 import { createMerchantOrderRouter } from "../../commerce/merchant-order-routes.js";
 import { createDiscountRouter } from "../../discounts/routes.js";
 import { DiscountService } from "../../discounts/service.js";
+import { createOrderAlertRouter } from "../../order-alerts/routes.js";
 import {
   createDigitalProductRouter,
   createNotificationRouter,
@@ -90,6 +91,9 @@ export function mountCommerceRoutes(app: Express, context: AppContext): void {
   // Discount codes need the database; the public check runs through the checkout router.
   const discountDatabase = deps.commerceDatabase;
   if (discountDatabase) app.use("/api/stores/:storeId/discounts", createDiscountRouter(new DiscountService({ transaction: (work) => discountDatabase.transaction((transaction) => work(transaction as never)) }, deps.planLimits), authProvider));
+
+  // New-order alerts (the admin bell and who gets the owner email).
+  if (deps.ownerOrderAlerts) app.use("/api/stores/:storeId/order-alerts", createOrderAlertRouter(deps.ownerOrderAlerts, authProvider));
 
   if (deps.stripeAccountService) {
     app.use(

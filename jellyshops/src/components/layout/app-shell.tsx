@@ -7,6 +7,7 @@ import { useAuth } from "@/features/auth/providers/auth-provider";
 import { AdminNav, RailTooltip } from "./admin-nav";
 import { AdminSearch } from "./admin-search";
 import { AccountMenu } from "./account-menu";
+import { OrderAlertsBell } from "./order-alerts-bell";
 import { StoreSwitcher } from "./store-switcher";
 import type { MerchantStore } from "@/features/auth/providers/auth-provider";
 import { AdminThemeToggle } from "./admin-theme-toggle";
@@ -48,6 +49,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <SidebarProvider onPhoneToggle={() => setMenuOpen(true)}>
       <ShellFrame store={store} stores={stores} switchStore={switchStore} menuOpen={menuOpen} setMenuOpen={setMenuOpen}
         topbarEnd={<>
+          <OrderAlertsBell />
           <AdminThemeToggle className="admin-topbar-button" />
           <Link href={storeUrl(store.slug)} className="admin-topbar-button" aria-label="View store" title="View store"><ExternalLink size={16} aria-hidden="true" /><span className="admin-topbar-label">View store</span></Link>
           <AccountMenu storeSlug={store.slug} email={session?.user.email ?? undefined} onSignOut={() => { void signOut(); }} />

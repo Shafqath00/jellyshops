@@ -109,7 +109,7 @@ Legend: **Pass** works and is clear · **Pass with issues** works but has proble
 | Shipments, tracking number and link, packed / out for delivery / delivered, delay and failed delivery | Pass, after switching on "order workspace" |
 | Refunds (by amount or items) and cancellations | Built; refund dialog opened, not executed |
 | Customer emails: confirmation, payment, preparing, packed, shipped, out for delivery, delivered, delay, failed delivery, cancelled, refunded, downloads | Built, with editable subject/heading/message and branding. **Blocked by the order-workspace switch.** The logo is a typed web address, not an upload. |
-| **Owner alerts for new orders (email or in-app)** | **Missing.** The owner only finds out by opening the admin. |
+| **Owner alerts for new orders (email or in-app)** | **Built (2026-11-30), not yet on staging.** One email to the owner per paid order (or another address, or off, in Settings > Order emails), and a bell in the admin top bar with unread orders and a message when an order is paid while the admin is open. Needs migration `20261130010000_owner_order_alerts.sql` and a backend deploy; the email also needs SMTP on the deployed API. |
 | Inventory updates on orders, reservations during checkout, low-stock list | Pass (from code and earlier QA) |
 | Back-in-stock alerts | Built |
 | Abandoned cart emails | **Missing** |
@@ -135,7 +135,7 @@ Based on Shopify's public feature set and help centre as of late 2026 (from my k
 | Shipping | Zones, rates by weight/price, free-over, carrier rates, labels, local pickup/delivery | Flat home rate, free over an amount, other countries at one charge (built 2026-11-29) | Per-country charges, weight rates, collection in store; labels later | Soon (per-country), labels later |
 | Domains | Buy or connect custom domain, free SSL | Path today; subdomains built behind a switch; no custom domains | Custom domain connect | **Blocker** for serious sellers; at least subdomains at launch |
 | Orders and fulfilment | Fulfil, track, refunds, returns, edits, packing slips, labels | All except labels; the order workspace must be switched on | Switch on by default; shipping labels later | **Blocker** (default on) |
-| Notifications | Owner and customer emails, SMS, staff alerts, push app | Customer emails only (gated) | New-order email to owner, in-app alert | **Blocker** (owner email) |
+| Notifications | Owner and customer emails, SMS, staff alerts, push app | Customer emails (on by default), new-order email to the owner and an in-app bell (built 2026-11-30) | Several recipients, SMS, push | Later |
 | Abandoned checkout | Automatic recovery emails | None | Build | Soon |
 | Customers | Accounts, segments, tags, marketing consent | Accounts, tags, notes, consent, CSV | Segments | Later |
 | Marketing | Email campaigns (Shopify Email), SEO, social | SEO tools, sitemap, tracking, newsletter capture | Email campaigns, Google/Meta channels | Later |
@@ -152,7 +152,7 @@ Based on Shopify's public feature set and help centre as of late 2026 (from my k
 
 **Must have for launch (blockers)**
 1. Fix the subscription price (£15/£150) in Stripe and every setting; make the marketing site match (one plan, trial length decided: 14 or 15).
-2. Order emails on by default (switch on order management for every store, or remove the switch from email sending) and add a **new-order email to the owner**.
+2. **Built:** order emails on by default (2026-11-29) and a new-order email to the owner plus an in-app bell (2026-11-30; migration not yet on staging).
 3. Policies and business details: publish starter policy pages at install (or block launch until reviewed), show the business name, address and email in the footer, and add a policy line at checkout. Legal review of templates and Jellyshop's own terms.
 4. **Built (2026-11-30):** VAT basics: a VAT registered switch, rate and number shown on checkout, emails, invoices and the footer ([settings](launch-readiness/19-taxes-settings.jpg)). Still missing: zero-rated products and VAT on the order page.
 5. **Built (2026-11-29):** Shipping basics: free delivery over an amount, a choice of countries at one international charge, and correct setup-guide status ([settings](launch-readiness/16-shipping-settings.jpg), [checkout](launch-readiness/18-checkout-country-ireland.jpg)). Still missing: a charge per country, weight-based rates, collection in store.
@@ -160,7 +160,7 @@ Based on Shopify's public feature set and help centre as of late 2026 (from my k
 7. Production readiness: RLS on production, `BILLING_ENFORCED` decision, SMTP with SPF/DKIM/DMARC, error and uptime monitoring, confirmed database backups, a paid Vercel plan, subdomains switched on.
 
 **Should have soon**
-- Custom domains, abandoned checkout emails, smart collections, staff invites, shopper data export/delete tooling, Klarna/PayPal, basic reports, in-app order alerts, a shipping carrier list with tracking links, shipment quantities defaulting to "all", plain-language email errors, a logo upload for emails.
+- Custom domains, abandoned checkout emails, smart collections, staff invites, shopper data export/delete tooling, Klarna/PayPal, basic reports, a shipping carrier list with tracking links, shipment quantities defaulting to "all", plain-language email errors, a logo upload for emails.
 
 **Nice to have later**
 - Shipping labels, email marketing, multi-currency and markets, POS, app store, segments, B2B.
