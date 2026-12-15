@@ -86,13 +86,15 @@ export function GuidedProductBuilder({ initial }: { initial?: Product } = {}) {
   const { draft, change, combinations, currency } = b;
   const step = GUIDED_STEPS[index];
   const backup = useDraftBackup({ storeId: b.storeId, draft, step: index, active: b.dirty && !done && !editing && !b.productId });
-  const live = useMemo(() => validateBuilderDraft(draft).fields, [draft]);
+  const check = useMemo(() => validateBuilderDraft(draft), [draft]);
+  const live = check.fields;
+  const complete = Object.keys(check.fields).length === 0 && check.problems.length === 0;
 
   // A draft is saved to the store on its own a moment after the merchant stops typing. A product that is already
   // live is never saved this way: its changes go out only when the merchant presses Save.
   const { dirty, saving, uploading, save } = b;
   const autosaveSkip = useRef<typeof draft | null>(null);
-  const autosavable = Boolean(b.api) && !done && !draft.published && !draft.archived && draft.title.trim() !== "";
+  const autosavable = Boolean(b.api) && !done && !draft.published && !draft.archived && draft.title.trim() !== "" && complete;
   useEffect(() => {
     if (!autosavable || !dirty || saving || uploading || autosaveSkip.current === draft) return;
     const timer = window.setTimeout(() => {
@@ -246,7 +248,7 @@ export function GuidedProductBuilder({ initial }: { initial?: Product } = {}) {
           {editing && <span className="gp-spacer" />}
           <span role="status" className={`gp-saved ${b.dirty ? "is-kept" : ""}`}>
             {b.saving ? <Loader2 size={15} className="gp-spin" aria-hidden="true" /> : <Cloud size={15} aria-hidden="true" />}
-            {b.saving ? "Saving…" : b.autosaveError && b.dirty ? "Not saved. Kept on this device" : editing ? (b.dirty ? (autosavable ? "Saving soon…" : "Not saved yet") : draft.published ? "Saved" : "Draft saved") : done ? "Saved" : b.dirty ? "Saving soon…" : savedOnline ? "Draft saved" : "Not started"}
+            {b.saving ? "Saving…" : b.autosaveError && b.dirty ? "Not saved. Kept on this device" : editing ? (b.dirty ? (autosavable ? "Saving soon…" : "Not saved yet") : draft.published ? "Saved" : "Draft saved") : done ? "Saved" : b.dirty ? (autosavable ? "Saving soon…" : "Kept on this device") : savedOnline ? "Draft saved" : "Not started"}
           </span>
         </header>
         {!editing && <div className="gp-progress" aria-hidden="true"><span style={{ width: `${Math.round(((done ? 7 : index) / 7) * 100)}%` }} /></div>}
