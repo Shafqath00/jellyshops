@@ -1,3 +1,4 @@
-import { ProductBuilder } from "./product-builder";
+import { GuidedProductBuilder } from "./guided/guided-product-builder";
 
-export function ProductBuilderPage() { return <ProductBuilder />; }
+/** "Add product": the guided, step-by-step flow. Saved products open in the full editor. */
+export function ProductBuilderPage() { return <GuidedProductBuilder />; }
