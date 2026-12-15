@@ -84,6 +84,6 @@ describe("guided saved-product page", () => {
     mockApi();
     renderEdit({ ...product, published: false });
     expect(screen.getByRole("button", { name: /Publish product/ })).toBeInTheDocument();
-    expect(screen.getByText("Draft. Not in your store yet.")).toBeInTheDocument();
+    expect(screen.getByText("Draft saved. Not in your store yet.")).toBeInTheDocument();
   });
 });

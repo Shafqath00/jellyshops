@@ -59,6 +59,11 @@ export function useProductBuilder(initial?: Product, options: ProductBuilderOpti
   const [justSaved, setJustSaved] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [copy, setCopy] = useState<{ id: string; title: string } | null>(null);
+  /** Set by a background save of a draft; never shown as a blocking error. */
+  const [autosaveError, setAutosaveError] = useState("");
+  const [savedAt, setSavedAt] = useState<number | null>(null);
+  /** Counts edits, so a save that finishes after the merchant typed more does not mark that newer work as saved. */
+  const editCount = useRef(0);
   /** What Discard returns to: the product as opened, then as last saved. */
   const baseline = useRef({ draft: start.draft, persisted: start.persisted });
   const form = useRef<HTMLFormElement>(null);
@@ -81,7 +86,7 @@ export function useProductBuilder(initial?: Product, options: ProductBuilderOpti
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
-  const touch = () => { setDirty(true); setJustSaved(false); };
+  const touch = () => { editCount.current += 1; setDirty(true); setJustSaved(false); };
 
   const metafields = useProductMetafields({ api: metafieldsApi, storeId, productId, variantIds: persisted.variantIds, onChange: touch });
   const metafieldContext = useMemo(() => ({ storeId: storeId ?? "", currency, lookups }), [storeId, currency, lookups]);
@@ -105,6 +110,7 @@ export function useProductBuilder(initial?: Product, options: ProductBuilderOpti
     setDraft((current) => ({ ...current, [field]: value }));
     setErrors((current) => (current[field as keyof DraftErrors] ? { ...current, [field]: undefined } : current));
     setTouched((current) => current.has(field as string) ? current : new Set(current).add(field as string));
+    editCount.current += 1;
     setDirty(true);
     setJustSaved(false);
   }, []);
@@ -134,17 +140,26 @@ export function useProductBuilder(initial?: Product, options: ProductBuilderOpti
     target?.focus();
   }
 
-  async function save(published = draft.published): Promise<boolean> {
+  /**
+   * Saves the product. `quiet` is a background save of a draft: it never shows field problems or jumps to a step,
+   * leaves the product alone when it is not ready to save yet, and reports a failure as `autosaveError`.
+   */
+  async function save(published = draft.published, quiet = false): Promise<boolean> {
     if (saving || uploading) return false;
     const savingDraft = { ...draft, published, archived: published ? false : draft.archived };
-    setSaveError("");
+    const fail = (message: string) => { if (quiet) setAutosaveError(message); else setSaveError(message); };
+    const startEdits = editCount.current;
+    if (!quiet) setSaveError("");
     const { fields, problems: found } = validateBuilderDraft(savingDraft);
-    setErrors(fields);
-    setProblems(found);
     const firstField = (Object.keys(fields) as Array<keyof DraftErrors>)[0];
-    if (firstField) { if (!options.onInvalid?.(firstField)) focusField(FIELD_IDS[firstField]); return false; }
-    if (found.length > 0) { if (!options.onInvalid?.(null)) form.current?.querySelector<HTMLElement>("[data-problems]")?.focus(); return false; }
-    if (!api || !storeId) { setSaveError("Sign in to your store before saving."); return false; }
+    if (quiet) { if (firstField || found.length > 0) return false; }
+    else {
+      setErrors(fields);
+      setProblems(found);
+      if (firstField) { if (!options.onInvalid?.(firstField)) focusField(FIELD_IDS[firstField]); return false; }
+      if (found.length > 0) { if (!options.onInvalid?.(null)) form.current?.querySelector<HTMLElement>("[data-problems]")?.focus(); return false; }
+    }
+    if (!api || !storeId) { if (!quiet) fail("Sign in to your store before saving."); return false; }
     setSaving(true);
     try {
       const payload = draftToPayload(savingDraft, categoryName, persisted);
@@ -166,9 +181,16 @@ export function useProductBuilder(initial?: Product, options: ProductBuilderOpti
         if (match) savedVariantIds[entry.id] = match.id;
       }
       const custom = await metafields.saveAll({ productId: result.id, variantIds: savedVariantIds });
-      if (custom.ok) { setDirty(false); setJustSaved(true); return true; }
-      setSaveError(`Your product was saved, but its custom data was not: ${custom.message}`); setDirty(true); setJustSaved(false); return false;
-    } catch (caught) { setSaveError(caught instanceof Error ? caught.message : "Could not save this product."); return false; }
+      if (custom.ok) {
+        // Only what was on screen when this save began is saved; anything typed since stays unsaved.
+        if (editCount.current === startEdits) setDirty(false);
+        if (!quiet) setJustSaved(true);
+        setSavedAt(Date.now());
+        setAutosaveError("");
+        return true;
+      }
+      fail(`Your product was saved, but its custom data was not: ${custom.message}`); setDirty(true); setJustSaved(false); return false;
+    } catch (caught) { fail(caught instanceof Error ? caught.message : "Could not save this product."); return false; }
     finally { setSaving(false); }
   }
 
@@ -229,7 +251,7 @@ export function useProductBuilder(initial?: Product, options: ProductBuilderOpti
 
   const upload = api && storeId ? async (file: File) => (await api.uploadMedia(storeId, file)).url : undefined;
 
-  return { repository, confirmation, activeStore, api, taxonomyClient, storeId, currency, draft, setDraft, persisted, productId, errors, problems, setProblems, limitError, taxonomy, setTaxonomy, taxonomyLoading, taxonomyError, taggingEnabled, uploading, setUploading, saving, previewTrigger, previewOpen, setPreviewOpen, saveError, justSaved, dirty, copy, form, touch, metafields, metafieldContext, shownErrors, change, changeOptions, categoryPaths, category, categoryName, templates, combinations, canPublish, save, restore, archive, duplicate, discard, startAnother, upload };
+  return { repository, confirmation, activeStore, api, taxonomyClient, storeId, currency, draft, setDraft, persisted, productId, errors, problems, setProblems, limitError, taxonomy, setTaxonomy, taxonomyLoading, taxonomyError, taggingEnabled, uploading, setUploading, saving, previewTrigger, previewOpen, setPreviewOpen, saveError, autosaveError, savedAt, justSaved, dirty, copy, form, touch, metafields, metafieldContext, shownErrors, change, changeOptions, categoryPaths, category, categoryName, templates, combinations, canPublish, save, restore, archive, duplicate, discard, startAnother, upload };
 }
 
 export type ProductBuilderState = ReturnType<typeof useProductBuilder>;

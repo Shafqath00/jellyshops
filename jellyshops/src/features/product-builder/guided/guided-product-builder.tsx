@@ -84,8 +84,25 @@ export function GuidedProductBuilder({ initial }: { initial?: Product } = {}) {
   });
   const { draft, change, combinations, currency } = b;
   const step = GUIDED_STEPS[index];
-  const backup = useDraftBackup({ storeId: b.storeId, draft, step: index, active: b.dirty && !done && !editing });
+  const backup = useDraftBackup({ storeId: b.storeId, draft, step: index, active: b.dirty && !done && !editing && !b.productId });
   const live = useMemo(() => validateBuilderDraft(draft).fields, [draft]);
+
+  // A draft is saved to the store on its own a moment after the merchant stops typing. A product that is already
+  // live is never saved this way: its changes go out only when the merchant presses Save.
+  const { dirty, saving, uploading, save } = b;
+  const autosaveSkip = useRef<typeof draft | null>(null);
+  const autosavable = Boolean(b.api) && !done && !draft.published && !draft.archived && draft.title.trim() !== "";
+  useEffect(() => {
+    if (!autosavable || !dirty || saving || uploading || autosaveSkip.current === draft) return;
+    const timer = window.setTimeout(() => {
+      void save(false, true).then((saved) => { if (!saved) autosaveSkip.current = draft; });
+    }, 2500);
+    return () => window.clearTimeout(timer);
+  }, [autosavable, dirty, saving, uploading, draft, save]);
+  // Once the store holds the draft, the copy kept on this device is no longer needed.
+  const savedOnline = Boolean(b.productId) && !dirty && !b.autosaveError;
+  const clearBackup = backup.clear;
+  useEffect(() => { if (savedOnline) clearBackup(); }, [savedOnline, clearBackup]);
   const errors = useMemo(() => {
     const shown: DraftErrors = { ...b.shownErrors };
     for (const field of Object.keys(stepErrors) as Array<keyof DraftErrors>) if (live[field]) shown[field] = live[field];
@@ -136,7 +153,7 @@ export function GuidedProductBuilder({ initial }: { initial?: Product } = {}) {
   async function leave() {
     if (b.dirty && !(await b.confirmation.ask(editing
       ? { title: "Leave without saving?", description: "Your changes to this product have not been saved.", confirmLabel: "Leave", destructive: true }
-      : { title: "Leave this product?", description: "It stays on this device, so you can carry on next time you add a product.", confirmLabel: "Leave" }))) return;
+      : { title: "Leave this product?", description: b.productId ? "Your latest changes are not saved yet. The draft you have so far is in your products." : "It stays on this device, so you can carry on next time you add a product.", confirmLabel: "Leave" }))) return;
     router.push("/admin/products");
   }
 
@@ -178,7 +195,7 @@ export function GuidedProductBuilder({ initial }: { initial?: Product } = {}) {
         <div className="gp-body is-wide">
           <main className="gp-main gp-sum-page">
             <StepHeading id="gp-heading-summary" icon={Package} eyebrow="Your product" title={draft.title || "Edit product"} hint="Change any part, then save." />
-            {b.justSaved && <div role="status" className="gp-banner gp-rise"><Check size={20} aria-hidden="true" /><span>Saved. Your changes are in your store.</span></div>}
+            {b.justSaved && <div role="status" className="gp-banner gp-rise"><Check size={20} aria-hidden="true" /><span>{draft.published ? "Saved. Your changes are in your store." : "Saved."}</span></div>}
             {b.copy && <div role="status" className="gp-banner gp-rise"><Check size={20} aria-hidden="true" /><span>Copy saved as a draft.</span><Link href={`/admin/products/${b.copy.id}`} className="gp-button is-small">Open {b.copy.title}</Link></div>}
             {b.saveError && <div role="alert" className="gp-alert"><CircleAlert size={18} aria-hidden="true" /><span>{b.saveError}</span></div>}
             {b.problems.length > 0 && <div role="alert" className="gp-alert"><CircleAlert size={18} aria-hidden="true" /><span>Fix {b.problems.length === 1 ? "this" : "these"} first: {b.problems.map((problem) => problem.message).join(" ")}</span></div>}
@@ -187,7 +204,7 @@ export function GuidedProductBuilder({ initial }: { initial?: Product } = {}) {
         </div>
         {(b.dirty || b.saving || b.canPublish) && (
           <div className={`gp-savebar ${b.dirty ? "is-dirty" : ""}`}>
-            <span role="status">{b.saving ? "Saving…" : b.dirty ? "You have unsaved changes" : draft.archived ? "Archived. Hidden from your store." : "Draft. Not in your store yet."}</span>
+            <span role="status">{b.saving ? "Saving…" : b.dirty ? (autosavable ? "Saving your draft…" : "You have unsaved changes") : draft.archived ? "Archived. Hidden from your store." : "Draft saved. Not in your store yet."}</span>
             <span className="gp-spacer" />
             {b.dirty && <button type="button" className="gp-button is-ghost" disabled={b.saving || b.uploading} onClick={() => void b.discard()}>Discard</button>}
             {b.dirty && !b.canPublish && <button type="button" className="gp-button is-primary" disabled={b.saving || b.uploading} onClick={() => void b.save()}>{b.saving ? "Saving…" : "Save changes"}</button>}
@@ -226,7 +243,7 @@ export function GuidedProductBuilder({ initial }: { initial?: Product } = {}) {
           {editing && <span className="gp-spacer" />}
           <span role="status" className={`gp-saved ${b.dirty ? "is-kept" : ""}`}>
             {b.saving ? <Loader2 size={15} className="gp-spin" aria-hidden="true" /> : <Cloud size={15} aria-hidden="true" />}
-            {b.saving ? "Saving…" : editing ? (b.dirty ? "Not saved yet" : "Saved") : done ? "Saved" : b.dirty ? "Kept on this device" : "Not started"}
+            {b.saving ? "Saving…" : b.autosaveError && b.dirty ? "Not saved. Kept on this device" : editing ? (b.dirty ? (autosavable ? "Saving soon…" : "Not saved yet") : draft.published ? "Saved" : "Draft saved") : done ? "Saved" : b.dirty ? "Saving soon…" : savedOnline ? "Draft saved" : "Not started"}
           </span>
         </header>
         {!editing && <div className="gp-progress" aria-hidden="true"><span style={{ width: `${Math.round(((done ? 7 : index) / 7) * 100)}%` }} /></div>}
