@@ -347,3 +347,36 @@ button.gp-switch { padding: 0; border: 0; cursor: pointer; }
 .gp-variant-details .flex.gap-2 > select { flex: 0 0 76px; width: 76px; }
 .gp-variant-details > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 @media (max-width: 767px) { .gp-variant-details { grid-template-columns: minmax(0, 1fr); } }
+
+/* Saved product: summary page */
+.gp-sum-page { max-width: none; }
+.gp-summary { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+.gp-sum-main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.gp-sum-side { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 12px; }
+.gp-sum-card { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border: 1px solid var(--jk-border); border-radius: 18px; background: var(--jk-surface); transition: border-color var(--jk-motion), box-shadow var(--jk-motion), transform var(--jk-motion) var(--gp-ease); }
+.gp-sum-card:hover { border-color: var(--jk-border-strong); box-shadow: 0 6px 18px #0a0a0a10; }
+.gp-sum-card.is-warn { border-style: dashed; border-color: var(--jk-border-strong); }
+.gp-sum-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: var(--jk-surface-selected); color: var(--jk-accent); }
+.gp-sum-body { flex: 1; min-width: 0; }
+.gp-sum-body h2 { margin: 0 0 2px; font-size: 13px; font-weight: 600; color: var(--jk-text-subdued); text-transform: none; }
+.gp-sum-value { display: flex; flex-direction: column; gap: 2px; font-size: 15px; overflow-wrap: anywhere; }
+.gp-sum-price { display: inline-flex; align-items: baseline; gap: 8px; font-size: 18px; }
+.gp-sum-price s { color: var(--jk-text-subdued); font-size: 14px; font-weight: 500; }
+.gp-sum-photos { display: flex; gap: 6px; margin: 0 0 4px; padding: 0; list-style: none; }
+.gp-sum-photos li { width: 44px; height: 44px; border-radius: 10px; overflow: hidden; background: var(--jk-surface-hover); }
+.gp-sum-photos img { width: 100%; height: 100%; object-fit: cover; }
+.gp-sum-photos .gp-sum-more { display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: var(--jk-text-subdued); }
+.gp-sum-file { flex-wrap: wrap; }
+.gp-sum-file-body { flex-basis: 100%; }
+.gp-savebar { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 10px; margin-top: 16px; padding: 12px 16px; border: 1px solid var(--jk-border); border-radius: 18px; background: var(--jk-surface); box-shadow: 0 -4px 20px #0a0a0a18; font-size: 14px; font-weight: 600; animation: gp-rise 220ms var(--gp-ease) both; }
+.gp-savebar.is-dirty { background: var(--jk-ink, #0a0a0a); border-color: transparent; color: #fff; }
+.gp-savebar.is-dirty .gp-button:not(.is-primary) { background: transparent; color: #fff; box-shadow: 0 0 0 1px #ffffff55; }
+.gp-top > .jk-badge, .gp-top > [class*="badge"] { flex: none; }
+@media (max-width: 1023px) { .gp-summary { grid-template-columns: minmax(0, 1fr); } .gp-sum-side { position: static; } }
+@media (max-width: 767px) {
+  .gp-sum-card { flex-wrap: wrap; padding: 14px; }
+  .gp-sum-card .gp-button { margin-left: auto; }
+  .gp-savebar { flex-wrap: wrap; border-radius: 16px; }
+  .gp-savebar > span:first-child { flex-basis: 100%; }
+  .gp-savebar .gp-button { flex: 1; }
+}

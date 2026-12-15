@@ -6,7 +6,8 @@ import { ArrowLeft, ArrowRight, Banknote, Camera, Check, CircleAlert, Cloud, Dow
 import Link, { useAdminRouter } from "@/features/admin/admin-routing";
 import { Sheet, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { DigitalProductSettings } from "@/features/commerce/components/digital-product-settings";
-import { formatMoney, majorToMinor, type Currency } from "@/lib/domain";
+import { MoreActions, StatusBadge } from "@/components/admin";
+import { formatMoney, majorToMinor, type Currency, type Product } from "@/lib/domain";
 import { validateBuilderDraft, type DraftErrors } from "../draft";
 import { profitSummary } from "../pricing";
 import { productReadiness } from "../readiness";
@@ -28,6 +29,7 @@ import { GuidedVersions } from "./guided-versions";
 import { versionsSentence } from "./option-presets";
 import { ChoiceCard, CostAndUnitFields, GuidedField, MoreOptionsButton, StepHeading } from "./guided-parts";
 import { FIELD_PLACES, GUIDED_STEPS, OPTIONAL_STEPS, blockingFields, canVisit, stepLabel, stepProblem, type GuidedStep } from "./steps";
+import { ProductSummary } from "./guided-summary";
 import { useDraftBackup } from "./use-draft-backup";
 import "./guided.css";
 
@@ -36,8 +38,12 @@ const SHEET_TITLES: Partial<Record<GuidedStep, string>> = { basics: "Category", 
 const MORE_HINTS: Partial<Record<GuidedStep, string>> = { description: "Specifications", price: "Cost, price per unit", stock: "SKU, low stock, weight, customs" };
 
 /** "Add product" as seven short steps, one question at a time, ending in a full preview. */
-export function GuidedProductBuilder() {
+export function GuidedProductBuilder({ initial }: { initial?: Product } = {}) {
   const router = useAdminRouter();
+  const editing = Boolean(initial);
+  const previewButton = useRef<HTMLButtonElement>(null);
+  /** A saved product opens on its summary; "Change" opens one step, "Done" returns here. */
+  const [view, setView] = useState<"summary" | "step">(initial ? "summary" : "step");
   const [index, setIndex] = useState(0);
   const [furthest, setFurthest] = useState(0);
   const [direction, setDirection] = useState<"forward" | "back">("forward");
@@ -61,12 +67,13 @@ export function GuidedProductBuilder() {
   function goTo(target: number, focusId: string | null = null) {
     setDirection(target < index ? "back" : "forward");
     setIndex(target);
+    setView("step");
     setFurthest((current) => Math.max(current, target));
     setSheet(null);
     focusTarget.current = focusId;
   }
 
-  const b = useProductBuilder(undefined, {
+  const b = useProductBuilder(initial, {
     onInvalid: (field) => {
       if (!field) return false;
       const place = FIELD_PLACES[field];
@@ -77,7 +84,7 @@ export function GuidedProductBuilder() {
   });
   const { draft, change, combinations, currency } = b;
   const step = GUIDED_STEPS[index];
-  const backup = useDraftBackup({ storeId: b.storeId, draft, step: index, active: b.dirty && !done });
+  const backup = useDraftBackup({ storeId: b.storeId, draft, step: index, active: b.dirty && !done && !editing });
   const live = useMemo(() => validateBuilderDraft(draft).fields, [draft]);
   const errors = useMemo(() => {
     const shown: DraftErrors = { ...b.shownErrors };
@@ -93,10 +100,10 @@ export function GuidedProductBuilder() {
       // An open panel has already taken focus (and the field it needed); leave it there.
       if (document.querySelector(".gp-sheet")) return;
       focusTarget.current = null;
-      document.getElementById(id ?? `gp-heading-${step}`)?.focus();
+      document.getElementById(id ?? `gp-heading-${editing && view === "summary" ? "summary" : step}`)?.focus();
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [index, step, done]);
+  }, [index, step, done, view, editing]);
 
   const money = (minor: number) => formatMoney(minor, currency as Currency);
   const priceMinor = majorToMinor(draft.price);
@@ -122,11 +129,14 @@ export function GuidedProductBuilder() {
       document.getElementById(FIELD_IDS[problem])?.focus();
       return;
     }
+    if (editing) { setView("summary"); return; }
     goTo(index + 1);
   }
 
   async function leave() {
-    if (b.dirty && !(await b.confirmation.ask({ title: "Leave this product?", description: "It stays on this device, so you can carry on next time you add a product.", confirmLabel: "Leave" }))) return;
+    if (b.dirty && !(await b.confirmation.ask(editing
+      ? { title: "Leave without saving?", description: "Your changes to this product have not been saved.", confirmLabel: "Leave", destructive: true }
+      : { title: "Leave this product?", description: "It stays on this device, so you can carry on next time you add a product.", confirmLabel: "Leave" }))) return;
     router.push("/admin/products");
   }
 
@@ -145,13 +155,55 @@ export function GuidedProductBuilder() {
   const NextIcon = b.saving ? Loader2 : step === "review" ? (mode === "publish" ? Send : PencilLine) : ArrowRight;
   const sixthIcon = draft.physical ? Truck : Download;
 
+  /** Leaves a step: the step's own problems stay visible, so Done is the way back when it is fine. */
+  function tryBackToSummary() { setView("summary"); }
+  const productStatus = draft.archived ? "ARCHIVED" : draft.published ? "ACTIVE" : "DRAFT";
+
   return (
     <ProductSurface>
+      {editing && view === "summary" ? (
       <div className="gp">
         <header className="gp-top">
-          <button type="button" className="gp-icon-button" aria-label="Close and go back to products" onClick={() => void leave()}><X size={20} aria-hidden="true" /></button>
-          <strong className="gp-top-title">New product</strong>
-          <nav aria-label="Steps" className="gp-steps">
+          <button type="button" className="gp-icon-button" aria-label="Back to products" onClick={() => void leave()}><ArrowLeft size={20} aria-hidden="true" /></button>
+          <strong className="gp-top-title">{draft.title || "Product"}</strong>
+          <StatusBadge kind="product" value={productStatus} />
+          <span className="gp-spacer" />
+          <button type="button" className="gp-button is-small" ref={previewButton} onClick={() => b.setPreviewOpen(true)}><Eye size={16} aria-hidden="true" />Preview</button>
+          <MoreActions actions={[
+            { label: b.dirty ? "Duplicate (save first)" : "Duplicate", disabled: b.saving || b.dirty, onAction: () => void b.duplicate() },
+            ...(b.productId && draft.published ? [{ label: b.dirty ? "Move to draft (save first)" : "Move to draft", disabled: b.saving || b.dirty, onAction: () => void b.save(false) }] : []),
+            draft.archived ? { label: "Restore", disabled: b.saving, onAction: () => void b.restore() } : { label: "Archive", destructive: true, disabled: b.saving, onAction: () => void b.archive() },
+          ]} />
+        </header>
+        <div className="gp-body is-wide">
+          <main className="gp-main gp-sum-page">
+            <StepHeading id="gp-heading-summary" icon={Package} eyebrow="Your product" title={draft.title || "Edit product"} hint="Change any part, then save." />
+            {b.justSaved && <div role="status" className="gp-banner gp-rise"><Check size={20} aria-hidden="true" /><span>Saved. Your changes are in your store.</span></div>}
+            {b.copy && <div role="status" className="gp-banner gp-rise"><Check size={20} aria-hidden="true" /><span>Copy saved as a draft.</span><Link href={`/admin/products/${b.copy.id}`} className="gp-button is-small">Open {b.copy.title}</Link></div>}
+            {b.saveError && <div role="alert" className="gp-alert"><CircleAlert size={18} aria-hidden="true" /><span>{b.saveError}</span></div>}
+            {b.problems.length > 0 && <div role="alert" className="gp-alert"><CircleAlert size={18} aria-hidden="true" /><span>Fix {b.problems.length === 1 ? "this" : "these"} first: {b.problems.map((problem) => problem.message).join(" ")}</span></div>}
+            <ProductSummary b={b} onChange={(target) => goTo(GUIDED_STEPS.indexOf(target))} onExtras={() => openSheet("review")} />
+          </main>
+        </div>
+        {(b.dirty || b.saving || b.canPublish) && (
+          <div className={`gp-savebar ${b.dirty ? "is-dirty" : ""}`}>
+            <span role="status">{b.saving ? "Saving…" : b.dirty ? "You have unsaved changes" : draft.archived ? "Archived. Hidden from your store." : "Draft. Not in your store yet."}</span>
+            <span className="gp-spacer" />
+            {b.dirty && <button type="button" className="gp-button is-ghost" disabled={b.saving || b.uploading} onClick={() => void b.discard()}>Discard</button>}
+            {b.dirty && !b.canPublish && <button type="button" className="gp-button is-primary" disabled={b.saving || b.uploading} onClick={() => void b.save()}>{b.saving ? "Saving…" : "Save changes"}</button>}
+            {b.dirty && b.canPublish && <button type="button" className="gp-button" disabled={b.saving || b.uploading} onClick={() => void b.save()}>Save draft</button>}
+            {b.canPublish && <button type="button" className="gp-button is-primary" disabled={b.saving || b.uploading} onClick={() => void b.save(true)}><Send size={16} aria-hidden="true" />Publish product</button>}
+          </div>
+        )}
+      </div>
+      ) : (
+      <div className="gp">
+        <header className="gp-top">
+          {editing
+            ? <button type="button" className="gp-icon-button" aria-label="Back to the product" onClick={() => tryBackToSummary()}><ArrowLeft size={20} aria-hidden="true" /></button>
+            : <button type="button" className="gp-icon-button" aria-label="Close and go back to products" onClick={() => void leave()}><X size={20} aria-hidden="true" /></button>}
+          <strong className="gp-top-title">{editing ? `Change ${stepLabel(step, draft.physical).toLowerCase()}` : "New product"}</strong>
+          {!editing && <nav aria-label="Steps" className="gp-steps">
             <ol>
               {GUIDED_STEPS.map((entry, position) => {
                 const Icon = entry === "stock" ? sixthIcon : STEP_ICONS[entry];
@@ -170,13 +222,14 @@ export function GuidedProductBuilder() {
                 );
               })}
             </ol>
-          </nav>
+          </nav>}
+          {editing && <span className="gp-spacer" />}
           <span role="status" className={`gp-saved ${b.dirty ? "is-kept" : ""}`}>
             {b.saving ? <Loader2 size={15} className="gp-spin" aria-hidden="true" /> : <Cloud size={15} aria-hidden="true" />}
-            {b.saving ? "Saving…" : done ? "Saved" : b.dirty ? "Kept on this device" : "Not started"}
+            {b.saving ? "Saving…" : editing ? (b.dirty ? "Not saved yet" : "Saved") : done ? "Saved" : b.dirty ? "Kept on this device" : "Not started"}
           </span>
         </header>
-        <div className="gp-progress" aria-hidden="true"><span style={{ width: `${Math.round(((done ? 7 : index) / 7) * 100)}%` }} /></div>
+        {!editing && <div className="gp-progress" aria-hidden="true"><span style={{ width: `${Math.round(((done ? 7 : index) / 7) * 100)}%` }} /></div>}
 
         {done ? (
           <main className="gp-done">
@@ -192,7 +245,7 @@ export function GuidedProductBuilder() {
         ) : (
           <div className={`gp-body ${step === "review" ? "is-wide" : ""}`}>
             <main className="gp-main">
-              {backup.offer && !b.dirty && index === 0 && backup.offer.draft.title.trim() && (
+              {!editing && backup.offer && !b.dirty && index === 0 && backup.offer.draft.title.trim() && (
                 <div className="gp-banner gp-rise" role="region" aria-label="Unfinished product">
                   <Cloud size={20} aria-hidden="true" />
                   <span>You have an unfinished product: <strong>{backup.offer.draft.title}</strong></span>
@@ -318,11 +371,11 @@ export function GuidedProductBuilder() {
               </div>
 
               <div className="gp-nav">
-                {index > 0 && <button type="button" className="gp-button is-ghost" onClick={() => goTo(index - 1)}><ArrowLeft size={18} aria-hidden="true" />Back</button>}
+                {!editing && index > 0 && <button type="button" className="gp-button is-ghost" onClick={() => goTo(index - 1)}><ArrowLeft size={18} aria-hidden="true" />Back</button>}
                 <span className="gp-spacer" />
-                {OPTIONAL_STEPS.has(step) && <button type="button" className="gp-button is-ghost" onClick={() => goTo(index + 1)}>Skip</button>}
+                {!editing && OPTIONAL_STEPS.has(step) && <button type="button" className="gp-button is-ghost" onClick={() => goTo(index + 1)}>Skip</button>}
                 <button type="button" className="gp-button is-primary" disabled={b.saving || b.uploading} onClick={() => void next()}>
-                  {b.saving ? "Saving…" : nextLabel}<NextIcon size={18} aria-hidden="true" className={b.saving ? "gp-spin" : undefined} />
+                  {b.saving ? "Saving…" : editing ? "Done" : nextLabel}{editing ? <Check size={18} aria-hidden="true" /> : <NextIcon size={18} aria-hidden="true" className={b.saving ? "gp-spin" : undefined} />}
                 </button>
               </div>
             </main>
@@ -343,6 +396,15 @@ export function GuidedProductBuilder() {
           </div>
         )}
       </div>
+      )}
+
+      {editing && <Sheet open={b.previewOpen} onOpenChange={b.setPreviewOpen}>
+        <ProductSheetContent className="gp gp-sheet overflow-y-auto" onCloseAutoFocus={(event) => { event.preventDefault(); previewButton.current?.focus(); }}>
+          <SheetTitle>Shopper preview</SheetTitle>
+          <SheetDescription className="gp-hint">Try the options. Nothing is ordered.</SheetDescription>
+          <div className="gp-sheet-body"><BuyerPreview mediaEnabled={b.taggingEnabled} draft={draft} currency={currency} categoryLabel={b.category?.label} /></div>
+        </ProductSheetContent>
+      </Sheet>}
 
       {sheet !== null && <Sheet open onOpenChange={(open) => { if (!open) closeSheet(); }}>
         <ProductSheetContent className="gp gp-sheet overflow-y-auto" onCloseAutoFocus={(event) => event.preventDefault()} onOpenAutoFocus={(event) => {

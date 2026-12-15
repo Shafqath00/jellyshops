@@ -6,11 +6,11 @@ import { useAuth } from "@/features/auth/providers/auth-provider";
 import { catalogProductToStorefrontProduct } from "@/features/commerce/api/client";
 import { createStoreEditorApi } from "@/features/store-editor/api/client";
 import type { Product } from "@/lib/domain";
-import { ProductBuilder } from "./product-builder";
+import { GuidedProductBuilder } from "./guided/guided-product-builder";
 
 const API_URL = process.env.NEXT_PUBLIC_STORE_EDITOR_API_URL ?? "http://localhost:3001";
 
-/** Loads a saved product and opens it in the builder. Digital products stay in the classic editor. */
+/** Loads a saved product and opens it as a summary with a Change button for each part. */
 export function ProductBuilderEdit({ productId }: { productId: string }) {
   const { session, activeStore } = useAuth();
   const token = session?.access_token;
@@ -31,5 +31,5 @@ export function ProductBuilderEdit({ productId }: { productId: string }) {
   if (loaded?.scope !== scope) return <p aria-live="polite">Loading product…</p>;
   if (loaded.error) return <p role="alert">{loaded.error}</p>;
   if (!loaded.product) return <p>Product not found. <Link href="/admin/products" className="underline">Back to products</Link></p>;
-  return <ProductBuilder key={scope} initial={loaded.product} />;
+  return <GuidedProductBuilder key={scope} initial={loaded.product} />;
 }
