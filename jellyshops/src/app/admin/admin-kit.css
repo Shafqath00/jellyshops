@@ -958,3 +958,7 @@ fieldset.jk-field {border:0;padding:0;margin:0;min-width:0}
 .jk-country-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 16px;max-height:280px;overflow:auto;padding:4px 2px}
 .jk-country-grid .jk-check {align-items:center;min-height:28px}
 .jk-country-grid input {width:16px;height:16px;accent-color:var(--jk-accent)}
+
+/* Product list: drafts that are not ready to publish */
+.jk-status-stack { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.jk-unfinished { font-size: 12px; font-weight: 600; color: var(--jk-warning-text, #8a5a00); background: var(--jk-warning-bg, rgba(255, 176, 32, .16)); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }

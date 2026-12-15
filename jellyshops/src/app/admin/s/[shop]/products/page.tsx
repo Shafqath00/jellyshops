@@ -7,6 +7,7 @@ import { AdminPage, Banner, ConfirmDialog, EmptyState, IndexTable, Picker, Statu
 import { useAdminCatalog, type CatalogAdminProduct, type CatalogPage, type CollectionRow } from "@/features/admin/api/catalog-api";
 
 import { ProductSurface } from "@/features/product-builder/product-surface";
+import { missingForPublish } from "@/features/product-builder/unfinished";
 import { ProductRowActions } from "@/features/product-builder/product-row-actions";
 import { useProductBulkApi } from "@/features/product-bulk/api";
 import { BULK_EDIT_MAX, BulkEditDialog } from "@/features/product-bulk/bulk-edit-dialog";
@@ -140,7 +141,7 @@ export default function ProductsPage() {
   const columns: IndexColumn<CatalogAdminProduct>[] = [
     { id: "product", header: "Product", mobile: "primary", cell: (product) => <Link href={"/admin/products/" + product.id} className="product-name">
       {product.media[0] ? <img src={product.media[0].url} alt="" width={40} height={40} className="jk-thumb" /> : <span className="jk-thumb"><ImageIcon size={17} aria-hidden="true" /></span>}<span>{product.title}</span></Link> },
-    { id: "status", header: "Status", cell: (product) => <StatusBadge kind="product" value={product.status} /> },
+    { id: "status", header: "Status", cell: (product) => { const missing = missingForPublish(product); return <span className="jk-status-stack"><StatusBadge kind="product" value={product.status} />{missing.length > 0 && <span className="jk-unfinished" title={"Still needs " + missing.join(", ")}>Unfinished</span>}</span>; } },
     { id: "stock", header: "Inventory", cell: (product) => { const stock = stockSummary(product); const [quantity, variants] = stock.text.split(" for "); return <span className={`product-inventory ${stock.low ? "text-[var(--jk-critical-text)]" : ""}`}><span>{quantity}</span>{variants && <small>{variants}</small>}</span>; } },
     { id: "price", header: "Price", align: "end", cell: (product) => <span className="tabular-nums">{money(product.variants[0]?.priceMinor ?? 0)}</span> },
     { id: "type", header: "Type", mobile: "hidden", defaultHidden: true, cell: (product) => product.productType || <span className="jk-muted">None</span> },
