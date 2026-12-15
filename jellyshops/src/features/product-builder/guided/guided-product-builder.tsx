@@ -29,6 +29,7 @@ import { GuidedVersions } from "./guided-versions";
 import { versionsSentence } from "./option-presets";
 import { ChoiceCard, CostAndUnitFields, GuidedField, MoreOptionsButton, StepHeading } from "./guided-parts";
 import { FIELD_PLACES, GUIDED_STEPS, OPTIONAL_STEPS, blockingFields, canVisit, stepLabel, stepProblem, type GuidedStep } from "./steps";
+import { GuidedExtras } from "./guided-extras";
 import { suggestCategories } from "./category-suggestions";
 import { ProductSummary } from "./guided-summary";
 import { useDraftBackup } from "./use-draft-backup";
@@ -461,13 +462,7 @@ export function GuidedProductBuilder({ initial }: { initial?: Product } = {}) {
               </>}
               <ShippingSection draft={draft} errors={errors} hasCombinations={combinations} onChange={change} />
             </>}
-            {sheet === "review" && <>
-              <OrganizationSection draft={draft} onChange={change} categories={b.categoryPaths} brands={b.storeId ? b.repository.getBrands?.(b.storeId) ?? [] : []} />
-              <SeoSection draft={draft} errors={errors} storeName={b.activeStore?.name ?? ""} storeSlug={b.activeStore?.slug ?? ""} saved={false} onChange={change} />
-              <PersonalisationSection collapsible fields={draft.personalisation ?? []} onChange={(fields) => change("personalisation", fields)} />
-              <QuantityRuleSection collapsible rule={draft.quantityRule ?? null} onChange={(rule) => change("quantityRule", rule)} />
-              {b.api && <MetafieldsSection collapsible state={b.metafields} context={b.metafieldContext} />}
-            </>}
+            {sheet === "review" && <GuidedExtras b={b} />}
           </div>
           <div className="gp-sheet-foot"><button type="button" className="gp-button is-primary" onClick={closeSheet}><Check size={18} aria-hidden="true" />Done</button></div>
         </ProductSheetContent>

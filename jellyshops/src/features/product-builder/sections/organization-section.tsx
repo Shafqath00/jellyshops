@@ -7,7 +7,7 @@ import type { Brand } from "@/lib/domain";
 import type { CategoryPath } from "../taxonomy";
 import type { ProductDraft } from "../draft";
 
-export function OrganizationSection({ draft,onChange,brands = [],categories = [],extra, category }: { category?: ReactNode; extra?:ReactNode;brands?:Brand[];categories?:CategoryPath[];draft:ProductDraft;onChange:<K extends keyof ProductDraft>(field:K,value:ProductDraft[K])=>void }) {
+export function OrganizationSection({ draft,onChange,brands = [],categories = [],extra, category, hidePublishing }: { hidePublishing?: boolean; category?: ReactNode; extra?:ReactNode;brands?:Brand[];categories?:CategoryPath[];draft:ProductDraft;onChange:<K extends keyof ProductDraft>(field:K,value:ProductDraft[K])=>void }) {
   const {all,ready,storeId}=useAdminCatalog();
   const [collectionQuery, setCollectionQuery] = useState("");
   const [collections,setCollections]=useState<CollectionRow[]>([]);
@@ -21,7 +21,7 @@ export function OrganizationSection({ draft,onChange,brands = [],categories = []
   useEffect(()=>{let active=true;if(ready) void all<CollectionRow>("/collections").then(rows=>{if(active){setCollections(rows);setError("");}}).catch(()=>{if(active)setError("Collections could not load. Existing selections will be kept.");});return()=>{active=false;};},[all,ready,storeId]);
   const matches = collections.filter(collection => collection.title.toLocaleLowerCase().includes(collectionQuery.trim().toLocaleLowerCase()));
   return <aside id="pb-organization" className="jk-builder-side" aria-label="Publishing and organization">
-    <Card title="Publishing"><label className="jk-field">Product status<select id="pb-published" aria-label="Product status" value={draft.archived?"ARCHIVED":draft.published?"ACTIVE":"DRAFT"} onChange={event=>{onChange("published",event.target.value==="ACTIVE");onChange("archived",event.target.value==="ARCHIVED");}}><option value="ACTIVE">Active</option><option value="DRAFT">Draft</option>{draft.archived&&<option value="ARCHIVED">Archived</option>}</select><small>{draft.archived?"Hidden from your store.":draft.published?"Visible in your online store when saved.":"Hidden from customers. Save your draft or publish when you are ready."}</small></label></Card>
+    {!hidePublishing && <Card title="Publishing"><label className="jk-field">Product status<select id="pb-published" aria-label="Product status" value={draft.archived?"ARCHIVED":draft.published?"ACTIVE":"DRAFT"} onChange={event=>{onChange("published",event.target.value==="ACTIVE");onChange("archived",event.target.value==="ARCHIVED");}}><option value="ACTIVE">Active</option><option value="DRAFT">Draft</option>{draft.archived&&<option value="ARCHIVED">Archived</option>}</select><small>{draft.archived?"Hidden from your store.":draft.published?"Visible in your online store when saved.":"Hidden from customers. Save your draft or publish when you are ready."}</small></label></Card>}
     {category}
     <Card title="Organisation"><div className="jk-stack-sm">
       <label className="jk-field"><span className="jk-field-label">Product type <span className="jk-field-kind">Optional</span></span><input list="pb-known-types" onFocus={loadKnown} value={draft.productType??""} placeholder="e.g. T-shirts" onChange={event=>onChange("productType",event.target.value)} /></label>

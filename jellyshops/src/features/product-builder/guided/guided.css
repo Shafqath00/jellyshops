@@ -413,3 +413,23 @@ button.gp-switch { padding: 0; border: 0; cursor: pointer; }
 .gp-sheet-body .gp-cat-cancel { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--jk-text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 .gp-sheet-body .gp-cat-own { min-height: 44px; border: 0; background: transparent; color: var(--jk-accent); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 .gp-sheet-body .jk-builder-side, .gp-sheet-body .jk-builder-main { position: static; gap: 14px; }
+
+/* Extras: one calm list of rows, one open at a time */
+.gp-sheet-body > *, .gp-sheet-body .jk-builder-side > * { flex-shrink: 0; }
+.gp-sheet-body .jk-card, .gp-sheet-body .jk-optional-section { min-height: auto; overflow: visible; }
+.gp-extras { display: flex; flex-direction: column; gap: 10px; }
+.gp-extra { border-radius: 18px; background: var(--jk-surface); box-shadow: 0 0 0 1px var(--jk-border); transition: box-shadow var(--jk-motion) var(--gp-ease); }
+.gp-extra.is-open { box-shadow: 0 0 0 2px var(--jk-accent); }
+.gp-extra-head { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 68px; padding: 12px 16px; border: 0; border-radius: 18px; background: transparent; color: var(--jk-text); font: inherit; text-align: left; cursor: pointer; }
+.gp-extra-head:hover { background: var(--jk-surface-hover); }
+.gp-extra-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: var(--jk-tone-blue-bg); color: var(--jk-tone-blue-fg); }
+.gp-extra-text { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 2px; }
+.gp-extra-text strong { font-size: 16px; font-weight: 600; }
+.gp-extra-chevron { flex: none; color: var(--jk-text-subdued); transition: transform var(--jk-motion) var(--gp-ease); }
+.gp-extra.is-open .gp-extra-chevron { transform: rotate(180deg); }
+.gp-extra-body { display: flex; flex-direction: column; gap: 12px; padding: 4px 16px 18px; animation: gp-fade 240ms var(--gp-ease) both; }
+/* The older sections lose their own card and title inside a row */
+.gp-extra-body .jk-builder-side, .gp-extra-body .jk-builder-main { gap: 16px; }
+.gp-extra-body .jk-card, .gp-extra-body .jk-optional-section { padding: 0; background: transparent; box-shadow: none; border-radius: 0; }
+.gp-extra-body .jk-card-header { display: none; }
+.gp-extra-body .jk-card:has(> .jk-card-header) { gap: 0; }
