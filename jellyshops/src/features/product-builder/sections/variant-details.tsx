@@ -20,6 +20,8 @@ type Props = {
   custom?: ProductMetafields;
   customContext?: InputContext;
   onPatch: (change: Partial<ProductVariant>) => void;
+  /** Inside one version's own panel: short labels (the version is already named above) and no outer padding. */
+  compact?: boolean;
 };
 
 type Problems = { cost?: string; threshold?: string; weight?: string; size?: string; hs?: string };
@@ -32,8 +34,9 @@ const problem = "mt-1 text-[12px] font-semibold text-destructive";
  * Everything about one combination that does not fit in the table row. Each field saves as soon as what is typed
  * is valid; an invalid entry shows its message and leaves the last good value in place.
  */
-export function VariantDetails({ variant, photos, physical, currency, custom, customContext, onPatch }: Props) {
+export function VariantDetails({ variant, photos, physical, currency, custom, customContext, onPatch, compact = false }: Props) {
   const name = variant.name;
+  const named = (short: string, long: string) => compact ? short : long;
   const countries = useMemo(() => countryOptions(), []);
   const [cost, setCost] = useState(variant.costMinor != null ? minorToMajor(variant.costMinor) : "");
   const [threshold, setThreshold] = useState(variant.lowStockThreshold != null ? String(variant.lowStockThreshold) : "");
@@ -77,9 +80,9 @@ export function VariantDetails({ variant, photos, physical, currency, custom, cu
   }
 
   return (
-    <div className="grid gap-4 px-4 py-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className={compact ? "gp-variant-details" : "grid gap-4 px-4 py-4 sm:grid-cols-2 lg:grid-cols-3"}>
       <div>
-        <label className={label} htmlFor={`photo-${variant.id}`}>Photo for {name}</label>
+        <label className={label} htmlFor={`photo-${variant.id}`}>{named("Photo", `Photo for ${name}`)}</label>
         <select id={`photo-${variant.id}`} className={field} value={variant.mediaId ?? ""} disabled={photos.length === 0} onChange={(event) => onPatch({ mediaId: event.target.value || undefined })}>
           <option value="">{photos.length === 0 ? "Add photos to the product first" : "Chosen from the choices"}</option>
           {photos.map((photo, index) => <option key={photo.id} value={photo.id}>{photo.altText || `Photo ${index + 1}`}</option>)}
@@ -87,18 +90,18 @@ export function VariantDetails({ variant, photos, physical, currency, custom, cu
       </div>
 
       <div>
-        <label className={label} htmlFor={`barcode-${variant.id}`}>Barcode for {name}</label>
+        <label className={label} htmlFor={`barcode-${variant.id}`}>{named("Barcode", `Barcode for ${name}`)}</label>
         <input id={`barcode-${variant.id}`} className={field} maxLength={64} defaultValue={variant.barcode ?? ""} onChange={(event) => onPatch({ barcode: event.target.value.trim() || undefined })} />
       </div>
 
       <div>
-        <label className={label} htmlFor={`cost-${variant.id}`}>Cost per item for {name} ({currency})</label>
+        <label className={label} htmlFor={`cost-${variant.id}`}>{named(`Cost per item (${currency})`, `Cost per item for ${name} (${currency})`)}</label>
         <input id={`cost-${variant.id}`} inputMode="decimal" className={field} value={cost} aria-invalid={Boolean(problems.cost)} placeholder="0.00" onChange={(event) => changeCost(event.target.value)} />
         {problems.cost && <p role="alert" className={problem}>{problems.cost}</p>}
       </div>
 
       <div>
-        <label className={label} htmlFor={`threshold-${variant.id}`}>Low stock warning for {name}</label>
+        <label className={label} htmlFor={`threshold-${variant.id}`}>{named("Low stock warning", `Low stock warning for ${name}`)}</label>
         <input id={`threshold-${variant.id}`} inputMode="numeric" className={field} value={threshold} aria-invalid={Boolean(problems.threshold)} placeholder="3" onChange={(event) => changeThreshold(event.target.value)} />
         {problems.threshold && <p role="alert" className={problem}>{problems.threshold}</p>}
       </div>
@@ -106,7 +109,7 @@ export function VariantDetails({ variant, photos, physical, currency, custom, cu
       {physical && (
         <>
           <div>
-            <label className={label} htmlFor={`weight-${variant.id}`}>Weight of {name}</label>
+            <label className={label} htmlFor={`weight-${variant.id}`}>{named("Weight", `Weight of ${name}`)}</label>
             <div className="flex gap-2">
               <input id={`weight-${variant.id}`} inputMode="decimal" className={field} value={weight.weight} aria-invalid={Boolean(problems.weight)} placeholder="0.0" onChange={(event) => changeWeight({ ...weight, weight: event.target.value })} />
               <select aria-label={`Weight unit for ${name}`} className={`${field} w-20 shrink-0`} value={weight.weightUnit} onChange={(event) => changeWeight({ ...weight, weightUnit: event.target.value as WeightUnit })}>
@@ -117,7 +120,7 @@ export function VariantDetails({ variant, photos, physical, currency, custom, cu
           </div>
 
           <fieldset>
-            <legend className={label}>Package size of {name}</legend>
+            <legend className={label}>{named("Package size", `Package size of ${name}`)}</legend>
             <div className="flex gap-2">
               <input aria-label={`Length of ${name}`} inputMode="decimal" className={field} placeholder="L" value={size.length} aria-invalid={Boolean(problems.size)} onChange={(event) => changeSize({ ...size, length: event.target.value })} />
               <input aria-label={`Width of ${name}`} inputMode="decimal" className={field} placeholder="W" value={size.width} aria-invalid={Boolean(problems.size)} onChange={(event) => changeSize({ ...size, width: event.target.value })} />
@@ -130,7 +133,7 @@ export function VariantDetails({ variant, photos, physical, currency, custom, cu
           </fieldset>
 
           <div>
-            <label className={label} htmlFor={`origin-${variant.id}`}>Country or region of origin for {name}</label>
+            <label className={label} htmlFor={`origin-${variant.id}`}>{named("Country or region of origin", `Country or region of origin for ${name}`)}</label>
             <select id={`origin-${variant.id}`} className={field} value={variant.countryOfOrigin ?? ""} onChange={(event) => onPatch({ countryOfOrigin: event.target.value || undefined })}>
               <option value="">Not set</option>
               {countries.map((country) => <option key={country.code} value={country.code}>{country.name}</option>)}
@@ -138,7 +141,7 @@ export function VariantDetails({ variant, photos, physical, currency, custom, cu
           </div>
 
           <div>
-            <label className={label} htmlFor={`hs-${variant.id}`}>HS code for {name}</label>
+            <label className={label} htmlFor={`hs-${variant.id}`}>{named("HS code", `HS code for ${name}`)}</label>
             <input id={`hs-${variant.id}`} inputMode="numeric" className={field} value={hsCode} aria-invalid={Boolean(problems.hs)} placeholder="6109.10" onChange={(event) => changeHsCode(event.target.value)} />
             {problems.hs && <p role="alert" className={problem}>{problems.hs}</p>}
           </div>

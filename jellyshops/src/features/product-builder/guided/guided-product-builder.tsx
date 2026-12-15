@@ -15,7 +15,6 @@ import { ProductSurface } from "../product-surface";
 import { ProductSheetContent } from "../product-sheet";
 import { FIELD_IDS, useProductBuilder } from "../use-product-builder";
 import { CategorySection } from "../sections/category-section";
-import { ChoicesSection } from "../sections/choices-section";
 import { DescriptionEditor } from "../sections/description-editor";
 import { MetafieldsSection } from "../sections/metafields-section";
 import { OrganizationSection } from "../sections/organization-section";
@@ -24,7 +23,9 @@ import { PhotosSection } from "../sections/photos-section";
 import { QuantityRuleSection } from "../sections/quantity-rule-section";
 import { SeoSection } from "../sections/seo-section";
 import { ShippingSection } from "../sections/shipping-section";
-import { VariantsSection } from "../sections/variants-section";
+import { GuidedOptions } from "./guided-options";
+import { GuidedVersions } from "./guided-versions";
+import { versionsSentence } from "./option-presets";
 import { ChoiceCard, CostAndUnitFields, GuidedField, MoreOptionsButton, StepHeading } from "./guided-parts";
 import { FIELD_PLACES, GUIDED_STEPS, OPTIONAL_STEPS, blockingFields, canVisit, stepLabel, stepProblem, type GuidedStep } from "./steps";
 import { useDraftBackup } from "./use-draft-backup";
@@ -260,8 +261,10 @@ export function GuidedProductBuilder() {
                     <ChoiceCard icon={Layers} title="Yes, it has choices" hint="Like S, M, L or Oat, Sage" selected={wantsChoices} onSelect={() => chooseChoices(true)} />
                   </div>
                   {wantsChoices && <div className="gp-embed gp-rise">
-                    <ChoicesSection options={draft.options} templates={b.templates} categoryName={b.categoryName} limitError={b.limitError} onChange={(options) => void b.changeOptions(options)} />
-                    {combinations && <div id="pb-variant-list"><VariantsSection photos={draft.media ?? []} physical={draft.physical} custom={b.metafields} customContext={b.metafieldContext} media={b.taggingEnabled ? draft.media : undefined} options={draft.options} variants={draft.variants} currency={currency} onChange={(variants) => { b.setDraft((current) => ({ ...current, variants })); b.touch(); }} /></div>}
+                    <OptionsGuide stage={draft.options.length === 0 ? 0 : combinations ? 2 : 1} />
+                    <GuidedOptions options={draft.options} templates={b.templates} categoryName={b.categoryName} limitError={b.limitError} currency={currency} onChange={(options) => void b.changeOptions(options)} />
+                    {versionsSentence(draft.options) && <p className="gp-formula" aria-live="polite"><Layers size={18} aria-hidden="true" className="gp-accent" />{versionsSentence(draft.options)}</p>}
+                    {combinations && <GuidedVersions photos={draft.media ?? []} physical={draft.physical} custom={b.metafields} customContext={b.metafieldContext} options={draft.options} variants={draft.variants} currency={currency} onChange={(variants) => { b.setDraft((current) => ({ ...current, variants })); b.touch(); }} />}
                   </div>}
                 </>}
 
@@ -380,5 +383,20 @@ export function GuidedProductBuilder() {
       </Sheet>}
       {b.confirmation.dialog}
     </ProductSurface>
+  );
+}
+
+const GUIDE_STEPS = ["Pick what shoppers choose", "Add the options", "Set price and stock"];
+
+/** Three small steps at the top of "Sizes and colours", so it is clear what comes next. */
+function OptionsGuide({ stage }: { stage: number }) {
+  return (
+    <ol className="gp-guide" aria-label="How versions work">
+      {GUIDE_STEPS.map((label, position) => (
+        <li key={label} className={position < stage ? "is-done" : position === stage ? "is-now" : ""} aria-current={position === stage ? "step" : undefined}>
+          <span className="gp-guide-mark" aria-hidden="true">{position < stage ? "✓" : position + 1}</span>{label}
+        </li>
+      ))}
+    </ol>
   );
 }
