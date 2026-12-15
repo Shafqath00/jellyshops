@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { LucideIcon } from "lucide-react";
-import { ArrowLeft, ArrowRight, Banknote, Camera, Check, CircleAlert, Cloud, Download, Eye, FileText, Layers, Loader2, Minus, Package, PencilLine, Plus, Send, Tag, TrendingUp, Truck, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Banknote, Camera, Check, CircleAlert, Cloud, Download, Eye, FileText, Layers, Loader2, Minus, Package, PencilLine, Plus, Send, Sparkles, Tag, TrendingUp, Truck, X } from "lucide-react";
 import Link, { useAdminRouter } from "@/features/admin/admin-routing";
 import { Sheet, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { DigitalProductSettings } from "@/features/commerce/components/digital-product-settings";
@@ -29,6 +29,7 @@ import { GuidedVersions } from "./guided-versions";
 import { versionsSentence } from "./option-presets";
 import { ChoiceCard, CostAndUnitFields, GuidedField, MoreOptionsButton, StepHeading } from "./guided-parts";
 import { FIELD_PLACES, GUIDED_STEPS, OPTIONAL_STEPS, blockingFields, canVisit, stepLabel, stepProblem, type GuidedStep } from "./steps";
+import { suggestCategories } from "./category-suggestions";
 import { ProductSummary } from "./guided-summary";
 import { useDraftBackup } from "./use-draft-backup";
 import "./guided.css";
@@ -108,6 +109,8 @@ export function GuidedProductBuilder({ initial }: { initial?: Product } = {}) {
     for (const field of Object.keys(stepErrors) as Array<keyof DraftErrors>) if (live[field]) shown[field] = live[field];
     return shown;
   }, [b.shownErrors, stepErrors, live]);
+  // Categories the product name points to, until one is chosen.
+  const suggestions = useMemo(() => draft.categoryId ? [] : suggestCategories(draft.title, b.categoryPaths), [draft.categoryId, draft.title, b.categoryPaths]);
   const [wantsChoices, setWantsChoices] = useState(draft.options.length > 0);
 
   // A new step (or a problem found on save) moves focus to its heading or the field that needs fixing.
@@ -288,6 +291,13 @@ export function GuidedProductBuilder({ initial }: { initial?: Product } = {}) {
                     <Tag size={18} aria-hidden="true" className="gp-accent" />
                     <span>Category: <strong>{b.category?.label ?? "None yet"}</strong></span>
                     <button type="button" className="gp-link" onClick={() => openSheet("basics")}>{b.category ? "Change" : "Choose"}</button>
+                  </div>
+                  <div aria-live="polite">
+                    {suggestions.length > 0 && <div className="gp-suggest gp-fade" role="group" aria-label="Suggested categories">
+                      <Sparkles size={15} aria-hidden="true" className="gp-accent" />
+                      <span className="gp-hint">Looks like:</span>
+                      {suggestions.map((path) => <button key={path.id} type="button" className="gp-chip is-add" onClick={() => change("categoryId", path.id)}><Plus size={13} aria-hidden="true" />{path.label}</button>)}
+                    </div>}
                   </div>
                   <p className="gp-hint">A category suggests sizes and colours for the next steps.</p>
                 </>}
