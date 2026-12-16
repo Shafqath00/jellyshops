@@ -1,4 +1,6 @@
+import { isDeepStrictEqual } from "node:util";
 import { ApiError } from "../http/errors.js";
+import { STARTER_PAGES, starterPageContent } from "../storefront/starter/page-copy.js";
 import { launchChecks, type LaunchCheck, type LaunchFacts } from "./checks.js";
 
 export interface LaunchSql { query<T = Record<string, unknown>>(text: string, values?: unknown[]): Promise<{ rows: T[] }> }
@@ -17,10 +19,9 @@ export interface LaunchPorts {
 
 export type LaunchState = "setting-up" | "ready" | "live";
 export interface LaunchStatus { state: LaunchState; launchedAt: string | null; checks: LaunchCheck[]; ready: boolean }
-export interface GoLiveResult { state: "live"; launchedAt: string; pagesPublished: number; samplesArchived: number; passwordSwitchedOff: boolean }
+export interface GoLiveResult { state: "live"; launchedAt: string; pagesPublished: number; /** Starter pages still holding the placeholder text, left as drafts. */ pagesToWrite: string[]; samplesArchived: number; passwordSwitchedOff: boolean }
 
-/** Pages the starter installs as drafts; Go live publishes them (together with any sample pages). */
-const STARTER_PAGE_HANDLES = ["about", "faq", "privacy", "returns", "shipping", "terms"];
+const STARTER_PAGE_HANDLES: readonly string[] = STARTER_PAGES.map((page) => page.handle);
 
 function missingColumn(error: unknown): boolean {
   return typeof error === "object" && error !== null && (error as { code?: string }).code === "42703";
@@ -77,7 +78,7 @@ export class LaunchService {
       throw new ApiError(409, "LAUNCH_SAMPLES_ON_SALE", "Some sample products are still for sale. Choose to take them off sale, or say you want to keep them because they are real.");
     }
 
-    const pages = await this.draftPages(storeId);
+    const { publish: pages, toWrite } = await this.draftPages(storeId);
     for (const id of pages) await this.ports.publishPage(storeId, id);
 
     const generation = await this.generation(storeId);
@@ -90,20 +91,32 @@ export class LaunchService {
     const archived = input.samples === "keep" ? { products: 0, reviews: 0 } : await this.ports.archiveSamples(storeId);
     await this.ports.switchOffPassword(storeId);
     const launchedAt = await this.markLive(storeId);
-    return { state: "live", launchedAt, pagesPublished: pages.length, samplesArchived: archived.products, passwordSwitchedOff: true };
+    return { state: "live", launchedAt, pagesPublished: pages.length, pagesToWrite: toWrite, samplesArchived: archived.products, passwordSwitchedOff: true };
   }
 
-  private async draftPages(storeId: string): Promise<string[]> {
-    const handles = STARTER_PAGE_HANDLES;
-    const query = (withSamples: boolean) => this.ports.sql.query<{ id: string }>(
-      `SELECT "id" FROM "StorePage" WHERE "storeId" = $1 AND "status" = 'DRAFT' AND "archivedAt" IS NULL AND "scheduledAt" IS NULL
-         AND ("handle" = ANY($2::text[])${withSamples ? ` OR "sampleOf" IS NOT NULL` : ""})`, [storeId, handles]);
+  /**
+   * Draft pages to publish: sample pages, and the starter information pages once the owner has written them. A starter
+   * page still holding the placeholder prompts ("Add your usual dispatch times here") stays a draft, so shoppers never
+   * read instructions meant for the owner; those handles are returned so the owner can be told.
+   */
+  private async draftPages(storeId: string): Promise<{ publish: string[]; toWrite: string[] }> {
+    const query = (withSamples: boolean) => this.ports.sql.query<{ id: string; handle: string; content: unknown; sample: boolean }>(
+      `SELECT "id", "handle", "content", ${withSamples ? `("sampleOf" IS NOT NULL)` : "FALSE"} AS "sample" FROM "StorePage"
+       WHERE "storeId" = $1 AND "status" = 'DRAFT' AND "archivedAt" IS NULL AND "scheduledAt" IS NULL
+         AND ("handle" = ANY($2::text[])${withSamples ? ` OR "sampleOf" IS NOT NULL` : ""})`, [storeId, STARTER_PAGE_HANDLES]);
+    let rows;
     try {
-      return (await query(true)).rows.map((row) => row.id);
+      rows = (await query(true)).rows;
     } catch (error) {
       if (!missingColumn(error)) throw error;
-      return (await query(false)).rows.map((row) => row.id);
+      rows = (await query(false)).rows;
     }
+    const publish: string[] = [], toWrite: string[] = [];
+    for (const row of rows) {
+      const placeholder = !row.sample && isDeepStrictEqual(typeof row.content === "string" ? JSON.parse(row.content) : row.content, starterPageContent(row.handle));
+      (placeholder ? toWrite : publish).push(placeholder ? row.handle : row.id);
+    }
+    return { publish, toWrite };
   }
 
   private async generation(storeId: string): Promise<number> {

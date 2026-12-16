@@ -5,6 +5,7 @@ import { CatalogService, type CatalogAdmin } from "../../src/catalog/service.js"
 import { ContentService } from "../../src/content/service.js";
 import { SqlContentRepository } from "../../src/content/sql-repository.js";
 import { LaunchService, type LaunchPorts } from "../../src/launch/service.js";
+import { starterPageContent } from "../../src/storefront/starter/page-copy.js";
 import { StoreKitInstaller } from "../../src/store-kit/installer.js";
 import { createPGliteDatabase, seedStore, type IntegrationDatabase } from "./pglite.js";
 
@@ -103,6 +104,18 @@ describe("launch checks and Go live", () => {
     expect((await launch.status("store-b")).state).toBe("setting-up");
   });
 
+  it("publishes starter pages the owner has written and leaves placeholder ones as drafts", async () => {
+    const addPage = (handle: string, content: unknown) => database.query(
+      `INSERT INTO "StorePage" ("id","storeId","title","handle","content","status","noindex","createdAt","updatedAt") VALUES ($1,'store-a',$2,$2,$3::jsonb,'DRAFT',TRUE,NOW(),NOW())`, [`page-${handle}`, handle, JSON.stringify(content)]);
+    await addPage("terms", starterPageContent("terms"));
+    await addPage("faq", { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "We post within a day." }] }] });
+    await ownProduct();
+    const result = await launch.goLive("store-a", "user-1", {});
+    expect(result.pagesToWrite).toEqual(["terms"]);
+    const pages = await database.query<{ handle: string; status: string }>(`SELECT "handle","status" FROM "StorePage" WHERE "storeId"='store-a' ORDER BY "handle"`);
+    expect(Object.fromEntries(pages.rows.map((page) => [page.handle, page.status]))).toMatchObject({ terms: "DRAFT", faq: "PUBLISHED" });
+  });
+
   it("leaves samples and the password alone when the design cannot be published, and can be repeated", async () => {
     await installer.install("store-a", "jelly-resthaven");
     publishOk = false;
@@ -117,5 +130,20 @@ describe("launch checks and Go live", () => {
 
   it("explains a shop with no design yet", async () => {
     await expect(launch.goLive("store-b", "user-1", {})).rejects.toMatchObject({ code: "LAUNCH_NO_DESIGN" });
+  });
+});
+
+describe("starter information pages", () => {
+  it("every design, folder themes included, starts with the six draft information pages", async () => {
+    const { StorefrontStarterInstallationService } = await import("../../src/storefront/starter/installation-service.js");
+    const database = await createPGliteDatabase();
+    try {
+      await seedStore(database, "store-h", "store-h");
+      const transactionDatabase = { async transaction(work: (executor: never) => Promise<unknown>) { return database.transaction((tx) => work({ query: (sql: string, values?: unknown[]) => tx.query(sql, values) } as never)); } };
+      await new StorefrontStarterInstallationService(transactionDatabase as never, () => "install-h").install("store-h", "jelly-halo");
+      const pages = await database.query<{ handle: string; status: string }>(`SELECT "handle", "status" FROM "StorePage" WHERE "storeId" = 'store-h' ORDER BY "handle"`);
+      expect(pages.rows.map((page) => page.handle)).toEqual(["about", "faq", "privacy", "returns", "shipping", "terms"]);
+      expect(pages.rows.every((page) => page.status === "DRAFT")).toBe(true);
+    } finally { await database.close(); }
   });
 });

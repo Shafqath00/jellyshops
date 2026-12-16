@@ -13,7 +13,7 @@ export interface LaunchCheck {
   blocking: boolean;
 }
 export interface LaunchStatus { state: "setting-up" | "ready" | "live"; launchedAt: string | null; checks: LaunchCheck[]; ready: boolean }
-export interface GoLiveResult { state: "live"; launchedAt: string; pagesPublished: number; samplesArchived: number; passwordSwitchedOff: boolean }
+export interface GoLiveResult { state: "live"; launchedAt: string; pagesPublished: number; pagesToWrite: string[]; samplesArchived: number; passwordSwitchedOff: boolean }
 
 export class LaunchRequestError extends Error {
   constructor(message: string, public status: number, public code?: string) { super(message); }

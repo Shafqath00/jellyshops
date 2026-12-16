@@ -28,7 +28,11 @@ export function LaunchCard() {
     <Button variant="primary" onClick={() => setOpen(true)}>Go live</Button>
     <GoLiveDialog api={api} status={status} open={open} onClose={() => setOpen(false)} onDone={(result) => {
       setOpen(false);
-      toast(result.samplesArchived > 0 ? `Your shop is live. ${result.samplesArchived} sample products were taken off sale.` : "Your shop is live.");
+      toast([
+        "Your shop is live.",
+        result.samplesArchived > 0 ? `${result.samplesArchived} sample products were taken off sale.` : "",
+        result.pagesToWrite.length > 0 ? `${result.pagesToWrite.length} shop page${result.pagesToWrite.length === 1 ? " is" : "s are"} still drafts until you write them (Content, Pages).` : "",
+      ].filter(Boolean).join(" "));
       load();
     }} />
   </section>;

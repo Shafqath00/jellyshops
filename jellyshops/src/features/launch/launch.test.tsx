@@ -33,7 +33,7 @@ describe("LaunchCard", () => {
 
   it("asks what to do with samples, sends the choice and reports the result", async () => {
     status.mockResolvedValue(state());
-    goLive.mockResolvedValue({ state: "live", launchedAt: "2026-12-17T10:00:00Z", pagesPublished: 4, samplesArchived: 24, passwordSwitchedOff: true });
+    goLive.mockResolvedValue({ state: "live", launchedAt: "2026-12-17T10:00:00Z", pagesPublished: 4, pagesToWrite: [], samplesArchived: 24, passwordSwitchedOff: true });
     render(<LaunchCard />);
     expect(await screen.findByText("1 of 3 things done. You can open now and finish the rest afterwards.")).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Go live" }));
