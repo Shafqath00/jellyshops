@@ -13,8 +13,12 @@ import { LIVE_PREVIEW_MESSAGE, isLivePage, pageForLink, type LivePage, type Live
  * clicking a menu link, a product, the bag or Check out opens that sample page here instead of leaving.
  * Checkout is a sample page: nothing is sent and no payment is taken.
  */
-export function LiveStorePreview({ config, initialPage = "home" }: { config: ThemePreviewConfig; initialPage?: LivePage }) {
+export function LiveStorePreview({ config: baseConfig, initialPage = "home" }: { config: ThemePreviewConfig; initialPage?: LivePage }) {
   const [page, setPage] = useState<LivePage>(initialPage);
+  // Set by the "Make it yours" wizard around this frame: the shop's own name and the words and photos typed so far.
+  const [brand, setBrand] = useState<{ name?: string; values: Record<string, unknown> }>();
+  const brandName = brand?.name;
+  const config = useMemo(() => brandName ? { ...baseConfig, name: brandName } : baseConfig, [baseConfig, brandName]);
   const root = useRef<HTMLDivElement>(null);
   const theme = resolveTheme(config.themeId, config.themeSettings);
   const style = resolveStorefrontThemeTokens(theme.id, theme.settings) as CSSProperties;
@@ -30,6 +34,7 @@ export function LiveStorePreview({ config, initialPage = "home" }: { config: The
       if (event.origin !== window.location.origin || event.source !== window.parent) return;
       const data = event.data as Partial<LivePreviewMessage> | null;
       if (data?.type === LIVE_PREVIEW_MESSAGE && data.kind === "go" && isLivePage(data.page)) setPage(data.page);
+      if (data?.type === LIVE_PREVIEW_MESSAGE && data.kind === "brand" && data.values && typeof data.values === "object") setBrand({ name: typeof data.name === "string" ? data.name : undefined, values: data.values });
     }
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
@@ -61,7 +66,7 @@ export function LiveStorePreview({ config, initialPage = "home" }: { config: The
   >
     {page === "checkout"
       ? <SampleCheckout config={config} onBack={() => setPage("cart")} />
-      : <TemplatePreview key={page} template={page === "collection" ? "collection" : page} config={config} />}
+      : <TemplatePreview key={page} template={page === "collection" ? "collection" : page} config={config} brandValues={brand?.values} />}
   </div>;
 }
 

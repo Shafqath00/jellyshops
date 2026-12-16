@@ -5,6 +5,7 @@ import { runtimeStorefrontSnapshotV4Schema } from "@jelly/storefront-schema";
 import { getStarterPack } from "@jelly/storefront-themes";
 import { draftPreviewLayout } from "@/features/store-editor/editor-page-helpers";
 import type { GlobalSectionRecord, StorefrontTemplateRecord } from "@/features/store-editor/api/types";
+import { applyBindingValues } from "@/features/storefront/dynamic-settings";
 import { resolveStorefrontRoute, type ResolvedStorefrontRoute } from "@/features/storefront/resource-loader";
 import { RuntimeStorefrontView } from "@/features/storefront/runtime-storefront-view";
 import { themePreviewEntries, type ThemePreviewConfig } from "./configs";
@@ -49,7 +50,8 @@ describe.each(themePreviewEntries().map(({ path, config }) => [path, config] as 
       if (live.status !== "ready") continue;
       const template = snapshot.templates[snapshot.templateDefaults[type]!];
       const editorTemplate = { id: template.id, storeId: "s", revision: 1, type: template.type, handle: template.handle, name: template.handle, layout: template.layout } as StorefrontTemplateRecord;
-      expect(draftPreviewLayout(editorTemplate, globals), type).toEqual(live.layout);
+      // Settings that point at a store slot show their fallback in the editor until the editor looks the value up, as the live store does when it has none.
+      expect(applyBindingValues(draftPreviewLayout(editorTemplate, globals), new Map()), type).toEqual(live.layout);
     }
   });
 

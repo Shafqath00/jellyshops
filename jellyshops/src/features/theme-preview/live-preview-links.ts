@@ -17,7 +17,9 @@ export function isLivePage(value: unknown): value is LivePage {
 export const LIVE_PREVIEW_MESSAGE = "jelly-live-preview";
 export type LivePreviewMessage =
   | { type: typeof LIVE_PREVIEW_MESSAGE; kind: "at"; page: LivePage }
-  | { type: typeof LIVE_PREVIEW_MESSAGE; kind: "go"; page: LivePage };
+  | { type: typeof LIVE_PREVIEW_MESSAGE; kind: "go"; page: LivePage }
+  /** "Make it yours": the shop's name and what the merchant has typed so far, by slot id. */
+  | { type: typeof LIVE_PREVIEW_MESSAGE; kind: "brand"; name?: string; values: Record<string, unknown> };
 
 /**
  * Which sample page a link opens. `href` is the link's own attribute; `inProductCard` says the link is a product card

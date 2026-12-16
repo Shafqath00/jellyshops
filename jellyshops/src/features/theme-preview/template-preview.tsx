@@ -7,6 +7,7 @@ import { getStarterPack, resolveTheme, usesProductCompare } from "@jelly/storefr
 import type { RuntimeMenuV4, SectionNode } from "@jelly/storefront-schema";
 import type { ConfiguredOptionSelection } from "@/lib/domain";
 import { createProductPresentationContext } from "@/features/storefront/product-presentation";
+import { bindingKey } from "@/features/storefront/dynamic-settings";
 import { resolveStorefrontRoute, type PublicResourceReader, type PublicResourceType, type ResolvedStorefrontRoute, type StorefrontRouteRequest } from "@/features/storefront/resource-loader";
 import { RuntimeStorefrontView } from "@/features/storefront/runtime-storefront-view";
 import { previewCatalogProduct, snapshotFromStarterPack } from "./preview-fixtures";
@@ -148,7 +149,23 @@ function fixtureReader(pages: Record<PreviewTemplate, StorefrontPageContext>): P
   };
 }
 
-export function TemplatePreview({ template, config, productLayout, collectionLayout, onOpenCompare, edits = 0 }: { /** Merchant-edit fuzz seed (0 = the starter as shipped). */ edits?: number; template: PreviewTemplate; config: ThemePreviewConfig; productLayout?: string; collectionLayout?: string; onOpenCompare?: () => void }) {
+/** Values for `brand` bindings typed in the "Make it yours" wizard (slot id to text, list or { url, alt }); empty slots keep the starter's own words. */
+export type BrandPreviewValues = Record<string, unknown>;
+
+function brandValueLoader(values: BrandPreviewValues) {
+  return async ({ bindings }: { bindings: Array<{ kind: string; slot?: string; index?: number }> }) => {
+    const found = new Map<string, unknown>();
+    for (const binding of bindings) {
+      if (binding.kind !== "brand" || !binding.slot) continue;
+      const raw = values[binding.slot];
+      const value = binding.index !== undefined && Array.isArray(raw) ? raw[binding.index] : raw;
+      if (value !== undefined && value !== "") found.set(bindingKey(binding as Parameters<typeof bindingKey>[0]), value);
+    }
+    return found as ReadonlyMap<string, unknown>;
+  };
+}
+
+export function TemplatePreview({ template, config, productLayout, collectionLayout, onOpenCompare, edits = 0, brandValues }: { brandValues?: BrandPreviewValues; /** Merchant-edit fuzz seed (0 = the starter as shipped). */ edits?: number; template: PreviewTemplate; config: ThemePreviewConfig; productLayout?: string; collectionLayout?: string; onOpenCompare?: () => void }) {
   const productPage = useProductContext(config);
   const cartPage = useCartContext(config);
   // Built once per theme: getStarterPack returns a fresh copy each call, which would re-run the loader every render.
@@ -174,10 +191,11 @@ export function TemplatePreview({ template, config, productLayout, collectionLay
   const page = pages[template];
   // The live loader picks the template and lays it out; it runs again only when the page or the data set changes.
   const [resolved, setResolved] = useState<{ key: string; route: ResolvedStorefrontRoute }>();
-  const routeKey = `${template}:${config.themeId}:${config.packId}:${config.product.id}:${config.collection.title}:${edits}`;
+  const routeKey = `${template}:${config.themeId}:${config.packId}:${config.product.id}:${config.collection.title}:${edits}:${brandValues ? JSON.stringify(brandValues) : ""}`;
   useEffect(() => {
     let active = true;
-    void resolveStorefrontRoute(snapshot, routeRequest(template, page), fixtureReader(pages), async () => new Map()).then((route) => { if (active) setResolved({ key: routeKey, route }); });
+    const loadValues = brandValues ? brandValueLoader(brandValues) : async () => new Map();
+    void resolveStorefrontRoute(snapshot, routeRequest(template, page), fixtureReader(pages), loadValues).then((route) => { if (active) setResolved({ key: routeKey, route }); });
     return () => { active = false; };
     // The page's own state (chosen size, bag lines) is passed in below; only a different page needs a new route.
     // eslint-disable-next-line react-hooks/exhaustive-deps
