@@ -20,7 +20,7 @@ import type { MerchantStore } from "@/features/auth/api/merchant-api";
 import { SetupImageControl, useSetupImage } from "@/features/auth/components/setup-images";
 import { authApiOrigin, useAuth } from "@/features/auth/providers/auth-provider";
 import {
-  SetupFields, slugFromName, stepContent, stepVisual, suggestedTheme, themeCover, themes, validateStep, visibleStep, visibleSteps, type VisibleStep,
+  SetupFields, landingPath, slugFromName, stepContent, stepVisual, suggestedTheme, themeCover, themes, validateStep, visibleStep, visibleSteps, type VisibleStep,
 } from "./steps";
 import { storeAddressLabel } from "@/lib/store-address-label";
 import styles from "./onboarding.module.css";
@@ -211,12 +211,12 @@ export default function OnboardingPage() {
     }
   }
 
-  async function openDashboard(store: MerchantStore) {
+  async function openDashboard(store: MerchantStore, theme: string = suggestedTheme(answers.category)) {
     try {
       await refreshMerchant();
       forgetChosenTemplate();
       setActiveStoreId(store.id);
-      await openAdmin(toShopAdmin(store.slug, "/admin?welcome=1"), (next) => router.replace(next));
+      await openAdmin(toShopAdmin(store.slug, landingPath(theme)), (next) => router.replace(next));
     } catch {
       setError("Your store was created, but the dashboard could not load. Try loading it again.");
       setBusy(false);
@@ -231,7 +231,7 @@ export default function OnboardingPage() {
       await save("review", finalAnswers);
       const { store } = await request<{ store: MerchantStore }>("/complete", { method: "POST", body: { revision: revision.current } });
       setCreated(store);
-      await openDashboard(store);
+      await openDashboard(store, finalAnswers.theme);
     } catch (failure) {
       setCreating(false);
       if (failure instanceof SetupRequestError && failure.code === "STORE_SLUG_TAKEN") {
@@ -341,7 +341,7 @@ export default function OnboardingPage() {
       </motion.span>
       <h1>Your store is ready</h1>
       <p>{created.name} is set up as a draft. Nobody can see it until you publish.</p>
-      {error ? <><p role="alert" className={styles.alert}>{error}</p><button type="button" className={styles.primary} disabled={busy} onClick={() => { setError(""); setBusy(true); void openDashboard(created); }}>Open your dashboard</button></>
+      {error ? <><p role="alert" className={styles.alert}>{error}</p><button type="button" className={styles.primary} disabled={busy} onClick={() => { setError(""); setBusy(true); void openDashboard(created, answers.theme ?? suggestedTheme(answers.category)); }}>Open your dashboard</button></>
         : <p role="status" className={styles.hint}>Opening your dashboard…</p>}
     </div>;
   } else {

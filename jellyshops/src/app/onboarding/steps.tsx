@@ -71,7 +71,25 @@ export const themes = [
 ] as const;
 
 export const themeCover = (id: string) => `/templates/${id}.webp`;
-export const suggestedTheme = (category?: string) => categories.find((item) => item.id === category)?.theme ?? "jelly-signature";
+/** The three designs offered first for each kind of shop (the first is the suggested one); the rest sit under "See all designs". */
+export const recommendedByCategory: Record<string, readonly [string, string, string]> = {
+  "Clothing & accessories": ["jelly-avenue", "jelly-signature", "jelly-harbour"],
+  "Beauty & wellness": ["jelly-halo", "jelly-signature", "jelly-avenue"],
+  "Home & living": ["jelly-forma", "jelly-harbour", "jelly-resthaven"],
+  "Beds & bedroom": ["jelly-resthaven", "jelly-forma", "jelly-harbour"],
+  "Electronics": ["jelly-diode", "jelly-signature", "jelly-forma"],
+  "Food & drink": ["jelly-signature", "jelly-harbour", "jelly-avenue"],
+  "Jewellery": ["jelly-signature", "jelly-avenue", "jelly-halo"],
+  "Art & stationery": ["jelly-harbour", "jelly-signature", "jelly-forma"],
+  "Other": ["jelly-signature", "jelly-avenue", "jelly-harbour"],
+};
+export const recommendedThemes = (category?: string): readonly string[] => (category && recommendedByCategory[category]) || recommendedByCategory.Other;
+export const suggestedTheme = (category?: string) => recommendedThemes(category)[0];
+
+/** Designs that have a brand kit (questions for "Make it yours"); a test keeps this equal to the themes folder. */
+export const KIT_THEMES: readonly string[] = ["jelly-resthaven"];
+/** Where a new shop lands: the Make it yours questions when its design has them, otherwise the dashboard. */
+export const landingPath = (theme: string) => KIT_THEMES.includes(theme) ? "/admin/online-store/make-it-yours?welcome=1" : "/admin?welcome=1";
 
 export function slugFromName(value: string) {
   return normaliseStoreAddress(value);
@@ -205,11 +223,14 @@ export function SetupFields({ step, answers, change, changeSlug, fieldErrors, ad
     case "branding": {
       const suggested = suggestedTheme(answers.category);
       const chosen = answers.theme ?? suggested;
+      const picks = recommendedThemes(answers.category);
+      const recommended = picks.flatMap((id) => themes.filter((theme) => theme.id === id));
+      const others = themes.filter((theme) => !picks.includes(theme.id));
       return <>
         <fieldset className={styles.group}>
           <legend>Store designs</legend>
           <div className={styles.designs}>
-            {[...themes].sort((a, b) => Number(b.id === suggested) - Number(a.id === suggested)).map((theme) => (
+            {recommended.map((theme) => (
               <label key={theme.id} className={styles.design}>
                 <input type="radio" name="theme" value={theme.id} checked={chosen === theme.id} onChange={() => change({ theme: theme.id })} />
                 <span className={styles.designImage}><Image src={themeCover(theme.id)} width={480} height={320} alt="" sizes="(max-width: 639px) 44vw, 220px" /></span>
@@ -220,6 +241,21 @@ export function SetupFields({ step, answers, change, changeSlug, fieldErrors, ad
               </label>
             ))}
           </div>
+          {others.length > 0 && <details className={styles.moreDesigns} open={others.some((theme) => theme.id === chosen) || undefined}>
+            <summary>See all designs</summary>
+            <div className={styles.designs}>
+              {others.map((theme) => (
+                <label key={theme.id} className={styles.design}>
+                <input type="radio" name="theme" value={theme.id} checked={chosen === theme.id} onChange={() => change({ theme: theme.id })} />
+                <span className={styles.designImage}><Image src={themeCover(theme.id)} width={480} height={320} alt="" sizes="(max-width: 639px) 44vw, 220px" /></span>
+                <span className={styles.designMeta}>
+                  <strong>{theme.name}</strong>
+                  <small>{theme.id === suggested && answers.category ? "Suggested for you" : theme.fit}</small>
+                </span>
+              </label>
+              ))}
+            </div>
+          </details>}
         </fieldset>
         <div className={styles.upload}>{logo}</div>
       </>;

@@ -147,7 +147,7 @@ it("starts with the design picked on the home page and forgets it once the store
   await user.type(screen.getByLabelText(/^Price/), "499");
   await user.click(screen.getByRole("button", { name: /create my store/i }));
 
-  await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/admin/s/fern-studio?welcome=1"));
+  await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/admin/s/fern-studio/online-store/make-it-yours?welcome=1"));
   expect(backend.snapshot().answers).toMatchObject({ theme: "jelly-resthaven" });
   expect(localStorage.getItem("jellyshop-chosen-template")).toBeNull();
 });
@@ -165,4 +165,16 @@ it("retries dashboard loading after completion without creating a second store",
   await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/admin/s/fern-studio?welcome=1"));
   expect(setActiveStoreId).toHaveBeenCalledWith(store.id);
   expect(backend.calls.filter((call) => call === "POST /complete")).toHaveLength(1);
+});
+
+it("shows three recommended designs for the kind of shop and keeps the rest under See all designs", async () => {
+  mockBackend({ step: "branding", answers: { ...ready, category: "Beauty & wellness" } });
+  const user = userEvent.setup();
+  render(<OnboardingPage />);
+  const group = await screen.findByRole("group", { name: "Store designs" });
+  const shown = () => within(group).getAllByRole("radio").map((radio) => (radio as HTMLInputElement).value);
+  expect(shown().slice(0, 3)).toEqual(["jelly-halo", "jelly-signature", "jelly-avenue"]);
+  expect(within(group).getByText("Suggested for you")).toBeVisible();
+  await user.click(within(group).getByText("See all designs"));
+  expect(shown()).toHaveLength(7);
 });

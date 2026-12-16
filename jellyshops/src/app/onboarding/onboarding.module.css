@@ -302,3 +302,7 @@ select.input { appearance: none; padding-right: 36px; background-image: url("dat
   .stageImage:not(:has(img[data-colour])) { border-radius: 0; background: transparent; }
   .stageImage img:not([data-colour]) { object-fit: contain; }
 }
+
+.moreDesigns { margin-top: 12px; }
+.moreDesigns > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.moreDesigns > .designs { margin-top: 8px; }
