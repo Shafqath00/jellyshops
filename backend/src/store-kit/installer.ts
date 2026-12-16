@@ -198,10 +198,10 @@ export class StoreKitInstaller {
    */
   async archiveSamples(storeId: string): Promise<{ products: number; reviews: number }> {
     if (!(await this.available())) throw new ApiError(503, "STORE_KIT_UNAVAILABLE", "Sample content can't be changed yet. Please try again later.");
-    const { rows } = await this.ports.sql.query<{ id: string }>(`SELECT "id" FROM "Product" WHERE "storeId" = $1 AND "sampleOf" IS NOT NULL AND "status" <> 'ARCHIVED'`, [storeId]);
-    for (const row of rows) await this.ports.catalog.updateProduct(storeId, row.id, { status: "ARCHIVED" });
+    // One statement for every sample product (archiving is only a status change), so Go live stays quick on a big pack.
+    const archived = await this.ports.sql.query<{ id: string }>(`UPDATE "Product" SET "status" = 'ARCHIVED', "updatedAt" = CURRENT_TIMESTAMP WHERE "storeId" = $1 AND "sampleOf" IS NOT NULL AND "status" <> 'ARCHIVED' RETURNING "id"`, [storeId]);
     const reviews = await this.ports.sql.query(`UPDATE "ProductReview" SET "status" = 'hidden' WHERE "storeId" = $1 AND "sampleOf" IS NOT NULL AND "status" = 'published' RETURNING "id"`, [storeId]);
-    return { products: rows.length, reviews: reviews.rows.length };
+    return { products: archived.rows.length, reviews: reviews.rows.length };
   }
 
   private async idsBy(text: string, ...values: unknown[]): Promise<Map<string, string>> {
