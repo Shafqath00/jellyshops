@@ -6,6 +6,7 @@ import type { SqlExecutor } from "../commerce/repository.js";
 import { ApiError } from "../http/errors.js";
 import { BILLING_CONFIG } from "../billing/limits-config.js";
 import { listRetention } from "../billing/retention.js";
+import { launchFunnel } from "./launch-funnel.js";
 
 /**
  * The platform super-admin (platform.jellyshop.io): `/api/platform/*`. Only people listed in "PlatformAdmin" (added by
@@ -135,6 +136,21 @@ export function createPlatformRouter(authProvider: AuthProvider, db: Database, n
         return rows;
       });
       response.json({ shops, retentionDays: BILLING_CONFIG.retentionDays, warningDays: BILLING_CONFIG.retentionWarningDays });
+    } catch (error) {
+      next(error);
+    }
+  });
+  // How far new shops get toward selling (counts and typical times only). Logged.
+  router.get("/launch-funnel", async (request, response, next) => {
+    try {
+      const admin = response.locals.platformAdmin as PlatformAdmin;
+      const days = Math.min(365, Math.max(7, Number.parseInt(String(request.query.days ?? "90"), 10) || 90));
+      const funnel = await db.transaction(async (sql) => {
+        const result = await launchFunnel(sql, days, new Date(now()));
+        await audit(sql, admin, "platform.launch-funnel", { days });
+        return result;
+      });
+      response.json(funnel);
     } catch (error) {
       next(error);
     }
