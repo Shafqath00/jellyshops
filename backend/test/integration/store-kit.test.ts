@@ -74,6 +74,15 @@ describe("store kit installer (sample content)", () => {
     expect((await installer.status("store-b")).samples.products).toBe(0);
   });
 
+  it("installs the Halo (skincare) pack the same way", async () => {
+    const halo = getDemoPack("jelly-halo")!;
+    const result = await new StoreKitInstaller(ports).install("store-a", "jelly-halo");
+    expect(result).toMatchObject({ themeId: "jelly-halo", done: true, problems: [] });
+    expect(result.added).toMatchObject({ products: halo.products.length, collections: halo.collections.length, pages: halo.pages.length, reviews: halo.reviews.length });
+    const marked = await database.query<{ n: number }>(`SELECT COUNT(*)::int AS n FROM "Product" WHERE "storeId" = 'store-a' AND "sampleOf" = 'jelly-halo'`);
+    expect(marked.rows[0].n).toBe(halo.products.length);
+  });
+
   it("can run again without adding anything twice, and never marks the merchant's own content", async () => {
     await catalog.createProduct("store-a", { handle: pack.products[0].handle, title: "My own bed", variants: [{ title: "Default", priceMinor: 100, sku: pack.products[1].variants[0].sku }] } as never);
     const installer = new StoreKitInstaller(ports);

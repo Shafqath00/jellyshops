@@ -141,12 +141,19 @@
               "layout": "spotlight",
               "eyebrow": "New · Vitamin C serum",
               "image": {
-                "url": "/themes/jelly-halo/hero.webp",
-                "alt": "An amber serum bottle with a dropper on a soft blush background",
-                "fit": "cover",
-                "focalPoint": {
-                  "x": 62,
-                  "y": 50
+                "kind": "dynamic",
+                "binding": {
+                  "kind": "brand",
+                  "slot": "heroPhoto"
+                },
+                "fallback": {
+                  "url": "/themes/jelly-halo/hero.webp",
+                  "alt": "An amber serum bottle with a dropper on a soft blush background",
+                  "fit": "cover",
+                  "focalPoint": {
+                    "x": 62,
+                    "y": 50
+                  }
                 }
               },
               "callouts": "10% vitamin C\nFragrance free\nVegan\nRefillable glass",
@@ -158,7 +165,14 @@
                 "type": "heading",
                 "enabled": true,
                 "settings": {
-                  "text": "glow, gently"
+                  "text": {
+                    "kind": "dynamic",
+                    "binding": {
+                      "kind": "brand",
+                      "slot": "tagline"
+                    },
+                    "fallback": "glow, gently"
+                  }
                 }
               },
               {
@@ -166,7 +180,14 @@
                 "type": "text",
                 "enabled": true,
                 "settings": {
-                  "text": "A daily serum that brightens without stinging. Light enough for morning, gentle enough for every day."
+                  "text": {
+                    "kind": "dynamic",
+                    "binding": {
+                      "kind": "brand",
+                      "slot": "intro"
+                    },
+                    "fallback": "A daily serum that brightens without stinging. Light enough for morning, gentle enough for every day."
+                  }
                 }
               },
               {
@@ -313,8 +334,15 @@
               "styleScheme": "scheme2",
               "eyebrow": "Texture first",
               "image": {
-                "url": "/themes/jelly-halo/texture.webp",
-                "alt": "A swirl of cream and a drop of golden serum"
+                "kind": "dynamic",
+                "binding": {
+                  "kind": "brand",
+                  "slot": "storyPhoto"
+                },
+                "fallback": {
+                  "url": "/themes/jelly-halo/texture.webp",
+                  "alt": "A swirl of cream and a drop of golden serum"
+                }
               },
               "imagePosition": "right"
             },
@@ -324,7 +352,14 @@
                 "type": "heading",
                 "enabled": true,
                 "settings": {
-                  "text": "light on skin, kind to it"
+                  "text": {
+                    "kind": "dynamic",
+                    "binding": {
+                      "kind": "brand",
+                      "slot": "storyTitle"
+                    },
+                    "fallback": "light on skin, kind to it"
+                  }
                 }
               },
               {
@@ -332,7 +367,14 @@
                 "type": "text",
                 "enabled": true,
                 "settings": {
-                  "text": "Every formula is tested for how it feels: no sticky finish, no heavy scent, nothing that pills under make-up."
+                  "text": {
+                    "kind": "dynamic",
+                    "binding": {
+                      "kind": "brand",
+                      "slot": "story"
+                    },
+                    "fallback": "Every formula is tested for how it feels: no sticky finish, no heavy scent, nothing that pills under make-up."
+                  }
                 }
               },
               {
@@ -501,7 +543,14 @@
                 "type": "heading",
                 "enabled": true,
                 "settings": {
-                  "text": "10% off your first order"
+                  "text": {
+                    "kind": "dynamic",
+                    "binding": {
+                      "kind": "brand",
+                      "slot": "offer"
+                    },
+                    "fallback": "10% off your first order"
+                  }
                 }
               },
               {

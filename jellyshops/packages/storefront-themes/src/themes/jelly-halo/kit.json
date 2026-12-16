@@ -1,0 +1,62 @@
+{
+  "category": "beauty",
+  "slots": [
+    {
+      "id": "tagline",
+      "kind": "text",
+      "label": "Your shop in a few words",
+      "help": "Shown big at the top of your home page, over a photo of your hero product.",
+      "example": "glow, gently",
+      "max": 40,
+      "required": true
+    },
+    {
+      "id": "intro",
+      "kind": "text",
+      "label": "One sentence about your hero product",
+      "help": "Shown under the main line.",
+      "example": "A daily serum that brightens without stinging.",
+      "max": 160,
+      "multiline": true
+    },
+    {
+      "id": "heroPhoto",
+      "kind": "photo",
+      "label": "Main photo",
+      "help": "Your best product on a plain, light background. It sits beside your headline on the home page.",
+      "shape": "portrait",
+      "required": true
+    },
+    {
+      "id": "storyTitle",
+      "kind": "text",
+      "label": "What makes your products different, as a headline",
+      "example": "light on skin, kind to it",
+      "max": 60
+    },
+    {
+      "id": "story",
+      "kind": "text",
+      "label": "Say more about that",
+      "help": "Two or three sentences about how your products are made or tested.",
+      "example": "Every formula is tested for how it feels: no sticky finish, no heavy scent.",
+      "max": 300,
+      "multiline": true
+    },
+    {
+      "id": "storyPhoto",
+      "kind": "photo",
+      "label": "Photo for that story",
+      "help": "A close-up of a texture, an ingredient or your products in use.",
+      "shape": "square"
+    },
+    {
+      "id": "offer",
+      "kind": "text",
+      "label": "Your welcome offer",
+      "help": "Shown above the email sign-up at the bottom of your home page. Leave it as it is if you have no offer; just change it to something true.",
+      "example": "10% off your first order",
+      "max": 60
+    }
+  ]
+}

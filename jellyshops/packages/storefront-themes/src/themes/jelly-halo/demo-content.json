@@ -1,0 +1,441 @@
+{
+  "$comment": "Sample content for Halo (skincare). Illustrative: replace with your own products before selling. Photos are the theme assets.",
+  "currency": "GBP",
+  "collections": [
+    {
+      "handle": "best-sellers",
+      "title": "Best sellers",
+      "image": "serum",
+      "description": "The products our customers reorder most."
+    },
+    {
+      "handle": "cleansers",
+      "title": "Cleansers",
+      "image": "cleanser",
+      "description": "Gentle cleansing that leaves skin comfortable."
+    },
+    {
+      "handle": "treatments",
+      "title": "Serums and oils",
+      "image": "oil",
+      "description": "Targeted care for the concern you want to help."
+    },
+    {
+      "handle": "moisturisers",
+      "title": "Moisturisers",
+      "image": "cream",
+      "description": "Creams and balms that hold moisture all day."
+    },
+    {
+      "handle": "sun-care",
+      "title": "Sun care",
+      "image": "spf",
+      "description": "Light, invisible daily protection."
+    },
+    {
+      "handle": "sets",
+      "title": "Sets",
+      "image": "routine",
+      "description": "A whole routine together, for less."
+    }
+  ],
+  "products": [
+    {
+      "handle": "vitamin-c-serum",
+      "title": "Vitamin C serum",
+      "type": "Serum",
+      "vendor": "Halo",
+      "collections": [
+        "treatments",
+        "best-sellers"
+      ],
+      "description": "A daily serum with a gentle, stable form of vitamin C. It brightens without stinging, sinks in quickly and layers well under moisturiser and SPF. Fragrance free and suitable for sensitive skin.",
+      "images": [
+        "serum",
+        "hero",
+        "texture"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "30 ml",
+            "50 ml"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "vitamin-c-serum-30",
+          "options": {
+            "Size": "30 ml"
+          },
+          "priceMinor": 2900,
+          "stock": 50
+        },
+        {
+          "sku": "vitamin-c-serum-50",
+          "options": {
+            "Size": "50 ml"
+          },
+          "priceMinor": 4400,
+          "stock": 35
+        }
+      ],
+      "tags": [
+        "Concern:Dullness",
+        "Skin:All skin types",
+        "Fragrance free",
+        "Vegan"
+      ],
+      "specifications": {
+        "Key ingredient": "10% stable vitamin C",
+        "Skin types": "All, including sensitive",
+        "Packaging": "Amber glass, refillable",
+        "Use": "Morning, 3 to 4 drops"
+      }
+    },
+    {
+      "handle": "daily-cream",
+      "title": "Daily barrier cream",
+      "type": "Moisturiser",
+      "vendor": "Halo",
+      "collections": [
+        "moisturisers",
+        "best-sellers"
+      ],
+      "description": "A light, soft cream that holds moisture all day without feeling heavy. Ceramides and squalane support the skin barrier, so skin feels calmer and more comfortable.",
+      "images": [
+        "cream",
+        "texture"
+      ],
+      "variants": [
+        {
+          "sku": "daily-cream-50",
+          "options": {},
+          "priceMinor": 2800,
+          "stock": 40
+        }
+      ],
+      "tags": [
+        "Concern:Dryness",
+        "Skin:Dry and combination",
+        "Fragrance free",
+        "Vegan"
+      ],
+      "specifications": {
+        "Size": "50 ml",
+        "Key ingredients": "Ceramides, squalane",
+        "Packaging": "Refillable glass jar",
+        "Use": "Morning and night"
+      }
+    },
+    {
+      "handle": "gentle-gel-cleanser",
+      "title": "Gentle gel cleanser",
+      "type": "Cleanser",
+      "vendor": "Halo",
+      "collections": [
+        "cleansers"
+      ],
+      "description": "A soft gel that lifts the day away without stripping. It rinses clean, leaves no film and is kind to a damaged skin barrier.",
+      "images": [
+        "cleanser"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "100 ml",
+            "200 ml"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "gentle-gel-cleanser-100",
+          "options": {
+            "Size": "100 ml"
+          },
+          "priceMinor": 1800,
+          "stock": 60
+        },
+        {
+          "sku": "gentle-gel-cleanser-200",
+          "options": {
+            "Size": "200 ml"
+          },
+          "priceMinor": 2800,
+          "stock": 45
+        }
+      ],
+      "tags": [
+        "Concern:Sensitivity",
+        "Skin:All skin types",
+        "Fragrance free",
+        "Vegan"
+      ],
+      "specifications": {
+        "Key ingredients": "Glycerin, oat extract",
+        "Use": "Morning and night"
+      }
+    },
+    {
+      "handle": "daily-spf-50",
+      "title": "Daily SPF 50",
+      "type": "Sun care",
+      "vendor": "Halo",
+      "collections": [
+        "sun-care",
+        "best-sellers"
+      ],
+      "description": "A lightweight, invisible sunscreen with no white cast and no heavy scent. Sits well under make-up and does not pill.",
+      "images": [
+        "spf"
+      ],
+      "variants": [
+        {
+          "sku": "daily-spf-50-50",
+          "options": {},
+          "priceMinor": 2400,
+          "stock": 55
+        }
+      ],
+      "tags": [
+        "Concern:Sun protection",
+        "Skin:All skin types",
+        "Vegan"
+      ],
+      "specifications": {
+        "Size": "50 ml",
+        "Protection": "SPF 50, UVA and UVB",
+        "Finish": "Natural, no white cast"
+      }
+    },
+    {
+      "handle": "nourishing-face-oil",
+      "title": "Nourishing face oil",
+      "type": "Oil",
+      "vendor": "Halo",
+      "collections": [
+        "treatments"
+      ],
+      "description": "A few drops of a fast-absorbing blend of squalane and jojoba seal in moisture overnight. Skin looks softer and calmer by morning.",
+      "images": [
+        "oil",
+        "texture"
+      ],
+      "variants": [
+        {
+          "sku": "nourishing-face-oil-30",
+          "options": {},
+          "priceMinor": 3200,
+          "stock": 30
+        }
+      ],
+      "tags": [
+        "Concern:Dryness",
+        "Skin:Dry",
+        "Fragrance free",
+        "Vegan"
+      ],
+      "specifications": {
+        "Size": "30 ml",
+        "Key ingredients": "Squalane, jojoba oil",
+        "Use": "Night, 2 to 3 drops"
+      }
+    },
+    {
+      "handle": "overnight-lip-balm",
+      "title": "Overnight lip balm",
+      "type": "Lip care",
+      "vendor": "Halo",
+      "collections": [
+        "moisturisers"
+      ],
+      "description": "A soft, glossy balm that melts in and keeps lips comfortable all night. No scent, no stickiness.",
+      "images": [
+        "balm"
+      ],
+      "variants": [
+        {
+          "sku": "overnight-lip-balm-15",
+          "options": {},
+          "priceMinor": 1200,
+          "stock": 80
+        }
+      ],
+      "tags": [
+        "Concern:Dryness",
+        "Skin:All skin types",
+        "Fragrance free",
+        "Vegan"
+      ],
+      "specifications": {
+        "Size": "15 g",
+        "Use": "Night, or any time"
+      }
+    },
+    {
+      "handle": "daily-routine-set",
+      "title": "The daily routine set",
+      "type": "Set",
+      "vendor": "Halo",
+      "collections": [
+        "sets",
+        "best-sellers"
+      ],
+      "description": "Our gel cleanser, vitamin C serum and barrier cream together: a complete morning routine in three simple steps, at a lower price than buying them one by one.",
+      "images": [
+        "routine",
+        "serum",
+        "cream"
+      ],
+      "variants": [
+        {
+          "sku": "daily-routine-set",
+          "options": {},
+          "priceMinor": 6900,
+          "stock": 20
+        }
+      ],
+      "tags": [
+        "Concern:Dullness",
+        "Skin:All skin types",
+        "Fragrance free",
+        "Vegan"
+      ],
+      "specifications": {
+        "Includes": "Gel cleanser 100 ml, vitamin C serum 30 ml, barrier cream 50 ml",
+        "Steps": "Cleanse, treat, moisturise"
+      },
+      "compareAtPriceMinor": 7800
+    }
+  ],
+  "reviews": [
+    {
+      "product": "vitamin-c-serum",
+      "rating": 5,
+      "title": "Brightens without stinging",
+      "body": "My skin looks clearer after two weeks and it never stings. Sinks in fast.",
+      "author": "Priya, Leeds"
+    },
+    {
+      "product": "vitamin-c-serum",
+      "rating": 5,
+      "title": "Finished it, reordered it",
+      "body": "The first serum I have used to the last drop. Lovely texture.",
+      "author": "Grace, Bristol"
+    },
+    {
+      "product": "daily-cream",
+      "rating": 5,
+      "title": "Light but properly moisturising",
+      "body": "Perfect under SPF and make-up, and my dry patches have gone.",
+      "author": "Tom, Manchester"
+    },
+    {
+      "product": "daily-cream",
+      "rating": 4,
+      "title": "Lovely, would like a bigger size",
+      "body": "Great cream. The refill is a nice touch, though I would buy a bigger jar.",
+      "author": "Aisha, London"
+    },
+    {
+      "product": "gentle-gel-cleanser",
+      "rating": 5,
+      "title": "Gentle and effective",
+      "body": "Removes everything and leaves my skin soft, not tight.",
+      "author": "Lucy, Glasgow"
+    },
+    {
+      "product": "daily-spf-50",
+      "rating": 5,
+      "title": "No white cast at all",
+      "body": "Finally an SPF I wear every day. Invisible and does not pill.",
+      "author": "Hannah, Brighton"
+    },
+    {
+      "product": "nourishing-face-oil",
+      "rating": 5,
+      "title": "Soft skin by morning",
+      "body": "Two drops at night and I wake up comfortable. No heavy smell.",
+      "author": "Maya, Cardiff"
+    },
+    {
+      "product": "daily-routine-set",
+      "rating": 5,
+      "title": "A great place to start",
+      "body": "Easy three-step routine and better value than buying separately.",
+      "author": "Sam, Edinburgh"
+    }
+  ],
+  "menus": {
+    "main": [
+      {
+        "label": "Shop all",
+        "href": "/shop"
+      },
+      {
+        "label": "Serums and oils",
+        "href": "/collections/treatments"
+      },
+      {
+        "label": "Moisturisers",
+        "href": "/collections/moisturisers"
+      },
+      {
+        "label": "Sets",
+        "href": "/collections/sets"
+      }
+    ],
+    "footer": [
+      {
+        "label": "About",
+        "href": "/pages/about"
+      },
+      {
+        "label": "Delivery",
+        "href": "/pages/delivery"
+      },
+      {
+        "label": "Returns",
+        "href": "/pages/returns"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "handle": "about",
+      "title": "About Halo",
+      "body": [
+        "We make simple skincare for people who want a routine that works without a long list of steps.",
+        "Every formula is tested for how it feels as well as how it works: no sticky finish, no heavy scent, nothing that pills under make-up."
+      ]
+    },
+    {
+      "handle": "delivery",
+      "title": "Delivery",
+      "body": [
+        "Orders placed before 2pm are sent the same working day. Standard delivery takes 2 to 3 working days.",
+        "Delivery is free on orders over £30, otherwise £3.50."
+      ]
+    },
+    {
+      "handle": "returns",
+      "title": "Returns",
+      "body": [
+        "If you are not happy, tell us within 30 days and we will refund unopened products and help you find something better suited to your skin.",
+        "For hygiene reasons we cannot take back opened products unless they are faulty."
+      ]
+    },
+    {
+      "handle": "skincare-faq",
+      "title": "Skincare questions",
+      "body": [
+        "Is it suitable for sensitive skin? Our products are fragrance free and tested on sensitive skin, but patch test any new product first.",
+        "In what order should I use them? Cleanse, then serum, then cream, and SPF in the morning."
+      ]
+    }
+  ]
+}
