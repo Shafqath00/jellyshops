@@ -1,13 +1,12 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { CheckCircle2, Circle } from "lucide-react";
 import { Button } from "@/components/admin";
 import Link from "@/features/admin/admin-routing";
-import { createAdminApi } from "@/features/admin/api/admin-api";
-import { authApiOrigin, useAuth } from "@/features/auth/providers/auth-provider";
-import { launchChecklist, launchItemsMissing, type LaunchItem } from "../launch-checklist";
+import { useLaunchApi } from "@/features/launch/api";
+import { launchItemsMissing, type LaunchItem } from "../launch-checklist";
 
 /**
  * "Before you go live": the list of things a shop should have before shoppers see it, shown when the owner presses
@@ -52,22 +51,21 @@ export function LaunchChecklistDialog({ items, open, onFix, onPublishAnyway }: {
  * read) goes straight through; otherwise the dialog asks.
  */
 export function useLaunchCheck(): { beforePublish(): Promise<boolean>; dialog: ReactNode } {
-  const { session, activeStore } = useAuth();
   const [items, setItems] = useState<LaunchItem[] | null>(null);
   const answer = useRef<((go: boolean) => void) | null>(null);
-  const api = useMemo(() => session ? createAdminApi({ baseUrl: authApiOrigin(), token: session.access_token }) : null, [session]);
+  const api = useLaunchApi();
 
   const beforePublish = useCallback(async () => {
-    if (!api || !activeStore) return true;
+    if (!api) return true;
     let list: LaunchItem[];
     try {
-      list = launchChecklist((await api.getSummary(activeStore.id)).setup, activeStore.billing);
+      list = (await api.status()).checks;
     } catch {
       return true;
     }
     if (!launchItemsMissing(list)) return true;
     return new Promise<boolean>((resolve) => { answer.current = resolve; setItems(list); });
-  }, [api, activeStore]);
+  }, [api]);
 
   const settle = (go: boolean) => { answer.current?.(go); answer.current = null; setItems(null); };
   const dialog = <LaunchChecklistDialog items={items ?? []} open={items !== null} onFix={() => settle(false)} onPublishAnyway={() => settle(true)} />;

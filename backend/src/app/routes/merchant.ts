@@ -9,6 +9,9 @@ import { ProductBulkService } from "../../catalog-bulk/service.js";
 import { StoreKitInstaller } from "../../store-kit/installer.js";
 import { storeKitPhotoSource } from "../../store-kit/photo-source.js";
 import { createStoreKitRouter } from "../../store-kit/routes.js";
+import { createLaunchRouter } from "../../launch/routes.js";
+import { LaunchService } from "../../launch/service.js";
+import { StorefrontAccessService } from "../../storefront/access/service.js";
 import { PublicOrderRateLimiter } from "../../commerce/rate-limit.js";
 import { createContentRouter, createPublicContentRedirectRouter } from "../../content/routes.js";
 import { createCustomDataRouter } from "../../custom-data/routes.js";
@@ -152,6 +155,28 @@ export function mountCatalogRoutes(app: Express, context: AppContext): void {
       photos: storeKitPhotoSource(),
     });
     app.use("/api/stores/:storeId/store-kit", createStoreKitRouter(installer, authProvider));
+
+    // One checklist and one Go live action (simple-launch plan, phase 4).
+    const { storeBilling } = context.routeDependencies;
+    const publication = context.routeDependencies.storefrontPublicationApi;
+    const summary = context.adminServices?.summary;
+    if (publication && summary) {
+      const access = new StorefrontAccessService(supabasePool as never);
+      const launch = new LaunchService({
+        sql: supabasePool,
+        setup: async (storeId) => (await summary.getSummary(storeId)).setup,
+        canTrade: async (storeId) => {
+          if (!storeBilling) return true;
+          const state = await storeBilling.state(storeId);
+          return state.status === "none" || state.status === "trialing" || state.status === "active" || state.status === "exempt";
+        },
+        publishPage: (storeId, pageId) => context.routeDependencies.contentService!.publishPage(storeId, pageId),
+        publishDesign: (storeId, generation, key, actor) => publication.publish(storeId, generation, key, actor),
+        switchOffPassword: async (storeId) => { await access.saveSettings(storeId, { enabled: false }); },
+        archiveSamples: (storeId) => installer.archiveSamples(storeId),
+      });
+      app.use("/api/stores/:storeId/launch", createLaunchRouter(launch, authProvider));
+    }
   }
 
   app.use(

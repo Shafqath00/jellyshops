@@ -1,0 +1,46 @@
+"use client";
+import { useMemo } from "react";
+import { authApiOrigin, useAuth } from "@/features/auth/providers/auth-provider";
+
+/** Mirrors backend/src/launch (LaunchCheck, LaunchStatus, GoLiveResult). */
+export interface LaunchCheck {
+  id: "samples" | "payments" | "plan" | "products" | "policies" | "business" | "shipping";
+  label: string;
+  why: string;
+  href: string;
+  action: string;
+  done: boolean;
+  blocking: boolean;
+}
+export interface LaunchStatus { state: "setting-up" | "ready" | "live"; launchedAt: string | null; checks: LaunchCheck[]; ready: boolean }
+export interface GoLiveResult { state: "live"; launchedAt: string; pagesPublished: number; samplesArchived: number; passwordSwitchedOff: boolean }
+
+export class LaunchRequestError extends Error {
+  constructor(message: string, public status: number, public code?: string) { super(message); }
+}
+
+export interface LaunchApi {
+  status(): Promise<LaunchStatus>;
+  /** `samples` must be given while sample products are for sale: "archive" takes them off sale, "keep" leaves them. */
+  goLive(input: { samples?: "archive" | "keep" }): Promise<GoLiveResult>;
+}
+
+export function createLaunchApi(origin: string, storeId: string, token: string, fetcher: typeof fetch = fetch): LaunchApi {
+  const base = `${origin}/api/stores/${encodeURIComponent(storeId)}/launch`;
+  const auth = { Authorization: `Bearer ${token}` };
+  async function read<T>(response: Response): Promise<T> {
+    const body = await response.json().catch(() => ({})) as T & { error?: { message?: string; code?: string } };
+    if (!response.ok) throw new LaunchRequestError(body.error?.message ?? "Something went wrong. Check your connection and try again.", response.status, body.error?.code);
+    return body;
+  }
+  return {
+    status: () => fetcher(`${base}/checks`, { headers: auth }).then((response) => read<LaunchStatus>(response)),
+    goLive: (input) => fetcher(base, { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify(input) }).then((response) => read<GoLiveResult>(response)),
+  };
+}
+
+export function useLaunchApi(): LaunchApi | null {
+  const { activeStore, session } = useAuth();
+  const storeId = activeStore?.id, token = session?.access_token;
+  return useMemo(() => storeId && token ? createLaunchApi(authApiOrigin(), storeId, token) : null, [storeId, token]);
+}

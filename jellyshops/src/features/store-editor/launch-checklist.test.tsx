@@ -2,34 +2,26 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { LaunchChecklistDialog } from "./components/launch-checklist-dialog";
-import { launchChecklist, launchItemsMissing } from "./launch-checklist";
+import { launchItemsMissing, type LaunchItem } from "./launch-checklist";
 
 vi.mock("next/navigation", () => ({ useParams: () => ({ shop: "harbour" }), useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/admin/s/harbour" }));
 
-const allDone = { details: true, products: true, publication: true, shipping: true, payments: true, business: true, policies: true };
+const item = (id: LaunchItem["id"], done: boolean, label: string, href: string, action: string): LaunchItem => ({ id, done, label, why: "Because.", href, action, blocking: false });
+const everything = (missing: LaunchItem["id"][]): LaunchItem[] => [
+  item("payments", !missing.includes("payments"), "Connect payments", "/admin/payments", "Set up payments"),
+  item("products", !missing.includes("products"), "Put at least one of your own products on sale", "/admin/products/new", "Add a product"),
+  item("policies", !missing.includes("policies"), "Publish your shop policies", "/admin/settings/preferences/policies", "Review policies"),
+];
 
-describe("launchChecklist", () => {
-  it("is complete for a shop with everything set up and a trial running", () => {
-    const items = launchChecklist(allDone, { status: "trialing", trialEndsAt: null, graceEndsAt: null });
-    expect(launchItemsMissing(items)).toBe(false);
-  });
-
-  it("lists payments first and asks for a plan when the trial has ended", () => {
-    const items = launchChecklist({ ...allDone, payments: false }, { status: "expired", trialEndsAt: "2026-11-01T00:00:00Z", graceEndsAt: null });
-    expect(items.filter((item) => !item.done).map((item) => item.id)).toEqual(["payments", "plan"]);
-  });
-
-  it("treats a shop with no plan record (set up before plans) as able to trade", () => {
-    expect(launchChecklist(allDone, undefined).find((item) => item.id === "plan")?.done).toBe(true);
-  });
-
-  it("counts a missing setup reply as not done", () => {
-    expect(launchChecklist(undefined, undefined).filter((item) => !item.done).map((item) => item.id)).toEqual(["payments", "products", "policies", "business", "shipping"]);
+describe("launchItemsMissing", () => {
+  it("is false when everything is done and true when anything is not", () => {
+    expect(launchItemsMissing(everything([]))).toBe(false);
+    expect(launchItemsMissing(everything(["payments"]))).toBe(true);
   });
 });
 
 describe("LaunchChecklistDialog", () => {
-  const items = launchChecklist({ ...allDone, policies: false, payments: false }, undefined);
+  const items = everything(["payments", "policies"]);
 
   it("names what is missing with a link to fix each, and lets the owner publish anyway", async () => {
     const onFix = vi.fn();

@@ -1,6 +1,6 @@
 # Simple launch: from sign-up to a live shop, without rebuilding anything
 
-Date: 2026-12-16. Status: phase 1 built and checked on staging 2026-12-16 (sample content); phase 2 built and checked on staging 2026-12-16 (brand kit and slots); phase 3 built and browser-checked 2026-12-16 (Make it yours wizard). Owner decisions at the end of this file still open.
+Date: 2026-12-16. Status: phase 1 built and checked on staging 2026-12-16 (sample content); phase 2 built and checked on staging 2026-12-16 (brand kit and slots); phase 3 built and browser-checked 2026-12-16 (Make it yours wizard); phase 4 built 2026-12-17 (launch checks and Go live; migration not yet applied to staging). Owner decisions at the end of this file still open.
 
 ## 1. The goal in one sentence
 
