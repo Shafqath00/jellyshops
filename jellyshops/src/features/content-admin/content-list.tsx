@@ -126,7 +126,7 @@ export function ContentList({ kind }: { kind: ContentKind }) {
       id: "status", header: "Status", mobile: "show",
       cell: (item) => {
         const current = contentState(item);
-        return <span className="jca-stack-xs"><StatusBadge kind="content" value={STATE_BADGE[current]} />{current === "scheduled" && <span className="jk-cell-sub">{scheduleLabel(item.scheduledAt)}</span>}</span>;
+        return <span className="jca-stack-xs"><StatusBadge kind="content" value={STATE_BADGE[current]} />{"sampleOf" in item && item.sampleOf && <StatusBadge tone="info">Sample</StatusBadge>}{current === "scheduled" && <span className="jk-cell-sub">{scheduleLabel(item.scheduledAt)}</span>}</span>;
       },
     },
     { id: "author", header: "Author", mobile: "hidden", cell: (item) => item.authorName ? <span>{item.authorName}</span> : <span className="jk-muted">—</span> },

@@ -48,6 +48,7 @@ const schemaMigrations = [
   "20261125010000_trial_claims.sql",
   "20261126000000_content_management.sql",
   "20261126010000_store_preferences.sql",
+  "20261216000000_sample_content.sql",
 ] as const;
 
 export type IntegrationDatabase = PGlite;

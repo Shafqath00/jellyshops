@@ -12,6 +12,7 @@ import { ProductRowActions } from "@/features/product-builder/product-row-action
 import { useProductBulkApi } from "@/features/product-bulk/api";
 import { BULK_EDIT_MAX, BulkEditDialog } from "@/features/product-bulk/bulk-edit-dialog";
 import { ExportDialog } from "@/features/product-bulk/export-dialog";
+import { SampleContentNotice } from "@/features/store-kit/sample-content-notice";
 
 type ProductStatus = CatalogAdminProduct["status"];
 const TABS: IndexTab[] = [{ id: "", label: "All" }, { id: "ACTIVE", label: "Active" }, { id: "DRAFT", label: "Draft" }, { id: "ARCHIVED", label: "Archived" }];
@@ -141,7 +142,7 @@ export default function ProductsPage() {
   const columns: IndexColumn<CatalogAdminProduct>[] = [
     { id: "product", header: "Product", mobile: "primary", cell: (product) => <Link href={"/admin/products/" + product.id} className="product-name">
       {product.media[0] ? <img src={product.media[0].url} alt="" width={40} height={40} className="jk-thumb" /> : <span className="jk-thumb"><ImageIcon size={17} aria-hidden="true" /></span>}<span>{product.title}</span></Link> },
-    { id: "status", header: "Status", cell: (product) => { const missing = missingForPublish(product); return <span className="jk-status-stack"><StatusBadge kind="product" value={product.status} />{missing.length > 0 && <span className="jk-unfinished" title={"Still needs " + missing.join(", ")}>Unfinished</span>}</span>; } },
+    { id: "status", header: "Status", cell: (product) => { const missing = missingForPublish(product); return <span className="jk-status-stack"><StatusBadge kind="product" value={product.status} />{product.sampleOf && <StatusBadge tone="info">Sample</StatusBadge>}{missing.length > 0 && !product.sampleOf && <span className="jk-unfinished" title={"Still needs " + missing.join(", ")}>Unfinished</span>}</span>; } },
     { id: "stock", header: "Inventory", cell: (product) => { const stock = stockSummary(product); const [quantity, variants] = stock.text.split(" for "); return <span className={`product-inventory ${stock.low ? "text-[var(--jk-critical-text)]" : ""}`}><span>{quantity}</span>{variants && <small>{variants}</small>}</span>; } },
     { id: "price", header: "Price", align: "end", cell: (product) => <span className="tabular-nums">{money(product.variants[0]?.priceMinor ?? 0)}</span> },
     { id: "type", header: "Type", mobile: "hidden", defaultHidden: true, cell: (product) => product.productType || <span className="jk-muted">None</span> },
@@ -152,6 +153,7 @@ export default function ProductsPage() {
   return <ProductSurface><AdminPage title="Products" description="Manage your products, pricing, and availability." primaryAction={{ label: "Add product", href: "/admin/products/new" }}
     secondaryActions={[{ label: "Import", href: "/admin/products/import" }, { label: "Export", onAction: () => { rememberFocus(); setExporting([]); } }]}
     moreActions={[{ label: "Add photos in bulk", href: "/admin/products/photos" }]}>
+    <SampleContentNotice storeIsEmpty={!loading && !error && !filtered && rows.length === 0} revision={revision} onChanged={() => setRevision((n) => n + 1)} />
     {rowError && <Banner tone="critical" title="Product not updated" onDismiss={() => setRowError("")}>{rowError}</Banner>}
     <IndexTable
       label="Products"

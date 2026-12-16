@@ -132,6 +132,8 @@ export interface CatalogProduct {
   categoryMetadata: unknown | null;
   brandMetadata: unknown | null;
   collectionMetadata: unknown[];
+  /** Theme id when this is sample content from a template's demo pack (store kit); null or absent = the merchant's own. */
+  sampleOf?: string | null;
 }
 
 export interface CatalogCollection {

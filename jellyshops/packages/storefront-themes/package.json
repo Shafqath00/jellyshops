@@ -23,6 +23,11 @@
       "types": "./dist/runtime.d.ts",
       "import": "./dist/runtime.js",
       "default": "./dist/runtime.js"
+    },
+    "./demo-content": {
+      "types": "./dist/demo-content.d.ts",
+      "import": "./dist/demo-content.js",
+      "default": "./dist/demo-content.js"
     }
   },
   "dependencies": {

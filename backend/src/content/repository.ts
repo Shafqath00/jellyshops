@@ -33,6 +33,8 @@ export interface PageRecord extends SeoFields, ContentLifecycle {
   status: ContentStatus;
   publishedAt: Date | null;
   showInNavigation: boolean;
+  /** Theme id when this is a sample page from a template's demo pack (store kit); absent = the merchant's own. */
+  sampleOf?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }

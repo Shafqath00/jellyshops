@@ -29,6 +29,8 @@ export interface PageResource extends SeoResourceFields, ContentLifecycleFields 
   status?: "DRAFT" | "PUBLISHED";
   publishedAt?: string | null;
   showInNavigation?: boolean;
+  /** Theme id when this is a sample page from a design (store kit); absent = the merchant's own. */
+  sampleOf?: string | null;
 }
 
 export interface BlogResource {

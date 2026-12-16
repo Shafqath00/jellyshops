@@ -60,6 +60,7 @@ function page(row: Row): PageRecord {
     noindex: Boolean(row.noindex),
     canonicalOverride: row.canonicalOverride == null ? null : String(row.canonicalOverride),
     showInNavigation: row.showInNavigation == null ? true : Boolean(row.showInNavigation),
+    ...(row.sampleOf ? { sampleOf: String(row.sampleOf) } : {}),
     ...lifecycle(row),
     createdAt: date(row.createdAt), updatedAt: date(row.updatedAt),
   };

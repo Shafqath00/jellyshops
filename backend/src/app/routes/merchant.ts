@@ -6,6 +6,9 @@ import { createPublicStoreBySlugRouter, createPublicStoreRouter } from "../../ca
 import { createCatalogAdminRouter, createCatalogRouter, createPublicCatalogRouter } from "../../catalog/routes.js";
 import { createProductBulkRouter } from "../../catalog-bulk/routes.js";
 import { ProductBulkService } from "../../catalog-bulk/service.js";
+import { StoreKitInstaller } from "../../store-kit/installer.js";
+import { storeKitPhotoSource } from "../../store-kit/photo-source.js";
+import { createStoreKitRouter } from "../../store-kit/routes.js";
 import { PublicOrderRateLimiter } from "../../commerce/rate-limit.js";
 import { createContentRouter, createPublicContentRedirectRouter } from "../../content/routes.js";
 import { createCustomDataRouter } from "../../custom-data/routes.js";
@@ -133,6 +136,18 @@ export function mountCatalogRoutes(app: Express, context: AppContext): void {
     app.use("/api/stores/:storeId/catalog", createProductBulkRouter(bulk, authProvider, context.config.maxUploadBytes));
     // The scheduled worker carries on imports whose page was closed (see createApp).
     app.locals.continueProductImports = () => bulk.continueStalled();
+  }
+
+  // Sample content from a template's demo pack (store kit, phase 1 of the simple-launch plan).
+  if (supabasePool && context.routeDependencies.contentService) {
+    const installer = new StoreKitInstaller({
+      sql: supabasePool,
+      catalog: deps.catalogService,
+      content: context.routeDependencies.contentService,
+      media: { upload: (storeId, fileName, contents) => context.mediaService.upload(storeId, { buffer: contents, originalname: fileName, mimetype: "image/webp", size: contents.length } as Express.Multer.File) },
+      photos: storeKitPhotoSource(),
+    });
+    app.use("/api/stores/:storeId/store-kit", createStoreKitRouter(installer, authProvider));
   }
 
   app.use(
