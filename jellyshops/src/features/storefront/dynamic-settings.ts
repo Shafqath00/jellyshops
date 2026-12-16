@@ -1,5 +1,5 @@
 import type { BlockNode, DynamicBinding, RichTextDocument, SectionNode } from "@jelly/storefront-schema";
-import { flattenBlocks, isRichTextDocument } from "@jelly/storefront-schema";
+import { flattenBlocks, isRichTextDocument, richTextToPlainText } from "@jelly/storefront-schema";
 import { blockControlTypes, sectionControlTypes } from "@jelly/storefront-registry/runtime";
 
 /**
@@ -126,6 +126,15 @@ function applySettings(settings: Record<string, unknown>, controlTypes: Map<stri
       continue;
     }
     const controlType = controlTypes.get(key);
+    if (controlType === "rich-text") {
+      // Section and block text keeps its plain words under the key (the renderer reads a string there) and any formatted copy under `<key>Doc`.
+      const shown = [values.get(bindingKey(value.binding)), value.fallback].map((raw) => isRichTextDocument(raw) ? { plain: richTextToPlainText(raw), doc: raw } : { plain: text(raw), doc: undefined }).find((candidate) => candidate.plain);
+      if (shown?.plain) {
+        next[key] = shown.plain;
+        if (shown.doc) next[`${key}Doc`] = shown.doc;
+      }
+      continue;
+    }
     const fallback = displayValue(value.fallback, controlType);
     const looked = displayValue(values.get(bindingKey(value.binding)), controlType);
     // A looked-up photo keeps how the design frames its own starter photo (fit and focal point), not its picture or words.

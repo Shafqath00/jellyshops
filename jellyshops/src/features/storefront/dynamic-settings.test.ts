@@ -121,7 +121,12 @@ describe("brand kit slots", () => {
   it("keeps the starter's words and photo while a slot is empty", () => {
     const out = applyBindingValues(page, new Map());
     expect(out.template[0].settings.image).toEqual({ url: "/themes/x/hero.webp", alt: "Starter", fit: "cover", focalPoint: { x: 60, y: 40 } });
-    expect(out.template[0].blocks[0].settings.text).toBeDefined();
+    expect(out.template[0].blocks[0].settings.text).toBe("Starter line");
+  });
+
+  it("puts a slot's words into heading text as plain text, which is what the sections read", () => {
+    const values = new Map<string, unknown>([[bindingKey(slot("tagline")), "My shop line"]]);
+    expect(applyBindingValues(page, values).template[0].blocks[0].settings.text).toBe("My shop line");
   });
 
   it("shows the merchant's photo with the design's own framing", () => {
