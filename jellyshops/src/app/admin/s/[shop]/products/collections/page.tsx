@@ -4,6 +4,7 @@ import { LayoutGrid } from "lucide-react";
 import { AdminPage, Banner, EmptyState, Field, IndexTable, useClientList } from "@/components/admin";
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { useAdminCatalog, type CollectionRow, type CatalogAdminProduct } from "@/features/admin/api/catalog-api";
+import { useAdvancedOptions } from "@/features/admin/advanced-options";
 import { slugify } from "@/lib/domain";
 import { useAuth } from "@/features/auth/providers/auth-provider";
 import { createStoreEditorApi } from "@/features/store-editor/api/client";
@@ -14,6 +15,7 @@ type Draft = { id?:string;title:string;handle:string;description:string;descript
 const blank:Draft={title:"",handle:"",description:"",descriptionDoc:null,productIds:[]};
 const toDraft=(row:CollectionRow):Draft=>({id:row.id,title:row.title,handle:row.handle,description:row.description??"",descriptionDoc:row.descriptionDoc??null,productIds:row.productIds??[]});
 export default function CollectionsPage(){
+  const [advanced]=useAdvancedOptions();
   const drawerTrigger = useRef<HTMLElement | null>(null);
   const { session } = useAuth();
   const token = session?.access_token;
@@ -59,13 +61,18 @@ export default function CollectionsPage(){
       {formError&&<Banner tone="critical">{formError}</Banner>}
       <Field id="collection-name" label="Collection name"><input id="collection-name" value={draft.title} onChange={event=>setDraft({...draft,title:event.target.value})}/></Field>
       <div className="jk-field"><span className="jk-strong">Description</span><DescriptionEditor id="collection-description" label="Collection description" value={draft.descriptionDoc??null} fallbackText={draft.description} onChange={(document,plainText)=>setDraft(current=>current?{...current,descriptionDoc:document,description:plainText}:current)}/></div>
-      <Field id="collection-handle" label="URL handle" help={`Shoppers find it at /collections/${address}`}><input id="collection-handle" value={draft.handle} placeholder={slugify(draft.title)} onChange={event=>setDraft({...draft,handle:event.target.value})}/></Field>
       <fieldset className="jk-field"><legend className="jk-strong">Products <span className="jk-muted">· {draft.productIds.length} chosen</span></legend>
         {products.length>8&&<label className="jk-search"><span className="sr-only">Search products</span><input type="search" placeholder="Search products" value={productQuery} onChange={event=>setProductQuery(event.target.value)}/></label>}
         <div className="jk-check-list">{shownProducts.map(product=><label key={product.id} className="jk-check"><input type="checkbox" checked={draft.productIds.includes(product.id)} onChange={event=>setDraft({...draft,productIds:event.target.checked?[...draft.productIds,product.id]:draft.productIds.filter(id=>id!==product.id)})}/>{product.title}</label>)}
           {!shownProducts.length&&<p className="jk-muted">{products.length?"No products match.":"Add products first, then group them here."}</p>}</div>
       </fieldset>
+      <details className="jk-disclosure" open={advanced?true:undefined}>
+        <summary>More options</summary>
+        <div className="jk-stack-sm">
+      <Field id="collection-handle" label="URL handle" help={`Shoppers find it at /collections/${address}`}><input id="collection-handle" value={draft.handle} placeholder={slugify(draft.title)} onChange={event=>setDraft({...draft,handle:event.target.value})}/></Field>
       {draft.id&&editorApi&&storeId&&<TemplatePicker key={draft.id} api={editorApi} storeId={storeId} resourceType="collection" resourceId={draft.id} />}
+        </div>
+      </details>
       <div className="jk-row" style={{justifyContent:"flex-end"}}><button type="button" className="jk-button" disabled={busy} onClick={()=>setDraft(null)}>Cancel</button><button type="submit" disabled={busy} className="jk-button jk-button-primary">{busy?"Saving…":"Save collection"}</button></div>
     </form>}</SheetContent></Sheet>
   </AdminPage>;
