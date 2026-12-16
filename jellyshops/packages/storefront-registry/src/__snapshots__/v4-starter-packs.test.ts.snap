@@ -258,12 +258,26 @@ exports[`V4 starter packs > preserves the complete built-in starter packs 1`] = 
                       "buttonLabel": "Shop the collection",
                       "buttonLink": "/shop",
                       "eyebrow": "The new season",
-                      "heading": "Dressed for the city",
+                      "heading": {
+                        "binding": {
+                          "kind": "brand",
+                          "slot": "tagline",
+                        },
+                        "fallback": "Dressed for the city",
+                        "kind": "dynamic",
+                      },
                       "image": {
                         "alt": "A woman in a tailored check coat on a city street",
                         "url": "https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&fit=crop&w=2400&q=80",
                       },
-                      "text": "Considered tailoring and everyday essentials, made to move with you.",
+                      "text": {
+                        "binding": {
+                          "kind": "brand",
+                          "slot": "intro",
+                        },
+                        "fallback": "Considered tailoring and everyday essentials, made to move with you.",
+                        "kind": "dynamic",
+                      },
                     },
                     "type": "slide",
                   },
@@ -417,7 +431,14 @@ exports[`V4 starter packs > preserves the complete built-in starter packs 1`] = 
                     "enabled": true,
                     "id": "jelly-avenue-campaign-heading",
                     "settings": {
-                      "text": "The new tailoring",
+                      "text": {
+                        "binding": {
+                          "kind": "brand",
+                          "slot": "campaignTitle",
+                        },
+                        "fallback": "The new tailoring",
+                        "kind": "dynamic",
+                      },
                     },
                     "type": "heading",
                   },
@@ -425,7 +446,14 @@ exports[`V4 starter packs > preserves the complete built-in starter packs 1`] = 
                     "enabled": true,
                     "id": "jelly-avenue-campaign-copy",
                     "settings": {
-                      "text": "Refined materials and considered cuts, made to move between the everyday and the extraordinary.",
+                      "text": {
+                        "binding": {
+                          "kind": "brand",
+                          "slot": "campaignText",
+                        },
+                        "fallback": "Refined materials and considered cuts, made to move between the everyday and the extraordinary.",
+                        "kind": "dynamic",
+                      },
                     },
                     "type": "text",
                   },
@@ -445,8 +473,15 @@ exports[`V4 starter packs > preserves the complete built-in starter packs 1`] = 
                   "contentAlignment": "center",
                   "height": "large",
                   "image": {
-                    "alt": "Wool coats in warm neutral tones hanging on a rail",
-                    "url": "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=2400&q=80",
+                    "binding": {
+                      "kind": "brand",
+                      "slot": "campaignPhoto",
+                    },
+                    "fallback": {
+                      "alt": "Wool coats in warm neutral tones hanging on a rail",
+                      "url": "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=2400&q=80",
+                    },
+                    "kind": "dynamic",
                   },
                   "overlay": 30,
                 },
@@ -461,7 +496,14 @@ exports[`V4 starter packs > preserves the complete built-in starter packs 1`] = 
                     "enabled": true,
                     "id": "jelly-avenue-home-story-heading",
                     "settings": {
-                      "text": "Designed to outlast the season.",
+                      "text": {
+                        "binding": {
+                          "kind": "brand",
+                          "slot": "storyTitle",
+                        },
+                        "fallback": "Designed to outlast the season.",
+                        "kind": "dynamic",
+                      },
                     },
                     "type": "heading",
                   },
@@ -469,7 +511,14 @@ exports[`V4 starter packs > preserves the complete built-in starter packs 1`] = 
                     "enabled": true,
                     "id": "jelly-avenue-home-story-copy",
                     "settings": {
-                      "text": "Tell customers what you make and why it matters: the materials you choose, the people who make it and the care that goes into every piece.",
+                      "text": {
+                        "binding": {
+                          "kind": "brand",
+                          "slot": "story",
+                        },
+                        "fallback": "Tell customers what you make and why it matters: the materials you choose, the people who make it and the care that goes into every piece.",
+                        "kind": "dynamic",
+                      },
                     },
                     "type": "text",
                   },
@@ -489,8 +538,15 @@ exports[`V4 starter packs > preserves the complete built-in starter packs 1`] = 
                   "colorScheme": "page",
                   "eyebrow": "Our approach",
                   "image": {
-                    "alt": "A bright studio shop with clothing on wooden rails",
-                    "url": "https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?auto=format&fit=crop&w=1400&q=80",
+                    "binding": {
+                      "kind": "brand",
+                      "slot": "storyPhoto",
+                    },
+                    "fallback": {
+                      "alt": "A bright studio shop with clothing on wooden rails",
+                      "url": "https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?auto=format&fit=crop&w=1400&q=80",
+                    },
+                    "kind": "dynamic",
                   },
                   "imagePosition": "right",
                 },

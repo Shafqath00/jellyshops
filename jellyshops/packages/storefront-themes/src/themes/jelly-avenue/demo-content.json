@@ -1,0 +1,533 @@
+{
+  "$comment": "Sample content for Jelly Avenue. The pictures are plain placeholders (scripts/make-minimal-placeholders.mjs): replace them with real photos of real products.",
+  "currency": "GBP",
+  "collections": [
+    {
+      "handle": "new-in",
+      "title": "New in",
+      "image": "coat",
+      "description": "The latest arrivals: structured cuts and soft layers."
+    },
+    {
+      "handle": "womenswear",
+      "title": "Womenswear",
+      "image": "trousers",
+      "description": "Soft layers and clean lines for every day of the week."
+    },
+    {
+      "handle": "menswear",
+      "title": "Menswear",
+      "image": "blazer",
+      "description": "Tailoring cut for movement, made to be worn on repeat."
+    },
+    {
+      "handle": "accessories",
+      "title": "Accessories",
+      "image": "bag",
+      "description": "Finishing touches in leather and wool."
+    }
+  ],
+  "products": [
+    {
+      "handle": "wool-coat",
+      "title": "Wool coat",
+      "type": "Coat",
+      "vendor": "Sample Studio",
+      "collections": [
+        "womenswear",
+        "new-in"
+      ],
+      "description": "A long, softly structured coat in a warm wool blend. Fully lined, with deep pockets and a clean single-breasted front.",
+      "images": [
+        "coat"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "S",
+            "M",
+            "L"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "wool-coat-s",
+          "options": {
+            "Size": "S"
+          },
+          "priceMinor": 18500,
+          "stock": 20
+        },
+        {
+          "sku": "wool-coat-m",
+          "options": {
+            "Size": "M"
+          },
+          "priceMinor": 18500,
+          "stock": 20
+        },
+        {
+          "sku": "wool-coat-l",
+          "options": {
+            "Size": "L"
+          },
+          "priceMinor": 18500,
+          "stock": 20
+        }
+      ],
+      "compareAtPriceMinor": 22000,
+      "tags": [
+        "Wool",
+        "Size:S",
+        "Size:M",
+        "Size:L"
+      ],
+      "specifications": {
+        "Material": "70% wool, 30% recycled polyester",
+        "Fit": "Relaxed, mid-calf",
+        "Care": "Dry clean only"
+      }
+    },
+    {
+      "handle": "tailored-blazer",
+      "title": "Tailored blazer",
+      "type": "Blazer",
+      "vendor": "Sample Studio",
+      "collections": [
+        "menswear",
+        "new-in"
+      ],
+      "description": "A sharp but easy blazer cut for movement, with a soft shoulder and a half-canvas front that keeps its shape.",
+      "images": [
+        "blazer"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "S",
+            "M",
+            "L"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "blazer-s",
+          "options": {
+            "Size": "S"
+          },
+          "priceMinor": 14500,
+          "stock": 20
+        },
+        {
+          "sku": "blazer-m",
+          "options": {
+            "Size": "M"
+          },
+          "priceMinor": 14500,
+          "stock": 20
+        },
+        {
+          "sku": "blazer-l",
+          "options": {
+            "Size": "L"
+          },
+          "priceMinor": 14500,
+          "stock": 20
+        }
+      ],
+      "tags": [
+        "Tailoring",
+        "Size:S",
+        "Size:M",
+        "Size:L"
+      ],
+      "specifications": {
+        "Material": "Wool and cotton blend",
+        "Fit": "Regular",
+        "Care": "Dry clean only"
+      }
+    },
+    {
+      "handle": "wide-leg-trousers",
+      "title": "Wide-leg trousers",
+      "type": "Trousers",
+      "vendor": "Sample Studio",
+      "collections": [
+        "womenswear"
+      ],
+      "description": "High-waisted trousers with a wide, fluid leg and a hidden hook-and-bar fastening. Drapes well and creases less than you would expect.",
+      "images": [
+        "trousers"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "S",
+            "M",
+            "L"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "trousers-s",
+          "options": {
+            "Size": "S"
+          },
+          "priceMinor": 7900,
+          "stock": 20
+        },
+        {
+          "sku": "trousers-m",
+          "options": {
+            "Size": "M"
+          },
+          "priceMinor": 7900,
+          "stock": 20
+        },
+        {
+          "sku": "trousers-l",
+          "options": {
+            "Size": "L"
+          },
+          "priceMinor": 7900,
+          "stock": 20
+        }
+      ],
+      "tags": [
+        "Size:S",
+        "Size:M",
+        "Size:L"
+      ],
+      "specifications": {
+        "Material": "Crease-resistant viscose blend",
+        "Fit": "Wide leg, high waist",
+        "Care": "Machine wash at 30°C"
+      }
+    },
+    {
+      "handle": "merino-jumper",
+      "title": "Merino jumper",
+      "type": "Knitwear",
+      "vendor": "Sample Studio",
+      "collections": [
+        "womenswear",
+        "menswear"
+      ],
+      "description": "A fine-knit crew-neck jumper in extra-fine merino. Light enough to layer and warm enough to wear alone.",
+      "images": [
+        "knit"
+      ],
+      "options": [
+        {
+          "name": "Colour",
+          "values": [
+            "Oat",
+            "Navy"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "jumper-oat",
+          "options": {
+            "Colour": "Oat"
+          },
+          "priceMinor": 8500,
+          "stock": 40
+        },
+        {
+          "sku": "jumper-navy",
+          "options": {
+            "Colour": "Navy"
+          },
+          "priceMinor": 8500,
+          "stock": 35
+        }
+      ],
+      "tags": [
+        "Merino",
+        "Colour:Oat",
+        "Colour:Navy"
+      ],
+      "specifications": {
+        "Material": "100% extra-fine merino wool",
+        "Fit": "Regular",
+        "Care": "Hand wash cold"
+      }
+    },
+    {
+      "handle": "wool-scarf",
+      "title": "Wool scarf",
+      "type": "Scarf",
+      "vendor": "Sample Studio",
+      "collections": [
+        "accessories"
+      ],
+      "description": "A generous woven scarf with a brushed finish and a hand-knotted fringe.",
+      "images": [
+        "scarf"
+      ],
+      "variants": [
+        {
+          "sku": "scarf",
+          "options": {},
+          "priceMinor": 4500,
+          "stock": 60
+        }
+      ],
+      "tags": [
+        "Wool",
+        "Gift"
+      ],
+      "specifications": {
+        "Material": "100% lambswool",
+        "Size": "180 x 30 cm",
+        "Care": "Dry clean or hand wash cold"
+      }
+    },
+    {
+      "handle": "leather-belt",
+      "title": "Leather belt",
+      "type": "Belt",
+      "vendor": "Sample Studio",
+      "collections": [
+        "accessories",
+        "menswear"
+      ],
+      "description": "A plain belt in vegetable-tanned leather with a solid brass buckle that wears in rather than out.",
+      "images": [
+        "belt"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "S",
+            "M",
+            "L"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "belt-s",
+          "options": {
+            "Size": "S"
+          },
+          "priceMinor": 3900,
+          "stock": 25
+        },
+        {
+          "sku": "belt-m",
+          "options": {
+            "Size": "M"
+          },
+          "priceMinor": 3900,
+          "stock": 25
+        },
+        {
+          "sku": "belt-l",
+          "options": {
+            "Size": "L"
+          },
+          "priceMinor": 3900,
+          "stock": 25
+        }
+      ],
+      "tags": [
+        "Leather",
+        "Size:S",
+        "Size:M",
+        "Size:L"
+      ],
+      "specifications": {
+        "Material": "Vegetable-tanned leather",
+        "Buckle": "Solid brass",
+        "Width": "3 cm"
+      }
+    },
+    {
+      "handle": "chelsea-boots",
+      "title": "Chelsea boots",
+      "type": "Boots",
+      "vendor": "Sample Studio",
+      "collections": [
+        "menswear",
+        "womenswear"
+      ],
+      "description": "Classic Chelsea boots in smooth leather with elastic side panels and a grippy, resoleable sole.",
+      "images": [
+        "boots"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "38",
+            "40",
+            "42",
+            "44"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "boots-38",
+          "options": {
+            "Size": "38"
+          },
+          "priceMinor": 12000,
+          "stock": 12
+        },
+        {
+          "sku": "boots-40",
+          "options": {
+            "Size": "40"
+          },
+          "priceMinor": 12000,
+          "stock": 12
+        },
+        {
+          "sku": "boots-42",
+          "options": {
+            "Size": "42"
+          },
+          "priceMinor": 12000,
+          "stock": 12
+        },
+        {
+          "sku": "boots-44",
+          "options": {
+            "Size": "44"
+          },
+          "priceMinor": 12000,
+          "stock": 12
+        }
+      ],
+      "tags": [
+        "Leather",
+        "Resoleable"
+      ],
+      "specifications": {
+        "Material": "Calf leather upper and lining",
+        "Sole": "Rubber, resoleable",
+        "Care": "Wipe clean, polish regularly"
+      }
+    },
+    {
+      "handle": "leather-tote",
+      "title": "Leather tote",
+      "type": "Bag",
+      "vendor": "Sample Studio",
+      "collections": [
+        "accessories",
+        "womenswear"
+      ],
+      "description": "A roomy structured tote with a zip pocket inside and handles that sit comfortably on the shoulder.",
+      "images": [
+        "bag"
+      ],
+      "variants": [
+        {
+          "sku": "tote",
+          "options": {},
+          "priceMinor": 9500,
+          "stock": 18
+        }
+      ],
+      "tags": [
+        "Leather",
+        "Gift"
+      ],
+      "specifications": {
+        "Material": "Vegetable-tanned leather",
+        "Size": "38 x 30 x 12 cm",
+        "Care": "Wipe clean"
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "product": "wool-coat",
+      "rating": 5,
+      "title": "Worth every penny",
+      "body": "Beautifully cut and warm without being heavy. I have worn it almost daily.",
+      "author": "Charlotte, London"
+    },
+    {
+      "product": "tailored-blazer",
+      "rating": 5,
+      "title": "Fits perfectly",
+      "body": "Sharp but comfortable, and it has kept its shape after a season of wear.",
+      "author": "James, Manchester"
+    },
+    {
+      "product": "merino-jumper",
+      "rating": 5,
+      "title": "Soft and light",
+      "body": "No itch at all and it layers well under a coat. The oat colour goes with everything.",
+      "author": "Priya, Leeds"
+    },
+    {
+      "product": "chelsea-boots",
+      "rating": 4,
+      "title": "Good boots",
+      "body": "Comfortable after a short break-in. Size up if you wear thick socks.",
+      "author": "Daniel, Bristol"
+    },
+    {
+      "product": "leather-tote",
+      "rating": 5,
+      "title": "Holds everything",
+      "body": "Fits a laptop and a lunch and still looks smart. The leather is lovely.",
+      "author": "Ana, Edinburgh"
+    },
+    {
+      "product": "wide-leg-trousers",
+      "rating": 4,
+      "title": "Elegant drape",
+      "body": "Lovely movement and they hardly crease. A little long, so I had them hemmed.",
+      "author": "Sophie, Glasgow"
+    }
+  ],
+  "pages": [
+    {
+      "handle": "about",
+      "title": "Our story",
+      "body": [
+        "We design a small range of wardrobe essentials made to be worn on repeat.",
+        "Replace this text with your own story: your materials, your makers and why it matters."
+      ]
+    },
+    {
+      "handle": "delivery",
+      "title": "Delivery",
+      "body": [
+        "Orders are sent tracked within two working days.",
+        "Replace this text with your real delivery times and prices."
+      ]
+    },
+    {
+      "handle": "returns",
+      "title": "Returns",
+      "body": [
+        "Send anything back unworn within 30 days for a refund.",
+        "Replace this text with your own returns policy."
+      ]
+    },
+    {
+      "handle": "size-guide",
+      "title": "Size guide",
+      "body": [
+        "Our sizes run true to size. If you are between sizes, choose the larger.",
+        "Replace this text with measurements for your own range."
+      ]
+    }
+  ]
+}

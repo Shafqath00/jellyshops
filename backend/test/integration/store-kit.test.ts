@@ -90,6 +90,13 @@ describe("store kit installer (sample content)", () => {
     expect(result.added).toMatchObject({ products: minimal.products.length, collections: minimal.collections.length, pages: minimal.pages.length, reviews: minimal.reviews.length });
   });
 
+  it("installs the Jelly Avenue pack from its placeholder pictures", async () => {
+    const avenue = getDemoPack("jelly-avenue")!;
+    const result = await new StoreKitInstaller(ports).install("store-a", "jelly-avenue");
+    expect(result).toMatchObject({ themeId: "jelly-avenue", done: true, problems: [] });
+    expect(result.added).toMatchObject({ products: avenue.products.length, collections: avenue.collections.length, pages: avenue.pages.length, reviews: avenue.reviews.length });
+  });
+
   it("can run again without adding anything twice, and never marks the merchant's own content", async () => {
     await catalog.createProduct("store-a", { handle: pack.products[0].handle, title: "My own bed", variants: [{ title: "Default", priceMinor: 100, sku: pack.products[1].variants[0].sku }] } as never);
     const installer = new StoreKitInstaller(ports);
@@ -141,7 +148,7 @@ describe("store kit installer (sample content)", () => {
   });
 
   it("refuses a design with no sample content", async () => {
-    await expect(new StoreKitInstaller(ports).install("store-a", "jelly-avenue")).rejects.toMatchObject({ status: 404, code: "STORE_KIT_NOT_FOUND" } satisfies Partial<ApiError>);
+    await expect(new StoreKitInstaller(ports).install("store-a", "jelly-forma")).rejects.toMatchObject({ status: 404, code: "STORE_KIT_NOT_FOUND" } satisfies Partial<ApiError>);
   });
 });
 

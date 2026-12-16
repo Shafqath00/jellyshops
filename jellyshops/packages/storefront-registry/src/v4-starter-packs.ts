@@ -105,7 +105,7 @@ function avenueHome(id: V4StarterPackId): SectionNode[] {
       type: "slideshow",
       settings: { height: "large", contentAlignment: "center", overlay: 28, autoplay: true, interval: 6 },
       blocks: [
-        slide("city", "photo-1485968579580-b6d095142e6e", "A woman in a tailored check coat on a city street", { eyebrow: "The new season", heading: "Dressed for the city", text: "Considered tailoring and everyday essentials, made to move with you.", buttonLabel: "Shop the collection", buttonLink: "/shop" }),
+        slide("city", "photo-1485968579580-b6d095142e6e", "A woman in a tailored check coat on a city street", { eyebrow: "The new season", heading: bound("tagline", "Dressed for the city"), text: bound("intro", "Considered tailoring and everyday essentials, made to move with you."), buttonLabel: "Shop the collection", buttonLink: "/shop" }),
         slide("her", "photo-1539109136881-3be0616acf4b", "A woman in a pale blue coat in a city square", { eyebrow: "For her", heading: "Quiet confidence", text: "Soft layers and clean lines for every day of the week.", buttonLabel: "Shop women", buttonLink: "/shop" }),
         slide("him", "photo-1617137968427-85924c800a22", "A man in a navy suit walking past a glass building", { eyebrow: "For him", heading: "Sharp, never stiff", text: "Tailoring cut for movement, made to be worn on repeat.", buttonLabel: "Shop men", buttonLink: "/shop" }),
       ],
@@ -127,19 +127,19 @@ function avenueHome(id: V4StarterPackId): SectionNode[] {
     section(`${id}-bestsellers`, { type: "product-grid", settings: { heading: "Quiet favourites", text: "Our best-loved staples, chosen for the way they wear.", limit: 4, columns: 4, sort: "best-selling", contentAlignment: "center", hideWhenEmpty: true }, blocks: [] }),
     section(`${id}-campaign`, {
       type: "image-banner",
-      settings: { height: "large", overlay: 30, contentAlignment: "center", image: { url: photo("photo-1445205170230-053b83016050", 2400), alt: "Wool coats in warm neutral tones hanging on a rail" } },
+      settings: { height: "large", overlay: 30, contentAlignment: "center", image: bound("campaignPhoto", { url: photo("photo-1445205170230-053b83016050", 2400), alt: "Wool coats in warm neutral tones hanging on a rail" }) },
       blocks: [
-        block(`${id}-campaign-heading`, "heading", { text: "The new tailoring" }),
-        block(`${id}-campaign-copy`, "text", { text: "Refined materials and considered cuts, made to move between the everyday and the extraordinary." }),
+        block(`${id}-campaign-heading`, "heading", { text: bound("campaignTitle", "The new tailoring") }),
+        block(`${id}-campaign-copy`, "text", { text: bound("campaignText", "Refined materials and considered cuts, made to move between the everyday and the extraordinary.") }),
         block(`${id}-campaign-button`, "button", { label: "View the collection", href: "/shop" }),
       ],
     }),
     section(`${id}-home-story`, {
       type: "image-with-text",
-      settings: { eyebrow: "Our approach", imagePosition: "right", colorScheme: "page", image: { url: photo("photo-1441984904996-e0b6ba687e04", 1400), alt: "A bright studio shop with clothing on wooden rails" } },
+      settings: { eyebrow: "Our approach", imagePosition: "right", colorScheme: "page", image: bound("storyPhoto", { url: photo("photo-1441984904996-e0b6ba687e04", 1400), alt: "A bright studio shop with clothing on wooden rails" }) },
       blocks: [
-        block(`${id}-home-story-heading`, "heading", { text: "Designed to outlast the season." }),
-        block(`${id}-home-story-copy`, "text", { text: "Tell customers what you make and why it matters: the materials you choose, the people who make it and the care that goes into every piece." }),
+        block(`${id}-home-story-heading`, "heading", { text: bound("storyTitle", "Designed to outlast the season.") }),
+        block(`${id}-home-story-copy`, "text", { text: bound("story", "Tell customers what you make and why it matters: the materials you choose, the people who make it and the care that goes into every piece.") }),
         block(`${id}-home-story-button`, "button", { label: "Read our story", href: "/about" }),
       ],
     }),

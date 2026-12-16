@@ -1,0 +1,68 @@
+{
+  "category": "fashion",
+  "slots": [
+    {
+      "id": "tagline",
+      "kind": "text",
+      "label": "Your shop in a few words",
+      "help": "The main line on the first picture at the top of your home page.",
+      "example": "Dressed for the city",
+      "max": 60,
+      "required": true
+    },
+    {
+      "id": "intro",
+      "kind": "text",
+      "label": "One sentence about your collection",
+      "help": "Shown under the main line.",
+      "example": "Considered tailoring and everyday essentials, made to move with you.",
+      "max": 160,
+      "multiline": true
+    },
+    {
+      "id": "campaignPhoto",
+      "kind": "photo",
+      "label": "Photo for your featured collection",
+      "help": "A wide, bright picture of your latest range. It runs across the page behind the next headline. Until you add one, a sample photo is shown.",
+      "shape": "landscape"
+    },
+    {
+      "id": "campaignTitle",
+      "kind": "text",
+      "label": "Headline for your featured collection",
+      "example": "The new tailoring",
+      "max": 60
+    },
+    {
+      "id": "campaignText",
+      "kind": "text",
+      "label": "A line about that collection",
+      "example": "Refined materials and considered cuts, made to move between the everyday and the extraordinary.",
+      "max": 200,
+      "multiline": true
+    },
+    {
+      "id": "storyTitle",
+      "kind": "text",
+      "label": "Your approach as a headline",
+      "example": "Designed to outlast the season.",
+      "max": 60
+    },
+    {
+      "id": "story",
+      "kind": "text",
+      "label": "Say more about it",
+      "help": "Two or three sentences about your materials, your makers and how you work.",
+      "example": "The materials you choose, the people who make it and the care that goes into every piece.",
+      "max": 300,
+      "multiline": true
+    },
+    {
+      "id": "storyPhoto",
+      "kind": "photo",
+      "label": "Photo for your story",
+      "help": "Your studio, your workshop or your pieces being made. Until you add one, a sample photo is shown.",
+      "shape": "landscape"
+    }
+  ]
+}

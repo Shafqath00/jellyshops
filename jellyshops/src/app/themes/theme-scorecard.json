@@ -25,7 +25,7 @@
       "search"
     ],
     "sectionGroups": false,
-    "demoContent": false,
+    "demoContent": true,
     "conformance": true,
     "lintFindings": 6,
     "cssGzipKb": 18
