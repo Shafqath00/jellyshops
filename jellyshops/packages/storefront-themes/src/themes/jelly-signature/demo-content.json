@@ -1,0 +1,423 @@
+{
+  "$comment": "Sample content for Jelly Minimal. The pictures are plain placeholders (scripts/make-minimal-placeholders.mjs): replace them with real photos of real products.",
+  "currency": "GBP",
+  "collections": [
+    {
+      "handle": "new-arrivals",
+      "title": "New arrivals",
+      "image": "shirt",
+      "description": "The latest additions to the shop."
+    },
+    {
+      "handle": "for-the-home",
+      "title": "For the home",
+      "image": "throw",
+      "description": "Soft furnishings and small touches for every room."
+    },
+    {
+      "handle": "accessories",
+      "title": "Accessories",
+      "image": "tote",
+      "description": "Everyday carry, made to last."
+    },
+    {
+      "handle": "kitchen-and-dining",
+      "title": "Kitchen and dining",
+      "image": "mug",
+      "description": "Tableware for slow breakfasts and long dinners."
+    }
+  ],
+  "products": [
+    {
+      "handle": "linen-cushion-cover",
+      "title": "Linen cushion cover",
+      "type": "Cushion",
+      "vendor": "Sample Studio",
+      "collections": [
+        "for-the-home",
+        "new-arrivals"
+      ],
+      "description": "A soft stonewashed linen cover with a hidden zip. Fits a 45 cm cushion and gets softer with every wash.",
+      "images": [
+        "cushion"
+      ],
+      "options": [
+        {
+          "name": "Colour",
+          "values": [
+            "Oat",
+            "Sage"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "cushion-oat",
+          "options": {
+            "Colour": "Oat"
+          },
+          "priceMinor": 2400,
+          "stock": 40
+        },
+        {
+          "sku": "cushion-sage",
+          "options": {
+            "Colour": "Sage"
+          },
+          "priceMinor": 2400,
+          "stock": 30
+        }
+      ],
+      "tags": [
+        "Colour:Oat",
+        "Colour:Sage",
+        "Linen"
+      ],
+      "specifications": {
+        "Material": "100% stonewashed linen",
+        "Size": "45 x 45 cm",
+        "Care": "Machine wash at 30°C"
+      }
+    },
+    {
+      "handle": "wool-throw",
+      "title": "Wool throw",
+      "type": "Throw",
+      "vendor": "Sample Studio",
+      "collections": [
+        "for-the-home",
+        "new-arrivals"
+      ],
+      "description": "A generous woven throw in soft lambswool. Warm without being heavy, with a fringe finished by hand.",
+      "images": [
+        "throw"
+      ],
+      "variants": [
+        {
+          "sku": "wool-throw",
+          "options": {},
+          "priceMinor": 6800,
+          "stock": 25
+        }
+      ],
+      "compareAtPriceMinor": 8500,
+      "tags": [
+        "Lambswool",
+        "Gift"
+      ],
+      "specifications": {
+        "Material": "100% lambswool",
+        "Size": "130 x 170 cm",
+        "Care": "Dry clean or hand wash cold"
+      }
+    },
+    {
+      "handle": "stoneware-mug",
+      "title": "Stoneware mug",
+      "type": "Mug",
+      "vendor": "Sample Studio",
+      "collections": [
+        "kitchen-and-dining"
+      ],
+      "description": "A hand-glazed stoneware mug with a comfortable handle. Dishwasher and microwave safe.",
+      "images": [
+        "mug"
+      ],
+      "variants": [
+        {
+          "sku": "mug",
+          "options": {},
+          "priceMinor": 1400,
+          "stock": 80
+        }
+      ],
+      "tags": [
+        "Stoneware",
+        "Dishwasher safe"
+      ],
+      "specifications": {
+        "Material": "Glazed stoneware",
+        "Capacity": "350 ml",
+        "Care": "Dishwasher safe"
+      }
+    },
+    {
+      "handle": "ceramic-bowl-set",
+      "title": "Ceramic bowl set",
+      "type": "Bowls",
+      "vendor": "Sample Studio",
+      "collections": [
+        "kitchen-and-dining",
+        "new-arrivals"
+      ],
+      "description": "Two nesting bowls for breakfast, soup or serving. A soft speckled glaze that looks good on the table and in the cupboard.",
+      "images": [
+        "bowls"
+      ],
+      "variants": [
+        {
+          "sku": "bowl-set",
+          "options": {},
+          "priceMinor": 3600,
+          "stock": 35
+        }
+      ],
+      "tags": [
+        "Ceramic",
+        "Set of 2"
+      ],
+      "specifications": {
+        "Material": "Glazed ceramic",
+        "Includes": "2 bowls",
+        "Care": "Dishwasher safe"
+      }
+    },
+    {
+      "handle": "canvas-tote-bag",
+      "title": "Canvas tote bag",
+      "type": "Bag",
+      "vendor": "Sample Studio",
+      "collections": [
+        "accessories"
+      ],
+      "description": "A sturdy cotton canvas tote with an inside pocket and long handles that sit comfortably on the shoulder.",
+      "images": [
+        "tote"
+      ],
+      "variants": [
+        {
+          "sku": "tote",
+          "options": {},
+          "priceMinor": 2200,
+          "stock": 60
+        }
+      ],
+      "tags": [
+        "Cotton",
+        "Everyday"
+      ],
+      "specifications": {
+        "Material": "Heavy cotton canvas",
+        "Size": "38 x 40 cm",
+        "Care": "Machine wash cold"
+      }
+    },
+    {
+      "handle": "leather-card-holder",
+      "title": "Leather card holder",
+      "type": "Wallet",
+      "vendor": "Sample Studio",
+      "collections": [
+        "accessories"
+      ],
+      "description": "A slim card holder in vegetable-tanned leather with room for six cards and folded notes.",
+      "images": [
+        "cardholder"
+      ],
+      "variants": [
+        {
+          "sku": "card-holder",
+          "options": {},
+          "priceMinor": 2900,
+          "stock": 45
+        }
+      ],
+      "tags": [
+        "Leather",
+        "Gift"
+      ],
+      "specifications": {
+        "Material": "Vegetable-tanned leather",
+        "Holds": "6 cards and notes",
+        "Size": "10 x 7 cm"
+      }
+    },
+    {
+      "handle": "soy-candle",
+      "title": "Soy wax candle",
+      "type": "Candle",
+      "vendor": "Sample Studio",
+      "collections": [
+        "for-the-home"
+      ],
+      "description": "A hand-poured soy candle with a cotton wick and a clean, woody scent. Burns for about 40 hours.",
+      "images": [
+        "candle"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "Small",
+            "Large"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "candle-small",
+          "options": {
+            "Size": "Small"
+          },
+          "priceMinor": 1800,
+          "stock": 50
+        },
+        {
+          "sku": "candle-large",
+          "options": {
+            "Size": "Large"
+          },
+          "priceMinor": 2800,
+          "stock": 30
+        }
+      ],
+      "tags": [
+        "Soy wax",
+        "Gift"
+      ],
+      "specifications": {
+        "Wax": "100% soy",
+        "Burn": "40 to 60 hours",
+        "Scent": "Cedar and amber"
+      }
+    },
+    {
+      "handle": "cotton-shirt",
+      "title": "Cotton shirt",
+      "type": "Shirt",
+      "vendor": "Sample Studio",
+      "collections": [
+        "new-arrivals"
+      ],
+      "description": "A relaxed shirt in washed cotton poplin with a soft collar and a slightly longer back.",
+      "images": [
+        "shirt"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "S",
+            "M",
+            "L"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "shirt-s",
+          "options": {
+            "Size": "S"
+          },
+          "priceMinor": 4500,
+          "stock": 20
+        },
+        {
+          "sku": "shirt-m",
+          "options": {
+            "Size": "M"
+          },
+          "priceMinor": 4500,
+          "stock": 25
+        },
+        {
+          "sku": "shirt-l",
+          "options": {
+            "Size": "L"
+          },
+          "priceMinor": 4500,
+          "stock": 20
+        }
+      ],
+      "tags": [
+        "Cotton",
+        "Size:S",
+        "Size:M",
+        "Size:L"
+      ],
+      "specifications": {
+        "Material": "100% organic cotton",
+        "Fit": "Relaxed",
+        "Care": "Machine wash at 30°C"
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "product": "wool-throw",
+      "rating": 5,
+      "title": "So soft",
+      "body": "Lovely quality and warmer than it looks. It lives on our sofa now.",
+      "author": "Hannah, Bristol"
+    },
+    {
+      "product": "stoneware-mug",
+      "rating": 5,
+      "title": "My favourite mug",
+      "body": "Nice weight, comfortable handle and it has survived the dishwasher many times.",
+      "author": "Tom, Leeds"
+    },
+    {
+      "product": "canvas-tote-bag",
+      "rating": 4,
+      "title": "Sturdy and roomy",
+      "body": "Holds a full shop and the straps are comfortable. Would like a zip on the top.",
+      "author": "Aisha, London"
+    },
+    {
+      "product": "soy-candle",
+      "rating": 5,
+      "title": "Gorgeous scent",
+      "body": "Subtle, woody and it burns evenly. The large size lasts ages.",
+      "author": "Maria, Manchester"
+    },
+    {
+      "product": "cotton-shirt",
+      "rating": 5,
+      "title": "Perfect fit",
+      "body": "Relaxed without being baggy, and the fabric softens after the first wash.",
+      "author": "Sam, Glasgow"
+    },
+    {
+      "product": "linen-cushion-cover",
+      "rating": 4,
+      "title": "Beautiful colour",
+      "body": "The sage is a lovely muted green. The linen creases a little, which I like.",
+      "author": "Emma, Brighton"
+    }
+  ],
+  "pages": [
+    {
+      "handle": "about",
+      "title": "About us",
+      "body": [
+        "We make and choose everyday things that are good to use and built to last.",
+        "Replace this text with your own story: who you are, how you work and why it matters to you."
+      ]
+    },
+    {
+      "handle": "delivery",
+      "title": "Delivery",
+      "body": [
+        "Orders are packed within two working days and sent tracked.",
+        "Replace this text with your real delivery times and prices."
+      ]
+    },
+    {
+      "handle": "returns",
+      "title": "Returns",
+      "body": [
+        "You can return any unused item within 30 days for a refund.",
+        "Replace this text with your own returns policy."
+      ]
+    },
+    {
+      "handle": "care-guide",
+      "title": "Care guide",
+      "body": [
+        "Most of our textiles can be washed at 30°C and dried flat. Ceramics are dishwasher safe.",
+        "Replace this text with care advice for your own products."
+      ]
+    }
+  ]
+}

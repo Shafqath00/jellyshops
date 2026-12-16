@@ -90,9 +90,8 @@ ${entries.join("\n")}
 export function buildDemoPackIndex(directory = themesDirectory) {
   const imports = [];
   const entries = [];
-  themeFolders(directory).forEach((folder, index) => {
-    if (!existsSync(join(directory, folder, "demo-content.json"))) return;
-    const id = JSON.parse(readFileSync(join(directory, folder, "theme.json"), "utf8")).id ?? folder;
+  kitFolders(directory, "demo-content.json").forEach((folder, index) => {
+    const id = existsSync(join(directory, folder, "theme.json")) ? JSON.parse(readFileSync(join(directory, folder, "theme.json"), "utf8")).id ?? folder : folder;
     imports.push(`import demoPack${index} from "./${folder}/demo-content.json" with { type: "json" };`);
     entries.push(`  ${JSON.stringify(id)}: demoPack${index},`);
   });
@@ -106,12 +105,12 @@ ${entries.join("\n")}
 }
 
 /**
- * Folders that hold a kit: every folder theme with a kit.json, plus a kit-only folder named after a built-in design
+ * Folders that hold a kit or a sample pack: every folder theme with the file, plus a folder named after a built-in design
  * (for example `jelly-signature/`, which has no theme.json because its pages are built in code).
  */
-function kitFolders(directory) {
+function kitFolders(directory, file = "kit.json") {
   return readdirSync(directory, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && existsSync(join(directory, entry.name, "kit.json")))
+    .filter((entry) => entry.isDirectory() && existsSync(join(directory, entry.name, file)))
     .map((entry) => entry.name)
     .sort();
 }

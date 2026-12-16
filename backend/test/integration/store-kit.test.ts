@@ -83,6 +83,13 @@ describe("store kit installer (sample content)", () => {
     expect(marked.rows[0].n).toBe(halo.products.length);
   });
 
+  it("installs the Jelly Minimal pack, a built-in design with no theme folder, from its placeholder pictures", async () => {
+    const minimal = getDemoPack("jelly-signature")!;
+    const result = await new StoreKitInstaller(ports).install("store-a", "jelly-signature");
+    expect(result).toMatchObject({ themeId: "jelly-signature", done: true, problems: [] });
+    expect(result.added).toMatchObject({ products: minimal.products.length, collections: minimal.collections.length, pages: minimal.pages.length, reviews: minimal.reviews.length });
+  });
+
   it("can run again without adding anything twice, and never marks the merchant's own content", async () => {
     await catalog.createProduct("store-a", { handle: pack.products[0].handle, title: "My own bed", variants: [{ title: "Default", priceMinor: 100, sku: pack.products[1].variants[0].sku }] } as never);
     const installer = new StoreKitInstaller(ports);

@@ -118,7 +118,7 @@
       "search"
     ],
     "sectionGroups": false,
-    "demoContent": false,
+    "demoContent": true,
     "conformance": true,
     "lintFindings": 0,
     "cssGzipKb": 8.4
@@ -211,7 +211,7 @@
       "search"
     ],
     "sectionGroups": false,
-    "demoContent": false,
+    "demoContent": true,
     "conformance": true,
     "lintFindings": 2,
     "cssGzipKb": 14.2
