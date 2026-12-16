@@ -10,6 +10,7 @@ import {
   draftPreview, draftToInput, draftWarnings, fieldForPath, timeZoneName, zonedToUtc,
   type DiscountDraft, type DraftField, type DraftProblems, type DraftWarning,
 } from "./form-state";
+import { useAdvancedOptions } from "@/features/admin/advanced-options";
 import { SampleBag } from "./sample-bag";
 import { SelectionField } from "./selection-field";
 import type { DiscountFormData } from "./use-form-data";
@@ -38,6 +39,7 @@ const fieldId = (field: DraftField) => `discount-${field}`;
  */
 export function DiscountForm({ discount, initial, data, currency, side, onChangeType, onSaved, onDiscard }: DiscountFormProps) {
   const api = useDiscountsApi();
+  const [advanced] = useAdvancedOptions();
   const [draft, setDraft] = useState(initial);
   const [problems, setProblems] = useState<DraftProblems>({});
   const [checked, setChecked] = useState(false);
@@ -287,7 +289,7 @@ export function DiscountForm({ discount, initial, data, currency, side, onChange
           {warn("ended", "scheduled")}
         </Card>
 
-        <details className="jk-discount-more" open={moreCount > 0 && Boolean(discount) ? true : undefined}>
+        <details className="jk-discount-more" open={advanced || (moreCount > 0 && Boolean(discount)) ? true : undefined}>
           <summary><span>More options</span>{moreCount > 0 && <span className="jk-discount-more-count">{moreCount} set</span>}<ChevronDown size={16} aria-hidden="true" /></summary>
           <div className="jk-discount-more-body">
             <fieldset className="jk-discount-fieldset">

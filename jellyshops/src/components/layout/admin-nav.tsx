@@ -5,8 +5,9 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { CreditCard, FileText, Home, Inbox, Percent, Settings, Store, Tag, Users, type LucideIcon } from "lucide-react";
 import { SETTINGS_GROUPS } from "@/features/admin/settings-sections";
+import { everyday, useAdvancedOptions } from "@/features/admin/advanced-options";
 
-export type AdminDestination = { label: string; href: string };
+export type AdminDestination = { label: string; href: string; /** Shown only with "Show advanced options". */ advanced?: boolean };
 export type AdminNavGroup = AdminDestination & { icon: LucideIcon; section?: string; children?: AdminDestination[] };
 
 /** Every admin page the sidebar and the page search know about, in menu order. */
@@ -14,14 +15,14 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   { label: "Home", href: "/admin", icon: Home },
   { label: "Orders", href: "/admin/orders", icon: Inbox, section: "Sell" },
   { label: "Products", href: "/admin/products", icon: Tag, children: [
-    { label: "All products", href: "/admin/products" }, { label: "Collections", href: "/admin/products/collections" }, { label: "Inventory", href: "/admin/products/inventory" }, { label: "Reviews", href: "/admin/products/reviews" }, { label: "Import", href: "/admin/products/import" }, { label: "Add photos in bulk", href: "/admin/products/photos" },
+    { label: "All products", href: "/admin/products" }, { label: "Collections", href: "/admin/products/collections" }, { label: "Inventory", href: "/admin/products/inventory" }, { label: "Reviews", href: "/admin/products/reviews" }, { label: "Import", href: "/admin/products/import", advanced: true }, { label: "Add photos in bulk", href: "/admin/products/photos", advanced: true },
   ] },
   { label: "Customers", href: "/admin/customers", icon: Users, children: [
     { label: "All customers", href: "/admin/customers" }, { label: "Messages", href: "/admin/customers/messages" },
   ] },
   { label: "Discounts", href: "/admin/discounts", icon: Percent },
   { label: "Content", href: "/admin/content/pages", icon: FileText, section: "Manage", children: [
-    { label: "Pages", href: "/admin/content/pages" }, { label: "Blog posts", href: "/admin/content/blogs" }, { label: "Files", href: "/admin/content/files" }, { label: "Navigation", href: "/admin/content/menus" }, { label: "Custom content", href: "/admin/content/metaobjects" },
+    { label: "Pages", href: "/admin/content/pages" }, { label: "Blog posts", href: "/admin/content/blogs" }, { label: "Files", href: "/admin/content/files" }, { label: "Navigation", href: "/admin/content/menus" }, { label: "Custom content", href: "/admin/content/metaobjects", advanced: true },
   ] },
   { label: "Payments", href: "/admin/payments", icon: CreditCard },
   { label: "Online Store", href: "/admin/online-store", icon: Store, section: "Sales channels", children: [
@@ -31,12 +32,12 @@ export const ADMIN_NAV: AdminNavGroup[] = [
 export const ADMIN_SETTINGS: AdminNavGroup = { label: "Settings", href: "/admin/settings", icon: Settings };
 
 /** Flat list for the page search: each child page, with the group it belongs to. */
-export function adminDestinations() {
+export function adminDestinations(advanced = false) {
   const pages = [...ADMIN_NAV, ADMIN_SETTINGS].flatMap((group) => group.children
-    ? group.children.map((child) => ({ ...child, group: group.label, icon: group.icon }))
+    ? everyday(group.children, advanced).map((child) => ({ ...child, group: group.label, icon: group.icon }))
     : [{ label: group.label, href: group.href, group: "", icon: group.icon }]);
   // Settings pages too, so "site preferences" or "billing" finds them from anywhere.
-  const settings = SETTINGS_GROUPS.flatMap((group) => group.items)
+  const settings = everyday(SETTINGS_GROUPS.flatMap((group) => group.items), advanced)
     .filter((item) => !pages.some((page) => page.href === item.href))
     .map((item) => ({ label: item.label, href: item.href, group: "Settings", icon: ADMIN_SETTINGS.icon }));
   return [...pages, ...settings];
@@ -118,7 +119,9 @@ function RailFlyout({ group, childHref, active, onNavigate }: { group: AdminNavG
  */
 export function AdminNav({ onNavigate, rail = false }: { onNavigate?: () => void; rail?: boolean }) {
   const pathname = useAdminPathname();
-  const item = (group: AdminNavGroup) => {
+  const [advanced] = useAdvancedOptions();
+  const item = (rawGroup: AdminNavGroup) => {
+    const group = rawGroup.children ? { ...rawGroup, children: everyday(rawGroup.children, advanced) } : rawGroup;
     const childHref = group.children ? activeChild(pathname, group.children) : undefined;
     const open = Boolean(childHref) || (group.children ? isWithin(pathname, group.href) : false);
     const exact = !group.children && isWithin(pathname, group.href);

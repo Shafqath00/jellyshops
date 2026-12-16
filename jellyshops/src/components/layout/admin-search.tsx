@@ -3,6 +3,7 @@ import { useAdminRouter as useRouter } from "@/features/admin/admin-routing";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { adminDestinations } from "./admin-nav";
+import { useAdvancedOptions } from "@/features/admin/advanced-options";
 
 /**
  * Top-bar search for admin pages (it finds pages, not records). Ctrl/Cmd+K focuses it;
@@ -16,7 +17,8 @@ export function AdminSearch() {
   const inputRef = useRef<HTMLInputElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const listId = useId();
-  const destinations = useMemo(() => adminDestinations(), []);
+  const [advanced] = useAdvancedOptions();
+  const destinations = useMemo(() => adminDestinations(advanced), [advanced]);
   const term = query.trim().toLowerCase();
   const matches = term ? destinations.filter((item) => `${item.label} ${item.group}`.toLowerCase().includes(term)).slice(0, 8) : [];
   const showList = open && term.length > 0;

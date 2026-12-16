@@ -17,12 +17,14 @@ import { HistoryCard, PasswordCard, extractTrackingId } from "./cards/tracking-c
 import { SOCIAL_LABEL } from "./cards/business-card";
 import { exportFile, exportFileName } from "./settings-transfer";
 import { ImportDialog } from "./transfer-dialog";
+import { useAdvancedOptions } from "@/features/admin/advanced-options";
 import { useSitePreferences } from "./site-preferences";
 import type { PreferencesForm } from "./use-preferences-form";
 
 /** A collapsed group: "Show more options" inside a card, or one section of the Advanced tab. */
 function More({ summary, children, open }: { summary: ReactNode; children: ReactNode; open?: boolean }) {
-  return <details className="jk-pref-more" open={open}>
+  const [advanced] = useAdvancedOptions();
+  return <details className="jk-pref-more" open={advanced ? true : open}>
     <summary><span>{summary}</span><ChevronDown size={16} aria-hidden="true" /></summary>
     <div className="jk-pref-more-body">{children}</div>
   </details>;

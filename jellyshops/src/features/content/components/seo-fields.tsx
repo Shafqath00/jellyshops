@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import { ImageIcon } from "lucide-react";
 import { Button, Field, HelpTip, Picker } from "@/components/admin";
 import type { MediaRecord } from "@/features/store-editor/api/types";
+import { useAdvancedOptions } from "@/features/admin/advanced-options";
 import { storeUrl } from "@jelly/storefront-schema";
 
 export interface SeoFieldsValue {
@@ -48,6 +49,7 @@ export function SeoFields({ value, onChange, fallbackTitle = "", pathPrefix = "/
   /** The store's files; without it the image can't be chosen here. */
   listImages?: () => Promise<MediaRecord[]>;
 }) {
+  const [advanced] = useAdvancedOptions();
   const [picking, setPicking] = useState(false);
   const [image, setImage] = useState<{ id: string; url: string } | null>(null);
   const issues = validateSeoFields(value);
@@ -89,7 +91,7 @@ export function SeoFields({ value, onChange, fallbackTitle = "", pathPrefix = "/
           {value.socialMediaId && image?.id !== value.socialMediaId && <span className="jk-muted">An image is chosen.</span>}
         </div>
       </div>
-      <details className="jk-disclosure">
+      <details className="jk-disclosure" open={advanced ? true : undefined}>
         <summary>Advanced</summary>
         <div className="jk-stack-sm">
           <Field id="seo-canonical" label={<>Original page address (optional) <HelpTip>Only if the same content lives at another address and search engines should use that one.</HelpTip></>} error={issues.canonicalOverride}>

@@ -1,6 +1,6 @@
 import { Bell, Braces, CreditCard, KeyRound, Percent, ReceiptText, SlidersHorizontal, Store, Truck, UserRound, type LucideIcon } from "lucide-react";
 
-export type SettingsLink = { label: string; href: string; description: string; icon: LucideIcon };
+export type SettingsLink = { label: string; href: string; description: string; icon: LucideIcon; /** Shown only with "Show advanced options". */ advanced?: boolean };
 export type SettingsGroup = { label: string; items: SettingsLink[] };
 
 /** Settings pages, grouped the way the settings index and its side list show them. */
@@ -22,7 +22,12 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
     { label: "Notifications", href: "/admin/settings/notifications", description: "The emails customers get about their orders.", icon: Bell },
   ] },
   { label: "Store data", items: [
-    { label: "Extra fields", href: "/admin/settings/custom-data", description: "Add your own fields to products, collections and pages.", icon: Braces },
-    { label: "Developer access", href: "/admin/settings/developers", description: "Tokens that let a developer upload themes for this store.", icon: KeyRound },
+    { label: "Extra fields", href: "/admin/settings/custom-data", description: "Add your own fields to products, collections and pages.", icon: Braces, advanced: true },
+    { label: "Developer access", href: "/admin/settings/developers", description: "Tokens that let a developer upload themes for this store.", icon: KeyRound, advanced: true },
   ] },
 ];
+
+/** The groups to show; a group left with no items disappears. */
+export function settingsGroupsFor(advanced: boolean): SettingsGroup[] {
+  return SETTINGS_GROUPS.map((group) => ({ ...group, items: advanced ? group.items : group.items.filter((item) => !item.advanced) })).filter((group) => group.items.length > 0);
+}
