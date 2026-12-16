@@ -6,6 +6,7 @@ import { CheckCircle2, Circle } from "lucide-react";
 import { Button } from "@/components/admin";
 import Link from "@/features/admin/admin-routing";
 import { useLaunchApi } from "@/features/launch/api";
+import "@/features/launch/launch.css";
 import { launchItemsMissing, type LaunchItem } from "../launch-checklist";
 
 /**
