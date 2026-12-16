@@ -12,7 +12,7 @@ describe("store kits", () => {
     const first = getKit("jelly-resthaven")!;
     first.slots.length = 0;
     expect(getKit("jelly-resthaven")!.slots.length).toBeGreaterThan(0);
-    expect(getKit("jelly-signature")).toBeNull();
+    expect(getKit("fresh-market")).toBeNull();
   });
 
   it("every slot a starter points at exists in its kit, and list slots are read by position", () => {

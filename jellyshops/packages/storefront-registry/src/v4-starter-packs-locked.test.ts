@@ -10,7 +10,7 @@ import { listV4StarterPacks } from "./v4-starter-packs";
  */
 const locked: Record<string, string> = {
   "jelly-avenue": "55f01dd1ba679918577857dbecfeb080997bb143609fa145d261f273cd914aff", // 19 templates
-  "jelly-signature": "941fffc7a2a7d40b7e646ff5ab3a2411457a98fa2786afac31e4d9b5ffad10a2", // 19 templates
+  "jelly-signature": "fddaf32dc5b27aad786b027389c757298c09b108efa9ff8423d9b4f61a9d67e7", // 19 templates
   "fresh-market": "0dabec8fdd896c3fb819f1ea1a125908d227b32f0fa6564fc0ab12b68a30f505", // 9 templates
   "artisan-boutique": "0bf3446e3c482bf5c5798dbef1954bb583c17160315a6cc9e341da248e063fa2", // 9 templates
 };

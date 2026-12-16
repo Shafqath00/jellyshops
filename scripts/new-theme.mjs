@@ -77,9 +77,18 @@ export function themeManifest(brief) {
   };
 }
 
+/** Replaces each brand-kit binding with the value it falls back to. */
+function unwrapBrandBindings(value) {
+  if (Array.isArray(value)) return value.map(unwrapBrandBindings);
+  if (!value || typeof value !== "object") return value;
+  if (value.kind === "dynamic" && value.binding?.kind === "brand") return unwrapBrandBindings(value.fallback);
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, unwrapBrandBindings(item)]));
+}
+
 /** The base design's starter pages with new ids and the brief's copy and pictures. */
 export function starterFile(brief) {
-  const pack = getV4StarterPack(brief.extends);
+  // A base design may follow its own brand kit; a generated theme has no kit (yet), so keep the plain starter values.
+  const pack = unwrapBrandBindings(getV4StarterPack(brief.extends));
   const rename = (value) => JSON.parse(JSON.stringify(value).replaceAll(`"${brief.extends}-`, `"${brief.id}-`));
   const copy = brief.copy ?? {};
   const globalSections = Object.fromEntries(pack.globalSections.map((entry) => [entry.key, rename(entry.section)]));

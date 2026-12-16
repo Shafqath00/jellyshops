@@ -69,6 +69,9 @@ function block(id: string, type: string, settings: Record<string, unknown> = {})
   return { id, type, enabled: true, settings };
 }
 
+/** A setting that follows a brand-kit slot, keeping the starter's own value until the merchant fills it in. */
+const bound = (slot: string, fallback: unknown) => ({ kind: "dynamic" as const, binding: { kind: "brand" as const, slot }, fallback });
+
 function inline(...sections: SectionNode[]) {
   return sections.map((item) => ({ kind: "inline" as const, section: item }));
 }
@@ -280,11 +283,12 @@ function makePack(id: V4StarterPackId): V4StarterPack {
           height: "large",
           colorScheme: "soft",
           contentAlignment: "left",
-          image: { url: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1600&q=80", alt: "A bright living room with neutral textiles and woven wall decor" },
+          // Jelly Minimal has a brand kit (themes/jelly-signature/kit.json): the words and photos below follow its slots.
+          image: bound("heroPhoto", { url: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1600&q=80", alt: "A bright living room with neutral textiles and woven wall decor" }),
         },
         blocks: [
-          block(`${id}-home-hero-heading`, "heading", { text: "Everyday pieces, thoughtfully made." }),
-          block(`${id}-home-hero-copy`, "text", { text: "Considered essentials for the home and wardrobe, chosen to be used and loved for years." }),
+          block(`${id}-home-hero-heading`, "heading", { text: bound("tagline", "Everyday pieces, thoughtfully made.") }),
+          block(`${id}-home-hero-copy`, "text", { text: bound("intro", "Considered essentials for the home and wardrobe, chosen to be used and loved for years.") }),
           block(`${id}-home-hero-button`, "button", { label: "Shop the collection", href: "/shop" }),
           block(`${id}-home-hero-secondary`, "button", { label: "Our story", href: "/about" }),
         ],
@@ -302,10 +306,10 @@ function makePack(id: V4StarterPackId): V4StarterPack {
       section(`${id}-featured`, { type: "product-grid", settings: { heading: "New arrivals", text: "The latest additions to the shop.", limit: 8, columns: 4, sort: "newest", viewAllLabel: "View all products", viewAllLink: "/shop" }, blocks: [] }),
       section(`${id}-home-story`, {
         type: "image-with-text",
-        settings: { eyebrow: "Our story", imagePosition: "left", colorScheme: "page", image: { url: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=1200&q=80", alt: "Knitwear, denim and a watch laid out on a blanket" } },
+        settings: { eyebrow: "Our story", imagePosition: "left", colorScheme: "page", image: bound("storyPhoto", { url: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=1200&q=80", alt: "Knitwear, denim and a watch laid out on a blanket" }) },
         blocks: [
-          block(`${id}-home-story-heading`, "heading", { text: "Made to be lived with." }),
-          block(`${id}-home-story-copy`, "text", { text: "Tell customers who you are, what you make and why it matters. A few honest sentences go a long way." }),
+          block(`${id}-home-story-heading`, "heading", { text: bound("storyTitle", "Made to be lived with.") }),
+          block(`${id}-home-story-copy`, "text", { text: bound("story", "Tell customers who you are, what you make and why it matters. A few honest sentences go a long way.") }),
           block(`${id}-home-story-button`, "button", { label: "Read our story", href: "/about" }),
         ],
       }),

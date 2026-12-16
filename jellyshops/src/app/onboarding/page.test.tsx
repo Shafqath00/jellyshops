@@ -162,7 +162,7 @@ it("retries dashboard loading after completion without creating a second store",
   expect(await screen.findByRole("alert")).toHaveTextContent(/store was created/i);
   await user.click(screen.getByRole("button", { name: /open your dashboard/i }));
 
-  await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/admin/s/fern-studio?welcome=1"));
+  await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/admin/s/fern-studio/online-store/make-it-yours?welcome=1"));
   expect(setActiveStoreId).toHaveBeenCalledWith(store.id);
   expect(backend.calls.filter((call) => call === "POST /complete")).toHaveLength(1);
 });

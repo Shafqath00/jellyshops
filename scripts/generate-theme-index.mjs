@@ -105,13 +105,23 @@ ${entries.join("\n")}
 `;
 }
 
+/**
+ * Folders that hold a kit: every folder theme with a kit.json, plus a kit-only folder named after a built-in design
+ * (for example `jelly-signature/`, which has no theme.json because its pages are built in code).
+ */
+function kitFolders(directory) {
+  return readdirSync(directory, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && existsSync(join(directory, entry.name, "kit.json")))
+    .map((entry) => entry.name)
+    .sort();
+}
+
 /** Store kits (content slots) by theme id (see src/kit.ts). */
 export function buildKitIndex(directory = themesDirectory) {
   const imports = [];
   const entries = [];
-  themeFolders(directory).forEach((folder, index) => {
-    if (!existsSync(join(directory, folder, "kit.json"))) return;
-    const id = JSON.parse(readFileSync(join(directory, folder, "theme.json"), "utf8")).id ?? folder;
+  kitFolders(directory).forEach((folder, index) => {
+    const id = existsSync(join(directory, folder, "theme.json")) ? JSON.parse(readFileSync(join(directory, folder, "theme.json"), "utf8")).id ?? folder : folder;
     imports.push(`import kit${index} from "./${folder}/kit.json" with { type: "json" };`);
     entries.push(`  ${JSON.stringify(id)}: kit${index},`);
   });
