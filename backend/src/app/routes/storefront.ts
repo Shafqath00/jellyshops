@@ -10,6 +10,7 @@ import { defaultStorefrontWorkspaceApi } from "../default-storefront-workspace.j
 import type { AppContext } from "../types.js";
 import type { SqlExecutor } from "../../commerce/repository.js";
 import { SqlCustomDataRepository } from "../../custom-data/sql-repository.js";
+import { readStoreBrandKit } from "../../brand-kit/service.js";
 import { StorefrontBindingValueService } from "../../dynamic-sources/binding-values.js";
 import { createEditorBindingValuesRouter, createPublicBindingValuesRouter } from "../../dynamic-sources/binding-values-routes.js";
 import { DynamicValueResolver } from "../../dynamic-sources/resolver.js";
@@ -110,6 +111,7 @@ export function bindingValueService(context: AppContext): StorefrontBindingValue
         page: (storeId, id) => content.getPage(storeId, id),
         blog: (storeId, id) => content.getBlog(storeId, id),
         article: (storeId, id) => content.getArticle(storeId, id),
+        brandKit: (storeId) => readStoreBrandKit(sql, storeId),
         storeName: async (storeId) => (await sql.query<{ name: string }>(`SELECT "name" FROM "Store" WHERE "id" = $1`, [storeId])).rows[0]?.name ?? null,
         media: async (storeId, id) => {
           const row = (await sql.query<{ altText: string | null }>(`SELECT "altText" FROM "Media" WHERE "storeId" = $1 AND "id" = $2`, [storeId, id])).rows[0];

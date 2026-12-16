@@ -27,9 +27,17 @@ const metafieldBindingSchema = z.object({
   key: z.string().min(1).max(64).regex(/^[a-z][a-z0-9_]*$/),
 });
 
+/** A content slot of the store's brand kit (a list slot may name one entry by position). */
+const brandBindingSchema = z.object({
+  kind: z.literal("brand"),
+  slot: z.string().regex(/^[a-z][A-Za-z0-9]{0,39}$/),
+  index: z.number().int().min(0).max(11).optional(),
+});
+
 export type DynamicBinding =
   | z.infer<typeof resourceFieldBindingSchema>
   | z.infer<typeof metafieldBindingSchema>
+  | z.infer<typeof brandBindingSchema>
   | {
       kind: "metaobject_field";
       source: DynamicBinding;
@@ -39,6 +47,7 @@ export type DynamicBinding =
 export const dynamicBindingSchema: z.ZodType<DynamicBinding> = z.lazy(() => z.discriminatedUnion("kind", [
   resourceFieldBindingSchema,
   metafieldBindingSchema,
+  brandBindingSchema,
   z.object({
     kind: z.literal("metaobject_field"),
     source: dynamicBindingSchema,

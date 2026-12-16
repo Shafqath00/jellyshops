@@ -1,4 +1,5 @@
 import type {
+  BrandKitDocument,
   DynamicBinding,
   DynamicResourceType,
   SettingValue,
@@ -13,6 +14,8 @@ import type {
 
 export interface RuntimeValueContext {
   store?: { id: string; name: string };
+  /** What the merchant filled into the template's content slots (brand kit). */
+  brand?: BrandKitDocument;
   product?: CatalogProduct;
   variant?: CatalogVariant;
   collection?: CatalogCollection;
@@ -86,6 +89,26 @@ function resourceField(
   }
 }
 
+/**
+ * A brand kit slot's value. A photo comes back as the file's id typed "image" (callers turn it into a URL), a list
+ * as its entries (or one entry when the binding names a position). Empty slots give nothing, so the section keeps
+ * the template's own starter content.
+ */
+function brandValue(binding: Extract<DynamicBinding, { kind: "brand" }>, context: RuntimeValueContext): ResolvedValue {
+  const saved = context.brand?.slots[binding.slot];
+  if (saved === undefined) return { value: null };
+  if (typeof saved === "string") return saved.trim() ? { value: saved, valueType: "string" } : { value: null };
+  if (Array.isArray(saved)) {
+    if (binding.index !== undefined) {
+      const entry = saved[binding.index]?.trim();
+      return entry ? { value: entry, valueType: "string" } : { value: null };
+    }
+    const entries = saved.map((item) => item.trim()).filter(Boolean);
+    return entries.length ? { value: entries, valueType: "list:string" } : { value: null };
+  }
+  return saved.mediaId ? { value: saved.mediaId, valueType: "image" } : { value: null };
+}
+
 function metaobjectDefinitionId(definition: { validations?: Record<string, unknown> }): string | undefined {
   const value = definition.validations?.metaobjectDefinitionId;
   return typeof value === "string" && value ? value : undefined;
@@ -130,6 +153,8 @@ export class DynamicValueResolver {
       const valueType = resourceFieldTypes[binding.field];
       return { value: resourceField(binding.resource, binding.field, context), ...(valueType ? { valueType } : {}) };
     }
+
+    if (binding.kind === "brand") return brandValue(binding, context);
 
     if (binding.kind === "metafield") {
       const id = ownerId(storeId, binding.resource, context);

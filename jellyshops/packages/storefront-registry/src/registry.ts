@@ -1,5 +1,5 @@
 import { compareThemeVersions, customCssProblem, isRichTextDocument, MAX_BLOCK_DEPTH, translationsProblem, type BlockNode, type PageType, type SectionNode } from "@jelly/storefront-schema";
-import { z } from "zod";
+import { z, type ZodType } from "zod";
 import { defineSection } from "./define.js";
 import { setRuntimeDefinitionLookup } from "./runtime-lookup.js";
 import { blockDefinitions } from "./blocks.js";
@@ -31,6 +31,28 @@ function defaultRegions(type: string): RegionName[] {
 /** Block sets ("@content") in a block's child list become the block types they stand for. */
 function expandBlockChildren(definition: BlockDefinition): void {
   if (definition.allowedBlockTypes?.some((entry) => entry.startsWith("@"))) definition.allowedBlockTypes = expandBlockTypes(definition.allowedBlockTypes, blockDefinitions.values());
+}
+
+/** A saved dynamic setting: `{ kind: "dynamic", binding }`. */
+function isBoundValue(value: unknown): boolean {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value) && (value as { kind?: unknown }).kind === "dynamic";
+}
+
+/**
+ * Photo settings whose control allows a dynamic source (for example a brand kit slot) also accept the bound form.
+ * The binding itself is checked by the compiler; here the bound value only has to stand in for the photo.
+ */
+function acceptBoundImages(schema: ZodType, controls: ControlDefinition[]): ZodType {
+  const keys = controls.filter((control) => control.type === "image" && control.dynamicTypes?.includes("image")).map((control) => control.key);
+  if (!keys.length) return schema;
+  return z.preprocess((input) => {
+    if (!input || typeof input !== "object" || Array.isArray(input)) return input;
+    const record = input as Record<string, unknown>;
+    if (!keys.some((key) => isBoundValue(record[key]))) return input;
+    const copy = { ...record };
+    for (const key of keys) if (isBoundValue(copy[key])) delete copy[key];
+    return copy;
+  }, schema);
 }
 
 function prepareSection(definition: SectionDefinition): SectionDefinition {
@@ -66,9 +88,9 @@ function prepareSection(definition: SectionDefinition): SectionDefinition {
     elements,
     // Every section gets the shared style settings (colours, fonts, sizes, alignment, spacing).
     controls: [...withSectionStyleControls(definition.controls), ...elementControls],
-    settingsSchema: elements.length
+    settingsSchema: acceptBoundImages(elements.length
       ? z.intersection(z.intersection(definition.settingsSchema, sectionStyleSchema), elementStyleSchema(elements))
-      : z.intersection(definition.settingsSchema, sectionStyleSchema),
+      : z.intersection(definition.settingsSchema, sectionStyleSchema), definition.controls),
     // Designed variants (section-variants.ts) follow the section's own presets.
     presets: [...(definition.presets ?? []), ...(SECTION_VARIANTS[definition.type] ?? []).filter((variant) => !definition.presets?.some((preset) => preset.id === variant.id))],
   };

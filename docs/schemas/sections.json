@@ -24420,6 +24420,28 @@
                 "properties": {
                   "kind": {
                     "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
                     "const": "metaobject_field"
                   },
                   "source": {
@@ -24732,6 +24754,28 @@
                   "resource",
                   "namespace",
                   "key"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
                 ]
               },
               {
@@ -26059,6 +26103,28 @@
                 "properties": {
                   "kind": {
                     "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
                     "const": "metaobject_field"
                   },
                   "source": {
@@ -26228,6 +26294,28 @@
                   "resource",
                   "namespace",
                   "key"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
                 ]
               },
               {
@@ -26645,6 +26733,28 @@
                 "properties": {
                   "kind": {
                     "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
                     "const": "metaobject_field"
                   },
                   "source": {
@@ -26891,6 +27001,28 @@
                   "resource",
                   "namespace",
                   "key"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
                 ]
               },
               {
@@ -27860,6 +27992,28 @@
                 "properties": {
                   "kind": {
                     "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
                     "const": "metaobject_field"
                   },
                   "source": {
@@ -28039,6 +28193,28 @@
                   "resource",
                   "namespace",
                   "key"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
                 ]
               },
               {
@@ -28298,6 +28474,28 @@
                 "properties": {
                   "kind": {
                     "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
                     "const": "metaobject_field"
                   },
                   "source": {
@@ -28540,6 +28738,28 @@
                   "resource",
                   "namespace",
                   "key"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
                 ]
               },
               {
@@ -28871,6 +29091,28 @@
                 "properties": {
                   "kind": {
                     "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
                     "const": "metaobject_field"
                   },
                   "source": {
@@ -29048,6 +29290,28 @@
                   "resource",
                   "namespace",
                   "key"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
                 ]
               },
               {
@@ -29305,6 +29569,28 @@
                   "resource",
                   "namespace",
                   "key"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
                 ]
               },
               {
@@ -29796,6 +30082,28 @@
                 "properties": {
                   "kind": {
                     "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
                     "const": "metaobject_field"
                   },
                   "source": {
@@ -30101,6 +30409,28 @@
                 "properties": {
                   "kind": {
                     "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
                     "const": "metaobject_field"
                   },
                   "source": {
@@ -30295,6 +30625,28 @@
                   "resource",
                   "namespace",
                   "key"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
                 ]
               },
               {
@@ -30657,6 +31009,28 @@
                 "properties": {
                   "kind": {
                     "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
                     "const": "metaobject_field"
                   },
                   "source": {
@@ -30889,6 +31263,28 @@
                   "resource",
                   "namespace",
                   "key"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
                 ]
               },
               {
@@ -31556,6 +31952,28 @@
                 "properties": {
                   "kind": {
                     "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
                     "const": "metaobject_field"
                   },
                   "source": {
@@ -31972,6 +32390,28 @@
                 "properties": {
                   "kind": {
                     "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
                     "const": "metaobject_field"
                   },
                   "source": {
@@ -32327,6 +32767,28 @@
                 "properties": {
                   "kind": {
                     "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
                     "const": "metaobject_field"
                   },
                   "source": {
@@ -32550,6 +33012,28 @@
                 "properties": {
                   "kind": {
                     "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
                     "const": "metaobject_field"
                   },
                   "source": {
@@ -32757,6 +33241,28 @@
                   "resource",
                   "namespace",
                   "key"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
                 ]
               },
               {
@@ -33199,6 +33705,28 @@
                   "resource",
                   "namespace",
                   "key"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
                 ]
               },
               {
@@ -33677,6 +34205,28 @@
                 "properties": {
                   "kind": {
                     "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
                     "const": "metaobject_field"
                   },
                   "source": {
@@ -34036,6 +34586,28 @@
                   "resource",
                   "namespace",
                   "key"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
                 ]
               },
               {
@@ -34987,6 +35559,28 @@
                 "properties": {
                   "kind": {
                     "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
                     "const": "metaobject_field"
                   },
                   "source": {
@@ -35303,6 +35897,28 @@
                 "properties": {
                   "kind": {
                     "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
                     "const": "metaobject_field"
                   },
                   "source": {
@@ -35524,6 +36140,28 @@
                   "resource",
                   "namespace",
                   "key"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
                 ]
               },
               {
@@ -35942,6 +36580,28 @@
                 "properties": {
                   "kind": {
                     "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
                     "const": "metaobject_field"
                   },
                   "source": {
@@ -36112,6 +36772,28 @@
                   "resource",
                   "namespace",
                   "key"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "brand"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "kind",
+                  "slot"
                 ]
               },
               {

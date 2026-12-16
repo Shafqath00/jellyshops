@@ -26,6 +26,8 @@ import { createStoreSettingsRouter, StoreSettingsRepository } from "../../tenant
 import { supabasePool } from "../database.js";
 import type { AppContext } from "../types.js";
 import { createBillingRouter } from "../../billing/routes.js";
+import { createBrandKitRouter } from "../../brand-kit/routes.js";
+import { BrandKitService } from "../../brand-kit/service.js";
 import { UrlRedirectService } from "../../preferences/redirects.js";
 import { createPreferencesRouter, createPublicPreferencesRouter, createRedirectsRouter } from "../../preferences/routes.js";
 import { StorePreferencesService } from "../../preferences/service.js";
@@ -44,6 +46,8 @@ export function mountStoreSettingsRoutes(app: Express, context: AppContext): voi
     app.use("/api/stores/:storeId/preferences", createPreferencesRouter(authProvider, preferences, commerceDatabase));
     app.use("/api/stores/:storeId/redirects", createRedirectsRouter(authProvider, redirects));
     app.use("/api/public/stores/:storeId", createPublicPreferencesRouter(preferences, redirects));
+    // The content a template asks its merchant for (brand kit, phase 2 of the simple-launch plan).
+    app.use("/api/stores/:storeId/brand-kit", createBrandKitRouter(new BrandKitService(commerceDatabase), authProvider));
   }
   // Plan, trial and usage for the Billing page and the admin banners.
   const { storeBilling, planLimits, stripeBilling } = context.routeDependencies;

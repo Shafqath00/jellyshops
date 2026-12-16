@@ -129,6 +129,11 @@ export {
   defaultStorePreferences, fillTitleTemplate, isSocialUrl, readStorePreferences, seoTitleFor, templateTokens, unknownTemplateTokens,
 } from "./store-preferences-read.js";
 export type { CookieBannerMode, PolicyKind, PreferenceImage, SocialPlatform, StorePreferences, TitleTemplateKind } from "./store-preferences-read.js";
+export {
+  BRAND_KIT_VERSION, BRAND_LIMITS, BRAND_SLOT_KINDS, EMPTY_BRAND_KIT, brandKitSchema, brandSlotIdSchema, kitDefinitionSchema, kitSlotSchema,
+  missingRequiredSlots, readBrandKit, slotFilled, validateBrandKit, valueSuitsSlot,
+} from "./brand-kit.js";
+export type { BrandKitDocument, BrandKitProblem, BrandSlotKind, BrandSlotValue, KitDefinition, KitSlot } from "./brand-kit.js";
 export { changedPreferenceSections, storePreferencesSchema, validateStorePreferences } from "./store-preferences.js";
 export type { PreferenceProblem } from "./store-preferences.js";
 export { MAX_REDIRECTS_PER_STORE, MAX_REDIRECT_PATH, MAX_REDIRECT_TARGET, createsRedirectLoop, normaliseRedirectFrom, normaliseRedirectTo, redirectProblem } from "./url-redirects.js";

@@ -108,6 +108,12 @@ export function displayValue(value: unknown, controlType: string | undefined): u
   }
 }
 
+/** The parts of a photo setting that say how it is cropped, not which picture it is. */
+function framing(image: Record<string, unknown>): Record<string, unknown> {
+  const { fit, focalPoint } = image;
+  return { ...(fit !== undefined ? { fit } : {}), ...(focalPoint !== undefined ? { focalPoint } : {}) };
+}
+
 function applySettings(settings: Record<string, unknown>, controlTypes: Map<string, string>, values: BindingValues): Record<string, unknown> {
   const next: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(settings)) {
@@ -120,7 +126,12 @@ function applySettings(settings: Record<string, unknown>, controlTypes: Map<stri
       continue;
     }
     const controlType = controlTypes.get(key);
-    const resolved = displayValue(values.get(bindingKey(value.binding)), controlType) ?? displayValue(value.fallback, controlType);
+    const fallback = displayValue(value.fallback, controlType);
+    const looked = displayValue(values.get(bindingKey(value.binding)), controlType);
+    // A looked-up photo keeps how the design frames its own starter photo (fit and focal point), not its picture or words.
+    const resolved = controlType === "image" && isRecord(looked) && isRecord(fallback)
+      ? { ...framing(fallback), ...looked }
+      : looked ?? fallback;
     if (resolved !== undefined) next[key] = resolved;
   }
   return next;

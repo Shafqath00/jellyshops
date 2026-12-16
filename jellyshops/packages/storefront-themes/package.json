@@ -28,6 +28,11 @@
       "types": "./dist/demo-content.d.ts",
       "import": "./dist/demo-content.js",
       "default": "./dist/demo-content.js"
+    },
+    "./kit": {
+      "types": "./dist/kit.d.ts",
+      "import": "./dist/kit.js",
+      "default": "./dist/kit.js"
     }
   },
   "dependencies": {

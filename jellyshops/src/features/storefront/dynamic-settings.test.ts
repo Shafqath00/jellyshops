@@ -108,3 +108,28 @@ describe("binding value loader", () => {
     await expect(load({ storeId: "s", bindings: [swatch] })).rejects.toThrow("500");
   });
 });
+
+describe("brand kit slots", () => {
+  const slot = (name: string, index?: number): DynamicBinding => ({ kind: "brand", slot: name, ...(index === undefined ? {} : { index }) });
+  const section: SectionNode = {
+    id: "h", type: "hero", enabled: true,
+    settings: { image: dynamic(slot("heroPhoto"), { url: "/themes/x/hero.webp", alt: "Starter", fit: "cover", focalPoint: { x: 60, y: 40 } }) },
+    blocks: [{ id: "t", type: "heading", enabled: true, settings: { text: dynamic(slot("tagline"), "Starter line") } }],
+  };
+  const page = { announcement: [], header: [], template: [section], footer: [] as SectionNode[] };
+
+  it("keeps the starter's words and photo while a slot is empty", () => {
+    const out = applyBindingValues(page, new Map());
+    expect(out.template[0].settings.image).toEqual({ url: "/themes/x/hero.webp", alt: "Starter", fit: "cover", focalPoint: { x: 60, y: 40 } });
+    expect(out.template[0].blocks[0].settings.text).toBeDefined();
+  });
+
+  it("shows the merchant's photo with the design's own framing", () => {
+    const values = new Map<string, unknown>([[bindingKey(slot("heroPhoto")), { url: "/api/public/media/s/m1", alt: "My shop" }]]);
+    expect(applyBindingValues(page, values).template[0].settings.image).toEqual({ url: "/api/public/media/s/m1", alt: "My shop", fit: "cover", focalPoint: { x: 60, y: 40 } });
+  });
+
+  it("collects slot bindings to ask the server for, once each", () => {
+    expect(collectLayoutBindings(page).map((binding) => bindingKey(binding))).toEqual([bindingKey(slot("heroPhoto")), bindingKey(slot("tagline"))]);
+  });
+});

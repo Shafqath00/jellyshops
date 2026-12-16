@@ -1,4 +1,4 @@
-import type { DynamicBinding } from "@jelly/storefront-schema";
+import type { BrandKitDocument, DynamicBinding } from "@jelly/storefront-schema";
 import type { CatalogCollection, CatalogProduct } from "../catalog/types.js";
 import type { ArticleRecord, BlogRecord, PageRecord } from "../content/repository.js";
 import type { DynamicValueResolver, RuntimeValueContext } from "./resolver.js";
@@ -29,6 +29,8 @@ export interface BindingValueSources {
   blog(storeId: string, id: string): Promise<BlogRecord | null>;
   article(storeId: string, id: string): Promise<ArticleRecord | null>;
   storeName(storeId: string): Promise<string | null>;
+  /** The content the merchant gave the template's slots. Only asked for when a binding names a slot. */
+  brandKit?(storeId: string): Promise<BrandKitDocument>;
   media(storeId: string, id: string): Promise<{ url: string; alt?: string } | null>;
 }
 
@@ -50,6 +52,7 @@ export class StorefrontBindingValueService {
     const bindings = uniqueBindings(request.bindings).slice(0, MAX_BINDINGS_PER_REQUEST);
     if (!bindings.length) return [];
     const context = await this.context(storeId, request.resource, options.includeDrafts);
+    if (bindings.some((binding) => binding.kind === "brand") && this.sources.brandKit) context.brand = await this.sources.brandKit(storeId);
     return Promise.all(bindings.map(async (binding) => {
       const { value, valueType } = await this.resolver.resolveWithType(storeId, binding, context);
       return { binding, value: await this.display(storeId, value, valueType) };

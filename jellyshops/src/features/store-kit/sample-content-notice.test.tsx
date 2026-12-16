@@ -1,7 +1,7 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi, type Mock } from "vitest";
 import { ToastProvider } from "@/components/admin";
 import { createStoreKitApi, describeSamples, type StoreKitApi, type StoreKitStatus } from "./api";
 import { SampleContentNotice } from "./sample-content-notice";
@@ -14,7 +14,8 @@ const status = (extra: Partial<StoreKitStatus> = {}): StoreKitStatus => ({
   available: true, currentThemeId: "jelly-resthaven", installedFrom: [], samples: none,
   packs: [{ themeId: "jelly-resthaven", products: 24, collections: 6, pages: 4, photos: 27 }], ...extra,
 });
-const fakeApi = (found: StoreKitStatus): StoreKitApi & { [key: string]: ReturnType<typeof vi.fn> } => ({
+type Mocks = { status: Mock; install: Mock; archiveSamples: Mock };
+const fakeApi = (found: StoreKitStatus): StoreKitApi & Mocks => ({
   status: vi.fn(async () => found),
   install: vi.fn(async (_themeId: string, onProgress?: (added: typeof none) => void) => { onProgress?.({ ...none, photos: 3 }); return { themeId: "jelly-resthaven", done: true, added: { ...none, products: 24, photos: 27 }, problems: [] }; }),
   archiveSamples: vi.fn(async () => ({ products: 24, reviews: 12 })),

@@ -49,6 +49,7 @@ function bindingKey(binding: DynamicBinding): string {
   switch (binding.kind) {
     case "resource_field": return `resource:${binding.resource}:${binding.field}`;
     case "metafield": return `metafield:${binding.resource}:${binding.namespace}.${binding.key}`;
+    case "brand": return `brand:${binding.slot}${binding.index === undefined ? "" : `.${binding.index}`}`;
     case "metaobject_field": return `${bindingKey(binding.source)}.${binding.field}`;
   }
 }

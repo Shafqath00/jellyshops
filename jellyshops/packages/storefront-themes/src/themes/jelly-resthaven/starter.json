@@ -434,12 +434,19 @@
               "fullBleed": true,
               "overlay": 0,
               "image": {
-                "url": "/themes/jelly-resthaven/bright-hero.webp",
-                "alt": "A bright bedroom in morning sun with a sky-blue upholstered bed, white and blush bedding and a coral throw",
-                "fit": "cover",
-                "focalPoint": {
-                  "x": 62,
-                  "y": 55
+                "kind": "dynamic",
+                "binding": {
+                  "kind": "brand",
+                  "slot": "heroPhoto"
+                },
+                "fallback": {
+                  "url": "/themes/jelly-resthaven/bright-hero.webp",
+                  "alt": "A bright bedroom in morning sun with a sky-blue upholstered bed, white and blush bedding and a coral throw",
+                  "fit": "cover",
+                  "focalPoint": {
+                    "x": 62,
+                    "y": 55
+                  }
                 }
               }
             },
@@ -449,7 +456,14 @@
                 "type": "heading",
                 "enabled": true,
                 "settings": {
-                  "text": "Bright bedrooms, beautifully rested."
+                  "text": {
+                    "kind": "dynamic",
+                    "binding": {
+                      "kind": "brand",
+                      "slot": "tagline"
+                    },
+                    "fallback": "Bright bedrooms, beautifully rested."
+                  }
                 },
                 "blocks": []
               },
@@ -458,7 +472,14 @@
                 "type": "text",
                 "enabled": true,
                 "settings": {
-                  "text": "Beds, mattresses and bedding in calm, sunny colours, made to order in the size, fabric and storage you choose."
+                  "text": {
+                    "kind": "dynamic",
+                    "binding": {
+                      "kind": "brand",
+                      "slot": "intro"
+                    },
+                    "fallback": "Beds, mattresses and bedding in calm, sunny colours, made to order in the size, fabric and storage you choose."
+                  }
                 },
                 "blocks": []
               },
@@ -811,7 +832,15 @@
                 "type": "trust-point",
                 "enabled": true,
                 "settings": {
-                  "text": "Free delivery over £50",
+                  "text": {
+                    "kind": "dynamic",
+                    "binding": {
+                      "kind": "brand",
+                      "slot": "promise",
+                      "index": 0
+                    },
+                    "fallback": "Free delivery over £50"
+                  },
                   "icon": "truck"
                 },
                 "blocks": []
@@ -821,7 +850,15 @@
                 "type": "trust-point",
                 "enabled": true,
                 "settings": {
-                  "text": "100-night sleep trial",
+                  "text": {
+                    "kind": "dynamic",
+                    "binding": {
+                      "kind": "brand",
+                      "slot": "promise",
+                      "index": 1
+                    },
+                    "fallback": "100-night sleep trial"
+                  },
                   "icon": "moon"
                 },
                 "blocks": []
@@ -831,7 +868,15 @@
                 "type": "trust-point",
                 "enabled": true,
                 "settings": {
-                  "text": "10-year guarantee",
+                  "text": {
+                    "kind": "dynamic",
+                    "binding": {
+                      "kind": "brand",
+                      "slot": "promise",
+                      "index": 2
+                    },
+                    "fallback": "10-year guarantee"
+                  },
                   "icon": "shield"
                 },
                 "blocks": []
@@ -841,7 +886,15 @@
                 "type": "trust-point",
                 "enabled": true,
                 "settings": {
-                  "text": "Easy 30-day returns",
+                  "text": {
+                    "kind": "dynamic",
+                    "binding": {
+                      "kind": "brand",
+                      "slot": "promise",
+                      "index": 3
+                    },
+                    "fallback": "Easy 30-day returns"
+                  },
                   "icon": "return"
                 },
                 "blocks": []
@@ -936,8 +989,15 @@
             "settings": {
               "eyebrow": "Our story",
               "image": {
-                "url": "/themes/jelly-resthaven/bright-story.webp",
-                "alt": "Close-up of hand-finished piping on a sky-blue upholstered headboard"
+                "kind": "dynamic",
+                "binding": {
+                  "kind": "brand",
+                  "slot": "storyPhoto"
+                },
+                "fallback": {
+                  "url": "/themes/jelly-resthaven/bright-story.webp",
+                  "alt": "Close-up of hand-finished piping on a sky-blue upholstered headboard"
+                }
               },
               "imagePosition": "left"
             },
@@ -947,7 +1007,14 @@
                 "type": "heading",
                 "enabled": true,
                 "settings": {
-                  "text": "Made slowly, for rooms full of light"
+                  "text": {
+                    "kind": "dynamic",
+                    "binding": {
+                      "kind": "brand",
+                      "slot": "storyTitle"
+                    },
+                    "fallback": "Made slowly, for rooms full of light"
+                  }
                 },
                 "blocks": []
               },
@@ -956,7 +1023,14 @@
                 "type": "text",
                 "enabled": true,
                 "settings": {
-                  "text": "Resthaven began in a small upholstery workshop. We still make every bed to order, choose fabrics that last, and answer every question ourselves."
+                  "text": {
+                    "kind": "dynamic",
+                    "binding": {
+                      "kind": "brand",
+                      "slot": "story"
+                    },
+                    "fallback": "Resthaven began in a small upholstery workshop. We still make every bed to order, choose fabrics that last, and answer every question ourselves."
+                  }
                 },
                 "blocks": []
               },

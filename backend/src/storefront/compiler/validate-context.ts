@@ -3,6 +3,7 @@ import { listDynamicBindings, listTemplateSections } from "./traversal.js";
 import type { StorefrontCompilationInput } from "./types.js";
 
 function baseResource(binding: DynamicBinding): DynamicResourceType {
+  if (binding.kind === "brand") return "store";
   return binding.kind === "metaobject_field" ? baseResource(binding.source) : binding.resource;
 }
 

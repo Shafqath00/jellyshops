@@ -1,6 +1,6 @@
 # Simple launch: from sign-up to a live shop, without rebuilding anything
 
-Date: 2026-12-16. Status: phase 1 built 2026-12-16 (sample content; migration not yet on staging). Owner decisions at the end of this file still open.
+Date: 2026-12-16. Status: phase 1 built and checked on staging 2026-12-16 (sample content); phase 2 built 2026-12-16 (brand kit and slots; its migration is not yet on staging). Owner decisions at the end of this file still open.
 
 ## 1. The goal in one sentence
 
