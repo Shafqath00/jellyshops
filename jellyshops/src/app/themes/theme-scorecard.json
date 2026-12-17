@@ -26,6 +26,7 @@
     ],
     "sectionGroups": false,
     "demoContent": true,
+    "kit": true,
     "conformance": true,
     "lintFindings": 6,
     "cssGzipKb": 18
@@ -57,6 +58,7 @@
     ],
     "sectionGroups": false,
     "demoContent": true,
+    "kit": true,
     "conformance": true,
     "lintFindings": 0,
     "cssGzipKb": 8.8
@@ -88,6 +90,7 @@
     ],
     "sectionGroups": false,
     "demoContent": true,
+    "kit": true,
     "conformance": false,
     "lintFindings": 0,
     "cssGzipKb": 6.2
@@ -119,6 +122,7 @@
     ],
     "sectionGroups": false,
     "demoContent": true,
+    "kit": true,
     "conformance": true,
     "lintFindings": 0,
     "cssGzipKb": 8.4
@@ -150,6 +154,7 @@
     ],
     "sectionGroups": false,
     "demoContent": false,
+    "kit": true,
     "conformance": true,
     "lintFindings": 0,
     "cssGzipKb": 14.2
@@ -181,6 +186,7 @@
     ],
     "sectionGroups": false,
     "demoContent": true,
+    "kit": true,
     "conformance": true,
     "lintFindings": 0,
     "cssGzipKb": 4.4
@@ -212,6 +218,7 @@
     ],
     "sectionGroups": false,
     "demoContent": true,
+    "kit": true,
     "conformance": true,
     "lintFindings": 2,
     "cssGzipKb": 14.2
