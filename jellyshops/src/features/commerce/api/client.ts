@@ -127,7 +127,8 @@ export function catalogProductToStorefrontProduct(product: PublicCatalogProduct)
     productType: product.productType ?? "",
     vendor: product.vendor ?? undefined,
     tags: product.tags ?? [],
-    imageUrl: (image ? photoAddress(image) : undefined) ?? "https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=1200&q=85",
+    // No photo means no photo: never a stock picture standing in for the merchant's product.
+    imageUrl: image ? photoAddress(image) : "",
     published: product.status === undefined || product.status === "ACTIVE",
     archived: product.status === "ARCHIVED",
     primaryCategoryId: product.primaryCategoryId ?? undefined,

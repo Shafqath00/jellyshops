@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { AdminPage, Banner, Button, Card, Field, SkeletonBlock, useToast } from "@/components/admin";
 import { authApiOrigin, useAuth } from "@/features/auth/providers/auth-provider";
+import { OwnerAlertSettings } from "@/features/order-alerts/owner-alert-settings";
 type Wording = { subject:string; heading:string; message:string; closing:string };
 const EMAIL_TYPES:Array<[string,string]>=[["PLACED","Order confirmed (after payment)"],["PAYMENT_CONFIRMED","Later payment confirmed"],["PROCESSING","Being prepared"],["PACKED","Packed"],["SHIPPED","Shipped"],["OUT_FOR_DELIVERY","Out for delivery"],["DELIVERED","Delivered"],["SHIPMENT_DELAYED","Delivery delayed"],["DELIVERY_FAILED","Delivery failed"],["CANCELLED","Order cancelled"],["REFUND_PROCESSED","Refund processed"],["DIGITAL_READY","Download ready"]];
 export default function NotificationSettingsPage() {
@@ -18,6 +19,7 @@ export default function NotificationSettingsPage() {
  async function saveWording(){if(!wording||!token||!storeId)return;setBusy(true);setMessage("");try{const response=await fetch(`${endpoint}/templates/${type}`,{method:"PUT",headers:{Authorization:`Bearer ${token}`,"Content-Type":"application/json"},body:JSON.stringify(wording)});if(!response.ok)throw new Error("Could not save the email wording. Try again.");toast("Email wording saved");}catch(e){setMessage(e instanceof Error?e.message:"Could not save email wording.");}finally{setBusy(false);}}
  return <AdminPage title="Order emails" width="narrow" back={{ href: "/admin/settings", label: "Settings" }} description="Jellyshop sends order updates with your branding. Replies go to your store email.">
   {message&&<Banner tone="critical" onDismiss={()=>setMessage("")}>{message}</Banner>}
+  <OwnerAlertSettings/>
   <form className="jk-form" onSubmit={e=>{e.preventDefault();void submit(false);}}>
    <Card title="Branding" description="Shown at the top of every order email." actions={<Button type="submit" variant="primary" disabled={busy}>Save branding</Button>}>
     <div className="jk-stack-sm">

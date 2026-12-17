@@ -4,6 +4,7 @@ import type { StoreBillingService } from "../billing/store-billing.js";
 import type { StripeBillingService } from "../billing/stripe-billing.js";
 import type { BillingJobs } from "../billing/billing-jobs.js";
 import type { DiscountEndReminders } from "../discounts/end-reminders.js";
+import type { OwnerOrderAlertService } from "../order-alerts/owner-alerts.js";
 import type { StoreActivityRecorder } from "../tenants/store-activity.js";
 import type express from "express";
 import type { AdminSalesService, AdminSummaryService, CustomerService, OrderTagService } from "../admin/service.js";
@@ -56,6 +57,8 @@ export interface AppDependencies {
   billingJobs?: BillingJobs;
   /** Emails owners a few days before a discount ends; built from the database when left out. */
   discountReminders?: DiscountEndReminders;
+  /** New-order alerts for the owner (admin bell + email); built from the database when left out. */
+  ownerOrderAlerts?: OwnerOrderAlertService;
   contentService: ContentService;
   customDataService: CustomDataService;
   ownerMetafieldService?: OwnerMetafieldService;

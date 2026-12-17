@@ -22,6 +22,8 @@ export interface ConfirmationSummary {
   shippingLabel?: string;
   /** "−£5.00" and the code, when the order used one. */
   discount?: { label: string; code?: string };
+  /** "Includes VAT (20%)" with the amount and the shop's VAT number, for VAT-registered shops. */
+  vat?: { rateLabel: string; amountLabel: string; number?: string };
   currency: string;
 }
 
@@ -71,6 +73,8 @@ export function ConfirmationOrderSummary({ summary, totalLabel, paid }: { summar
           {summary.discount && <div className="jelly-checkout__discount-line"><dt>Discount{summary.discount.code ? <span> · {summary.discount.code}</span> : null}</dt><dd>{summary.discount.label}</dd></div>}
           {summary.shippingLabel && <div><dt>Delivery</dt><dd>{summary.shippingLabel}</dd></div>}
           <div className="jelly-checkout__total"><dt>{paid ? "Total paid" : "Total"}</dt><dd><span className="jelly-checkout__currency">{summary.currency}</span> {totalLabel}</dd></div>
+          {summary.vat && <div className="jelly-checkout__vat"><dt>Includes VAT ({summary.vat.rateLabel})</dt><dd>{summary.vat.amountLabel}</dd></div>}
+          {summary.vat?.number && <div className="jelly-checkout__vat"><dt>VAT number</dt><dd>{summary.vat.number}</dd></div>}
         </dl>
       </div>
     </aside>

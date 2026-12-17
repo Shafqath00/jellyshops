@@ -107,6 +107,8 @@ export function createNotificationService(database: CommerceDatabase, transport:
         return { counts: Object.fromEntries(result.rows.map(row => [row.status, row.count])) };
       });
     },
+    /** The shop's own currency, for email previews (GBP when the store row has none). */
+    async storeCurrency(storeId: string): Promise<string> { return database.transaction(async (sql) => String((await sql.query<{ currency: string | null }>(`SELECT "currency" FROM "Store" WHERE "id"=$1`, [storeId])).rows[0]?.currency || "GBP").toUpperCase()); },
     async branding(storeId: string) { return database.transaction(async (sql) => (await sql.query(`SELECT * FROM "StoreNotificationBranding" WHERE "storeId"=$1`, [storeId])).rows[0] ?? { storeId }); },
     async template(storeId: string, type: NotificationType): Promise<NotificationTemplate> {
       const row = await database.transaction(async sql => (await sql.query(`SELECT to_jsonb(b)->'templates' AS "templates" FROM "StoreNotificationBranding" b WHERE "storeId"=$1`, [storeId])).rows[0]);

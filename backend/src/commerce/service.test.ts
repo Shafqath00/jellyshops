@@ -499,3 +499,25 @@ describe("CheckoutService discount codes", () => {
     await expect(service.previewDiscount("store-1", { code: "save10", currency: "usd", items: validCart.items })).resolves.toMatchObject({ code: "SAVE10", subtotalMinor: 4500, discountMinor: 500, totalMinor: 4000, discounts: [{ code: "SAVE10", label: "US$5.00 off the whole order", amountMinor: 500 }] });
   });
 });
+
+describe("public order view", () => {
+  const order = (extra: Record<string, unknown>) => ({
+    order: { number: "JS-1", status: "PAID", currency: "GBP", subtotalMinor: 2500, shippingMinor: 0, totalMinor: 2500, createdAt: new Date("2026-11-30T10:00:00Z"), ...extra },
+    items: [], payment: null, shipments: [], events: [],
+  });
+  const serviceFor = (found: unknown) => new CheckoutService({
+    repository: { getPublicOrder: vi.fn(async () => found) } as unknown as CommerceRepository,
+    catalog: {} as never, stripeAccountService: {} as never,
+    checkoutPolicy: { getCheckoutPolicy: async () => ({ currency: "GBP", country: "GB", shippingMinor: 0 }) },
+  });
+
+  it("includes the VAT the order was sold under", async () => {
+    const view = await serviceFor(order({ vatSnapshot: { rate: 20, number: "GB123456789" } })).getPublicOrder("s", "token");
+    expect(view.order).toMatchObject({ vat: { rate: 20, number: "GB123456789", includedMinor: 417 } });
+  });
+
+  it("has no VAT line for shops that aren't VAT registered", async () => {
+    const view = await serviceFor(order({ vatSnapshot: null })).getPublicOrder("s", "token");
+    expect(view.order).not.toHaveProperty("vat");
+  });
+});

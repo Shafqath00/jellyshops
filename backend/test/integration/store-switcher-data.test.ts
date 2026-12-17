@@ -50,6 +50,12 @@ describe("store switcher data", () => {
     await expect(createStore("store-too-many")).rejects.toMatchObject({ status: 409, code: "STORE_LIMIT" });
   });
 
+  it("gives a new store the owner's email as its contact email", async () => {
+    const { database, createStore } = await setup();
+    const store = await createStore("contact-store");
+    expect((await database.query(`SELECT "contactEmail" FROM "StoreSettings" WHERE "storeId"=$1`, [store.id])).rows[0]).toEqual({ contactEmail: "sam@example.com" });
+  });
+
   it("answers with no badges before the billing table exists", async () => {
     const database = await createPGliteDatabase();
     const sql = { query: (text: string, values?: unknown[]) => database.query(text, values) };

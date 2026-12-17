@@ -7,7 +7,7 @@ import { OrderConfirmationSkeleton } from "@/features/checkout/components/checko
 import { nextSteps, OrderThankYou } from "@/features/checkout/components/order-thank-you";
 import { expectedDelivery } from "@/features/checkout/checkout-model";
 import { markOrderPaid, readPaidOrder } from "@/features/checkout/checkout-memory";
-import { confirmationState, deliveryExpectation, deliveryLines, paymentStatus } from "@/features/checkout/order-confirmation-model";
+import { confirmationState, deliveryExpectation, deliveryLines, orderVat, paymentStatus } from "@/features/checkout/order-confirmation-model";
 import { useClearBagAfterPayment } from "@/features/checkout/use-clear-bag";
 import { useOrderStatus } from "@/features/checkout/use-order-status";
 import { OrderTimeline, ShipmentList } from "@/features/commerce/components/order-tracking";
@@ -70,6 +70,7 @@ function PublicOrderContent({ storeId, settings }: PublicOrderViewProps & { sett
       currency,
       subtotalLabel: order.subtotalMinor !== undefined ? money(order.subtotalMinor) : undefined,
       discount: Number(order.discountMinor ?? 0) > 0 ? { label: `−${money(order.discountMinor)}`, code: typeof order.discountCode === "string" ? order.discountCode : undefined } : undefined,
+      vat: orderVat(order.vat, money),
       shippingLabel: order.shippingMinor !== undefined ? (Number(order.shippingMinor) === 0 ? "Free" : money(order.shippingMinor)) : undefined,
       lines: items.map((item, index) => ({
         key: `${String(item.variantId ?? "item")}-${index}`,

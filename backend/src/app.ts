@@ -86,6 +86,16 @@ export function createApp(dependencies: Partial<AppDependencies> = {}): Express 
       return { ...(result as object), discountReminders: discounts };
     };
   }
+  // ...and emails to owners about newly paid orders. Its failure never stops the other work.
+  const { ownerOrderAlerts } = context.routeDependencies;
+  if (ownerOrderAlerts) {
+    const earlierWork = app.locals.runOrderWorkers as undefined | (() => Promise<unknown>);
+    app.locals.runOrderWorkers = async () => {
+      const result = earlierWork ? await earlierWork() : {};
+      const alerts = await ownerOrderAlerts.runEmails().catch(() => ({ ready: false, configured: false, sent: 0, skipped: 0, failed: 0 }));
+      return { ...(result as object), ownerOrderAlerts: alerts };
+    };
+  }
   // ...and publishing pages and blog posts whose scheduled time has come (then the storefront rebuilds those stores).
   const { contentService } = context.routeDependencies;
   if (contentService) {

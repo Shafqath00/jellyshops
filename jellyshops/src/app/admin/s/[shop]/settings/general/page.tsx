@@ -14,6 +14,11 @@ type Draft = Pick<StoreSettings, "name" | "slug" | "timezone"> & {
   category: string;
   businessType: string;
 };
+/** "GB" as "United Kingdom"; the code itself when the browser has no name for it. */
+function countryName(code: string): string {
+  try { return new Intl.DisplayNames(["en-GB"], { type: "region" }).of(code) ?? code; } catch { return code; }
+}
+
 const toDraft = (settings: StoreSettings): Draft => ({
   name: settings.name, slug: settings.slug, timezone: settings.timezone, contactEmail: settings.contactEmail ?? "",
   description: settings.description ?? "", category: settings.category ?? "", businessType: settings.businessType ?? "",
@@ -76,7 +81,7 @@ export default function GeneralSettingsPage() {
         <Card title="Time and money">
           <div className="jk-stack-sm">
             <Field id="store-zone" label="Time zone" help="Used for order dates and your daily sales figures."><select id="store-zone" value={current.timezone} onChange={(event) => set({ timezone: event.target.value })}>{zones(current.timezone).map((zone) => <option key={zone} value={zone}>{zone.replaceAll("_", " ")}</option>)}</select></Field>
-            <p className="jk-muted">Country and currency: <strong>{settings.country} · {settings.currency}</strong>. These are set when the store is created.</p>
+            <p className="jk-muted">Country: <strong>{countryName(settings.country)}</strong>. Prices in <strong>{settings.currency}</strong>. These are set when the store is created.</p>
           </div>
         </Card>
       </ResourceForm>}

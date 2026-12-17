@@ -133,7 +133,8 @@ export async function createOwnedStore(sql: SqlExecutor, userId: string, input: 
     `INSERT INTO "StoreMembership" ("storeId", "userId", "role", "createdAt") VALUES ($1, $2, 'OWNER', NOW())`,
     [storeId, internalId],
   );
-  await sql.query(`INSERT INTO "StoreSettings" ("storeId") VALUES ($1)`, [storeId]);
+  // Customers need somewhere to write to from day one: the owner's sign-in email until they choose another.
+  await sql.query(`INSERT INTO "StoreSettings" ("storeId", "contactEmail") VALUES ($1, $2)`, [storeId, user.rows[0]?.email?.trim() || null]);
   await sql.query(`INSERT INTO "StorefrontWorkspace" ("storeId", "generation", "updatedAt") VALUES ($1, 0, NOW())`, [storeId]);
   // A new shop starts on the free trial unless its owner (account or email) has had one; then it pays at once
   // (docs/plans/2026-11-25-billing-trial-limits.md, step 3).
