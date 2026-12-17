@@ -119,7 +119,40 @@ export function starterFile(brief) {
     const slide = hero.blocks[0];
     if (slide) Object.assign(slide.settings, { ...(copy.heroEyebrow ? { eyebrow: copy.heroEyebrow } : {}), ...(copy.heroHeading ? { heading: copy.heroHeading } : {}), ...(copy.heroText ? { text: copy.heroText } : {}), ...(copy.heroButton ? { buttonLabel: copy.heroButton } : {}), ...(brief.images?.hero ? { image: { url: brief.images.hero, alt: brief.images.heroAlt ?? "" } } : {}) });
   }
+  if (brief.kit) bindKitSlots(templates);
   return { menus: rename(pack.menus), globalSections, templates };
+}
+
+const bound = (slot, fallback) => ({ kind: "dynamic", binding: { kind: "brand", slot }, fallback });
+
+/** Points the home hero and the first story section at the base design's brand-kit slots, keeping the brief's copy as the fallback. */
+function bindKitSlots(templates) {
+  const sections = (templates.home?.sections ?? []).filter((placement) => placement.kind === "inline").map((placement) => placement.section);
+  const hero = sections.find((section) => section.type === "hero");
+  const story = sections.find((section) => section.type === "image-with-text");
+  const bindBlocks = (section, headingSlot, textSlot) => {
+    for (const block of section?.blocks ?? []) {
+      if (block.type === "heading" && block.settings.text) block.settings.text = bound(headingSlot, block.settings.text);
+      else if (block.type === "text" && block.settings.text) block.settings.text = bound(textSlot, block.settings.text);
+    }
+  };
+  if (hero) {
+    if (hero.settings.image) hero.settings.image = bound("heroPhoto", hero.settings.image);
+    bindBlocks(hero, "tagline", "intro");
+  }
+  if (story) {
+    if (story.settings.image) story.settings.image = bound("storyPhoto", story.settings.image);
+    bindBlocks(story, "storyTitle", "story");
+  }
+}
+
+/** The kit of a design that follows its base design's slots: the base kit with this brief's words as the examples. */
+export function kitFile(brief) {
+  const kit = JSON.parse(readFileSync(join(packages, "storefront-themes/src/themes", brief.extends, "kit.json"), "utf8"));
+  const copy = brief.copy ?? {};
+  const examples = { tagline: copy.heroHeading, intro: copy.heroText };
+  for (const slot of kit.slots) if (examples[slot.id]) slot.example = examples[slot.id];
+  return kit;
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -134,12 +167,13 @@ if (isMain) {
   const starterCheck = starterFileSchema.safeParse(starter);
   if (!starterCheck.success) fail(`the generated starter.json is invalid: ${starterCheck.error.issues.slice(0, 5).map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; ")}`);
   if (process.argv.includes("--print")) {
-    console.log(JSON.stringify({ manifest, starter }, null, 2));
+    console.log(JSON.stringify({ manifest, starter, ...(brief.kit ? { kit: kitFile(brief) } : {}) }, null, 2));
   } else {
     const folder = join(packages, "storefront-themes/src/themes", brief.id);
     mkdirSync(folder, { recursive: true });
     writeFileSync(join(folder, "theme.json"), `${JSON.stringify(manifest, null, 2)}\n`);
     writeFileSync(join(folder, "starter.json"), `${JSON.stringify(starter, null, 2)}\n`);
+    if (brief.kit) writeFileSync(join(folder, "kit.json"), `${JSON.stringify(kitFile(brief), null, 2)}\n`);
     console.log(`Wrote ${folder}. Next: node scripts/generate-theme-index.mjs, rebuild the packages, then run the design lint.`);
   }
 }

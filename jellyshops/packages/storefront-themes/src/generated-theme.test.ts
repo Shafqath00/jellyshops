@@ -49,9 +49,10 @@ describe("scripts/new-theme.mjs", () => {
   it("reproduces the committed Harbour theme from its brief (data only, no CSS)", () => {
     const result = runGenerator(join(repo, "docs/theme-briefs/jelly-harbour.json"), "--print");
     expect(result.status, result.stderr).toBe(0);
-    const { manifest, starter } = JSON.parse(result.stdout);
+    const { manifest, starter, kit } = JSON.parse(result.stdout);
     expect(manifest).toEqual(JSON.parse(readFileSync(join(folder, "theme.json"), "utf8")));
     expect(starter).toEqual(JSON.parse(readFileSync(join(folder, "starter.json"), "utf8")));
+    expect(kit).toEqual(JSON.parse(readFileSync(join(folder, "kit.json"), "utf8")));
   });
 
   it("refuses a brief whose colours would be hard to read", () => {

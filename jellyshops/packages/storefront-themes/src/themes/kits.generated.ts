@@ -3,14 +3,16 @@ import kit0 from "./jelly-avenue/kit.json" with { type: "json" };
 import kit1 from "./jelly-diode/kit.json" with { type: "json" };
 import kit2 from "./jelly-forma/kit.json" with { type: "json" };
 import kit3 from "./jelly-halo/kit.json" with { type: "json" };
-import kit4 from "./jelly-resthaven/kit.json" with { type: "json" };
-import kit5 from "./jelly-signature/kit.json" with { type: "json" };
+import kit4 from "./jelly-harbour/kit.json" with { type: "json" };
+import kit5 from "./jelly-resthaven/kit.json" with { type: "json" };
+import kit6 from "./jelly-signature/kit.json" with { type: "json" };
 
 export const discoveredKits: Record<string, unknown> = {
   "jelly-avenue": kit0,
   "jelly-diode": kit1,
   "jelly-forma": kit2,
   "jelly-halo": kit3,
-  "jelly-resthaven": kit4,
-  "jelly-signature": kit5,
+  "jelly-harbour": kit4,
+  "jelly-resthaven": kit5,
+  "jelly-signature": kit6,
 };

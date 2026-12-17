@@ -2,6 +2,7 @@
   "id": "jelly-harbour",
   "name": "Harbour",
   "extends": "jelly-signature",
+  "kit": true,
   "description": "A calm coastal home store: linen, ceramics and everyday pieces in sea blues and sand.",
   "colors": {
     "background": "#f5f7f6",

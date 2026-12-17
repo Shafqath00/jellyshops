@@ -56,6 +56,13 @@ describe("brand kit service", () => {
     expect(kit.kit?.slots).toHaveLength(6);
   });
 
+  it("gives Jelly Harbour the kit of the design it builds on", async () => {
+    await database.query(`UPDATE "ThemeConfiguration" SET "themeId" = 'jelly-harbour' WHERE "storeId" = 'store-a'`);
+    const kit = await service.get("store-a");
+    expect(kit).toMatchObject({ themeId: "jelly-harbour", missing: ["tagline"] });
+    expect(kit.kit?.slots).toHaveLength(6);
+  });
+
   it("saves, bumps the revision, and reads back for storefront bindings", async () => {
     const saved = await service.save("store-a", { revision: 0, slots: { tagline: "Beds for sleep", heroPhoto: { mediaId: "m-a" }, promise: ["a", "b"] } }, actor);
     expect(saved).toMatchObject({ revision: 1, missing: [] });
