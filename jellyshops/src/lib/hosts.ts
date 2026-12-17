@@ -46,8 +46,8 @@ const INTERNAL_SEGMENTS = new Set(["sites", "platform-admin", "shop-not-found", 
 /** Paths every host serves as they are: Next's files, the API routes, shared theme files. */
 const SHARED_SEGMENTS = new Set(["_next", "api", "themes"]);
 
-/** Paths the merchant admin host serves as they are (sign-in lives there). */
-const ADMIN_HOST_SEGMENTS = new Set(["admin", "login", "signup", "auth", "onboarding"]);
+/** Paths the merchant admin host serves as they are (sign-in lives there, and the design previews it shows in frames). */
+const ADMIN_HOST_SEGMENTS = new Set(["admin", "login", "signup", "auth", "onboarding", "theme-preview"]);
 
 const SLUG_SHAPE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
