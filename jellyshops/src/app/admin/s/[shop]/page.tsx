@@ -8,6 +8,7 @@ import { authApiOrigin, useAuth } from "@/features/auth/providers/auth-provider"
 import { createAdminApi, type SalesFigures, type SalesPeriod } from "@/features/admin/api/admin-api";
 import { useAdminQuery } from "@/features/admin/hooks/use-admin-query";
 import { SalesChart } from "@/features/admin/home/sales-chart";
+import { LaunchCard } from "@/features/launch/launch-card";
 import { changeText } from "@/features/admin/home/change-text";
 import { KpiCard, SetupGuide, trendOf, type SetupStep } from "@/features/admin/home/dashboard-parts";
 import { storeUrl } from "@jelly/storefront-schema";
@@ -81,6 +82,7 @@ export default function DashboardPage() {
   return <AdminPage title={`${greeting(timeZone)}`} hero={{ eyebrow: today }} description={<>Here is how {store.name} is doing, and what needs you next.</>}
     primaryAction={{ label: "Add product", href: "/admin/products/new" }} secondaryActions={[{ label: "View store", href: storeUrl(store.slug) }]}>
     <WelcomeBanner storeName={store.name} />
+    <LaunchCard />
     {summary.error && <Banner tone="critical" title="Some of your dashboard did not load" action={retry(summary.retry)}>{summary.error.message}</Banner>}
 
     {data && (remaining.length ? <SetupGuide steps={steps} /> :
@@ -91,6 +93,7 @@ export default function DashboardPage() {
       <Link href="/admin/products/import" className="jk-chip">Import products from a spreadsheet</Link>
       <Link href="/admin/orders" className="jk-chip">Send out orders</Link>
       <Link href="/admin/products/inventory?stock=low" className="jk-chip">Update stock that is running low</Link>
+      <Link href="/admin/online-store/make-it-yours" className="jk-chip">Make it yours</Link>
       <Link href="/admin/online-store/editor" className="jk-chip">Edit your store design</Link>
     </nav>
 

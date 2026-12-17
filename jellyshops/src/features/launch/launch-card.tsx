@@ -17,7 +17,7 @@ export function LaunchCard() {
   const load = useCallback(() => { api?.status().then(setStatus, () => setStatus(null)); }, [api]);
   useEffect(() => { load(); }, [load]);
 
-  if (!api || !status || status.state === "live") return null;
+  if (!api || !status || !Array.isArray(status.checks) || status.state === "live") return null;
   const done = status.checks.filter((check) => check.done).length;
   return <section className="jk-card jk-launch-card" aria-labelledby="jk-launch-title">
     <Rocket aria-hidden="true" className="jk-launch-card-icon" />

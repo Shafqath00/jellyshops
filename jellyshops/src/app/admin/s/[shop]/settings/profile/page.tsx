@@ -5,8 +5,10 @@ import { AdminPage, Banner, Card, CardSkeleton, Field, ResourceForm, useToast } 
 import { setupRequest, type AccountProfile } from "@/features/auth/api/onboarding-api";
 import { SetupImageControl, useSetupImage } from "@/features/auth/components/setup-images";
 import { authApiOrigin, useAuth } from "@/features/auth/providers/auth-provider";
+import { useAdvancedOptions } from "@/features/admin/advanced-options";
 
 export default function AccountProfilePage() {
+  const [advanced, setAdvanced] = useAdvancedOptions();
   const { getAccessToken, session } = useAuth();
   const toast = useToast();
   const [profile, setProfile] = useState<AccountProfile | null>(null);
@@ -49,6 +51,13 @@ export default function AccountProfilePage() {
           </div>
         </Card>
       </ResourceForm>
+      <Card title="Advanced options">
+        <label className="jk-check">
+          <input type="checkbox" checked={advanced} onChange={(event) => setAdvanced(event.target.checked)} />
+          <span><span className="jk-strong">Show advanced options everywhere</span>
+            <span className="jk-muted"> Opens every &ldquo;More options&rdquo; group and adds bulk import, extra fields and developer access to the menu. Nothing is hidden when this is off; it only keeps the everyday screens short. Saved on this device.</span></span>
+        </label>
+      </Card>
       <Card title="Profile photo">
         <p className="jk-muted">Your profile photo is private.</p>
         <SetupImageControl kind="profile" title="Profile photo" picture={photo} present={profile.hasImage}
