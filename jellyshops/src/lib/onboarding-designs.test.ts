@@ -26,6 +26,8 @@ describe("onboarding design recommendations", () => {
     expect(landingPath("jelly-forma")).toBe("/admin/online-store/make-it-yours?welcome=1");
     expect(landingPath("jelly-diode")).toBe("/admin/online-store/make-it-yours?welcome=1");
     expect(landingPath("jelly-harbour")).toBe("/admin/online-store/make-it-yours?welcome=1");
-    expect(landingPath("fresh-market")).toBe("/admin?welcome=1");
+    expect(landingPath("fresh-market")).toBe("/admin/online-store/make-it-yours?welcome=1");
+    expect(landingPath("artisan-boutique")).toBe("/admin/online-store/make-it-yours?welcome=1");
+    expect(landingPath("some-unknown-design")).toBe("/admin?welcome=1");
   });
 });

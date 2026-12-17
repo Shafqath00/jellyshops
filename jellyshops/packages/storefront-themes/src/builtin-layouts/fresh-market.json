@@ -1,0 +1,559 @@
+{
+  "$comment": "Earlier page layouts of this built-in theme, oldest first. The current layout (getV4StarterPack) is the next revision. Never edit an existing revision.",
+  "revisions": [
+    {
+      "revision": 1,
+      "label": "Home page before Make it yours (December 2026)",
+      "globalSections": [
+        {
+          "key": "announcement",
+          "name": "Announcement",
+          "section": {
+            "id": "fresh-market-global-announcement-section",
+            "type": "announcement-bar",
+            "settings": {},
+            "blocks": [
+              {
+                "id": "fresh-market-global-announcement-copy",
+                "type": "text",
+                "enabled": true,
+                "settings": {
+                  "text": "Good things are in season."
+                }
+              }
+            ],
+            "enabled": true
+          }
+        },
+        {
+          "key": "header",
+          "name": "Header",
+          "section": {
+            "id": "fresh-market-global-header-section",
+            "type": "header",
+            "settings": {},
+            "blocks": [
+              {
+                "id": "fresh-market-global-header-menu",
+                "type": "menu",
+                "enabled": true,
+                "settings": {
+                  "handle": "main"
+                }
+              }
+            ],
+            "enabled": true
+          }
+        },
+        {
+          "key": "footer",
+          "name": "Footer",
+          "section": {
+            "id": "fresh-market-global-footer-section",
+            "type": "footer",
+            "settings": {},
+            "blocks": [
+              {
+                "id": "fresh-market-global-footer-menu",
+                "type": "menu",
+                "enabled": true,
+                "settings": {
+                  "handle": "main"
+                }
+              }
+            ],
+            "enabled": true
+          }
+        }
+      ],
+      "templates": [
+        {
+          "key": "fresh-market-template-home",
+          "type": "home",
+          "handle": "default",
+          "name": "Home",
+          "layout": {
+            "sections": [
+              {
+                "kind": "global",
+                "globalSectionId": "fresh-market-global-announcement-section"
+              },
+              {
+                "kind": "global",
+                "globalSectionId": "fresh-market-global-header-section"
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "fresh-market-home-hero",
+                  "type": "hero",
+                  "settings": {
+                    "eyebrow": "Seasonal picks",
+                    "contentAlignment": "left",
+                    "image": {
+                      "url": "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1800&q=85",
+                      "alt": "Fresh produce at a market"
+                    },
+                    "overlay": 8
+                  },
+                  "blocks": [
+                    {
+                      "id": "fresh-market-home-hero-heading",
+                      "type": "heading",
+                      "enabled": true,
+                      "settings": {
+                        "text": "Good food, gathered well."
+                      }
+                    },
+                    {
+                      "id": "fresh-market-home-hero-copy",
+                      "type": "text",
+                      "enabled": true,
+                      "settings": {
+                        "text": "Bright flavors and everyday favorites, chosen with care."
+                      }
+                    },
+                    {
+                      "id": "fresh-market-home-hero-button",
+                      "type": "button",
+                      "enabled": true,
+                      "settings": {
+                        "label": "Shop fresh finds",
+                        "href": "/"
+                      }
+                    }
+                  ],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "fresh-market-home-products",
+                  "type": "product-grid",
+                  "settings": {},
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "fresh-market-home-story",
+                  "type": "image-with-text",
+                  "settings": {
+                    "image": {
+                      "url": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=1200&q=85",
+                      "alt": "A selection of fresh produce"
+                    },
+                    "contentAlignment": "left"
+                  },
+                  "blocks": [
+                    {
+                      "id": "fresh-market-home-story-heading",
+                      "type": "heading",
+                      "enabled": true,
+                      "settings": {
+                        "text": "From nearby growers to your table."
+                      }
+                    },
+                    {
+                      "id": "fresh-market-home-story-copy",
+                      "type": "text",
+                      "enabled": true,
+                      "settings": {
+                        "text": "Simple ingredients, carefully chosen."
+                      }
+                    },
+                    {
+                      "id": "fresh-market-home-story-button",
+                      "type": "button",
+                      "enabled": true,
+                      "settings": {
+                        "label": "Our approach",
+                        "href": "/"
+                      }
+                    }
+                  ],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "global",
+                "globalSectionId": "fresh-market-global-footer-section"
+              }
+            ]
+          }
+        },
+        {
+          "key": "fresh-market-template-product",
+          "type": "product",
+          "handle": "default",
+          "name": "Product",
+          "layout": {
+            "sections": [
+              {
+                "kind": "global",
+                "globalSectionId": "fresh-market-global-header-section"
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "fresh-market-product-gallery",
+                  "type": "product-gallery",
+                  "settings": {
+                    "imageFit": "cover"
+                  },
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "fresh-market-product-information",
+                  "type": "product-information",
+                  "settings": {
+                    "showVendor": false,
+                    "showSku": false,
+                    "showCompareAtPrice": true,
+                    "showAvailability": true
+                  },
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "fresh-market-product-options",
+                  "type": "product-options",
+                  "settings": {
+                    "style": "buttons"
+                  },
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "fresh-market-product-purchase",
+                  "type": "product-purchase",
+                  "settings": {
+                    "showQuantity": true,
+                    "label": "Add to cart"
+                  },
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "fresh-market-product-description",
+                  "type": "product-description",
+                  "settings": {
+                    "spacing": "standard"
+                  },
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "fresh-market-product-related",
+                  "type": "related-products",
+                  "settings": {
+                    "limit": 4
+                  },
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "global",
+                "globalSectionId": "fresh-market-global-footer-section"
+              }
+            ]
+          }
+        },
+        {
+          "key": "fresh-market-template-collection",
+          "type": "collection",
+          "handle": "default",
+          "name": "Collection",
+          "layout": {
+            "sections": [
+              {
+                "kind": "global",
+                "globalSectionId": "fresh-market-global-header-section"
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "fresh-market-collection-header",
+                  "type": "collection-header",
+                  "settings": {
+                    "showTitle": true,
+                    "showDescription": true,
+                    "showImage": true
+                  },
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "fresh-market-collection-grid",
+                  "type": "collection-product-grid",
+                  "settings": {
+                    "columns": 4,
+                    "limit": 12,
+                    "emptyMessage": "No products are available in this collection yet."
+                  },
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "fresh-market-collection-description",
+                  "type": "collection-description",
+                  "settings": {
+                    "spacing": "standard"
+                  },
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "global",
+                "globalSectionId": "fresh-market-global-footer-section"
+              }
+            ]
+          }
+        },
+        {
+          "key": "fresh-market-template-cart",
+          "type": "cart",
+          "handle": "default",
+          "name": "Cart",
+          "layout": {
+            "sections": [
+              {
+                "kind": "global",
+                "globalSectionId": "fresh-market-global-header-section"
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "fresh-market-cart-summary",
+                  "type": "cart-summary",
+                  "settings": {},
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "global",
+                "globalSectionId": "fresh-market-global-footer-section"
+              }
+            ]
+          }
+        },
+        {
+          "key": "fresh-market-template-search",
+          "type": "search",
+          "handle": "default",
+          "name": "Search",
+          "layout": {
+            "sections": [
+              {
+                "kind": "global",
+                "globalSectionId": "fresh-market-global-header-section"
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "fresh-market-search-results",
+                  "type": "search-results",
+                  "settings": {},
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "global",
+                "globalSectionId": "fresh-market-global-footer-section"
+              }
+            ]
+          }
+        },
+        {
+          "key": "fresh-market-template-page",
+          "type": "page",
+          "handle": "default",
+          "name": "Page",
+          "layout": {
+            "sections": [
+              {
+                "kind": "global",
+                "globalSectionId": "fresh-market-global-header-section"
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "fresh-market-page-content",
+                  "type": "page-content",
+                  "settings": {},
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "global",
+                "globalSectionId": "fresh-market-global-footer-section"
+              }
+            ]
+          }
+        },
+        {
+          "key": "fresh-market-template-blog",
+          "type": "blog",
+          "handle": "default",
+          "name": "Blog",
+          "layout": {
+            "sections": [
+              {
+                "kind": "global",
+                "globalSectionId": "fresh-market-global-header-section"
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "fresh-market-blog-header",
+                  "type": "blog-header",
+                  "settings": {},
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "fresh-market-article-list",
+                  "type": "article-list",
+                  "settings": {},
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "global",
+                "globalSectionId": "fresh-market-global-footer-section"
+              }
+            ]
+          }
+        },
+        {
+          "key": "fresh-market-template-article",
+          "type": "article",
+          "handle": "default",
+          "name": "Article",
+          "layout": {
+            "sections": [
+              {
+                "kind": "global",
+                "globalSectionId": "fresh-market-global-header-section"
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "fresh-market-article-header",
+                  "type": "article-header",
+                  "settings": {},
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "fresh-market-article-content",
+                  "type": "article-content",
+                  "settings": {},
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "global",
+                "globalSectionId": "fresh-market-global-footer-section"
+              }
+            ]
+          }
+        },
+        {
+          "key": "fresh-market-template-not-found",
+          "type": "not-found",
+          "handle": "default",
+          "name": "Not Found",
+          "layout": {
+            "sections": [
+              {
+                "kind": "global",
+                "globalSectionId": "fresh-market-global-header-section"
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "fresh-market-not-found-message",
+                  "type": "not-found-message",
+                  "settings": {
+                    "contentAlignment": "center"
+                  },
+                  "blocks": [
+                    {
+                      "id": "fresh-market-not-found-heading",
+                      "type": "heading",
+                      "enabled": true,
+                      "settings": {
+                        "text": "That page is out of season."
+                      }
+                    },
+                    {
+                      "id": "fresh-market-not-found-copy",
+                      "type": "text",
+                      "enabled": true,
+                      "settings": {
+                        "text": "Try a search or head back to the market."
+                      }
+                    },
+                    {
+                      "id": "fresh-market-not-found-button",
+                      "type": "button",
+                      "enabled": true,
+                      "settings": {
+                        "label": "Back to the shop",
+                        "href": "/"
+                      }
+                    }
+                  ],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "global",
+                "globalSectionId": "fresh-market-global-footer-section"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

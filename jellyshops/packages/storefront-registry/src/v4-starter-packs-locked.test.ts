@@ -11,8 +11,8 @@ import { listV4StarterPacks } from "./v4-starter-packs";
 const locked: Record<string, string> = {
   "jelly-avenue": "282c5472001c6c7d24aebd30704cba4032cd025f1480e16b02ea6552a20b167f", // 19 templates
   "jelly-signature": "fddaf32dc5b27aad786b027389c757298c09b108efa9ff8423d9b4f61a9d67e7", // 19 templates
-  "fresh-market": "0dabec8fdd896c3fb819f1ea1a125908d227b32f0fa6564fc0ab12b68a30f505", // 9 templates
-  "artisan-boutique": "0bf3446e3c482bf5c5798dbef1954bb583c17160315a6cc9e341da248e063fa2", // 9 templates
+  "fresh-market": "9bec151e4bcf280fada09b45ea19842342d9650c310eef243f44156e5eb807aa", // 9 templates
+  "artisan-boutique": "a4a3a7a840c27a588a36067e1e9b4bc6228b4abd0342ce95c7d9d4d74b8b6256", // 9 templates
 };
 
 describe("built-in starter packs", () => {

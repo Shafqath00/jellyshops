@@ -1,0 +1,559 @@
+{
+  "$comment": "Earlier page layouts of this built-in theme, oldest first. The current layout (getV4StarterPack) is the next revision. Never edit an existing revision.",
+  "revisions": [
+    {
+      "revision": 1,
+      "label": "Home page before Make it yours (December 2026)",
+      "globalSections": [
+        {
+          "key": "announcement",
+          "name": "Announcement",
+          "section": {
+            "id": "artisan-boutique-global-announcement-section",
+            "type": "announcement-bar",
+            "settings": {},
+            "blocks": [
+              {
+                "id": "artisan-boutique-global-announcement-copy",
+                "type": "text",
+                "enabled": true,
+                "settings": {
+                  "text": "Thoughtful finds, made to last."
+                }
+              }
+            ],
+            "enabled": true
+          }
+        },
+        {
+          "key": "header",
+          "name": "Header",
+          "section": {
+            "id": "artisan-boutique-global-header-section",
+            "type": "header",
+            "settings": {},
+            "blocks": [
+              {
+                "id": "artisan-boutique-global-header-menu",
+                "type": "menu",
+                "enabled": true,
+                "settings": {
+                  "handle": "main"
+                }
+              }
+            ],
+            "enabled": true
+          }
+        },
+        {
+          "key": "footer",
+          "name": "Footer",
+          "section": {
+            "id": "artisan-boutique-global-footer-section",
+            "type": "footer",
+            "settings": {},
+            "blocks": [
+              {
+                "id": "artisan-boutique-global-footer-menu",
+                "type": "menu",
+                "enabled": true,
+                "settings": {
+                  "handle": "main"
+                }
+              }
+            ],
+            "enabled": true
+          }
+        }
+      ],
+      "templates": [
+        {
+          "key": "artisan-boutique-template-home",
+          "type": "home",
+          "handle": "default",
+          "name": "Home",
+          "layout": {
+            "sections": [
+              {
+                "kind": "global",
+                "globalSectionId": "artisan-boutique-global-announcement-section"
+              },
+              {
+                "kind": "global",
+                "globalSectionId": "artisan-boutique-global-header-section"
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "artisan-boutique-home-hero",
+                  "type": "hero",
+                  "settings": {
+                    "eyebrow": "The new collection",
+                    "contentAlignment": "center",
+                    "image": {
+                      "url": "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1800&q=85",
+                      "alt": "Artisan boutique collection"
+                    },
+                    "overlay": 12
+                  },
+                  "blocks": [
+                    {
+                      "id": "artisan-boutique-home-hero-heading",
+                      "type": "heading",
+                      "enabled": true,
+                      "settings": {
+                        "text": "Made to become part of your story."
+                      }
+                    },
+                    {
+                      "id": "artisan-boutique-home-hero-copy",
+                      "type": "text",
+                      "enabled": true,
+                      "settings": {
+                        "text": "Considered pieces, refined materials, and a little more meaning in every day."
+                      }
+                    },
+                    {
+                      "id": "artisan-boutique-home-hero-button",
+                      "type": "button",
+                      "enabled": true,
+                      "settings": {
+                        "label": "Explore the collection",
+                        "href": "/"
+                      }
+                    }
+                  ],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "artisan-boutique-home-story",
+                  "type": "image-with-text",
+                  "settings": {
+                    "image": {
+                      "url": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=85",
+                      "alt": "Details from the studio collection"
+                    },
+                    "contentAlignment": "right"
+                  },
+                  "blocks": [
+                    {
+                      "id": "artisan-boutique-home-story-heading",
+                      "type": "heading",
+                      "enabled": true,
+                      "settings": {
+                        "text": "The beauty is in the making."
+                      }
+                    },
+                    {
+                      "id": "artisan-boutique-home-story-copy",
+                      "type": "text",
+                      "enabled": true,
+                      "settings": {
+                        "text": "A considered collection for slow, lasting rituals."
+                      }
+                    },
+                    {
+                      "id": "artisan-boutique-home-story-button",
+                      "type": "button",
+                      "enabled": true,
+                      "settings": {
+                        "label": "Our story",
+                        "href": "/"
+                      }
+                    }
+                  ],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "artisan-boutique-home-products",
+                  "type": "product-grid",
+                  "settings": {},
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "global",
+                "globalSectionId": "artisan-boutique-global-footer-section"
+              }
+            ]
+          }
+        },
+        {
+          "key": "artisan-boutique-template-product",
+          "type": "product",
+          "handle": "default",
+          "name": "Product",
+          "layout": {
+            "sections": [
+              {
+                "kind": "global",
+                "globalSectionId": "artisan-boutique-global-header-section"
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "artisan-boutique-product-gallery",
+                  "type": "product-gallery",
+                  "settings": {
+                    "imageFit": "contain"
+                  },
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "artisan-boutique-product-information",
+                  "type": "product-information",
+                  "settings": {
+                    "showVendor": true,
+                    "showSku": false,
+                    "showCompareAtPrice": true,
+                    "showAvailability": true
+                  },
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "artisan-boutique-product-options",
+                  "type": "product-options",
+                  "settings": {
+                    "style": "select"
+                  },
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "artisan-boutique-product-purchase",
+                  "type": "product-purchase",
+                  "settings": {
+                    "showQuantity": true,
+                    "label": "Add to cart"
+                  },
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "artisan-boutique-product-description",
+                  "type": "product-description",
+                  "settings": {
+                    "spacing": "standard"
+                  },
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "artisan-boutique-product-related",
+                  "type": "related-products",
+                  "settings": {
+                    "limit": 4
+                  },
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "global",
+                "globalSectionId": "artisan-boutique-global-footer-section"
+              }
+            ]
+          }
+        },
+        {
+          "key": "artisan-boutique-template-collection",
+          "type": "collection",
+          "handle": "default",
+          "name": "Collection",
+          "layout": {
+            "sections": [
+              {
+                "kind": "global",
+                "globalSectionId": "artisan-boutique-global-header-section"
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "artisan-boutique-collection-header",
+                  "type": "collection-header",
+                  "settings": {
+                    "showTitle": true,
+                    "showDescription": true,
+                    "showImage": true
+                  },
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "artisan-boutique-collection-grid",
+                  "type": "collection-product-grid",
+                  "settings": {
+                    "columns": 3,
+                    "limit": 12,
+                    "emptyMessage": "No products are available in this collection yet."
+                  },
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "artisan-boutique-collection-description",
+                  "type": "collection-description",
+                  "settings": {
+                    "spacing": "standard"
+                  },
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "global",
+                "globalSectionId": "artisan-boutique-global-footer-section"
+              }
+            ]
+          }
+        },
+        {
+          "key": "artisan-boutique-template-cart",
+          "type": "cart",
+          "handle": "default",
+          "name": "Cart",
+          "layout": {
+            "sections": [
+              {
+                "kind": "global",
+                "globalSectionId": "artisan-boutique-global-header-section"
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "artisan-boutique-cart-summary",
+                  "type": "cart-summary",
+                  "settings": {},
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "global",
+                "globalSectionId": "artisan-boutique-global-footer-section"
+              }
+            ]
+          }
+        },
+        {
+          "key": "artisan-boutique-template-search",
+          "type": "search",
+          "handle": "default",
+          "name": "Search",
+          "layout": {
+            "sections": [
+              {
+                "kind": "global",
+                "globalSectionId": "artisan-boutique-global-header-section"
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "artisan-boutique-search-results",
+                  "type": "search-results",
+                  "settings": {},
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "global",
+                "globalSectionId": "artisan-boutique-global-footer-section"
+              }
+            ]
+          }
+        },
+        {
+          "key": "artisan-boutique-template-page",
+          "type": "page",
+          "handle": "default",
+          "name": "Page",
+          "layout": {
+            "sections": [
+              {
+                "kind": "global",
+                "globalSectionId": "artisan-boutique-global-header-section"
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "artisan-boutique-page-content",
+                  "type": "page-content",
+                  "settings": {},
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "global",
+                "globalSectionId": "artisan-boutique-global-footer-section"
+              }
+            ]
+          }
+        },
+        {
+          "key": "artisan-boutique-template-blog",
+          "type": "blog",
+          "handle": "default",
+          "name": "Blog",
+          "layout": {
+            "sections": [
+              {
+                "kind": "global",
+                "globalSectionId": "artisan-boutique-global-header-section"
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "artisan-boutique-blog-header",
+                  "type": "blog-header",
+                  "settings": {},
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "artisan-boutique-article-list",
+                  "type": "article-list",
+                  "settings": {},
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "global",
+                "globalSectionId": "artisan-boutique-global-footer-section"
+              }
+            ]
+          }
+        },
+        {
+          "key": "artisan-boutique-template-article",
+          "type": "article",
+          "handle": "default",
+          "name": "Article",
+          "layout": {
+            "sections": [
+              {
+                "kind": "global",
+                "globalSectionId": "artisan-boutique-global-header-section"
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "artisan-boutique-article-header",
+                  "type": "article-header",
+                  "settings": {},
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "artisan-boutique-article-content",
+                  "type": "article-content",
+                  "settings": {},
+                  "blocks": [],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "global",
+                "globalSectionId": "artisan-boutique-global-footer-section"
+              }
+            ]
+          }
+        },
+        {
+          "key": "artisan-boutique-template-not-found",
+          "type": "not-found",
+          "handle": "default",
+          "name": "Not Found",
+          "layout": {
+            "sections": [
+              {
+                "kind": "global",
+                "globalSectionId": "artisan-boutique-global-header-section"
+              },
+              {
+                "kind": "inline",
+                "section": {
+                  "id": "artisan-boutique-not-found-message",
+                  "type": "not-found-message",
+                  "settings": {
+                    "contentAlignment": "center"
+                  },
+                  "blocks": [
+                    {
+                      "id": "artisan-boutique-not-found-heading",
+                      "type": "heading",
+                      "enabled": true,
+                      "settings": {
+                        "text": "This page has moved on."
+                      }
+                    },
+                    {
+                      "id": "artisan-boutique-not-found-copy",
+                      "type": "text",
+                      "enabled": true,
+                      "settings": {
+                        "text": "Return to the shop and discover something new."
+                      }
+                    },
+                    {
+                      "id": "artisan-boutique-not-found-button",
+                      "type": "button",
+                      "enabled": true,
+                      "settings": {
+                        "label": "Back to the shop",
+                        "href": "/"
+                      }
+                    }
+                  ],
+                  "enabled": true
+                }
+              },
+              {
+                "kind": "global",
+                "globalSectionId": "artisan-boutique-global-footer-section"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

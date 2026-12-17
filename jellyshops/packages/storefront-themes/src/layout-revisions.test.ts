@@ -37,7 +37,7 @@ describe("layout revisions", () => {
     // Built-in themes keep their earlier layouts in builtin-layouts/; a theme without any is on revision 1.
     expect(currentLayoutRevision("jelly-signature")).toBe(3);
     expect(layoutRevisions("jelly-avenue").map((entry) => entry.revision)).toEqual([1, 2, 3]);
-    expect(currentLayoutRevision("fresh-market")).toBe(1);
+    expect(currentLayoutRevision("classic")).toBe(1);
   });
 
   it("recognises which layout a fresh install came from", () => {

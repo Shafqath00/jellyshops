@@ -191,6 +191,8 @@ function makePack(id: V4StarterPackId): V4StarterPack {
   const avenue = id === "jelly-avenue";
   // Jelly Avenue shares Jelly Minimal's complete page set; only its home page and copy differ.
   const signature = id === "jelly-signature" || avenue;
+  // Fresh Market and Artisan Boutique have a brand kit (themes/<id>/kit.json); the two Minimal-family designs build their own home page below.
+  const kitted = <T,>(slot: string, fallback: T): T | ReturnType<typeof bound> => (signature ? fallback : bound(slot, fallback));
   const label = avenue ? "Jelly Avenue" : signature ? "Jelly Minimal" : fresh ? "Fresh Market" : "Artisan Boutique";
   const announcementText = avenue ? "Free delivery and 30-day returns on every order." : signature ? "A little something lovely, delivered with care." : fresh ? "Good things are in season." : "Thoughtful finds, made to last.";
   const heroHeading = signature ? "Find your everyday favourites." : fresh ? "Good food, gathered well." : "Made to become part of your story.";
@@ -205,29 +207,29 @@ function makePack(id: V4StarterPackId): V4StarterPack {
     settings: {
       eyebrow: signature ? "A collection picked for you" : fresh ? "Seasonal picks" : "The new collection",
       contentAlignment: fresh || signature ? "left" : "center",
-      image: { url: heroImage, alt: signature ? "An illustrated arrangement of everyday products" : fresh ? "Fresh produce at a market" : "Artisan boutique collection" },
+      image: kitted("heroPhoto", { url: heroImage, alt: signature ? "An illustrated arrangement of everyday products" : fresh ? "Fresh produce at a market" : "Artisan boutique collection" }),
       overlay: fresh ? 8 : 12,
     },
     blocks: [
-      block(`${id}-home-hero-heading`, "heading", { text: heroHeading }),
-      block(`${id}-home-hero-copy`, "text", { text: heroSummary }),
+      block(`${id}-home-hero-heading`, "heading", { text: kitted("tagline", heroHeading) }),
+      block(`${id}-home-hero-copy`, "text", { text: kitted("intro", heroSummary) }),
       block(`${id}-home-hero-button`, "button", { label: fresh ? "Shop fresh finds" : "Explore the collection", href: "/" }),
     ],
   });
   const imageWithText = section(`${id}-home-story`, {
     type: "image-with-text",
     settings: {
-      image: {
+      image: kitted("storyPhoto", {
         url: fresh
           ? "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=1200&q=85"
           : "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=85",
         alt: fresh ? "A selection of fresh produce" : "Details from the studio collection",
-      },
+      }),
       contentAlignment: fresh ? "left" : "right",
     },
     blocks: [
-      block(`${id}-home-story-heading`, "heading", { text: fresh ? "From nearby growers to your table." : "The beauty is in the making." }),
-      block(`${id}-home-story-copy`, "text", { text: signature ? "Thoughtful pieces for everyday moments." : fresh ? "Simple ingredients, carefully chosen." : "A considered collection for slow, lasting rituals." }),
+      block(`${id}-home-story-heading`, "heading", { text: kitted("storyTitle", fresh ? "From nearby growers to your table." : "The beauty is in the making.") }),
+      block(`${id}-home-story-copy`, "text", { text: kitted("story", signature ? "Thoughtful pieces for everyday moments." : fresh ? "Simple ingredients, carefully chosen." : "A considered collection for slow, lasting rituals.") }),
       block(`${id}-home-story-button`, "button", { label: fresh ? "Our approach" : "Our story", href: "/" }),
     ],
   });

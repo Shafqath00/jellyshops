@@ -17,6 +17,6 @@ describe("brand slot binding check", () => {
   });
 
   it("lets a theme without a kit keep its own starter text", () => {
-    expect(brandBindingProblem({ kind: "brand", slot: "anything" }, "string", "jelly-signature")).toBeNull();
+    expect(brandBindingProblem({ kind: "brand", slot: "anything" }, "string", "classic")).toBeNull();
   });
 });
