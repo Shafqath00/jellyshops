@@ -50,7 +50,7 @@ it("switches pricing to yearly", () => {
   render(<HomePage />);
   fireEvent.click(screen.getByRole("radio", { name: /yearly/i }));
   expect(screen.getByRole("radio", { name: /yearly/i })).toHaveAttribute("aria-checked", "true");
-  expect(screen.getAllByText(/billed yearly/i).length).toBe(2);
+  expect(screen.getByText("£150")).toBeInTheDocument();
 });
 
 it("expands an FAQ answer", () => {

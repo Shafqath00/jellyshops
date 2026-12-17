@@ -137,7 +137,7 @@ export function SiteHeader({ items }: { items: NavItem[] }) {
           </button>
           <Link href="/login" className={styles.loginLink}>Log in</Link>
           <motion.span whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }} transition={SPRING} className={styles.headerCta}>
-            <Link href="/signup" className={`${styles.btn} ${styles.btnSolid} ${styles.btnSmall}`}>Start free</Link>
+            <Link href="/signup" className={`${styles.btn} ${styles.btnSolid} ${styles.btnSmall}`}>Start free trial</Link>
           </motion.span>
           <button
             type="button"
@@ -181,7 +181,7 @@ export function SiteHeader({ items }: { items: NavItem[] }) {
               ))}
               <div className={styles.drawerActions}>
                 <Link href="/login" className={`${styles.btn} ${styles.btnOutline}`}>Log in</Link>
-                <Link href="/signup" className={`${styles.btn} ${styles.btnSolid}`}>Start free</Link>
+                <Link href="/signup" className={`${styles.btn} ${styles.btnSolid}`}>Start free trial</Link>
               </div>
             </nav>
           </motion.div>

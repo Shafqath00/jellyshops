@@ -181,8 +181,8 @@ export function Pricing() {
       <div className={styles.container}>
         <Reveal className={`${styles.sectionHead} ${styles.center}`}>
           <p className={styles.label}>Pricing</p>
-          <h2 id="pricing-title" className={styles.h2}>Simple pricing that grows with you.</h2>
-          <p className={styles.sectionText}>Start free. Upgrade when you&apos;re selling more.</p>
+          <h2 id="pricing-title" className={styles.h2}>Simple pricing: one plan.</h2>
+          <p className={styles.sectionText}>One plan, everything included. Try it free for 14 days.</p>
         </Reveal>
         <div className={styles.billing} role="radiogroup" aria-label="Billing period">
           {[{ v: false, label: "Monthly" }, { v: true, label: "Yearly" }].map(({ v, label }) => (
@@ -194,12 +194,12 @@ export function Pricing() {
         </div>
         <motion.ul role="list" className={styles.planGrid} variants={staggerParent} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-10%" }}>
           {plans.map((plan) => {
-            const price = yearly ? Math.round((plan.monthly * 10) / 12) : plan.monthly;
+            const price = yearly ? plan.yearly : plan.monthly;
             return (
               <motion.li key={plan.name} variants={staggerChild} className={`${styles.plan} ${plan.featured ? styles.planFeatured : ""}`}>
                 <div className={styles.planHead}>
                   <h3>{plan.name}</h3>
-                  {plan.featured ? <span className={styles.badge}>Most popular</span> : null}
+                  {plans.length > 1 && plan.featured ? <span className={styles.badge}>Most popular</span> : null}
                 </div>
                 <p className={styles.planText}>{plan.text}</p>
                 <p className={styles.price} aria-live="polite">
@@ -210,7 +210,7 @@ export function Pricing() {
                       </motion.strong>
                     </AnimatePresence>
                   </span>
-                  <span>{plan.monthly === 0 ? "for ever" : yearly ? "a month, billed yearly" : "a month"}</span>
+                  <span>{yearly ? "a year" : "a month"}</span>
                 </p>
                 <Link href="/signup" className={`${styles.btn} ${plan.featured ? styles.btnSolid : styles.btnOutline} ${styles.btnBlock}`}>{plan.cta}</Link>
                 <ul role="list" className={styles.checkList}>
@@ -310,10 +310,10 @@ export function FinalCta() {
           <Reveal>
             <h2 id="cta-title" className={styles.ctaTitle}>Your store could be <span className={styles.accentWord}>live this afternoon.</span></h2>
           </Reveal>
-          <Reveal delay={0.1}><p>Start free, pick a design and add your first product. No card needed.</p></Reveal>
+          <Reveal delay={0.1}><p>Start your 14-day free trial, pick a design and add your first product. No card needed.</p></Reveal>
           <Reveal delay={0.2} className={styles.heroActions}>
             <motion.span whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} transition={SPRING}>
-              <Link href="/signup" className={`${styles.btn} ${styles.btnSolid} ${styles.btnLarge}`}>Start free <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" /></Link>
+              <Link href="/signup" className={`${styles.btn} ${styles.btnSolid} ${styles.btnLarge}`}>Start free trial <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" /></Link>
             </motion.span>
             <DemoDialog />
           </Reveal>
