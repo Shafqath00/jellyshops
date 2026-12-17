@@ -1,5 +1,5 @@
 {
-  "$comment": "Earlier page layouts of this theme, oldest first. The current layout (starter.json) is revision 5. Used to recognise which layout a store started from and to upgrade it. Never edit an existing revision; add the old layout here before changing starter.json in a way stores should be offered.",
+  "$comment": "Earlier page layouts of this theme, oldest first. The current layout (starter.json) is revision 7. Used to recognise which layout a store started from and to upgrade it. Never edit an existing revision; add the old layout here before changing starter.json in a way stores should be offered.",
   "revisions": [
     {
       "revision": 1,
@@ -5451,6 +5451,1585 @@
                   "columns": 4
                 },
                 "blocks": []
+              }
+            },
+            {
+              "kind": "global",
+              "globalSectionId": "footer"
+            }
+          ]
+        },
+        "product": {
+          "type": "product",
+          "sections": [
+            {
+              "kind": "global",
+              "globalSectionId": "announcement"
+            },
+            {
+              "kind": "global",
+              "globalSectionId": "header"
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "studio-gallery",
+                "type": "main-product",
+                "enabled": true,
+                "settings": {
+                  "imageFit": "cover",
+                  "layout": "thumbnails",
+                  "mediaRatio": "landscape",
+                  "thumbnailPosition": "below",
+                  "enableZoom": true,
+                  "mediaPosition": "left",
+                  "mediaWidth": "wide",
+                  "stickyColumn": "media"
+                },
+                "blocks": [
+                  {
+                    "id": "resthaven-product-rating-summary",
+                    "type": "part-rating-summary",
+                    "enabled": true,
+                    "settings": {
+                      "source": "reviews",
+                      "text": "from {count} reviews",
+                      "linkLabel": "Read reviews",
+                      "link": "#reviews",
+                      "contentAlignment": "left"
+                    }
+                  },
+                  {
+                    "id": "studio-info",
+                    "type": "part-product-information",
+                    "enabled": true,
+                    "settings": {
+                      "showVendor": true,
+                      "showSku": false,
+                      "showCompareAtPrice": true,
+                      "showAvailability": true,
+                      "discountChip": "percent",
+                      "financeMonths": 0,
+                      "financeText": "or {amount} a month for {months} months",
+                      "financeLinkLabel": "Learn more",
+                      "showSpecifications": false
+                    }
+                  },
+                  {
+                    "id": "studio-options",
+                    "type": "part-product-options",
+                    "enabled": true,
+                    "settings": {
+                      "style": "tabs",
+                      "tileColumns": 3,
+                      "showFamily": true
+                    }
+                  },
+                  {
+                    "id": "studio-purchase",
+                    "type": "part-product-purchase",
+                    "enabled": true,
+                    "settings": {
+                      "showQuantity": true,
+                      "label": "Add to basket",
+                      "stickyBar": true
+                    }
+                  },
+                  {
+                    "id": "resthaven-product-strip",
+                    "type": "part-trust-strip",
+                    "enabled": true,
+                    "settings": {
+                      "layout": "row",
+                      "showIcons": true
+                    },
+                    "blocks": [
+                      {
+                        "id": "resthaven-product-promise-1",
+                        "type": "trust-point",
+                        "enabled": true,
+                        "settings": {
+                          "text": "Delivery options shown before you pay",
+                          "icon": "truck",
+                          "link": "/pages/shipping"
+                        },
+                        "blocks": []
+                      },
+                      {
+                        "id": "resthaven-product-promise-2",
+                        "type": "trust-point",
+                        "enabled": true,
+                        "settings": {
+                          "text": "Clear returns information",
+                          "icon": "return",
+                          "link": "/pages/returns"
+                        },
+                        "blocks": []
+                      },
+                      {
+                        "id": "resthaven-product-promise-3",
+                        "type": "trust-point",
+                        "enabled": true,
+                        "settings": {
+                          "text": "Secure checkout",
+                          "icon": "shield"
+                        },
+                        "blocks": []
+                      },
+                      {
+                        "id": "resthaven-product-promise-4",
+                        "type": "trust-point",
+                        "enabled": true,
+                        "settings": {
+                          "text": "Help choosing your size",
+                          "icon": "phone",
+                          "link": "/pages/faq"
+                        },
+                        "blocks": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "studio-description",
+                    "type": "part-product-description",
+                    "enabled": true,
+                    "settings": {
+                      "heading": "About this bed",
+                      "layout": "expandable",
+                      "startOpen": true
+                    }
+                  },
+                  {
+                    "id": "resthaven-product-specs",
+                    "type": "part-product-specifications",
+                    "enabled": true,
+                    "settings": {
+                      "heading": "Details and materials",
+                      "hideMeasurements": true,
+                      "layout": "expandable"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "resthaven-product-product-dimensions",
+                "type": "product-dimensions",
+                "enabled": true,
+                "settings": {
+                  "heading": "Dimensions",
+                  "unit": "cm",
+                  "showUnitSwitch": true,
+                  "note": "Measurements can vary by up to 2 cm."
+                },
+                "blocks": []
+              }
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "resthaven-product-product-reviews",
+                "type": "product-reviews",
+                "enabled": true,
+                "settings": {
+                  "heading": "Customer reviews",
+                  "allowWriting": true,
+                  "perPage": 5
+                },
+                "blocks": []
+              }
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "studio-related",
+                "type": "related-products",
+                "enabled": true,
+                "settings": {
+                  "heading": "You may also like",
+                  "limit": 4
+                },
+                "blocks": []
+              }
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "resthaven-product-recently-viewed",
+                "type": "recently-viewed",
+                "enabled": true,
+                "settings": {
+                  "heading": "Recently viewed",
+                  "limit": 4,
+                  "columns": 4
+                },
+                "blocks": []
+              }
+            },
+            {
+              "kind": "global",
+              "globalSectionId": "footer"
+            }
+          ]
+        },
+        "collection": {
+          "type": "collection",
+          "sections": [
+            {
+              "kind": "global",
+              "globalSectionId": "announcement"
+            },
+            {
+              "kind": "global",
+              "globalSectionId": "header"
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "blocks": [
+                  {
+                    "id": "resthaven-collection-trust-1",
+                    "type": "trust-point",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Secure checkout",
+                      "icon": "shield"
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-collection-trust-2",
+                    "type": "trust-point",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Delivery details on every bed",
+                      "icon": "truck",
+                      "link": "/pages/shipping"
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-collection-trust-3",
+                    "type": "trust-point",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Clear returns information",
+                      "icon": "return",
+                      "link": "/pages/returns"
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-collection-trust-4",
+                    "type": "trust-point",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Help choosing your size",
+                      "icon": "phone",
+                      "link": "/pages/faq"
+                    },
+                    "blocks": []
+                  }
+                ],
+                "enabled": true,
+                "id": "resthaven-collection-trust",
+                "type": "trust-strip",
+                "settings": {
+                  "layout": "row",
+                  "showIcons": true
+                }
+              }
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "studio-collection-header",
+                "type": "collection-header",
+                "enabled": true,
+                "settings": {
+                  "showTitle": true,
+                  "showDescription": true,
+                  "showImage": true,
+                  "layout": "banner",
+                  "contentAlignment": "left",
+                  "descriptionLines": "2",
+                  "showBreadcrumb": true
+                },
+                "blocks": []
+              }
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "studio-collection-grid",
+                "type": "collection-product-grid",
+                "enabled": true,
+                "settings": {
+                  "columns": 3,
+                  "listLayout": "sidebar",
+                  "showFilters": true,
+                  "showSort": true,
+                  "limit": 24,
+                  "filterNames": "",
+                  "emptyMessage": "No beds match these filters yet. Try removing one, or browse everything we have."
+                },
+                "blocks": []
+              }
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "resthaven-collection-help",
+                "type": "custom-content",
+                "enabled": true,
+                "settings": {
+                  "styleScheme": "scheme2",
+                  "direction": "vertical",
+                  "contentAlignment": "center",
+                  "gap": 16,
+                  "contentWidth": "narrow"
+                },
+                "blocks": [
+                  {
+                    "id": "resthaven-collection-help-title",
+                    "type": "heading",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Not sure which bed is right?"
+                    }
+                  },
+                  {
+                    "id": "resthaven-collection-help-text",
+                    "type": "text",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Measure your room, choose drawers or an ottoman lift for storage, then pair the mattress feel you prefer. Every product page lists the exact sizes."
+                    }
+                  },
+                  {
+                    "id": "resthaven-collection-help-action",
+                    "type": "button",
+                    "enabled": true,
+                    "settings": {
+                      "label": "Read our sizing questions",
+                      "href": "/pages/faq"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "resthaven-collection-recently-viewed",
+                "type": "recently-viewed",
+                "enabled": true,
+                "settings": {
+                  "heading": "Recently viewed",
+                  "limit": 4,
+                  "columns": 4
+                },
+                "blocks": []
+              }
+            },
+            {
+              "kind": "global",
+              "globalSectionId": "footer"
+            }
+          ]
+        },
+        "cart": {
+          "type": "cart",
+          "sections": [
+            {
+              "kind": "global",
+              "globalSectionId": "announcement"
+            },
+            {
+              "kind": "global",
+              "globalSectionId": "header"
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "blocks": [
+                  {
+                    "id": "resthaven-cart-trust-1",
+                    "type": "trust-point",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Secure checkout",
+                      "icon": "shield"
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-cart-trust-2",
+                    "type": "trust-point",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Delivery details on every bed",
+                      "icon": "truck",
+                      "link": "/pages/shipping"
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-cart-trust-3",
+                    "type": "trust-point",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Clear returns information",
+                      "icon": "return",
+                      "link": "/pages/returns"
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-cart-trust-4",
+                    "type": "trust-point",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Help choosing your size",
+                      "icon": "phone",
+                      "link": "/pages/faq"
+                    },
+                    "blocks": []
+                  }
+                ],
+                "enabled": true,
+                "id": "resthaven-cart-trust",
+                "type": "trust-strip",
+                "settings": {
+                  "layout": "row",
+                  "showIcons": true
+                }
+              }
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "studio-cart",
+                "type": "cart-summary",
+                "enabled": true,
+                "settings": {},
+                "blocks": []
+              }
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "resthaven-cart-recently-viewed",
+                "type": "recently-viewed",
+                "enabled": true,
+                "settings": {
+                  "heading": "You recently looked at",
+                  "limit": 4,
+                  "columns": 4
+                },
+                "blocks": []
+              }
+            },
+            {
+              "kind": "global",
+              "globalSectionId": "footer"
+            }
+          ]
+        },
+        "search": {
+          "type": "search",
+          "sections": [
+            {
+              "kind": "global",
+              "globalSectionId": "announcement"
+            },
+            {
+              "kind": "global",
+              "globalSectionId": "header"
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "studio-search",
+                "type": "search-results",
+                "enabled": true,
+                "settings": {
+                  "showSort": true,
+                  "showFilters": true,
+                  "filterNames": "",
+                  "columns": 4
+                },
+                "blocks": []
+              }
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "resthaven-search-recently-viewed",
+                "type": "recently-viewed",
+                "enabled": true,
+                "settings": {
+                  "heading": "Recently viewed",
+                  "limit": 4,
+                  "columns": 4
+                },
+                "blocks": []
+              }
+            },
+            {
+              "kind": "global",
+              "globalSectionId": "footer"
+            }
+          ]
+        },
+        "page": {
+          "type": "page",
+          "sections": [
+            {
+              "kind": "global",
+              "globalSectionId": "announcement"
+            },
+            {
+              "kind": "global",
+              "globalSectionId": "header"
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "blocks": [
+                  {
+                    "id": "resthaven-page-trust-1",
+                    "type": "trust-point",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Secure checkout",
+                      "icon": "shield"
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-page-trust-2",
+                    "type": "trust-point",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Delivery details on every bed",
+                      "icon": "truck",
+                      "link": "/pages/shipping"
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-page-trust-3",
+                    "type": "trust-point",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Clear returns information",
+                      "icon": "return",
+                      "link": "/pages/returns"
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-page-trust-4",
+                    "type": "trust-point",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Help choosing your size",
+                      "icon": "phone",
+                      "link": "/pages/faq"
+                    },
+                    "blocks": []
+                  }
+                ],
+                "enabled": true,
+                "id": "resthaven-page-trust",
+                "type": "trust-strip",
+                "settings": {
+                  "layout": "row",
+                  "showIcons": true
+                }
+              }
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "studio-page",
+                "type": "page-content",
+                "enabled": true,
+                "settings": {},
+                "blocks": []
+              }
+            },
+            {
+              "kind": "global",
+              "globalSectionId": "footer"
+            }
+          ]
+        },
+        "not-found": {
+          "type": "not-found",
+          "sections": [
+            {
+              "kind": "global",
+              "globalSectionId": "announcement"
+            },
+            {
+              "kind": "global",
+              "globalSectionId": "header"
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "studio-not-found",
+                "type": "not-found-message",
+                "enabled": true,
+                "settings": {},
+                "blocks": [
+                  {
+                    "id": "studio-not-found-title",
+                    "type": "heading",
+                    "enabled": true,
+                    "settings": {
+                      "text": "We can't find that page"
+                    }
+                  },
+                  {
+                    "id": "studio-not-found-text",
+                    "type": "text",
+                    "enabled": true,
+                    "settings": {
+                      "text": "It may have moved. Try the shop or search."
+                    }
+                  },
+                  {
+                    "id": "studio-not-found-button",
+                    "type": "button",
+                    "enabled": true,
+                    "settings": {
+                      "label": "Back to the shop",
+                      "href": "/shop"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "resthaven-404-recently-viewed",
+                "type": "recently-viewed",
+                "enabled": true,
+                "settings": {
+                  "heading": "Recently viewed",
+                  "limit": 4,
+                  "columns": 4
+                },
+                "blocks": []
+              }
+            },
+            {
+              "kind": "global",
+              "globalSectionId": "footer"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "revision": 6,
+      "label": "Home page before Make it yours (December 2026)",
+      "globalSections": {
+        "announcement": {
+          "id": "studio-announcement",
+          "type": "announcement-bar",
+          "enabled": true,
+          "settings": {
+            "text": "Free delivery on orders over £50",
+            "rotateSeconds": 5
+          },
+          "blocks": [
+            {
+              "id": "resthaven-message-trial",
+              "type": "announcement-message",
+              "enabled": true,
+              "settings": {
+                "text": "100-night sleep trial on every mattress",
+                "link": "/pages/faq"
+              },
+              "blocks": []
+            },
+            {
+              "id": "resthaven-message-guarantee",
+              "type": "announcement-message",
+              "enabled": true,
+              "settings": {
+                "text": "10-year guarantee on every bed frame"
+              },
+              "blocks": []
+            },
+            {
+              "id": "resthaven-message-returns",
+              "type": "announcement-message",
+              "enabled": true,
+              "settings": {
+                "text": "Changed your mind? Free returns within 30 days",
+                "link": "/pages/returns"
+              },
+              "blocks": []
+            }
+          ]
+        },
+        "header": {
+          "id": "studio-header",
+          "type": "header",
+          "enabled": true,
+          "settings": {
+            "showSearch": true,
+            "showCart": true,
+            "sticky": false,
+            "logoPosition": "center",
+            "showAccount": true,
+            "showWishlist": false,
+            "layout": "search-bar",
+            "showToolLabels": true,
+            "extraLinkLabel": "Help choosing",
+            "extraLink": "/pages/faq",
+            "extraLinkIcon": "phone",
+            "menuStyle": "mega",
+            "megaPhotoShape": "landscape"
+          },
+          "blocks": []
+        },
+        "footer": {
+          "id": "studio-footer",
+          "type": "footer",
+          "enabled": true,
+          "settings": {
+            "text": "Beds, mattresses and help choosing the right one for your room.",
+            "showNewsletter": false,
+            "newsletterHeading": "Bedroom ideas, new arrivals and offers",
+            "newsletterText": "Sign up for occasional emails. You can unsubscribe at any time.",
+            "paymentMethods": "Visa, Mastercard, American Express, PayPal, Apple Pay, Google Pay, Klarna"
+          },
+          "blocks": [
+            {
+              "id": "resthaven-footer-shop",
+              "type": "link-heading",
+              "enabled": true,
+              "settings": {
+                "text": "Shop"
+              },
+              "blocks": []
+            },
+            {
+              "id": "resthaven-footer-divan",
+              "type": "link",
+              "enabled": true,
+              "settings": {
+                "label": "Divan beds",
+                "link": "/search?q=Divan%20beds"
+              },
+              "blocks": []
+            },
+            {
+              "id": "resthaven-footer-ottoman",
+              "type": "link",
+              "enabled": true,
+              "settings": {
+                "label": "Ottoman beds",
+                "link": "/search?q=Ottoman%20beds"
+              },
+              "blocks": []
+            },
+            {
+              "id": "resthaven-footer-mattresses",
+              "type": "link",
+              "enabled": true,
+              "settings": {
+                "label": "Mattresses",
+                "link": "/search?q=Mattresses"
+              },
+              "blocks": []
+            },
+            {
+              "id": "resthaven-footer-all",
+              "type": "link",
+              "enabled": true,
+              "settings": {
+                "label": "Shop all",
+                "link": "/shop"
+              },
+              "blocks": []
+            },
+            {
+              "id": "resthaven-footer-help",
+              "type": "link-heading",
+              "enabled": true,
+              "settings": {
+                "text": "Help"
+              },
+              "blocks": []
+            },
+            {
+              "id": "resthaven-footer-faq",
+              "type": "link",
+              "enabled": true,
+              "settings": {
+                "label": "Questions and answers",
+                "link": "/pages/faq"
+              },
+              "blocks": []
+            },
+            {
+              "id": "resthaven-footer-delivery",
+              "type": "link",
+              "enabled": true,
+              "settings": {
+                "label": "Delivery",
+                "link": "/pages/shipping"
+              },
+              "blocks": []
+            },
+            {
+              "id": "resthaven-footer-returns",
+              "type": "link",
+              "enabled": true,
+              "settings": {
+                "label": "Returns",
+                "link": "/pages/returns"
+              },
+              "blocks": []
+            },
+            {
+              "id": "resthaven-footer-about",
+              "type": "link-heading",
+              "enabled": true,
+              "settings": {
+                "text": "About"
+              },
+              "blocks": []
+            },
+            {
+              "id": "resthaven-footer-story",
+              "type": "link",
+              "enabled": true,
+              "settings": {
+                "label": "About us",
+                "link": "/pages/about"
+              },
+              "blocks": []
+            },
+            {
+              "id": "resthaven-footer-privacy",
+              "type": "link",
+              "enabled": true,
+              "settings": {
+                "label": "Privacy policy",
+                "link": "/pages/privacy"
+              },
+              "blocks": []
+            },
+            {
+              "id": "resthaven-footer-terms",
+              "type": "link",
+              "enabled": true,
+              "settings": {
+                "label": "Terms of service",
+                "link": "/pages/terms"
+              },
+              "blocks": []
+            }
+          ]
+        }
+      },
+      "templates": {
+        "home": {
+          "type": "home",
+          "sections": [
+            {
+              "kind": "global",
+              "globalSectionId": "announcement"
+            },
+            {
+              "kind": "global",
+              "globalSectionId": "header"
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "studio-hero",
+                "type": "hero",
+                "enabled": true,
+                "settings": {
+                  "eyebrow": "New season, softer mornings",
+                  "contentAlignment": "left",
+                  "styleAlign": "left",
+                  "layout": "overlay",
+                  "height": "large",
+                  "fullBleed": true,
+                  "overlay": 0,
+                  "image": {
+                    "url": "/themes/jelly-resthaven/bright-hero.webp",
+                    "alt": "A bright bedroom in morning sun with a sky-blue upholstered bed, white and blush bedding and a coral throw",
+                    "fit": "cover",
+                    "focalPoint": {
+                      "x": 62,
+                      "y": 55
+                    }
+                  }
+                },
+                "blocks": [
+                  {
+                    "id": "resthaven-hero-title",
+                    "type": "heading",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Bright bedrooms, beautifully rested."
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-hero-text",
+                    "type": "text",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Beds, mattresses and bedding in calm, sunny colours, made to order in the size, fabric and storage you choose."
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-hero-action-0",
+                    "type": "button",
+                    "enabled": true,
+                    "settings": {
+                      "label": "Shop beds",
+                      "href": "/shop"
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-hero-action-1",
+                    "type": "button",
+                    "enabled": true,
+                    "settings": {
+                      "label": "Find your mattress",
+                      "href": "/search?q=Mattresses",
+                      "buttonStyle": "secondary"
+                    },
+                    "blocks": []
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "resthaven-categories",
+                "type": "category-grid",
+                "enabled": true,
+                "settings": {
+                  "heading": "Shop by category",
+                  "text": "Everything for the bedroom, from the frame to the final cushion.",
+                  "layout": "grid",
+                  "columns": 3,
+                  "imageRatio": "square"
+                },
+                "blocks": [
+                  {
+                    "id": "resthaven-category-beds",
+                    "type": "collection-card",
+                    "enabled": true,
+                    "settings": {
+                      "label": "Beds",
+                      "image": {
+                        "url": "/themes/jelly-resthaven/bright-beds.webp",
+                        "alt": "A sky-blue upholstered bed with a winged headboard and blush bedding"
+                      },
+                      "link": "/search?q=Beds"
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-category-mattresses",
+                    "type": "collection-card",
+                    "enabled": true,
+                    "settings": {
+                      "label": "Mattresses",
+                      "image": {
+                        "url": "/themes/jelly-resthaven/bright-mattresses.webp",
+                        "alt": "A cut-away mattress corner showing its quilted cover and springs"
+                      },
+                      "link": "/search?q=Mattresses"
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-category-bedding",
+                    "type": "collection-card",
+                    "enabled": true,
+                    "settings": {
+                      "label": "Bedding",
+                      "image": {
+                        "url": "/themes/jelly-resthaven/bright-bedding.webp",
+                        "alt": "Folded washed-linen bedding in blush and sky blue"
+                      },
+                      "link": "/search?q=Bedding"
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-category-pillows",
+                    "type": "collection-card",
+                    "enabled": true,
+                    "settings": {
+                      "label": "Pillows",
+                      "image": {
+                        "url": "/themes/jelly-resthaven/bright-pillows.webp",
+                        "alt": "Plump white and pale blue pillows against an oak headboard"
+                      },
+                      "link": "/search?q=Pillows"
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-category-decor",
+                    "type": "collection-card",
+                    "enabled": true,
+                    "settings": {
+                      "label": "Decor",
+                      "image": {
+                        "url": "/themes/jelly-resthaven/bright-decor.webp",
+                        "alt": "A cream and sky-blue rug beside a bed with a lamp on the bedside table"
+                      },
+                      "link": "/search?q=Decor"
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-category-sale",
+                    "type": "collection-card",
+                    "enabled": true,
+                    "settings": {
+                      "label": "Sale",
+                      "image": {
+                        "url": "/themes/jelly-resthaven/bright-sale.webp",
+                        "alt": "A coral wool throw folded over the end of a white-bedded bed"
+                      },
+                      "link": "/search?q=Sale"
+                    },
+                    "blocks": []
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "resthaven-featured",
+                "type": "product-grid",
+                "enabled": true,
+                "settings": {
+                  "heading": "Best sellers",
+                  "text": "The beds, mattresses and bedding our customers love most.",
+                  "contentAlignment": "left",
+                  "limit": 8,
+                  "columns": 4,
+                  "emptyMessage": "Your best sellers will appear here when you add products."
+                },
+                "blocks": []
+              }
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "resthaven-promo",
+                "type": "image-with-text",
+                "enabled": true,
+                "settings": {
+                  "eyebrow": "This month only",
+                  "image": {
+                    "url": "/themes/jelly-resthaven/bright-bedding.webp",
+                    "alt": "Folded washed-linen bedding in blush and sky blue"
+                  },
+                  "imagePosition": "right",
+                  "styleScheme": "scheme3"
+                },
+                "blocks": [
+                  {
+                    "id": "resthaven-promo-title",
+                    "type": "heading",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Up to 25% off bedding sets"
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-promo-text",
+                    "type": "text",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Washed linen and cotton sateen in six fresh colours. Mix a duvet cover, sheet and pillowcases for a bed that feels new tonight."
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-promo-action",
+                    "type": "button",
+                    "enabled": true,
+                    "settings": {
+                      "label": "Shop the bedding sale",
+                      "href": "/search?q=Bedding"
+                    },
+                    "blocks": []
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "resthaven-shop-look",
+                "type": "shop-the-look",
+                "enabled": true,
+                "settings": {
+                  "eyebrow": "Shop by room",
+                  "heading": "The sunny main bedroom",
+                  "text": "A calm room built around one beautiful bed. Tap a pin to see each piece.",
+                  "image": {
+                    "url": "/themes/jelly-resthaven/bright-room-look.webp",
+                    "alt": "A sunny main bedroom with a sky-blue bed, oak bedside table and cream rug"
+                  },
+                  "imagePosition": "left",
+                  "styleScheme": "scheme2"
+                },
+                "blocks": [
+                  {
+                    "id": "resthaven-pin-bed",
+                    "type": "hotspot",
+                    "enabled": true,
+                    "settings": {
+                      "x": 50,
+                      "y": 50
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-pin-bedside",
+                    "type": "hotspot",
+                    "enabled": true,
+                    "settings": {
+                      "x": 14,
+                      "y": 58
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-pin-rug",
+                    "type": "hotspot",
+                    "enabled": true,
+                    "settings": {
+                      "x": 62,
+                      "y": 88
+                    },
+                    "blocks": []
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "resthaven-fabric-story",
+                "type": "image-with-text",
+                "enabled": true,
+                "settings": {
+                  "eyebrow": "Fabrics",
+                  "image": {
+                    "url": "/themes/jelly-resthaven/bright-fabrics.webp",
+                    "alt": "Sky-blue, blush, sage and cream fabric swatches with eucalyptus on an oak table"
+                  },
+                  "imagePosition": "left"
+                },
+                "blocks": [
+                  {
+                    "id": "resthaven-fabric-title",
+                    "type": "heading",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Choose a colour you will love waking up to"
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-fabric-text",
+                    "type": "text",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Every bed comes in soft velvets, nubby boucle and washable linen. Order free swatches and see them in your own light first."
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-fabric-action",
+                    "type": "button",
+                    "enabled": true,
+                    "settings": {
+                      "label": "Order free swatches",
+                      "href": "/pages/faq"
+                    },
+                    "blocks": []
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "resthaven-mattress-feature",
+                "type": "image-with-text",
+                "enabled": true,
+                "settings": {
+                  "eyebrow": "Mattresses",
+                  "image": {
+                    "url": "/themes/jelly-resthaven/bright-mattresses.webp",
+                    "alt": "A cut-away mattress corner showing its quilted cover and springs"
+                  },
+                  "imagePosition": "right"
+                },
+                "blocks": [
+                  {
+                    "id": "resthaven-mattress-title",
+                    "type": "heading",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Sleep on it for 100 nights"
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-mattress-text",
+                    "type": "text",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Pocket springs for support, natural fillings for comfort. If it is not right, we collect it and refund you in full."
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-mattress-action",
+                    "type": "button",
+                    "enabled": true,
+                    "settings": {
+                      "label": "Find your mattress",
+                      "href": "/search?q=Mattresses"
+                    },
+                    "blocks": []
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "resthaven-trust-row",
+                "type": "trust-strip",
+                "enabled": true,
+                "settings": {
+                  "layout": "row",
+                  "showIcons": true,
+                  "styleScheme": "scheme2"
+                },
+                "blocks": [
+                  {
+                    "id": "resthaven-trust-delivery",
+                    "type": "trust-point",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Free delivery over £50",
+                      "icon": "truck"
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-trust-trial",
+                    "type": "trust-point",
+                    "enabled": true,
+                    "settings": {
+                      "text": "100-night sleep trial",
+                      "icon": "moon"
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-trust-guarantee",
+                    "type": "trust-point",
+                    "enabled": true,
+                    "settings": {
+                      "text": "10-year guarantee",
+                      "icon": "shield"
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-trust-returns",
+                    "type": "trust-point",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Easy 30-day returns",
+                      "icon": "return"
+                    },
+                    "blocks": []
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "resthaven-spotlight",
+                "type": "featured-product",
+                "enabled": true,
+                "settings": {
+                  "eyebrow": "Product spotlight",
+                  "text": "Our most-loved bed: a deep, padded headboard, a solid base and a choice of twelve fabrics. Made to order and delivered to the room of your choice.",
+                  "buttonLabel": "View the bed",
+                  "imagePosition": "left"
+                },
+                "blocks": []
+              }
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "resthaven-reviews",
+                "type": "testimonials",
+                "enabled": true,
+                "settings": {
+                  "heading": "What our customers say",
+                  "layout": "carousel",
+                  "styleScheme": "scheme3"
+                },
+                "blocks": [
+                  {
+                    "id": "resthaven-review-1",
+                    "type": "testimonial",
+                    "enabled": true,
+                    "settings": {
+                      "quote": "The bed arrived on the day they promised, the fitters were lovely and the sage velvet is even prettier in person.",
+                      "author": "Hannah, Bristol",
+                      "detail": "Bought the Harbour bed",
+                      "rating": 5
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-review-2",
+                    "type": "testimonial",
+                    "enabled": true,
+                    "settings": {
+                      "quote": "I was nervous buying a mattress online. Three weeks in I sleep through the night for the first time in years.",
+                      "author": "Tom, Leeds",
+                      "detail": "Bought the Hollis mattress",
+                      "rating": 5
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-review-3",
+                    "type": "testimonial",
+                    "enabled": true,
+                    "settings": {
+                      "quote": "The free swatches made choosing so easy. The colour matches our curtains perfectly.",
+                      "author": "Priya, Manchester",
+                      "detail": "Bought the Wren bed",
+                      "rating": 5
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-review-4",
+                    "type": "testimonial",
+                    "enabled": true,
+                    "settings": {
+                      "quote": "Beautiful linen, washes softer every time. I have bought a second set in blush.",
+                      "author": "Claire, Edinburgh",
+                      "detail": "Bought linen bedding",
+                      "rating": 4
+                    },
+                    "blocks": []
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "resthaven-brand-story",
+                "type": "image-with-text",
+                "enabled": true,
+                "settings": {
+                  "eyebrow": "Our story",
+                  "image": {
+                    "url": "/themes/jelly-resthaven/bright-story.webp",
+                    "alt": "Close-up of hand-finished piping on a sky-blue upholstered headboard"
+                  },
+                  "imagePosition": "left"
+                },
+                "blocks": [
+                  {
+                    "id": "resthaven-story-title",
+                    "type": "heading",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Made slowly, for rooms full of light"
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-story-text",
+                    "type": "text",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Resthaven began in a small upholstery workshop. We still make every bed to order, choose fabrics that last, and answer every question ourselves."
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-story-action",
+                    "type": "button",
+                    "enabled": true,
+                    "settings": {
+                      "label": "About us",
+                      "href": "/pages/about"
+                    },
+                    "blocks": []
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "resthaven-gallery",
+                "type": "image-gallery",
+                "enabled": true,
+                "settings": {
+                  "heading": "Loved in homes like yours",
+                  "text": "Real bedrooms from our customers. Share yours with #RestedAtHome.",
+                  "layout": "scroll",
+                  "columns": 4,
+                  "ratio": "square"
+                },
+                "blocks": [
+                  {
+                    "id": "resthaven-gallery-1",
+                    "type": "gallery-image",
+                    "enabled": true,
+                    "settings": {
+                      "image": {
+                        "url": "/themes/jelly-resthaven/bright-room-kids.webp",
+                        "alt": "A bright children's room with a white bed"
+                      }
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-gallery-2",
+                    "type": "gallery-image",
+                    "enabled": true,
+                    "settings": {
+                      "image": {
+                        "url": "/themes/jelly-resthaven/bright-bed-sage.webp",
+                        "alt": "A sage upholstered bed"
+                      }
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-gallery-3",
+                    "type": "gallery-image",
+                    "enabled": true,
+                    "settings": {
+                      "image": {
+                        "url": "/themes/jelly-resthaven/bright-room-guest.webp",
+                        "alt": "A guest room with a storage bed"
+                      }
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-gallery-4",
+                    "type": "gallery-image",
+                    "enabled": true,
+                    "settings": {
+                      "image": {
+                        "url": "/themes/jelly-resthaven/bright-daybed.webp",
+                        "alt": "A pale-blue daybed with blush and coral cushions"
+                      }
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-gallery-5",
+                    "type": "gallery-image",
+                    "enabled": true,
+                    "settings": {
+                      "image": {
+                        "url": "/themes/jelly-resthaven/bright-pillows.webp",
+                        "alt": "Plump white and pale blue pillows against an oak headboard"
+                      }
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-gallery-6",
+                    "type": "gallery-image",
+                    "enabled": true,
+                    "settings": {
+                      "image": {
+                        "url": "/themes/jelly-resthaven/bright-sale.webp",
+                        "alt": "A coral wool throw on a bed"
+                      }
+                    },
+                    "blocks": []
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "inline",
+              "section": {
+                "id": "resthaven-newsletter",
+                "type": "newsletter",
+                "enabled": true,
+                "settings": {
+                  "buttonLabel": "Sign up",
+                  "contentAlignment": "center",
+                  "styleScheme": "scheme3"
+                },
+                "blocks": [
+                  {
+                    "id": "resthaven-newsletter-title",
+                    "type": "heading",
+                    "enabled": true,
+                    "settings": {
+                      "text": "Brighter mornings, in your inbox"
+                    },
+                    "blocks": []
+                  },
+                  {
+                    "id": "resthaven-newsletter-text",
+                    "type": "text",
+                    "enabled": true,
+                    "settings": {
+                      "text": "New colours, bedroom ideas and early access to offers. Once or twice a month, never more."
+                    },
+                    "blocks": []
+                  }
+                ]
               }
             },
             {

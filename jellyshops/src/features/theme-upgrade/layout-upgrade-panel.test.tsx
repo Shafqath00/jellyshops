@@ -24,6 +24,34 @@ describe("Store designs > Page layout", () => {
     expect(view.container.innerHTML).toBe("");
   });
 
+  describe("on the Make it yours page", () => {
+    const kitOffer = () => offer({ draft: { revision: 6, label: "Home page before Make it yours (December 2026)", recognised: true }, current: { revision: 7, label: "Current layout" } });
+
+    it("explains the update in terms of the answers and names the button for it", async () => {
+      const fetcher = vi.fn(async (url: string) => url.endsWith("/preview") ? json({ preview: preview() }) : json({ offer: kitOffer() }));
+      const view = render(<LayoutUpgradePanel kitOnly storeId="s" token="t" fetcher={fetcher as never} />);
+      expect(await screen.findByText("Connect your home page to these answers")).toBeInTheDocument();
+      expect(screen.getByText(/your answers do not show on it yet/)).toBeInTheDocument();
+      await userEvent.click(screen.getByRole("button", { name: "See what changes" }));
+      expect(await screen.findByRole("button", { name: "Update my home page" })).toBeInTheDocument();
+      expect((await axe.run(view.container)).violations).toEqual([]);
+    });
+
+    it("stays out of the way when the store is behind for any other reason", async () => {
+      const fetcher = vi.fn(async () => json({ offer: offer() }));
+      const view = render(<LayoutUpgradePanel kitOnly storeId="s" token="t" fetcher={fetcher as never} />);
+      await vi.waitFor(() => expect(fetcher).toHaveBeenCalled());
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(view.container.innerHTML).toBe("");
+    });
+
+    it("keeps the usual wording on Store designs", async () => {
+      const fetcher = vi.fn(async () => json({ offer: kitOffer() }));
+      render(<LayoutUpgradePanel storeId="s" token="t" fetcher={fetcher as never} />);
+      expect(await screen.findByText("Connect your home page to these answers")).toBeInTheDocument();
+    });
+  });
+
   it("draws nothing when the backend has no layout upgrades", async () => {
     const fetcher = vi.fn(async () => json({ error: { message: "Not found" } }, 404));
     const view = render(<LayoutUpgradePanel storeId="s" token="t" fetcher={fetcher as never} />);

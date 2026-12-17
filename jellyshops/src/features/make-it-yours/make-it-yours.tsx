@@ -5,6 +5,7 @@ import { ImageIcon } from "lucide-react";
 import Link from "@/features/admin/admin-routing";
 import { AdminPage, Banner, Button, Card, Field, Picker, SkeletonBlock, buttonClass } from "@/components/admin";
 import "./make-it-yours.css";
+import { LayoutUpgradePanel } from "@/features/theme-upgrade/layout-upgrade-panel";
 import type { BrandSlotValue, KitSlot } from "@jelly/storefront-schema";
 import { useAuth, authApiOrigin } from "@/features/auth/providers/auth-provider";
 import { useContentApi } from "@/features/content-admin/shared";
@@ -23,7 +24,7 @@ export function MakeItYours() {
 
 function MakeItYoursScreen() {
   const api = useBrandKitApi();
-  const { activeStore } = useAuth();
+  const { activeStore, session } = useAuth();
   const { listImages, media } = useContentApi();
   const [state, setState] = useState<BrandKitState | null>(null);
   const [draft, setDraft] = useState<Draft>({});
@@ -103,6 +104,7 @@ function MakeItYoursScreen() {
   const left = requiredLeft(slots, draft);
   return (
     <AdminPage title="Make it yours" description="A few answers and your shop looks like yours. Everything saves as you go.">
+      {activeStore?.id && session?.access_token && <LayoutUpgradePanel kitOnly storeId={activeStore.id} token={session.access_token} />}
       <div className="jk-miy">
         <div className="jk-miy-form">
           {done

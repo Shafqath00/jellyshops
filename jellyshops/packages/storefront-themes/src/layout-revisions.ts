@@ -150,6 +150,8 @@ export interface LayoutPageChange {
   skipped: LayoutSectionChange[];
   /** Old sections that became parts of one new section (the product sections inside Main product). */
   combined: LayoutSectionChange[];
+  /** Sections whose unchanged words and photos are now tied to the store's Make it yours answers (nothing else moved). */
+  connected: LayoutSectionChange[];
 }
 
 export interface LayoutUpgradePlan {
@@ -243,6 +245,7 @@ export function planLayoutUpgrade(themeId: string, draft: LayoutDraft, from: num
   if (!base || !target) throw new Error(`No layout revision ${from} for ${themeId}.`);
   if (from >= target.revision) throw new Error("This draft already uses the current layout.");
   const next: LayoutDraft = structuredClone(draft);
+  if (target.revision - base.revision === 1 && onlyBindingsDiffer(base, target)) return connectToKit(base, target, next);
 
   // Shared sections (announcement, header, footer), matched by starter id.
   const globalRowFor = new Map<string, string>();
@@ -273,7 +276,7 @@ export function planLayoutUpgrade(themeId: string, draft: LayoutDraft, from: num
     const baseSections = baseTemplate ? inlineSections(baseTemplate.layout.sections as LayoutPlacement[]) : [];
     const mine = template.layout.sections;
     const used = new Set<number>();
-    const change: LayoutPageChange = { pageType: targetTemplate.type, added: [], carried: [], kept: [], removed: [], skipped: [], combined: [] };
+    const change: LayoutPageChange = { pageType: targetTemplate.type, added: [], carried: [], kept: [], removed: [], skipped: [], combined: [], connected: [] };
     const placements: LayoutPlacement[] = [];
     for (const placement of targetTemplate.layout.sections as LayoutPlacement[]) {
       if (placement.kind === "global") {
@@ -324,4 +327,89 @@ export function planLayoutUpgrade(themeId: string, draft: LayoutDraft, from: num
     pages.push(change);
   }
   return { from: { revision: base.revision, label: base.label }, to: { revision: target.revision, label: target.label }, draft: next, newGlobals, shared: globalChanges, pages };
+}
+
+const isBinding = (value: unknown): value is { kind: "dynamic"; binding: { kind: "brand" }; fallback: unknown } =>
+  isRecord(value) && value.kind === "dynamic" && isRecord(value.binding) && value.binding.kind === "brand";
+
+/** A value with every brand-kit binding replaced by the words or photo it falls back to. */
+function withoutBindings(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(withoutBindings);
+  if (isBinding(value)) return withoutBindings(value.fallback);
+  return isRecord(value) ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, withoutBindings(item)])) : value;
+}
+
+/** True when the newer layout is the older one with the home page tied to Make it yours and nothing else changed. */
+function onlyBindingsDiffer(older: RevisionLayout, newer: RevisionLayout): boolean {
+  const shape = (pack: V4StarterPack) => ({ globalSections: pack.globalSections, templates: pack.templates });
+  return same(shape(older.pack), withoutBindings(shape(newer.pack)));
+}
+
+/**
+ * Walks a store's section beside the old and new starter and swaps in a Make it yours binding wherever the store
+ * still holds exactly the old starter's words or photo. Anything the merchant changed is left alone.
+ */
+function connectValue(old: unknown, neu: unknown, mine: unknown): { value: unknown; count: number } {
+  if (isBinding(neu)) return same(mine, old) ? { value: structuredClone(neu), count: 1 } : { value: mine, count: 0 };
+  if (Array.isArray(neu) && Array.isArray(mine)) {
+    let count = 0;
+    const oldList = Array.isArray(old) ? old : [];
+    const value = mine.map((item) => {
+      const id = isRecord(item) && typeof item.id === "string" ? starterIdOf(item.id) : undefined;
+      const counterpart = id === undefined ? undefined : neu.find((candidate) => isRecord(candidate) && candidate.id === id);
+      if (!counterpart) return item;
+      const result = connectValue(oldList.find((candidate) => isRecord(candidate) && candidate.id === id), counterpart, item);
+      count += result.count;
+      return result.value;
+    });
+    return { value, count };
+  }
+  if (isRecord(neu) && isRecord(mine)) {
+    let count = 0;
+    const value: Record<string, unknown> = { ...mine };
+    for (const key of Object.keys(neu)) {
+      if (!(key in mine)) continue;
+      const result = connectValue(isRecord(old) ? old[key] : undefined, neu[key], mine[key]);
+      value[key] = result.value;
+      count += result.count;
+    }
+    return { value, count };
+  }
+  return { value: mine, count: 0 };
+}
+
+function connectSection(old: SectionNode | undefined, neu: SectionNode, mine: SectionNode): { section: SectionNode; count: number } {
+  if (!old) return { section: mine, count: 0 };
+  const settings = connectValue(old.settings, neu.settings, mine.settings);
+  const blocks = connectValue(old.blocks, neu.blocks, mine.blocks);
+  return { section: { ...mine, settings: settings.value as SectionNode["settings"], blocks: blocks.value as SectionNode["blocks"] }, count: settings.count + blocks.count };
+}
+
+/** The refresh that only ties the home page to the store's answers: same sections, same order, only unchanged words and photos swap. */
+function connectToKit(base: RevisionLayout, target: RevisionLayout, next: LayoutDraft): LayoutUpgradePlan {
+  const shared: LayoutUpgradePlan["shared"] = { added: [], carried: [], kept: [] };
+  for (const entry of target.pack.globalSections) {
+    const row = next.globals.find((global) => starterIdOf(global.id) === entry.section.id || starterIdOf(global.section.id) === entry.section.id);
+    const old = base.pack.globalSections.find((candidate) => candidate.section.id === entry.section.id)?.section;
+    if (row) row.section = connectSection(old, entry.section, row.section).section;
+  }
+  const pages: LayoutPageChange[] = [];
+  for (const targetTemplate of target.pack.templates) {
+    const template = next.templates.find((candidate) => candidate.type === targetTemplate.type && candidate.handle === "default");
+    if (!template) continue;
+    const baseTemplate = base.pack.templates.find((candidate) => candidate.type === targetTemplate.type);
+    const oldSections = baseTemplate ? inlineSections(baseTemplate.layout.sections as LayoutPlacement[]) : [];
+    const change: LayoutPageChange = { pageType: targetTemplate.type, added: [], carried: [], kept: [], removed: [], skipped: [], combined: [], connected: [] };
+    for (const wanted of inlineSections(targetTemplate.layout.sections as LayoutPlacement[])) {
+      const at = template.layout.sections.findIndex((placement) => placement.kind === "inline" && starterIdOf(placement.section.id) === wanted.id);
+      if (at === -1) continue;
+      const placement = template.layout.sections[at] as { kind: "inline"; section: SectionNode };
+      const result = connectSection(oldSections.find((section) => section.id === wanted.id), wanted, placement.section);
+      if (!result.count) continue;
+      placement.section = result.section;
+      change.connected.push(describe(wanted));
+    }
+    pages.push(change);
+  }
+  return { from: { revision: base.revision, label: base.label }, to: { revision: target.revision, label: target.label }, draft: next, newGlobals: [], shared, pages };
 }

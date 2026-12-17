@@ -54,7 +54,8 @@ describe.each(MOVED)("$theme product page on Main product", ({ theme, from, part
     expect(main.blocks.map((block) => block.type)).toEqual(parts);
     expect(productSections(pack).map((section) => section.type)).not.toContain("product-gallery");
     expect(validateSectionAgainstRegistry(main, "product", theme)).toEqual([]);
-    expect(currentLayoutRevision(theme)).toBe(from + 1);
+    // Revision 2 is the Main product layout; revision 3 is the same layout with the home page tied to the brand kit.
+    expect(currentLayoutRevision(theme)).toBe(from + 2);
   });
 
   it("upgrades a store on the old layout, carrying the merchant's changes into the parts", () => {

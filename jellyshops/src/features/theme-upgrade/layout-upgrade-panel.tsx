@@ -13,7 +13,7 @@ export interface LayoutUpgradeOffer {
   generation: number;
   lastUpgrade: { id: string; fromRevision: number; toRevision: number; createdAt: string } | null;
 }
-interface PageSummary { page: string; added: string[]; carried: Array<{ section: string; settings: string[]; blocks: boolean }>; kept: string[]; removed: string[]; skipped: string[]; combined?: string[] }
+interface PageSummary { page: string; added: string[]; carried: Array<{ section: string; settings: string[]; blocks: boolean }>; kept: string[]; removed: string[]; skipped: string[]; combined?: string[]; connected?: string[] }
 export interface LayoutUpgradePreview {
   from: { revision: number; label: string };
   to: { revision: number; label: string };
@@ -29,6 +29,9 @@ async function read<T>(response: Response, fallback: string): Promise<T> {
   return body;
 }
 
+/** The label of the layout every kit design recorded before its home page was tied to Make it yours. */
+const KIT_LAYOUT_LABEL = "Home page before Make it yours";
+
 const list = (items: string[]) => [...new Set(items)].join(", ");
 
 function Line({ label, items }: { label: string; items: string[] }) {
@@ -42,7 +45,7 @@ function Line({ label, items }: { label: string; items: string[] }) {
  * merchant's own changes and sections are kept; only the draft changes until they publish. Draws
  * nothing when the draft already uses the current layout and there is nothing to undo.
  */
-export function LayoutUpgradePanel({ storeId, token, fetcher = fetch, onChanged }: { storeId: string; token: string; fetcher?: typeof fetch; onChanged?: () => void }) {
+export function LayoutUpgradePanel({ storeId, token, fetcher = fetch, onChanged, kitOnly = false }: { storeId: string; token: string; fetcher?: typeof fetch; onChanged?: () => void; kitOnly?: boolean }) {
   const base = `${authApiOrigin()}/api/stores/${encodeURIComponent(storeId)}/storefront/layout-upgrade`;
   const [offer, setOffer] = useState<LayoutUpgradeOffer | null | undefined>(undefined);
   const [preview, setPreview] = useState<LayoutUpgradePreview | null>(null);
@@ -80,8 +83,13 @@ export function LayoutUpgradePanel({ storeId, token, fetcher = fetch, onChanged 
   }
 
   if (!offer || (!offer.behind && !offer.lastUpgrade && !notice)) return null;
+  // Make it yours shows only the offer that connects the home page to its answers.
+  const forKit = offer.behind && offer.draft.label.startsWith(KIT_LAYOUT_LABEL);
+  if (kitOnly && !forKit && !notice) return null;
 
-  return <Card title="Page layout" description={offer.behind
+  return <Card title={forKit ? "Connect your home page to these answers" : "Page layout"} description={forKit
+    ? <>Your home page was made before these questions existed, so your answers do not show on it yet. Updating it connects them. Words and photos you have already changed yourself stay as you wrote them, and nothing goes live until you publish.</>
+    : offer.behind
     ? <>Your store&apos;s pages use an earlier layout of this design (<strong>{offer.draft.label}</strong>). The design&apos;s styles were made for the current layout, so some pages may look out of place. Upgrading rebuilds your draft pages in the current layout and keeps your own changes.</>
     : <>Your draft uses the current layout of this design.</>}>
     <div className="jk-stack-sm">
@@ -103,6 +111,7 @@ export function LayoutUpgradePanel({ storeId, token, fetcher = fetch, onChanged 
           {preview.pages.map((page) => <div key={page.page}>
             <p className="jk-strong">{page.page}</p>
             <ul>
+              <Line label="Now connected to your answers" items={page.connected ?? []} />
               <Line label="Now one section with photos and buying details" items={page.combined ?? []} />
               <Line label="New sections" items={page.added} />
               <Line label="Your changes kept" items={page.carried.map((entry) => entry.section)} />
@@ -115,11 +124,11 @@ export function LayoutUpgradePanel({ storeId, token, fetcher = fetch, onChanged 
           {preview.problems.length > 0 && <Banner tone="critical" title="This upgrade can't be done yet">
             <ul className="jk-bullets">{preview.problems.slice(0, 5).map((problem) => <li key={problem}>{problem}</li>)}</ul>
           </Banner>}
-          <div><Button variant="primary" disabled={preview.problems.length > 0 || Boolean(busy)} loading={busy === "apply"} loadingLabel="Upgrade draft pages" onClick={() => run("apply", async () => {
+          <div><Button variant="primary" disabled={preview.problems.length > 0 || Boolean(busy)} loading={busy === "apply"} loadingLabel={forKit ? "Update my home page" : "Upgrade draft pages"} onClick={() => run("apply", async () => {
             await post("/apply", { expectedGeneration: preview.generation });
             await refresh();
             setNotice("Your draft pages now use the current layout. Check them in the editor, then publish when you're happy. You can undo this until then.");
-          })}>Upgrade draft pages</Button></div>
+          })}>{forKit ? "Update my home page" : "Upgrade draft pages"}</Button></div>
         </div>}
       </>}
 
