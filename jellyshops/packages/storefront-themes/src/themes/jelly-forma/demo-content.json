@@ -1,0 +1,470 @@
+{
+  "$comment": "Sample content for Jelly Forma, using the theme's own illustrative pictures (SOURCES.md). Replace them with real product photography.",
+  "currency": "GBP",
+  "collections": [
+    {
+      "handle": "new-in",
+      "title": "New in",
+      "image": "vase-v2",
+      "description": "The latest pieces for your home."
+    },
+    {
+      "handle": "seating",
+      "title": "Seating",
+      "image": "sofa-v2",
+      "description": "Sofas, armchairs and stools made to be sat in."
+    },
+    {
+      "handle": "tables",
+      "title": "Tables",
+      "image": "table-v2",
+      "description": "Dining and side tables in solid timber."
+    },
+    {
+      "handle": "lighting",
+      "title": "Lighting",
+      "image": "lamp-v2",
+      "description": "Warm, considered light for every room."
+    },
+    {
+      "handle": "storage",
+      "title": "Storage",
+      "image": "storage-v2",
+      "description": "Cabinets and shelving that keep a room calm."
+    },
+    {
+      "handle": "rugs-and-accessories",
+      "title": "Rugs and accessories",
+      "image": "rug-v2",
+      "description": "The finishing touches that make a room feel yours."
+    }
+  ],
+  "products": [
+    {
+      "handle": "oak-stool",
+      "title": "Oak stool",
+      "type": "Stool",
+      "vendor": "Sample Studio",
+      "collections": [
+        "seating",
+        "new-in"
+      ],
+      "description": "A solid oak stool with a gently dished seat and splayed legs. Light enough to move, sturdy enough for every day.",
+      "images": [
+        "stool-v2"
+      ],
+      "options": [
+        {
+          "name": "Height",
+          "values": [
+            "Counter",
+            "Bar"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "stool-counter",
+          "options": {
+            "Height": "Counter"
+          },
+          "priceMinor": 8900,
+          "stock": 20
+        },
+        {
+          "sku": "stool-bar",
+          "options": {
+            "Height": "Bar"
+          },
+          "priceMinor": 9500,
+          "stock": 15
+        }
+      ],
+      "tags": [
+        "Oak",
+        "Height:Counter",
+        "Height:Bar"
+      ],
+      "specifications": {
+        "Material": "Solid European oak, oiled finish",
+        "Width": "38 cm",
+        "Depth": "38 cm",
+        "Care": "Wipe with a damp cloth"
+      }
+    },
+    {
+      "handle": "linen-armchair",
+      "title": "Linen armchair",
+      "type": "Armchair",
+      "vendor": "Sample Studio",
+      "collections": [
+        "seating",
+        "new-in"
+      ],
+      "description": "A deep, comfortable armchair in a hardwearing linen blend, with a solid beech frame and removable seat cushion.",
+      "images": [
+        "chair-v2"
+      ],
+      "options": [
+        {
+          "name": "Colour",
+          "values": [
+            "Oat",
+            "Sage"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "armchair-oat",
+          "options": {
+            "Colour": "Oat"
+          },
+          "priceMinor": 34900,
+          "stock": 8
+        },
+        {
+          "sku": "armchair-sage",
+          "options": {
+            "Colour": "Sage"
+          },
+          "priceMinor": 34900,
+          "stock": 6
+        }
+      ],
+      "tags": [
+        "Linen",
+        "Colour:Oat",
+        "Colour:Sage"
+      ],
+      "specifications": {
+        "Material": "Linen-blend fabric, beech frame",
+        "Width": "78 cm",
+        "Depth": "82 cm",
+        "Height": "84 cm"
+      }
+    },
+    {
+      "handle": "three-seat-sofa",
+      "title": "Three-seat sofa",
+      "type": "Sofa",
+      "vendor": "Sample Studio",
+      "collections": [
+        "seating"
+      ],
+      "description": "A generous three-seater with a kiln-dried hardwood frame, feather-wrapped cushions and legs in solid oak. Delivered to the room of your choice.",
+      "images": [
+        "sofa-v2",
+        "hero-v2"
+      ],
+      "options": [
+        {
+          "name": "Colour",
+          "values": [
+            "Navy",
+            "Stone"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "sofa-navy",
+          "options": {
+            "Colour": "Navy"
+          },
+          "priceMinor": 89900,
+          "stock": 5
+        },
+        {
+          "sku": "sofa-stone",
+          "options": {
+            "Colour": "Stone"
+          },
+          "priceMinor": 89900,
+          "stock": 5
+        }
+      ],
+      "compareAtPriceMinor": 104900,
+      "tags": [
+        "Colour:Navy",
+        "Colour:Stone",
+        "Delivery:Room of choice"
+      ],
+      "specifications": {
+        "Material": "Woven polyester, hardwood frame",
+        "Width": "210 cm",
+        "Depth": "95 cm",
+        "Height": "82 cm"
+      }
+    },
+    {
+      "handle": "oak-dining-table",
+      "title": "Oak dining table",
+      "type": "Table",
+      "vendor": "Sample Studio",
+      "collections": [
+        "tables"
+      ],
+      "description": "A solid oak table with a soft-edged top and a trestle base. Seats four to six and gains character with use.",
+      "images": [
+        "table-v2"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "160 cm",
+            "200 cm"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "table-160",
+          "options": {
+            "Size": "160 cm"
+          },
+          "priceMinor": 64900,
+          "stock": 6
+        },
+        {
+          "sku": "table-200",
+          "options": {
+            "Size": "200 cm"
+          },
+          "priceMinor": 79900,
+          "stock": 4
+        }
+      ],
+      "tags": [
+        "Oak",
+        "Seats 4-6"
+      ],
+      "specifications": {
+        "Material": "Solid oak, oiled",
+        "Depth": "90 cm",
+        "Height": "75 cm",
+        "Care": "Re-oil once a year"
+      }
+    },
+    {
+      "handle": "brass-floor-lamp",
+      "title": "Brass floor lamp",
+      "type": "Lamp",
+      "vendor": "Sample Studio",
+      "collections": [
+        "lighting"
+      ],
+      "description": "A slim floor lamp with a brushed brass stem, a weighted base and a pleated linen shade that gives a warm, even light.",
+      "images": [
+        "lamp-v2"
+      ],
+      "variants": [
+        {
+          "sku": "floor-lamp",
+          "options": {},
+          "priceMinor": 18900,
+          "stock": 14
+        }
+      ],
+      "tags": [
+        "Brass",
+        "Dimmable"
+      ],
+      "specifications": {
+        "Material": "Brushed brass, linen shade",
+        "Height": "155 cm",
+        "Bulb": "E27, up to 40 W (not included)"
+      }
+    },
+    {
+      "handle": "wool-rug",
+      "title": "Hand-woven wool rug",
+      "type": "Rug",
+      "vendor": "Sample Studio",
+      "collections": [
+        "rugs-and-accessories"
+      ],
+      "description": "A flat-woven rug in undyed wool with a subtle stripe. Soft underfoot, easy to vacuum and made to last.",
+      "images": [
+        "rug-v2"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "160 x 230 cm",
+            "200 x 300 cm"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "rug-small",
+          "options": {
+            "Size": "160 x 230 cm"
+          },
+          "priceMinor": 32900,
+          "stock": 10
+        },
+        {
+          "sku": "rug-large",
+          "options": {
+            "Size": "200 x 300 cm"
+          },
+          "priceMinor": 49900,
+          "stock": 6
+        }
+      ],
+      "tags": [
+        "Wool",
+        "Hand-woven"
+      ],
+      "specifications": {
+        "Material": "100% undyed wool",
+        "Pile": "Flat weave",
+        "Care": "Vacuum regularly, spot clean"
+      }
+    },
+    {
+      "handle": "oak-storage-cabinet",
+      "title": "Oak storage cabinet",
+      "type": "Storage",
+      "vendor": "Sample Studio",
+      "collections": [
+        "storage"
+      ],
+      "description": "A low cabinet with two doors and an adjustable shelf. Soft-close hinges and a solid oak top.",
+      "images": [
+        "storage-v2"
+      ],
+      "variants": [
+        {
+          "sku": "cabinet",
+          "options": {},
+          "priceMinor": 42900,
+          "stock": 7
+        }
+      ],
+      "tags": [
+        "Oak",
+        "Soft-close"
+      ],
+      "specifications": {
+        "Material": "Oak veneer and solid oak",
+        "Width": "140 cm",
+        "Depth": "40 cm",
+        "Height": "70 cm"
+      }
+    },
+    {
+      "handle": "stoneware-vase",
+      "title": "Stoneware vase",
+      "type": "Vase",
+      "vendor": "Sample Studio",
+      "collections": [
+        "rugs-and-accessories",
+        "new-in"
+      ],
+      "description": "A hand-thrown stoneware vase with a soft, speckled glaze. Each one is slightly different.",
+      "images": [
+        "vase-v2"
+      ],
+      "variants": [
+        {
+          "sku": "vase",
+          "options": {},
+          "priceMinor": 4500,
+          "stock": 30
+        }
+      ],
+      "tags": [
+        "Stoneware",
+        "Gift"
+      ],
+      "specifications": {
+        "Material": "Glazed stoneware",
+        "Height": "28 cm",
+        "Care": "Wipe clean"
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "product": "three-seat-sofa",
+      "rating": 5,
+      "title": "Comfortable and well made",
+      "body": "Deep, supportive and the fabric feels hardwearing. Delivery was careful and on time.",
+      "author": "Rachel, Bath"
+    },
+    {
+      "product": "oak-dining-table",
+      "rating": 5,
+      "title": "A real centrepiece",
+      "body": "Beautiful grain and very solid. Seats six comfortably.",
+      "author": "David, Leeds"
+    },
+    {
+      "product": "linen-armchair",
+      "rating": 4,
+      "title": "Lovely colour",
+      "body": "Sage looks great in our living room. A touch firm at first but softening nicely.",
+      "author": "Nadia, Bristol"
+    },
+    {
+      "product": "oak-stool",
+      "rating": 5,
+      "title": "Solid and good looking",
+      "body": "We bought two for the kitchen island. They feel very sturdy.",
+      "author": "Chris, Norwich"
+    },
+    {
+      "product": "brass-floor-lamp",
+      "rating": 5,
+      "title": "Warm light",
+      "body": "Dimmable and the shade gives a soft glow. Looks elegant in the corner.",
+      "author": "Helen, Edinburgh"
+    },
+    {
+      "product": "wool-rug",
+      "rating": 4,
+      "title": "Soft and sturdy",
+      "body": "Great underfoot and easy to clean. The colour is a little lighter than the photo.",
+      "author": "Imran, Manchester"
+    }
+  ],
+  "pages": [
+    {
+      "handle": "about",
+      "title": "About us",
+      "body": [
+        "We make and choose furniture that is meant to be lived with: solid timber, honest materials and shapes that last.",
+        "Replace this text with your own story: who makes your pieces and how."
+      ]
+    },
+    {
+      "handle": "delivery",
+      "title": "Delivery",
+      "body": [
+        "Large items are delivered to the room of your choice on an arranged day.",
+        "Replace this text with your real delivery areas, times and prices."
+      ]
+    },
+    {
+      "handle": "returns",
+      "title": "Returns",
+      "body": [
+        "You can return furniture within 30 days if it is unused and in its original packaging.",
+        "Replace this text with your own returns policy."
+      ]
+    },
+    {
+      "handle": "care-guide",
+      "title": "Care guide",
+      "body": [
+        "Wipe timber with a damp cloth and re-oil once a year. Vacuum upholstery regularly and treat spills quickly.",
+        "Replace this text with care advice for your own range."
+      ]
+    }
+  ]
+}

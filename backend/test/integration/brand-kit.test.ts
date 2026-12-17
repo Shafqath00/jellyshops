@@ -42,6 +42,13 @@ describe("brand kit service", () => {
     expect(kit.kit?.slots).toHaveLength(8);
   });
 
+  it("gives Jelly Forma its own slots, with only the main line required", async () => {
+    await database.query(`UPDATE "ThemeConfiguration" SET "themeId" = 'jelly-forma' WHERE "storeId" = 'store-a'`);
+    const kit = await service.get("store-a");
+    expect(kit).toMatchObject({ themeId: "jelly-forma", missing: ["tagline"] });
+    expect(kit.kit?.slots.map((slot) => slot.id)).toEqual(["tagline", "heroPhoto", "storyTitle", "story", "storyPhoto"]);
+  });
+
   it("saves, bumps the revision, and reads back for storefront bindings", async () => {
     const saved = await service.save("store-a", { revision: 0, slots: { tagline: "Beds for sleep", heroPhoto: { mediaId: "m-a" }, promise: ["a", "b"] } }, actor);
     expect(saved).toMatchObject({ revision: 1, missing: [] });

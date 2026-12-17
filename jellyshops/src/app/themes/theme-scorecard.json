@@ -87,7 +87,7 @@
       "search"
     ],
     "sectionGroups": false,
-    "demoContent": false,
+    "demoContent": true,
     "conformance": false,
     "lintFindings": 0,
     "cssGzipKb": 6.2

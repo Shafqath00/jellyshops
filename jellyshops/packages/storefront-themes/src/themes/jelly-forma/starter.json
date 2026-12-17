@@ -278,11 +278,18 @@
             "settings": {
               "styleScheme": "scheme4",
               "image": {
-                "url": "/themes/jelly-forma/hero-v2.webp",
-                "alt": "A navy sofa and oak coffee table in a calm, sunlit living room",
-                "focalPoint": {
-                  "x": 50,
-                  "y": 55
+                "kind": "dynamic",
+                "binding": {
+                  "kind": "brand",
+                  "slot": "heroPhoto"
+                },
+                "fallback": {
+                  "url": "/themes/jelly-forma/hero-v2.webp",
+                  "alt": "A navy sofa and oak coffee table in a calm, sunlit living room",
+                  "focalPoint": {
+                    "x": 50,
+                    "y": 55
+                  }
                 }
               },
               "layout": "overlay",
@@ -298,7 +305,14 @@
                 "type": "heading",
                 "enabled": true,
                 "settings": {
-                  "text": "Soft living"
+                  "text": {
+                    "kind": "dynamic",
+                    "binding": {
+                      "kind": "brand",
+                      "slot": "tagline"
+                    },
+                    "fallback": "Soft living"
+                  }
                 }
               },
               {
@@ -339,8 +353,15 @@
             "settings": {
               "styleScheme": "scheme2",
               "image": {
-                "url": "/themes/jelly-forma/dining-room.jpg",
-                "alt": "A dining space with natural timber furniture"
+                "kind": "dynamic",
+                "binding": {
+                  "kind": "brand",
+                  "slot": "storyPhoto"
+                },
+                "fallback": {
+                  "url": "/themes/jelly-forma/dining-room.jpg",
+                  "alt": "A dining space with natural timber furniture"
+                }
               },
               "imagePosition": "left"
             },
@@ -350,7 +371,14 @@
                 "type": "heading",
                 "enabled": true,
                 "settings": {
-                  "text": "A place to come together"
+                  "text": {
+                    "kind": "dynamic",
+                    "binding": {
+                      "kind": "brand",
+                      "slot": "storyTitle"
+                    },
+                    "fallback": "A place to come together"
+                  }
                 }
               },
               {
@@ -358,7 +386,14 @@
                 "type": "text",
                 "enabled": true,
                 "settings": {
-                  "text": "From a quiet morning coffee to a table full of friends. Choose pieces that fit the way you live."
+                  "text": {
+                    "kind": "dynamic",
+                    "binding": {
+                      "kind": "brand",
+                      "slot": "story"
+                    },
+                    "fallback": "From a quiet morning coffee to a table full of friends. Choose pieces that fit the way you live."
+                  }
                 }
               },
               {

@@ -1,0 +1,44 @@
+{
+  "category": "furniture",
+  "slots": [
+    {
+      "id": "tagline",
+      "kind": "text",
+      "label": "Your shop in a few words",
+      "help": "The big line over the first picture on your home page.",
+      "example": "Soft living",
+      "max": 40,
+      "required": true
+    },
+    {
+      "id": "heroPhoto",
+      "kind": "photo",
+      "label": "Main photo",
+      "help": "A wide, bright photo of a room set with your furniture. It fills the top of your home page. Until you add one, a sample picture is shown.",
+      "shape": "landscape"
+    },
+    {
+      "id": "storyTitle",
+      "kind": "text",
+      "label": "Your story as a headline",
+      "example": "A place to come together",
+      "max": 60
+    },
+    {
+      "id": "story",
+      "kind": "text",
+      "label": "Say more about it",
+      "help": "Two or three sentences about who makes your furniture and how it is meant to be lived with.",
+      "example": "From a quiet morning coffee to a table full of friends. Choose pieces that fit the way you live.",
+      "max": 300,
+      "multiline": true
+    },
+    {
+      "id": "storyPhoto",
+      "kind": "photo",
+      "label": "Photo for your story",
+      "help": "A room, a table set for guests or your workshop. Until you add one, a sample photo is shown.",
+      "shape": "landscape"
+    }
+  ]
+}
