@@ -24,6 +24,7 @@ describe("onboarding design recommendations", () => {
     expect(landingPath("jelly-resthaven")).toBe("/admin/online-store/make-it-yours?welcome=1");
     expect(landingPath("jelly-avenue")).toBe("/admin/online-store/make-it-yours?welcome=1");
     expect(landingPath("jelly-forma")).toBe("/admin/online-store/make-it-yours?welcome=1");
-    expect(landingPath("jelly-diode")).toBe("/admin?welcome=1");
+    expect(landingPath("jelly-diode")).toBe("/admin/online-store/make-it-yours?welcome=1");
+    expect(landingPath("jelly-harbour")).toBe("/admin?welcome=1");
   });
 });

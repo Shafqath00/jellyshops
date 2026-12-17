@@ -1,0 +1,352 @@
+{
+  "$comment": "Sample content for Jelly Diode, using the theme's own illustrative pictures (SOURCES.md). Replace them with real product photography.",
+  "currency": "GBP",
+  "collections": [
+    {
+      "handle": "new-in",
+      "title": "New in",
+      "image": "hero",
+      "description": "The latest launches."
+    },
+    {
+      "handle": "audio",
+      "title": "Audio",
+      "image": "headphones",
+      "description": "Headphones, earbuds and speakers."
+    },
+    {
+      "handle": "keyboards",
+      "title": "Keyboards",
+      "image": "keyboard",
+      "description": "Compact mechanical keyboards."
+    },
+    {
+      "handle": "charging",
+      "title": "Charging",
+      "image": "charger",
+      "description": "Chargers and power banks for home and travel."
+    }
+  ],
+  "products": [
+    {
+      "handle": "arc-headphones",
+      "title": "Arc wireless headphones",
+      "type": "Headphones",
+      "vendor": "Sample Audio",
+      "collections": [
+        "audio",
+        "new-in"
+      ],
+      "description": "Over-ear wireless headphones with adaptive noise cancelling, 40 hours of battery and a fold-flat design that fits the bag you already carry.",
+      "images": [
+        "headphones",
+        "hero"
+      ],
+      "options": [
+        {
+          "name": "Colour",
+          "values": [
+            "Graphite",
+            "Stone"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "arc-graphite",
+          "options": {
+            "Colour": "Graphite"
+          },
+          "priceMinor": 17900,
+          "stock": 40
+        },
+        {
+          "sku": "arc-stone",
+          "options": {
+            "Colour": "Stone"
+          },
+          "priceMinor": 17900,
+          "stock": 25
+        }
+      ],
+      "compareAtPriceMinor": 21900,
+      "tags": [
+        "Colour:Graphite",
+        "Colour:Stone",
+        "Bluetooth 5.3",
+        "Noise cancelling"
+      ],
+      "specifications": {
+        "Battery": "40 hours (ANC on)",
+        "Connection": "Bluetooth 5.3, USB-C wired",
+        "Noise cancelling": "Adaptive, 3 modes",
+        "Weight": "260 g",
+        "Warranty": "2 years"
+      }
+    },
+    {
+      "handle": "pulse-earbuds",
+      "title": "Pulse earbuds",
+      "type": "Earbuds",
+      "vendor": "Sample Audio",
+      "collections": [
+        "audio"
+      ],
+      "description": "Small true wireless earbuds with a pocketable charging case. Secure fit, clear calls and eight hours per charge.",
+      "images": [
+        "earbuds"
+      ],
+      "variants": [
+        {
+          "sku": "pulse",
+          "options": {},
+          "priceMinor": 8900,
+          "stock": 60
+        }
+      ],
+      "tags": [
+        "Bluetooth 5.3",
+        "Water resistant"
+      ],
+      "specifications": {
+        "Battery": "8 hours + 24 in the case",
+        "Connection": "Bluetooth 5.3",
+        "Water resistance": "IPX4",
+        "Weight": "5 g per earbud",
+        "Warranty": "2 years"
+      }
+    },
+    {
+      "handle": "compact-keyboard",
+      "title": "Compact mechanical keyboard",
+      "type": "Keyboard",
+      "vendor": "Sample Audio",
+      "collections": [
+        "keyboards",
+        "new-in"
+      ],
+      "description": "A 75% mechanical keyboard with factory-lubed switches, a solid aluminium frame and Bluetooth or USB-C. Set up in under a minute.",
+      "images": [
+        "keyboard",
+        "switches"
+      ],
+      "options": [
+        {
+          "name": "Switch",
+          "values": [
+            "Linear",
+            "Tactile"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "keyboard-linear",
+          "options": {
+            "Switch": "Linear"
+          },
+          "priceMinor": 12900,
+          "stock": 30
+        },
+        {
+          "sku": "keyboard-tactile",
+          "options": {
+            "Switch": "Tactile"
+          },
+          "priceMinor": 12900,
+          "stock": 30
+        }
+      ],
+      "tags": [
+        "Switch:Linear",
+        "Switch:Tactile",
+        "Bluetooth 5.1",
+        "Hot-swappable"
+      ],
+      "specifications": {
+        "Layout": "75%, 82 keys",
+        "Switches": "Factory lubed, rated 80 million presses",
+        "Connection": "Bluetooth 5.1, USB-C",
+        "Battery": "4,000 mAh, about 3 months",
+        "Warranty": "2 years"
+      }
+    },
+    {
+      "handle": "fabric-speaker",
+      "title": "Fabric Bluetooth speaker",
+      "type": "Speaker",
+      "vendor": "Sample Audio",
+      "collections": [
+        "audio"
+      ],
+      "description": "A small speaker with a surprisingly full sound, a wrapped fabric finish and 12 hours of playback. Pairs two together for stereo.",
+      "images": [
+        "speaker",
+        "desk"
+      ],
+      "variants": [
+        {
+          "sku": "speaker",
+          "options": {},
+          "priceMinor": 6900,
+          "stock": 45
+        }
+      ],
+      "tags": [
+        "Bluetooth 5.3",
+        "Stereo pairing"
+      ],
+      "specifications": {
+        "Battery": "12 hours",
+        "Output": "20 W",
+        "Connection": "Bluetooth 5.3, USB-C",
+        "Weight": "640 g",
+        "Warranty": "2 years"
+      }
+    },
+    {
+      "handle": "gan-charger-65w",
+      "title": "65 W GaN charger",
+      "type": "Charger",
+      "vendor": "Sample Audio",
+      "collections": [
+        "charging"
+      ],
+      "description": "A compact charger that powers a laptop, phone and earbuds from one plug. Two USB-C ports and one USB-A, with a 1.5 m braided cable included.",
+      "images": [
+        "charger",
+        "inthebox"
+      ],
+      "variants": [
+        {
+          "sku": "charger",
+          "options": {},
+          "priceMinor": 4500,
+          "stock": 80
+        }
+      ],
+      "tags": [
+        "USB-C",
+        "GaN",
+        "Travel"
+      ],
+      "specifications": {
+        "Output": "65 W total, 3 ports",
+        "Ports": "2 x USB-C, 1 x USB-A",
+        "Cable": "1.5 m braided USB-C included",
+        "Plug": "UK 3-pin",
+        "Warranty": "2 years"
+      }
+    },
+    {
+      "handle": "power-bank-20k",
+      "title": "20,000 mAh power bank",
+      "type": "Power bank",
+      "vendor": "Sample Audio",
+      "collections": [
+        "charging"
+      ],
+      "description": "A slim power bank with fast USB-C charging both ways. Charges a phone four times or a laptop once, and is airline approved.",
+      "images": [
+        "powerbank"
+      ],
+      "variants": [
+        {
+          "sku": "powerbank",
+          "options": {},
+          "priceMinor": 5900,
+          "stock": 50
+        }
+      ],
+      "tags": [
+        "USB-C",
+        "Travel"
+      ],
+      "specifications": {
+        "Capacity": "20,000 mAh (74 Wh)",
+        "Output": "45 W USB-C",
+        "Recharge": "About 3 hours",
+        "Weight": "430 g",
+        "Warranty": "2 years"
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "product": "arc-headphones",
+      "rating": 5,
+      "title": "Brilliant on the train",
+      "body": "The noise cancelling really works and the battery lasts all week.",
+      "author": "Sam, London"
+    },
+    {
+      "product": "compact-keyboard",
+      "rating": 5,
+      "title": "Feels great",
+      "body": "Solid, quiet and the tactile switches are a joy. Set up in a minute.",
+      "author": "Aisha, Manchester"
+    },
+    {
+      "product": "gan-charger-65w",
+      "rating": 5,
+      "title": "One charger for everything",
+      "body": "Charges my laptop, phone and earbuds together and fits in a pocket.",
+      "author": "Ben, Bristol"
+    },
+    {
+      "product": "fabric-speaker",
+      "rating": 4,
+      "title": "Big sound for its size",
+      "body": "Clear and warm. Two of them in stereo are great in the kitchen.",
+      "author": "Maya, Leeds"
+    },
+    {
+      "product": "pulse-earbuds",
+      "rating": 4,
+      "title": "Comfortable fit",
+      "body": "Stay in during a run and calls are clear. Case is nicely small.",
+      "author": "Tom, Glasgow"
+    },
+    {
+      "product": "power-bank-20k",
+      "rating": 5,
+      "title": "Great for travel",
+      "body": "Charged my phone four times on a long trip and was fine on the plane.",
+      "author": "Chloe, Edinburgh"
+    }
+  ],
+  "pages": [
+    {
+      "handle": "about",
+      "title": "About us",
+      "body": [
+        "We design everyday electronics that are easy to set up, built to last and supported for years.",
+        "Replace this text with your own story: who designs your products and how they are tested."
+      ]
+    },
+    {
+      "handle": "delivery",
+      "title": "Delivery",
+      "body": [
+        "Orders over £50 ship free in the UK, tracked, within two working days.",
+        "Replace this text with your real delivery times and prices."
+      ]
+    },
+    {
+      "handle": "returns",
+      "title": "Returns and warranty",
+      "body": [
+        "Change your mind within 30 days for a free return. Every product has a two-year warranty.",
+        "Replace this text with your own returns and warranty policy."
+      ]
+    },
+    {
+      "handle": "compatibility",
+      "title": "Compatibility guide",
+      "body": [
+        "Our devices work with phones, tablets and laptops that support Bluetooth 5 or USB-C.",
+        "Replace this text with compatibility information for your own range."
+      ]
+    }
+  ]
+}

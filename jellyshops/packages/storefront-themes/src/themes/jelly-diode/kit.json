@@ -1,0 +1,53 @@
+{
+  "category": "electronics",
+  "slots": [
+    {
+      "id": "tagline",
+      "kind": "text",
+      "label": "Your shop in a few words",
+      "help": "The big line over the first picture on your home page. Name the benefit, not the gadget.",
+      "example": "Hear less noise. More music.",
+      "max": 60,
+      "required": true
+    },
+    {
+      "id": "intro",
+      "kind": "text",
+      "label": "One sentence about your hero product",
+      "help": "Shown under the main line.",
+      "example": "Adaptive noise cancelling, forty hours on a charge and a fold-flat design.",
+      "max": 200,
+      "multiline": true
+    },
+    {
+      "id": "heroPhoto",
+      "kind": "photo",
+      "label": "Main photo",
+      "help": "Your best product on a plain dark or light background. It fills the top of your home page. Until you add one, a sample picture is shown.",
+      "shape": "landscape"
+    },
+    {
+      "id": "storyTitle",
+      "kind": "text",
+      "label": "What makes your products different, as a headline",
+      "example": "Built for the desk you actually have.",
+      "max": 60
+    },
+    {
+      "id": "story",
+      "kind": "text",
+      "label": "Say more about it",
+      "help": "Two or three sentences about how your products are designed or tested.",
+      "example": "Compact sizes, one cable for everything and colours that sit quietly together.",
+      "max": 300,
+      "multiline": true
+    },
+    {
+      "id": "storyPhoto",
+      "kind": "photo",
+      "label": "Photo for that story",
+      "help": "Your products in use, on a desk or in a bag. Until you add one, a sample picture is shown.",
+      "shape": "landscape"
+    }
+  ]
+}

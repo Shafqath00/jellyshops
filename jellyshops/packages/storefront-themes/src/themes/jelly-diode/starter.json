@@ -141,12 +141,19 @@
               "layout": "spotlight",
               "eyebrow": "New · Arc headphones",
               "image": {
-                "url": "/themes/jelly-diode/hero.webp",
-                "alt": "Graphite over-ear wireless headphones on a dark background",
-                "fit": "cover",
-                "focalPoint": {
-                  "x": 66,
-                  "y": 50
+                "kind": "dynamic",
+                "binding": {
+                  "kind": "brand",
+                  "slot": "heroPhoto"
+                },
+                "fallback": {
+                  "url": "/themes/jelly-diode/hero.webp",
+                  "alt": "Graphite over-ear wireless headphones on a dark background",
+                  "fit": "cover",
+                  "focalPoint": {
+                    "x": 66,
+                    "y": 50
+                  }
                 }
               },
               "callouts": "40 h battery\nActive noise cancelling\nBluetooth 5.3\nUSB-C fast charge",
@@ -158,7 +165,14 @@
                 "type": "heading",
                 "enabled": true,
                 "settings": {
-                  "text": "Hear less noise. More music."
+                  "text": {
+                    "kind": "dynamic",
+                    "binding": {
+                      "kind": "brand",
+                      "slot": "tagline"
+                    },
+                    "fallback": "Hear less noise. More music."
+                  }
                 }
               },
               {
@@ -166,7 +180,14 @@
                 "type": "text",
                 "enabled": true,
                 "settings": {
-                  "text": "Adaptive noise cancelling, forty hours on a charge and a fold-flat design that fits the bag you already carry."
+                  "text": {
+                    "kind": "dynamic",
+                    "binding": {
+                      "kind": "brand",
+                      "slot": "intro"
+                    },
+                    "fallback": "Adaptive noise cancelling, forty hours on a charge and a fold-flat design that fits the bag you already carry."
+                  }
                 }
               },
               {
@@ -314,8 +335,15 @@
               "styleScheme": "scheme2",
               "eyebrow": "Set up",
               "image": {
-                "url": "/themes/jelly-diode/desk.webp",
-                "alt": "A keyboard, headphones and a small speaker on a tidy wooden desk"
+                "kind": "dynamic",
+                "binding": {
+                  "kind": "brand",
+                  "slot": "storyPhoto"
+                },
+                "fallback": {
+                  "url": "/themes/jelly-diode/desk.webp",
+                  "alt": "A keyboard, headphones and a small speaker on a tidy wooden desk"
+                }
               },
               "imagePosition": "right"
             },
@@ -325,7 +353,14 @@
                 "type": "heading",
                 "enabled": true,
                 "settings": {
-                  "text": "Built for the desk you actually have."
+                  "text": {
+                    "kind": "dynamic",
+                    "binding": {
+                      "kind": "brand",
+                      "slot": "storyTitle"
+                    },
+                    "fallback": "Built for the desk you actually have."
+                  }
                 }
               },
               {
@@ -333,7 +368,14 @@
                 "type": "text",
                 "enabled": true,
                 "settings": {
-                  "text": "Compact sizes, one cable for everything and colours that sit quietly together."
+                  "text": {
+                    "kind": "dynamic",
+                    "binding": {
+                      "kind": "brand",
+                      "slot": "story"
+                    },
+                    "fallback": "Compact sizes, one cable for everything and colours that sit quietly together."
+                  }
                 }
               },
               {
