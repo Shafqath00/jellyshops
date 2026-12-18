@@ -5,6 +5,7 @@ import { discoveredStarters } from "./themes/starters.generated.js";
 import { createStarterPack } from "./starter-packs.js";
 import { builtInLayoutHistory } from "./builtin-layouts/index.js";
 import type { DiscoveredTheme } from "./types.js";
+import { isBrandBinding, withoutBrandBindings } from "./brand-bindings.js";
 
 /**
  * Layout revisions: the page layouts a theme's starter has had over time. A theme's `version` never
@@ -35,6 +36,11 @@ function folderTheme(themeId: string): DiscoveredTheme | undefined {
 
 /** Every layout the theme's starter has had, oldest first; the last one is the current starter. */
 function revisionLayouts(themeId: string): RevisionLayout[] {
+  // Make it yours is gone: every layout is compared and installed with its plain words and photos.
+  return withoutBrandBindings(rawRevisionLayouts(themeId));
+}
+
+function rawRevisionLayouts(themeId: string): RevisionLayout[] {
   const theme = folderTheme(themeId);
   if (!theme?.starter) return builtInRevisionLayouts(themeId);
   const history = theme.layoutHistory?.revisions ?? [];
@@ -66,6 +72,18 @@ export function currentLayoutRevision(themeId: string): number {
   const folder = folderTheme(themeId);
   const earlier = folder?.starter ? folder.layoutHistory?.revisions.length ?? 0 : builtInLayoutHistory[themeId]?.revisions.length ?? 0;
   return earlier + 1;
+}
+
+/**
+ * True when a store on this revision has nothing to gain from an upgrade: it is the newest revision, or every later
+ * one has the same layout (the "Make it yours" revisions only differed by bindings, which are no longer used).
+ */
+export function layoutRevisionIsCurrent(themeId: string, revision: number): boolean {
+  const layouts = revisionLayouts(themeId);
+  const at = layouts.find((layout) => layout.revision === revision);
+  if (!at || revision >= layouts.length) return true;
+  const shape = (pack: V4StarterPack) => ({ globalSections: pack.globalSections, templates: pack.templates });
+  return layouts.filter((layout) => layout.revision > revision).every((layout) => same(shape(layout.pack), shape(at.pack)));
 }
 
 export function layoutRevisions(themeId: string): LayoutRevisionInfo[] {
@@ -329,8 +347,7 @@ export function planLayoutUpgrade(themeId: string, draft: LayoutDraft, from: num
   return { from: { revision: base.revision, label: base.label }, to: { revision: target.revision, label: target.label }, draft: next, newGlobals, shared: globalChanges, pages };
 }
 
-const isBinding = (value: unknown): value is { kind: "dynamic"; binding: { kind: "brand" }; fallback: unknown } =>
-  isRecord(value) && value.kind === "dynamic" && isRecord(value.binding) && value.binding.kind === "brand";
+const isBinding = isBrandBinding;
 
 /** A value with every brand-kit binding replaced by the words or photo it falls back to. */
 function withoutBindings(value: unknown): unknown {

@@ -4,7 +4,7 @@ import { markets, type SetupMarket } from "@/features/auth/api/onboarding-api";
 /** What the "Create new store" flow sends. The design is not asked: every new store starts with DEFAULT_STORE_DESIGN. */
 export interface NewStoreInput { name: string; slug: string; country: SetupMarket; design: string }
 
-/** The design a new store starts with (Jelly Minimal, which has "Make it yours"). Changed later in Online Store. */
+/** The design a new store starts with (Jelly Minimal). Changed later in Online Store. */
 export const DEFAULT_STORE_DESIGN = "jelly-signature";
 
 /** A failed create, with the server code (STORE_SLUG_TAKEN means someone took the address since it was checked). */

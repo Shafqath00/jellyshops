@@ -1,4 +1,5 @@
 // Starter packs need recipe sections in the section registry and checked manifests.
+import { withoutBrandBindings } from "./brand-bindings.js";
 import "./theme-registry-checks.js";
 import { getV4StarterPack, isV4StarterPackId, listV4StarterPacks, validateV4StarterPack, type V4StarterPack } from "@jelly/storefront-registry";
 import { discoveredThemes as discoveredManifests } from "./themes/index.generated.js";
@@ -72,7 +73,7 @@ export const DISCOVERED_STARTER_PACK_IDS: string[] = discoveredPacks.map((pack) 
 export function listStarterPacks(): V4StarterPack[] {
   const newest = new Map<string, V4StarterPack>();
   for (const pack of discoveredPacks) if (!newest.has(pack.id) || compareThemeVersions(pack.version, newest.get(pack.id)!.version) >= 0) newest.set(pack.id, pack);
-  return [...listV4StarterPacks(), ...structuredClone([...newest.values()])];
+  return withoutBrandBindings([...listV4StarterPacks(), ...structuredClone([...newest.values()])]);
 }
 export function isStarterPackId(value: unknown): value is string {
   return isV4StarterPackId(value) || (typeof value === "string" && DISCOVERED_STARTER_PACK_IDS.includes(value));
@@ -81,7 +82,7 @@ export function getStarterPack(id: string, version?: string | null): V4StarterPa
   const pack = isV4StarterPackId(id) ? getV4StarterPack(id) : version ? discoveredPacks.find((candidate) => candidate.id === id && candidate.version === version) : listStarterPacks().find((candidate) => candidate.id === id);
   if (pack && version && pack.version !== version) throw new Error(`Unknown starter pack: ${id}@${version}`);
   if (!pack) throw new Error(`Unknown starter pack: ${id}`);
-  return structuredClone(pack);
+  return withoutBrandBindings(structuredClone(pack));
 }
 /** Checks a pack the same way for built-in and discovered ones. */
 export function validateStarterPack(value: unknown) {

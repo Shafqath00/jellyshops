@@ -169,7 +169,7 @@ function StoreDesignLibrary() {
 
             <aside className="flex items-start gap-3 rounded-2xl px-1 text-sm leading-6">
               <Sparkles size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-              <p className={subdued}><strong className="font-semibold text-[var(--jk-text)]">Make it yours.</strong> Change colours, fonts, photos and sections in the editor, and check desktop, tablet and phone before you publish.</p>
+              <p className={subdued}><strong className="font-semibold text-[var(--jk-text)]">Customise.</strong> Change colours, fonts, photos and sections in the editor, and check desktop, tablet and phone before you publish.</p>
             </aside>
           </div>}
         </AdminPage>

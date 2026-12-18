@@ -21,6 +21,7 @@ export { COLOR_SCHEME_IDS, colorSchemeCount, contrastRatio, LEGACY_SCHEME_IDS, l
 export type { CheckoutSettings, StoreLanguage } from "./theme-style-settings.js";
 export { THEME_PART_GROUPS, THEME_PARTS, themeCssClasses, themeCssInternals } from "./theme-parts.js";
 export type { ColorSchemeId, LegacySchemeId, TextStyleLevel } from "./theme-style-settings.js";
+export { isBrandBinding, withoutBrandBindings } from "./brand-bindings.js";
 export { createStarterPack, DISCOVERED_STARTER_PACK_IDS, getStarterPack, isStarterPackId, listStarterPacks, registerThemeProject, validateStarterPack } from "./starter-packs.js";
 export type { DiscoveredTheme, ThemeManifestInput } from "./types.js";
 export { checkThemeManifest, defineTheme } from "./define-theme.js";
@@ -41,5 +42,5 @@ export type { ArchetypeDimension, ArchetypeOption, TemplatePlan } from "./templa
 export { cardFitAttribute, cardLayoutAttribute, colorSchemeSource, OPTIONAL_SCHEME_COLOURS, PRODUCT_CARD_LAYOUTS, SECONDARY_BUTTON_STYLES, TEXT_ROLES, textRoleCss, themeRootAttributes } from "./theme-style-settings.js";
 export type { ProductCardLayout } from "./theme-style-settings.js";
 export { cartDrawerVariant, freeDeliveryThresholdMinor } from "./theme-style-settings.js";
-export { currentLayoutRevision, detectLayoutRevision, layoutRevisions, planLayoutUpgrade, starterIdOf, type LayoutDraft, type LayoutPageChange, type LayoutPlacement, type LayoutRevisionInfo, type LayoutSectionChange, type LayoutUpgradePlan } from "./layout-revisions.js";
+export { currentLayoutRevision, detectLayoutRevision, layoutRevisionIsCurrent, layoutRevisions, planLayoutUpgrade, starterIdOf, type LayoutDraft, type LayoutPageChange, type LayoutPlacement, type LayoutRevisionInfo, type LayoutSectionChange, type LayoutUpgradePlan } from "./layout-revisions.js";
 export { PLATFORM_SETTING_IDS, applyOwnSettings, platformSettingsSchema, withPlatformSettings, type PlatformSetting } from "./platform-settings.js";

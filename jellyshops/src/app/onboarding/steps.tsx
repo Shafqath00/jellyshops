@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { KIT_THEMES } from "@/features/make-it-yours/kit-themes";
 import type { ReactNode } from "react";
 import { STORE_ADDRESS_MAX_LENGTH, checkStoreAddress, normaliseStoreAddress } from "@jelly/storefront-schema";
 import {
@@ -87,10 +86,8 @@ export const recommendedByCategory: Record<string, readonly [string, string, str
 export const recommendedThemes = (category?: string): readonly string[] => (category && recommendedByCategory[category]) || recommendedByCategory.Other;
 export const suggestedTheme = (category?: string) => recommendedThemes(category)[0];
 
-/** Designs that have a brand kit (questions for "Make it yours"); a test keeps this equal to the themes folder. */
-export { KIT_THEMES };
-/** Where a new shop lands: the Make it yours questions when its design has them, otherwise the dashboard. */
-export const landingPath = (theme: string) => KIT_THEMES.includes(theme) ? "/admin/online-store/make-it-yours?welcome=1" : "/admin?welcome=1";
+/** Where a new shop lands: the dashboard, which walks the owner through setup. */
+export const landingPath = () => "/admin?welcome=1";
 
 export function slugFromName(value: string) {
   return normaliseStoreAddress(value);

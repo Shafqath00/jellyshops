@@ -216,7 +216,7 @@ export default function OnboardingPage() {
       await refreshMerchant();
       forgetChosenTemplate();
       setActiveStoreId(store.id);
-      await openAdmin(toShopAdmin(store.slug, landingPath(theme)), (next) => router.replace(next));
+      await openAdmin(toShopAdmin(store.slug, landingPath()), (next) => router.replace(next));
     } catch {
       setError("Your store was created, but the dashboard could not load. Try loading it again.");
       setBusy(false);

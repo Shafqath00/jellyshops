@@ -4,6 +4,7 @@ import type { PageType, SectionNode } from "@jelly/storefront-schema";
 import {
   currentLayoutRevision,
   detectLayoutRevision,
+  layoutRevisionIsCurrent,
   layoutRevisions,
   planLayoutUpgrade,
   starterIdOf,
@@ -84,7 +85,7 @@ export class LayoutUpgradeService {
         themeId: state.themeId,
         draft: { revision: state.revision, label: state.label, recognised: state.recognised },
         current: state.current,
-        behind: state.revision < state.current.revision,
+        behind: !layoutRevisionIsCurrent(state.themeId, state.revision),
         generation: state.generation,
         lastUpgrade: backup && backup.toRevision === state.revision ? backup : null,
       };
@@ -157,7 +158,7 @@ export class LayoutUpgradeService {
     const generation = lock ? await this.lockGeneration(sql, storeId) : undefined;
     const state = await this.state(sql, storeId);
     if (!state) throw new ApiError(409, "NO_LAYOUT_UPGRADE", "This store's design has no newer page layout.");
-    if (state.revision >= currentLayoutRevision(state.themeId)) throw new ApiError(409, "LAYOUT_CURRENT", "This store already uses the current page layout.");
+    if (state.revision >= currentLayoutRevision(state.themeId) || layoutRevisionIsCurrent(state.themeId, state.revision)) throw new ApiError(409, "LAYOUT_CURRENT", "This store already uses the current page layout.");
     const before = await this.readDraft(sql, storeId);
     const draft = toLayoutDraft(before);
     let plan: LayoutUpgradePlan;

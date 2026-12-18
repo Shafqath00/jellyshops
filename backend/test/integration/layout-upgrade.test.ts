@@ -94,10 +94,11 @@ describe("layout upgrade", () => {
     await expect(service.rollback("store-b", restored.generation)).rejects.toMatchObject({ status: 409 });
   });
 
-  it("offers nothing for themes without earlier layouts", async () => {
+  it("offers no upgrade to a fresh install (Fresh Market's only later layout was for Make it yours)", async () => {
     const database = await createPGliteDatabase();
     await seedStore(database, "store-c", "store-c");
     await new StorefrontStarterInstallationService(transactionDatabase(database), () => "install-c").install("store-c", "fresh-market");
-    expect(await new LayoutUpgradeService(transactionDatabase(database)).offer("store-c")).toBeNull();
+    const offer = await new LayoutUpgradeService(transactionDatabase(database)).offer("store-c");
+    expect(offer?.behind ?? false).toBe(false);
   });
 });

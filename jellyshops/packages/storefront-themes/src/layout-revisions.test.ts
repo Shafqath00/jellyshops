@@ -2,7 +2,7 @@ import { validateSectionAgainstRegistry, type V4StarterPack } from "@jelly/store
 import type { BlockNode, SectionNode } from "@jelly/storefront-schema";
 import { describe, expect, it } from "vitest";
 import layoutHistory from "./themes/jelly-resthaven/layout-history.json" with { type: "json" };
-import { currentLayoutRevision, detectLayoutRevision, layoutRevisions, planLayoutUpgrade, type LayoutDraft, type LayoutPlacement } from "./layout-revisions";
+import { currentLayoutRevision, detectLayoutRevision, layoutRevisionIsCurrent, layoutRevisions, planLayoutUpgrade, type LayoutDraft, type LayoutPlacement } from "./layout-revisions";
 import { createStarterPack, getStarterPack } from "./starter-packs";
 import { discoveredThemes } from "./themes/index.generated";
 
@@ -41,7 +41,9 @@ describe("layout revisions", () => {
   });
 
   it("recognises which layout a fresh install came from", () => {
-    for (const revision of [1, 2, 3, 4, 5, 6, 7]) expect(detectLayoutRevision(THEME, install(packFor(revision)))).toBe(revision);
+    for (const revision of [1, 2, 3, 4, 5]) expect(detectLayoutRevision(THEME, install(packFor(revision)))).toBe(revision);
+    // Revision 7 only tied the home page to Make it yours, which is gone: 6 and 7 read as the same, current layout.
+    for (const revision of [6, 7]) expect(layoutRevisionIsCurrent(THEME, detectLayoutRevision(THEME, install(packFor(revision))))).toBe(true);
   });
 
   it("still recognises the starting layout after merchant edits", () => {

@@ -63,7 +63,7 @@ export default function DashboardPage() {
   const steps: SetupStep[] = [
     { label: "Add your store details", help: "Your store name and contact email, shown to customers on emails and receipts.", href: "/admin/settings/general", action: "Add store details", done: setup?.details },
     { label: "Add a product", help: "Make at least one product active so shoppers can buy it.", href: "/admin/products/new", action: "Add product", done: setup?.products },
-    { label: "Publish your store design", help: "Choose a design, make it yours and publish it so shoppers can see your store.", href: "/admin/online-store", action: "Choose a design", done: setup?.publication },
+    { label: "Publish your store design", help: "Choose a design, customise it and publish it so shoppers can see your store.", href: "/admin/online-store", action: "Choose a design", done: setup?.publication },
     { label: "Set your delivery charge", help: "What customers pay for delivery and what they read about it. If delivery is free, say so in the delivery details and save.", href: "/admin/settings/shipping", action: "Set delivery", done: setup?.shipping },
     { label: "Add your business address", help: "Your business name, address and email are shown at the bottom of your store, so shoppers know who they are buying from. UK rules expect this.", href: "/admin/settings/general", action: "Add business details", done: setup?.business },
     { label: "Publish your shop policies", help: "Your refund, privacy, terms and delivery pages are ready as drafts. Read them, change anything that doesn't fit your shop, then publish them so they show in your footer and at checkout.", href: "/admin/settings/preferences/policies", action: "Review policies", done: setup?.policies },
@@ -164,7 +164,6 @@ export default function DashboardPage() {
       <Link href="/admin/products/import" className="jk-chip">Import products from a spreadsheet</Link>
       <Link href="/admin/orders" className="jk-chip">Send out orders</Link>
       <Link href="/admin/products/inventory?stock=low" className="jk-chip">Update stock that is running low</Link>
-      <Link href="/admin/online-store/make-it-yours" className="jk-chip">Make it yours</Link>
       <Link href="/admin/online-store/editor" className="jk-chip">Edit your store design</Link>
     </nav>
 
