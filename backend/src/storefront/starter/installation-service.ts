@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { randomUUID } from "node:crypto";
 import { COMPLETE_STARTER_PACK_IDS, type StarterMenuItem, type V4StarterPack } from "@jelly/storefront-registry";
 import type { SectionNode } from "@jelly/storefront-schema";
@@ -111,8 +112,12 @@ export class StorefrontStarterInstallationService {
       const current = workspace.rows[0];
       if (options && Number(current?.generation ?? 0) !== options.expectedGeneration) throw new StarterInstallationConflictError("The draft changed. Reload before replacing it.");
       if ((COMPLETE_STARTER_PACK_IDS as readonly string[]).includes(pack.id)) {
-        const collisions = await sql.query<{ handle: string }>('SELECT "handle" FROM "StorePage" WHERE "storeId"=$1 AND "handle"=ANY($2::text[])', [storeId, ["account", "wishlist", "checkout", "order", "search", "cart", "collections", "products", "shop", "contact", "newsletter"]]);
-        if (collisions.rows.length) throw new StarterInstallationConflictError(`Rename conflicting content paths before installing: ${collisions.rows.map((row) => row.handle).join(", ")}.`);
+        const collisions = await sql.query<{ handle: string; content: unknown }>('SELECT "handle", "content" FROM "StorePage" WHERE "storeId"=$1 AND "handle"=ANY($2::text[])', [storeId, ["account", "wishlist", "checkout", "order", "search", "cart", "collections", "products", "shop", "contact", "newsletter"]]);
+        // A page an earlier install seeded itself (still holding the starter's own placeholder text) is not a conflict.
+        const ownStarterPage = (row: { handle: string; content: unknown }) => STARTER_PAGES.some((page) => page.handle === row.handle)
+          && isDeepStrictEqual(typeof row.content === "string" ? JSON.parse(row.content) : row.content, JSON.parse(JSON.stringify(starterPageContent(row.handle))));
+        const conflicts = collisions.rows.filter((row) => !ownStarterPage(row));
+        if (conflicts.length) throw new StarterInstallationConflictError(`Rename conflicting content paths before installing: ${conflicts.map((row) => row.handle).join(", ")}.`);
       }
       if (!options?.replaceDraft && current?.starterPackId === pack.id && current.starterPackVersion === pack.version) {
         return { storeId, starterPackId: pack.id, starterPackVersion: pack.version, generation: Number(current.generation), installed: false };

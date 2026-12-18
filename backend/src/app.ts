@@ -66,6 +66,19 @@ export function createApp(dependencies: Partial<AppDependencies> = {}): Express 
       return { ...(result as object), imports };
     };
   }
+  // ...and give back stock held by checkouts that were never paid (expired reservations). Its failure never stops the other work.
+  const { reservationSweeper } = context.routeDependencies;
+  if (reservationSweeper) {
+    const earlierWork = app.locals.runOrderWorkers as undefined | (() => Promise<unknown>);
+    app.locals.runOrderWorkers = async () => {
+      const result = earlierWork ? await earlierWork() : {};
+      const released = await reservationSweeper.sweep().catch((error) => {
+        console.error(JSON.stringify({ level: "error", message: "reservation sweep failed", error: error instanceof Error ? error.message : String(error) }));
+        return 0;
+      });
+      return { ...(result as object), reservationsReleased: released };
+    };
+  }
   // ...and the billing work (expire ended trials, reminder emails). Its failure never stops the order work.
   const { billingJobs } = context.routeDependencies;
   if (billingJobs) {

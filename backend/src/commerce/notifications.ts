@@ -108,6 +108,8 @@ export function createNotificationService(database: CommerceDatabase, transport:
       });
     },
     async branding(storeId: string) { return database.transaction(async (sql) => (await sql.query(`SELECT * FROM "StoreNotificationBranding" WHERE "storeId"=$1`, [storeId])).rows[0] ?? { storeId }); },
+    /** The shop's own currency, so previews show prices the way shoppers will see them. */
+    async currency(storeId: string): Promise<string> { return database.transaction(async (sql) => String((await sql.query(`SELECT "currency" FROM "Store" WHERE "id"=$1`, [storeId])).rows[0]?.currency ?? "GBP")); },
     async template(storeId: string, type: NotificationType): Promise<NotificationTemplate> {
       const row = await database.transaction(async sql => (await sql.query(`SELECT to_jsonb(b)->'templates' AS "templates" FROM "StoreNotificationBranding" b WHERE "storeId"=$1`, [storeId])).rows[0]);
       return (row?.templates as Record<string, NotificationTemplate> | undefined)?.[type] ?? defaultNotificationTemplate(type);
