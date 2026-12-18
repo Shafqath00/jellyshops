@@ -21,6 +21,9 @@ const summary = {
   actionableOrders: [{ id: "o1", number: "JS-000004", status: "PROCESSING", customerSnapshot: { name: "Rahul Kumar" }, totalMinor: 162400, currency: "GBP", createdAt: "2026-10-26T20:42:00.000Z" }],
   lowStock: [{ productId: "p1", variantId: "v1", title: "Utah Ottoman Divan Bed", variantTitle: "Double / Without storage", sku: null, available: 0, quantity: 2 }],
 };
+const launchCheck = (id: string, done: boolean) => ({ id, done, label: `${id} label`, why: `${id} why`, href: `/admin/${id}`, action: `Fix ${id}`, blocking: id === "samples" });
+const launchStatus = (state: "live" | "setting-up", checks = ["samples", "plan", "payments", "products", "policies", "business", "shipping"].map((id) => launchCheck(id, true))) => ({ state, launchedAt: null, ready: false, checks });
+const reply = (url: string, launch = launchStatus("live")) => url.includes("/launch/checks") ? launch : url.includes("/sales") ? sales(Number(new URL(url).searchParams.get("days"))) : summary;
 const sales = (days: number) => ({
   days, timezone: "Europe/London",
   current: { revenueMinor: 204800, paidOrders: 2, averageOrderMinor: 102400 },
@@ -34,7 +37,7 @@ vi.setConfig({ testTimeout: 20000 });
 describe("Home", () => {
   it("shows setup steps, sales for the chosen period and what needs attention, in plain words", async () => {
     const user = userEvent.setup();
-    const fetchMock = vi.fn((url: string) => Promise.resolve(new Response(JSON.stringify(url.includes("/sales") ? sales(Number(new URL(url).searchParams.get("days"))) : summary))));
+    const fetchMock = vi.fn((url: string) => Promise.resolve(new Response(JSON.stringify(reply(url)))));
     vi.stubGlobal("fetch", fetchMock);
     const { container } = render(<DashboardPage />);
     expect(await screen.findByRole("heading", { name: "Set up your store" })).toBeVisible();
@@ -54,6 +57,31 @@ describe("Home", () => {
     await user.selectOptions(screen.getByLabelText("Sales period"), "7");
     await waitFor(() => expect(fetchMock).toHaveBeenLastCalledWith(expect.stringContaining("/admin-summary/sales?days=7"), expect.anything()));
     expect(await screen.findAllByText("Up 100% on the 7 days before", {}, { timeout: 3000 })).toHaveLength(2);
+    const results = await axe.run(container, { rules: { "color-contrast": { enabled: false }, region: { enabled: false } } });
+    expect(results.violations.map((violation) => violation.id)).toEqual([]);
+  });
+});
+
+describe("Home before the shop is open", () => {
+  it("shows one next step in order, hides the empty dashboard and lets a step be skipped", async () => {
+    window.localStorage.clear();
+    const fresh = { ...summary, orderCount: 0, actionableOrders: [], lowStock: [], setup: { details: true, products: false, publication: false, design: false, shipping: false, payments: false, business: false, policies: false } };
+    const checks = [launchCheck("samples", true), launchCheck("plan", true), launchCheck("payments", false), launchCheck("products", false), launchCheck("policies", false), launchCheck("business", false), launchCheck("shipping", false)];
+    vi.stubGlobal("fetch", vi.fn((url: string) => Promise.resolve(new Response(JSON.stringify(url.includes("/launch/checks") ? launchStatus("setting-up", checks) : url.includes("/sales") ? sales(30) : fresh)))));
+    const user = userEvent.setup();
+    const { container } = render(<DashboardPage />);
+    expect(await screen.findByRole("heading", { name: "Make your shop look like yours" })).toBeVisible();
+    expect(screen.getByText(/Your next step · Step 1 of 6/)).toBeVisible();
+    expect(screen.getByRole("link", { name: /Customise your design/ })).toHaveAttribute("href", "/admin/online-store");
+    expect(screen.getByRole("progressbar", { name: "Setup progress" })).toHaveAttribute("aria-valuenow", "1");
+    expect(screen.queryByText("Total sales")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Set up your store" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Skip for now" }));
+    expect(await screen.findByRole("heading", { name: "Add your first product" })).toBeVisible();
+    expect(screen.getByRole("link", { name: /Add a product/ })).toHaveAttribute("href", "/admin/products/new");
+    await user.click(screen.getByRole("button", { name: "Go live" }));
+    expect(await screen.findByRole("heading", { name: "Go live", level: 3 })).toBeVisible();
+    expectNoRawCodes();
     const results = await axe.run(container, { rules: { "color-contrast": { enabled: false }, region: { enabled: false } } });
     expect(results.violations.map((violation) => violation.id)).toEqual([]);
   });

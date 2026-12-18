@@ -1,9 +1,10 @@
 "use client";
 
+import { ChartSkeleton, SetupSkeleton } from "@/components/admin/loading";
 import Link from "@/features/admin/admin-routing";
 import { Boxes, Inbox, PackageCheck, Banknote, Receipt, ShoppingBag } from "lucide-react";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
-import { AdminPage, Banner, Card, CardSkeleton, EmptyState, StatusBadge } from "@/components/admin";
+import { AdminPage, Banner, Card, SkeletonBlock, EmptyState, StatusBadge, useToast } from "@/components/admin";
 import { authApiOrigin, useAuth } from "@/features/auth/providers/auth-provider";
 import { createAdminApi, type SalesFigures, type SalesPeriod } from "@/features/admin/api/admin-api";
 import { useAdminQuery } from "@/features/admin/hooks/use-admin-query";
@@ -11,6 +12,10 @@ import { SalesChart } from "@/features/admin/home/sales-chart";
 import { changeText } from "@/features/admin/home/change-text";
 import { KpiCard, SetupGuide, trendOf, type SetupStep } from "@/features/admin/home/dashboard-parts";
 import { storeUrl } from "@jelly/storefront-schema";
+import { GoLiveDialog } from "@/features/launch/go-live-dialog";
+import { useLaunchStatus, type GoLiveResult } from "@/features/launch/api";
+import { GuidedSetup, LiveCelebration } from "@/features/admin/home/guided-setup";
+import { buildSetupSteps } from "@/features/admin/home/setup-steps";
 
 const PERIODS: Array<{ days: SalesPeriod; label: string; previous: string }> = [
   { days: 1, label: "Last 24 hours", previous: "the 24 hours before" },
@@ -24,21 +29,9 @@ function customerName(snapshot?: Record<string, unknown> | null) {
   return typeof name === "string" && name.trim() ? name.trim() : "Customer";
 }
 
-/** Shown once when someone arrives straight from store setup (`/admin?welcome=1`). */
-function WelcomeBanner({ storeName }: { storeName: string }) {
-  const [hidden, setHidden] = useState(false);
-  const welcome = useSyncExternalStore(() => () => undefined, () => new URLSearchParams(window.location.search).get("welcome") === "1", () => false);
-  if (!welcome || hidden) return null;
-  function dismiss() {
-    setHidden(true);
-    const url = new URL(window.location.href);
-    url.searchParams.delete("welcome");
-    window.history.replaceState(window.history.state, "", url);
-  }
-  return <Banner tone="success" title={`Welcome to Jellyshop. ${storeName} is set up`}
-    action={<button type="button" className="jk-button" onClick={dismiss}>Dismiss</button>}>
-    Your store is a private draft for now. Work through the steps below, then publish when you’re ready.
-  </Banner>;
+/** True when someone arrives straight from creating the store (`/admin?welcome=1`). */
+function useWelcome() {
+  return useSyncExternalStore(() => () => undefined, () => new URLSearchParams(window.location.search).get("welcome") === "1", () => false);
 }
 
 function greeting(timeZone: string) {
@@ -53,6 +46,11 @@ export default function DashboardPage() {
   const loadSummary = useCallback(() => api!.getSummary(activeStore!.id), [api, activeStore]);
   const loadSales = useCallback(() => api!.getSales(activeStore!.id, days), [api, activeStore, days]);
   const summary = useAdminQuery(api && activeStore ? `summary:${activeStore.id}` : null, loadSummary);
+  const launch = useLaunchStatus();
+  const welcome = useWelcome();
+  const toast = useToast();
+  const [goLiveOpen, setGoLiveOpen] = useState(false);
+  const [celebrate, setCelebrate] = useState(false);
   const sales = useAdminQuery(api && activeStore ? `sales:${activeStore.id}:${days}` : null, loadSales);
   if (!activeStore) return null;
   const store = activeStore;
@@ -76,24 +74,24 @@ export default function DashboardPage() {
   const figures: SalesFigures | undefined = sales.data?.current;
   const before: SalesFigures | undefined = sales.data?.previous;
   const salesLoading = !figures || !before;
+  // A shop that is not open yet gets the guided setup instead of the dashboard; figures appear once it has orders.
+  const firstRun = launch.status ? launch.status.state !== "live" : false;
+  const settingUp = launch.loading;
+  const hasData = (data?.orderCount ?? 0) > 0;
+  const guided = buildSetupSteps(setup, launch.status);
+  function wentLive(result: GoLiveResult) {
+    setGoLiveOpen(false);
+    setCelebrate(true);
+    if (result.samplesArchived > 0 || result.pagesToWrite.length > 0) toast([
+      result.samplesArchived > 0 ? `${result.samplesArchived} sample products were taken off sale.` : "",
+      result.pagesToWrite.length > 0 ? `${result.pagesToWrite.length} shop page${result.pagesToWrite.length === 1 ? " is" : "s are"} still drafts until you write them (Content, Pages).` : "",
+    ].filter(Boolean).join(" "));
+    launch.reload();
+    summary.retry();
+  }
   const retry = (action: () => void) => <button type="button" className="jk-button" onClick={action}>Try again</button>;
 
-  return <AdminPage title={`${greeting(timeZone)}`} hero={{ eyebrow: today }} description={<>Here is how {store.name} is doing, and what needs you next.</>}
-    primaryAction={{ label: "Add product", href: "/admin/products/new" }} secondaryActions={[{ label: "View store", href: storeUrl(store.slug) }]}>
-    <WelcomeBanner storeName={store.name} />
-    {summary.error && <Banner tone="critical" title="Some of your dashboard did not load" action={retry(summary.retry)}>{summary.error.message}</Banner>}
-
-    {data && (remaining.length ? <SetupGuide steps={steps} /> :
-      <Banner tone="success" title="Your store is ready to take orders">Next ideas: <Link href="/admin/products/collections" className="jk-link">group products into collections</Link>, <Link href="/admin/content/blogs" className="jk-link">write a blog post</Link> or <Link href="/admin/settings/notifications" className="jk-link">check your order emails</Link>.</Banner>)}
-
-    <nav className="jk-quick" aria-label="Common tasks">
-      <Link href="/admin/products/new" className="jk-chip">Add a product</Link>
-      <Link href="/admin/products/import" className="jk-chip">Import products from a spreadsheet</Link>
-      <Link href="/admin/orders" className="jk-chip">Send out orders</Link>
-      <Link href="/admin/products/inventory?stock=low" className="jk-chip">Update stock that is running low</Link>
-      <Link href="/admin/online-store/editor" className="jk-chip">Edit your store design</Link>
-    </nav>
-
+  const dashboard = <>
     <div className="jk-dash-toolbar">
       <h2 className="jk-section-title">Performance</h2>
       <label className="jk-period"><span className="sr-only">Sales period</span>
@@ -116,14 +114,14 @@ export default function DashboardPage() {
 
     {!sales.error && <Card title="Sales over time" description={`Paid orders only, ${period.label.toLowerCase()}. Cancelled orders are not counted.`}
       actions={figures ? <strong className="jk-card-figure">{money(figures.revenueMinor)}</strong> : undefined}>
-      {salesLoading ? <span className="jk-skeleton jk-chart-skeleton" role="status" aria-label="Loading chart" /> :
+      {salesLoading ? <ChartSkeleton /> :
         days === 1 ? <p className="jk-chart-empty">Daily bars show for 7 days or more. Choose a longer period to see sales day by day.</p> :
         sales.data && <SalesChart daily={sales.data.daily} money={money} axisMoney={axisMoney} label={`Sales per day, ${period.label.toLowerCase()}`} />}
     </Card>}
 
     <div className="jk-home-grid">
       <Card title="Orders that need you" description="Paid or in progress, newest first." actions={<Link href="/admin/orders" className="jk-link">All orders</Link>} flush>
-        {!data ? <CardSkeleton label="Loading orders" /> : data.actionableOrders.length ? <ul className="jk-list">{data.actionableOrders.map((order) => <li key={order.id}>
+        {!data ? <div className="jk-stack-sm" role="status" aria-label="Loading orders"><SkeletonBlock height={44} /><SkeletonBlock height={44} /></div> : data.actionableOrders.length ? <ul className="jk-list">{data.actionableOrders.map((order) => <li key={order.id}>
           <Link href={`/admin/orders/${order.id}`} className="jk-list-row">
             <span className="min-w-0"><span className="jk-strong">{order.number}</span><span className="jk-cell-sub truncate">{customerName(order.customerSnapshot)}</span></span>
             <StatusBadge kind="order" value={order.status} />
@@ -132,7 +130,7 @@ export default function DashboardPage() {
         </li>)}</ul> : <EmptyState icon={PackageCheck} title="Nothing waiting" description="New paid orders show up here until they are delivered." />}
       </Card>
       <Card title="Running low" description="Active products at or below their low-stock warning." actions={<Link href="/admin/products/inventory?stock=low" className="jk-link">Update stock</Link>} flush>
-        {!data ? <CardSkeleton label="Loading stock" /> : data.lowStock.length ? <ul className="jk-list">{data.lowStock.map((item) => {
+        {!data ? <div className="jk-stack-sm" role="status" aria-label="Loading stock"><SkeletonBlock height={44} /><SkeletonBlock height={44} /></div> : data.lowStock.length ? <ul className="jk-list">{data.lowStock.map((item) => {
           const left = item.available ?? item.quantity;
           return <li key={item.variantId}><Link href={`/admin/products/${item.productId}`} className="jk-list-row">
             <span className="min-w-0"><span className="jk-strong">{item.title}</span>{(item.variantTitle || item.sku) && <span className="jk-cell-sub truncate">{[item.variantTitle, item.sku && `SKU ${item.sku}`].filter(Boolean).join(" · ")}</span>}</span>
@@ -141,5 +139,35 @@ export default function DashboardPage() {
         })}</ul> : <EmptyState icon={Boxes} title="Stock looks healthy" description="Products that are nearly sold out show up here." />}
       </Card>
     </div>
+  </>;
+
+  if (firstRun || settingUp) return <AdminPage title={`${greeting(timeZone)}`} hero={{ eyebrow: today }}
+    description={<>Let&rsquo;s get {store.name} ready to open. One step at a time.</>} secondaryActions={[{ label: "Preview your shop", href: storeUrl(store.slug) }]}>
+    {summary.error && <Banner tone="critical" title="Some of your setup did not load" action={retry(summary.retry)}>{summary.error.message}</Banner>}
+    {!data || !launch.status ? <SetupSkeleton /> :
+      <GuidedSetup storeId={store.id} storeName={store.name} steps={guided} welcome={welcome} onGoLive={() => setGoLiveOpen(true)} />}
+    {launch.api && launch.status && <GoLiveDialog api={launch.api} status={launch.status} open={goLiveOpen} onClose={() => setGoLiveOpen(false)} onDone={wentLive} />}
+    {hasData && dashboard}
+  </AdminPage>;
+
+  return <AdminPage title={`${greeting(timeZone)}`} hero={{ eyebrow: today }} description={<>Here is how {store.name} is doing, and what needs you next.</>}
+    primaryAction={{ label: "Add product", href: "/admin/products/new" }} secondaryActions={[{ label: "View store", href: storeUrl(store.slug) }]}>
+    {celebrate && <LiveCelebration storeUrl={storeUrl(store.slug)} onClose={() => setCelebrate(false)} />}
+    {summary.error && <Banner tone="critical" title="Some of your dashboard did not load" action={retry(summary.retry)}>{summary.error.message}</Banner>}
+
+    {!data && !summary.error && <SetupSkeleton />}
+    {data && (remaining.length ? <SetupGuide steps={steps} /> :
+      <Banner tone="success" title="Your store is ready to take orders">Next ideas: <Link href="/admin/products/collections" className="jk-link">group products into collections</Link>, <Link href="/admin/content/blogs" className="jk-link">write a blog post</Link> or <Link href="/admin/settings/notifications" className="jk-link">check your order emails</Link>.</Banner>)}
+
+    <nav className="jk-quick" aria-label="Common tasks">
+      <Link href="/admin/products/new" className="jk-chip">Add a product</Link>
+      <Link href="/admin/products/import" className="jk-chip">Import products from a spreadsheet</Link>
+      <Link href="/admin/orders" className="jk-chip">Send out orders</Link>
+      <Link href="/admin/products/inventory?stock=low" className="jk-chip">Update stock that is running low</Link>
+      <Link href="/admin/online-store/make-it-yours" className="jk-chip">Make it yours</Link>
+      <Link href="/admin/online-store/editor" className="jk-chip">Edit your store design</Link>
+    </nav>
+
+    {dashboard}
   </AdminPage>;
 }
