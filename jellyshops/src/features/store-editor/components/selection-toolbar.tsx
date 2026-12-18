@@ -203,7 +203,8 @@ export function SelectionToolbar({
         // Missing (hidden) or not drawn at this width ("Show on" desktop or phones only): dock at the top.
         if (!found || !rect || (rect.width === 0 && rect.height === 0)) { set({ top: scrollTop + 8, left: width / 2, docked: true }); return; }
         // Above the element's top-right corner, or just inside it when there is no room above.
-        const top = rect.top >= 44 ? rect.top + scrollTop - 40 : Math.max(rect.top, 0) + scrollTop + 6;
+        // Once the element has scrolled out of view the toolbar leaves with it, so it never covers other sections.
+        const top = rect.top >= 44 ? rect.top + scrollTop - 40 : rect.bottom < 48 ? rect.bottom + scrollTop - 40 : Math.max(rect.top, 0) + scrollTop + 6;
         set({ top, left: Math.min(Math.max(rect.right - 6, 220), width - 6), docked: false });
       });
     };
@@ -228,7 +229,7 @@ export function SelectionToolbar({
       data-editor-toolbar=""
       onClick={(event) => event.stopPropagation()}
       style={{ position: "absolute", top: position.top, left: position.left, transform: position.docked ? "translateX(-50%)" : "translateX(-100%)", zIndex: 2147483000 }}
-      className="flex items-center gap-0.5 rounded-lg border border-black/10 bg-white p-1 font-sans text-[#1c1b19] shadow-[0_4px_16px_rgba(0,0,0,0.16)]"
+      className="flex w-max max-w-[calc(100vw-12px)] items-center gap-0.5 whitespace-nowrap rounded-lg border border-black/10 bg-white p-1 font-sans text-[#1c1b19] shadow-[0_4px_16px_rgba(0,0,0,0.16)]"
     >
       <style>{currentStyle}</style>
       {canDrag && !hidden && !position.docked && (

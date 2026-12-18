@@ -134,7 +134,7 @@ describe("launch checks and Go live", () => {
 });
 
 describe("starter information pages", () => {
-  it("every design, folder themes included, starts with the six draft information pages", async () => {
+  it("every design, folder themes included, starts with the seven draft information pages", async () => {
     const { StorefrontStarterInstallationService } = await import("../../src/storefront/starter/installation-service.js");
     const database = await createPGliteDatabase();
     try {
@@ -142,7 +142,7 @@ describe("starter information pages", () => {
       const transactionDatabase = { async transaction(work: (executor: never) => Promise<unknown>) { return database.transaction((tx) => work({ query: (sql: string, values?: unknown[]) => tx.query(sql, values) } as never)); } };
       await new StorefrontStarterInstallationService(transactionDatabase as never, () => "install-h").install("store-h", "jelly-halo");
       const pages = await database.query<{ handle: string; status: string }>(`SELECT "handle", "status" FROM "StorePage" WHERE "storeId" = 'store-h' ORDER BY "handle"`);
-      expect(pages.rows.map((page) => page.handle)).toEqual(["about", "faq", "privacy", "returns", "shipping", "terms"]);
+      expect(pages.rows.map((page) => page.handle)).toEqual(["about", "contact", "faq", "privacy", "returns", "shipping", "terms"]);
       expect(pages.rows.every((page) => page.status === "DRAFT")).toBe(true);
     } finally { await database.close(); }
   });

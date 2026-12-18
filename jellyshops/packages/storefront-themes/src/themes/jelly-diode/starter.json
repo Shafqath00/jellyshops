@@ -102,8 +102,8 @@
           "type": "link",
           "enabled": true,
           "settings": {
-            "label": "Warranty",
-            "link": "/pages/warranty"
+            "label": "Returns and warranty",
+            "link": "/pages/returns"
           }
         },
         {

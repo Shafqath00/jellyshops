@@ -1177,7 +1177,7 @@ body:has(.jelly-sticky-purchase[data-visible]) { padding-bottom: 72px; }
 [data-jelly-theme] .jelly-hero.jelly-hero[data-layout="spotlight"] .jelly-hero-media { position: relative; inset: auto; display: grid; place-items: center; width: 100%; height: auto; aspect-ratio: 1 / 1; border-radius: var(--j-radius-lg, 24px); background: color-mix(in srgb, var(--j-color-accent, var(--j-color-primary, #888)) 16%, var(--j-color-bg, #fff)); }
 [data-jelly-theme] .jelly-hero.jelly-hero[data-layout="spotlight"] .jelly-hero-media img { position: relative; inset: auto; width: 72%; height: 72%; object-fit: contain; }
 .jelly-hero-callouts { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; align-content: space-evenly; margin: 0; padding: 6%; list-style: none; pointer-events: none; white-space: nowrap; }
-.jelly-hero-callouts li { justify-self: start; max-width: min(14ch, 100%); padding: 8px 14px; border-radius: var(--j-radius-pill, 999px); background: var(--j-color-bg, #fff); color: var(--j-color-text, #111); font-size: 14px; font-weight: 600; line-height: 1.25; box-shadow: 0 6px 20px rgb(0 0 0 / 0.08); }
+.jelly-hero-callouts li { justify-self: start; max-width: min(calc(14ch + 28px), 100%); white-space: normal; overflow-wrap: break-word; padding: 8px 14px; border-radius: var(--j-radius-pill, 999px); background: var(--j-color-bg, #fff); color: var(--j-color-text, #111); font-size: 14px; font-weight: 600; line-height: 1.25; box-shadow: 0 6px 20px rgb(0 0 0 / 0.08); }
 .jelly-hero-callouts li[data-side="end"] { grid-column: 2; justify-self: end; }
 .jelly-hero-callouts li[data-side="start"] { grid-column: 1; }
 @media (max-width: 599px) {

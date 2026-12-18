@@ -159,8 +159,10 @@ export function usesLegacyStorefrontStyles(id: string | null | undefined, versio
   try { manifest = getThemeDefinition(id, version).manifest as typeof manifest; } catch { return true; }
   if (typeof manifest.legacyStorefrontStyles === "boolean") return manifest.legacyStorefrontStyles;
   if (typeof manifest.extends === "string" && manifest.extends !== id && (THEME_BASE_IDS as readonly string[]).includes(manifest.extends)) return usesLegacyStorefrontStyles(manifest.extends);
-  return manualIds.has(id);
+  return manualIds.has(id) && !PLATFORM_BASE_BUILT_INS.has(id);
 }
+/** Built-in designs drawn on the platform base (platform-base.css + section defaults) instead of the old globals.css rules. */
+const PLATFORM_BASE_BUILT_INS = new Set(["fresh-market", "artisan-boutique"]);
 
 /**
  * True when the platform's section defaults (src/app/themes/section-defaults.css) apply: every theme without the old

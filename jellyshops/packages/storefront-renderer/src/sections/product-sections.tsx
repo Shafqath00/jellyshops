@@ -136,7 +136,9 @@ export function ProductPurchaseSection({ context, section }: { context: Storefro
     catch (caught) { setError(caught instanceof Error ? caught.message : word("product.unableToAdd")); }
     finally { setBusy(false); }
   }
-  const disabled = !product.canAddToCart || busy || context.mode !== "published";
+  // Outside the live store (editor, previews) the buttons look as they will for shoppers but do nothing.
+  const inactive = context.mode !== "published";
+  const disabled = !product.canAddToCart || busy;
   const rule = product.quantityRule;
   const step = rule?.step ?? 1;
   const least = rule?.min ?? 1;
@@ -166,14 +168,14 @@ export function ProductPurchaseSection({ context, section }: { context: Storefro
       {rule?.text && <p className="jelly-quantity-rule" id={ruleId}>{rule.text}</p>}
     </div>}
     <div className="jelly-purchase-actions" ref={actions}>
-      <button type="button" className="jelly-button" data-state={missing ? "choose" : undefined} disabled={missing ? context.mode !== "published" : disabled} onClick={() => { if (missing) ask(); else void purchase(); }} {...elementProps({ type: "product-purchase", settings: section.settings }, "addToCart", context.mode === "editor")}>{busy ? word("product.pleaseWait") : buttonText}</button>
-      {product.buyNow && <button type="button" className="jelly-button jelly-button--secondary" disabled={disabled} onClick={() => void purchase(true)}>{word("product.buyNow")}</button>}
+      <button type="button" className="jelly-button" data-state={missing ? "choose" : undefined} disabled={missing ? false : disabled} onClick={() => { if (inactive) return; if (missing) ask(); else void purchase(); }} {...elementProps({ type: "product-purchase", settings: section.settings }, "addToCart", context.mode === "editor")}>{busy ? word("product.pleaseWait") : buttonText}</button>
+      {product.buyNow && <button type="button" className="jelly-button jelly-button--secondary" disabled={disabled} onClick={() => { if (!inactive) void purchase(true); }}>{word("product.buyNow")}</button>}
       {product.wishlistControl}
     </div>
     {product.availability.state === "out-of-stock" && product.notifyWhenAvailable && context.mode === "published" && <BackInStockForm onSubmit={product.notifyWhenAvailable} />}
     {message && <p role="status" className="jelly-purchase-message">{message}</p>}
     {error && <p role="alert" className="jelly-purchase-error">{error}</p>}
-    {section.settings.stickyBar === true && <StickyPurchaseBar product={product} visible={showBar} label={label} busy={busy} disabled={disabled} onAdd={() => { void purchase(); }} anchor={actions} message={message ?? error} />}
+    {section.settings.stickyBar === true && <StickyPurchaseBar product={product} visible={showBar} label={label} busy={busy} disabled={disabled} onAdd={() => { if (!inactive) void purchase(); }} anchor={actions} message={message ?? error} />}
   </StorefrontContainer></section>;
 }
 

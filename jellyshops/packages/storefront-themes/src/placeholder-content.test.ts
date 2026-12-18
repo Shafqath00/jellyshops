@@ -32,11 +32,13 @@ describe("placeholder pictures for a freshly installed design", () => {
     expect(hero({ layout: "split", overlay: 40 })).not.toMatch(/-dark/);
     expect(hero({ layout: "overlay", overlay: 0 })).not.toMatch(/-dark/);
     expect(hero({ layout: "overlay", overlay: 45 })).toMatch(/-dark\.svg$/);
+    // No saved layout: the renderer draws a split hero, so the words are beside the photo.
+    expect(hero({ overlay: 8 })).not.toMatch(/-dark/);
   });
 
   it("uses dark drawings where light words sit on a darkened photo and varies the drawings", () => {
     const pack = { templates: [{ type: "home", layout: { sections: [
-      { kind: "inline", section: { id: "h", type: "hero", settings: { overlay: 30, image: { url: "/a.webp", alt: "Bed", fit: "cover", focalPoint: { x: 1, y: 1 } } }, blocks: [] } },
+      { kind: "inline", section: { id: "h", type: "hero", settings: { layout: "overlay", overlay: 30, image: { url: "/a.webp", alt: "Bed", fit: "cover", focalPoint: { x: 1, y: 1 } } }, blocks: [] } },
       { kind: "inline", section: { id: "g", type: "category-grid", settings: {}, blocks: [
         { id: "1", type: "collection-card", settings: { image: { url: "/b.webp" } } },
         { id: "2", type: "collection-card", settings: { image: { url: "/c.webp" } } },

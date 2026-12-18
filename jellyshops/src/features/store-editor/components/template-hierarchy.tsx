@@ -4,7 +4,10 @@ import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, us
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
-import { ChevronDown, ChevronRight, Eye, EyeOff, Lock, Plus, Search, Type, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Eye, EyeOff, Image as ImageIcon, LayoutGrid, Link2, Lock, MousePointerClick, Plus, Search, Type, X } from "lucide-react";
+
+/** Icon for a part of a section, by what it is. */
+const ELEMENT_ICONS = { image: ImageIcon, button: MousePointerClick, link: Link2, "product-card": LayoutGrid } as const;
 import type { EditorSelection } from "../model/types";
 import type { StorefrontTemplateRecord } from "../api/types";
 import { blockLabel as blockTypeLabel, getSectionDefinition, isStaticBlock } from "@jelly/storefront-registry";
@@ -151,7 +154,7 @@ function PlacementRow({ placement, globalSections, selection, activeGlobalId, on
     </div>
     {expanded && <div className="ml-5 border-l border-border pl-2">{placement.kind === "inline" && sectionMatches && shownElements(placement.section, themeVersion).map((element) => {
       const elementSelected = selection?.kind === "section" && selection.sectionId === id && selection.elementId === element.id;
-      return <button key={`element:${element.id}`} type="button" aria-label={`${element.label} (part of ${label})`} aria-current={elementSelected ? "true" : undefined} onClick={() => onSelect({ kind: "section", region: region === "overlay" ? "footer" : region, sectionId: id, elementId: element.id })} className={clsx("flex min-h-8 w-full min-w-0 items-center gap-2 rounded-md px-2 text-left text-xs hover:bg-muted", elementSelected && "bg-primary/10 font-medium text-primary")}><Type size={14} className="shrink-0 text-muted-foreground" /><span className="truncate">{element.label}</span></button>;
+      return <button key={`element:${element.id}`} type="button" aria-label={`${element.label} (part of ${label})`} aria-current={elementSelected ? "true" : undefined} onClick={() => onSelect({ kind: "section", region: region === "overlay" ? "footer" : region, sectionId: id, elementId: element.id })} className={clsx("flex min-h-8 w-full min-w-0 items-center gap-2 rounded-md px-2 text-left text-xs hover:bg-muted", elementSelected && "bg-primary/10 font-medium text-primary")}>{(() => { const Icon = ELEMENT_ICONS[element.kind as keyof typeof ELEMENT_ICONS] ?? Type; return <Icon size={14} className="shrink-0 text-muted-foreground" aria-hidden="true" />; })()}<span className="truncate">{element.label}</span></button>;
     })}{blocks.map(function renderBlock(block: TreeBlock): React.ReactNode {
       const sectionId = placement.kind === "inline" ? id : shared?.sectionId ?? id;
       const blockSelected = selection?.kind === "block" && selection.sectionId === sectionId && selection.blockId === block.id;

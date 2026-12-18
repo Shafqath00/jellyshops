@@ -81,6 +81,9 @@
 [data-jelly-legacy-styles="off"] .jelly-header .jelly-mega-all { font-size: 14px; text-decoration-color: var(--j-color-accent); }
 [data-jelly-legacy-styles="off"] .jelly-header-trust { gap: 32px; font-size: 13px; color: var(--j-color-muted); }
 [data-jelly-legacy-styles="off"] .jelly-header-trust .jelly-icon { color: var(--j-color-accent); }
+/* Hero headline: the theme's Heading 1 style (themes with their own hero type override it). */
+/* Weighs the same as a theme's own plain heading rule (theme files load later and win ties). */
+[data-jelly-legacy-styles="off"] :where(.jelly-hero-content) h1 { font-family: var(--j-type-h1-font); font-size: var(--j-type-h1-size); line-height: var(--j-type-h1-line); letter-spacing: var(--j-type-h1-track); }
 [data-jelly-legacy-styles="off"] .jelly-trust-strip { color: var(--j-color-text); }
 [data-jelly-legacy-styles="off"] .jelly-trust-strip[data-layout="row"] { padding: 12px 0; border-bottom: 1px solid var(--j-color-divider); background: var(--j-color-bg); font-size: 13px; font-weight: 500; }
 [data-jelly-legacy-styles="off"] .jelly-trust-strip[data-layout="row"] ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 36px; }

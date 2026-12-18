@@ -105,7 +105,9 @@ it("can preserve overrides or reset colors when applying a preset", () => {
 it("applies the old globals.css storefront rules only to themes that use them", async () => {
   const { legacyStylesAttribute, usesLegacyStorefrontStyles } = await import("./index");
   // Built-in themes, a folder theme that opts in, and a theme built on a base design follow their data.
-  for (const id of ["minimal", "classic", "fresh-market", "jelly-signature", "jelly-avenue", "jelly-harbour"]) expect(usesLegacyStorefrontStyles(id), id).toBe(true);
+  for (const id of ["minimal", "classic", "jelly-signature", "jelly-avenue", "jelly-harbour"]) expect(usesLegacyStorefrontStyles(id), id).toBe(true);
+  // The two older built-in starter designs are drawn on the platform base, like Resthaven.
+  for (const id of ["fresh-market", "artisan-boutique"]) expect(legacyStylesAttribute(id), id).toBe("off");
   // Resthaven was rebuilt on the section defaults (docs/plans/resthaven-redesign.md).
   expect(usesLegacyStorefrontStyles("jelly-resthaven")).toBe(false);
   expect(legacyStylesAttribute("jelly-resthaven")).toBe("off");

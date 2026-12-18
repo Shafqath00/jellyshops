@@ -14,7 +14,9 @@ const SIDE_BY_SIDE = new Set(["split", "spotlight", "statement", "countdown"]);
 /** True when a section draws light words over a darkened photo. */
 export function wordsOverDarkPhoto(sectionType: string | undefined, settings: Record<string, unknown> | undefined): boolean {
   if (!sectionType || !TEXT_OVER_PHOTO.has(sectionType)) return false;
-  if (typeof settings?.layout === "string" && SIDE_BY_SIDE.has(settings.layout)) return false;
+  // A hero without a saved layout is drawn as "split" (photo beside the words), like the renderer does.
+  const layout = typeof settings?.layout === "string" ? settings.layout : sectionType === "hero" ? "split" : undefined;
+  if (layout !== undefined && SIDE_BY_SIDE.has(layout)) return false;
   return typeof settings?.overlay === "number" && settings.overlay > 0;
 }
 /** Sections with one wide scene photo (a room, a story); other photos (cards, tiles, columns, menus) get object drawings. */
