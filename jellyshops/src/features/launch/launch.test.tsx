@@ -2,64 +2,51 @@ import { cleanup, render, screen, waitFor, within } from "@testing-library/react
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LaunchRequestError, type LaunchStatus } from "./api";
+import { LaunchRequestError, type LaunchApi, type LaunchStatus } from "./api";
+import { GoLiveDialog } from "./go-live-dialog";
 
-const status = vi.fn();
-const goLive = vi.fn();
-const stableApi = { status: (...args: unknown[]) => status(...args), goLive: (...args: unknown[]) => goLive(...args) };
-vi.mock("./api", async (original) => ({ ...(await original<typeof import("./api")>()), useLaunchApi: () => stableApi }));
 vi.mock("@/features/admin/admin-routing", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
-vi.mock("@/features/auth/providers/auth-provider", () => ({ useAuth: () => ({ activeStore: { id: "s1" } }), authApiOrigin: () => "http://api" }));
 
-import { LaunchCard } from "./launch-card";
-
+const goLive = vi.fn();
+const api: LaunchApi = { status: vi.fn(), goLive: (input) => goLive(input) };
 const check = (id: LaunchStatus["checks"][number]["id"], done: boolean, label: string) => ({ id, done, label, why: `${label} why`, href: `/admin/${id}`, action: `Fix ${id}`, blocking: id === "samples" });
-const state = (extra: Partial<LaunchStatus> = {}): LaunchStatus => ({
-  state: "setting-up", launchedAt: null, ready: false,
-  checks: [check("samples", false, "Take the sample products off sale"), check("payments", false, "Connect payments"), check("policies", true, "Publish your shop policies")],
-  ...extra,
-});
+const state = (checks: LaunchStatus["checks"]): LaunchStatus => ({ state: "setting-up", launchedAt: null, ready: false, checks });
+const show = (status: LaunchStatus, onDone = vi.fn()) => render(<GoLiveDialog api={api} status={status} open onClose={vi.fn()} onDone={onDone} />);
 
-beforeEach(() => { status.mockReset(); goLive.mockReset(); });
+beforeEach(() => { goLive.mockReset(); });
 afterEach(cleanup);
 
-describe("LaunchCard", () => {
-  it("shows nothing once the shop is live", async () => {
-    status.mockResolvedValue(state({ state: "live" }));
-    const { container } = render(<LaunchCard />);
-    await waitFor(() => expect(status).toHaveBeenCalled());
-    expect(container).toBeEmptyDOMElement();
-  });
-
-  it("asks what to do with samples, sends the choice and reports the result", async () => {
-    status.mockResolvedValue(state());
-    goLive.mockResolvedValue({ state: "live", launchedAt: "2026-12-17T10:00:00Z", pagesPublished: 4, pagesToWrite: [], samplesArchived: 24, passwordSwitchedOff: true });
-    render(<LaunchCard />);
-    expect(await screen.findByText("1 of 3 things done. You can open now and finish the rest afterwards.")).toBeVisible();
-    await userEvent.click(screen.getByRole("button", { name: "Go live" }));
-    const dialog = await screen.findByRole("dialog", { name: "Go live" });
-    expect(dialog).toBeVisible();
-    expect(screen.getByRole("link", { name: "Fix payments" })).toHaveAttribute("href", "/admin/payments");
-    expect(screen.queryByRole("link", { name: "Fix samples" })).toBeNull();
-    expect(screen.getByLabelText(/Take them off sale/)).toBeChecked();
+describe("Go live", () => {
+  it("shows only what stops orders, folds the rest and keeps Go live off until it is done", async () => {
+    show(state([check("samples", true, "Samples"), check("plan", true, "Choose a plan"), check("payments", false, "Connect payments"), check("policies", false, "Publish your shop policies"), check("business", true, "Business")]));
+    const dialog = await screen.findByRole("dialog", { name: "One thing before you open" });
+    const needed = within(dialog).getByRole("list", { name: "Needed before you open" });
+    expect(within(needed).getByText("Connect payments")).toBeVisible();
+    expect(within(needed).queryByText("Publish your shop policies")).toBeNull();
+    expect(screen.getByRole("link", { name: /Fix payments/ })).toHaveAttribute("href", "/admin/payments");
+    expect(screen.getByText("1 thing can wait until after you open")).toBeVisible();
+    expect(within(dialog).getByRole("button", { name: "Go live" })).toBeDisabled();
     const violations = (await axe.run(dialog, { rules: { "color-contrast": { enabled: false }, region: { enabled: false } } })).violations.map((violation) => violation.id);
     expect(violations).toEqual([]);
+  });
 
+  it("asks what to do with samples and sends the choice", async () => {
+    const onDone = vi.fn();
+    goLive.mockResolvedValue({ state: "live", launchedAt: "2026-12-17T10:00:00Z", pagesPublished: 4, pagesToWrite: [], samplesArchived: 24, passwordSwitchedOff: true });
+    show(state([check("samples", false, "Samples"), check("plan", true, "Plan"), check("payments", true, "Payments")]), onDone);
+    const dialog = await screen.findByRole("dialog", { name: "Ready to open your shop" });
+    expect(screen.getByLabelText(/Take them off sale/)).toBeChecked();
     await userEvent.click(screen.getByLabelText(/Keep them/));
     await userEvent.click(within(dialog).getByRole("button", { name: "Go live" }));
     await waitFor(() => expect(goLive).toHaveBeenCalledWith({ samples: "keep" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(status).toHaveBeenCalledTimes(2);
+    expect(onDone).toHaveBeenCalled();
   });
 
   it("shows the server's reason when Go live is refused", async () => {
-    status.mockResolvedValue(state({ checks: [check("payments", true, "Connect payments")], ready: true }));
     goLive.mockRejectedValue(new LaunchRequestError("Your design can't be published yet: A section is broken.", 422, "LAUNCH_PUBLISH_FAILED"));
-    render(<LaunchCard />);
-    expect(await screen.findByText("Your shop is ready to open")).toBeVisible();
-    await userEvent.click(screen.getByRole("button", { name: "Go live" }));
-    const dialog = await screen.findByRole("dialog", { name: "Go live" });
-    expect(screen.queryByText(/sample products/)).toBeNull();
+    show(state([check("plan", true, "Plan"), check("payments", true, "Payments")]));
+    const dialog = await screen.findByRole("dialog", { name: "Ready to open your shop" });
+    expect(screen.getByText("Everything on your setup list is done.")).toBeVisible();
     await userEvent.click(within(dialog).getByRole("button", { name: "Go live" }));
     expect(await screen.findByText(/A section is broken/)).toBeVisible();
     expect(goLive).toHaveBeenCalledWith({});

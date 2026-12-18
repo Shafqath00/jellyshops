@@ -16,7 +16,7 @@ describe("AdminSummaryService", () => {
   it("reports persisted setup and verified payment readiness", async () => {
     const { repository } = setup([[{ revenueMinor: 0, orderCount: 0 }], [{ publishedProductCount: 2 }], [], [], [{ timezone: "Europe/London", details: true, publication: true, shipping: true, business: true, policies: true }]]);
     const paymentReady = vi.fn(async () => true);
-    await expect(new AdminSummaryService(repository, paymentReady).getSummary("store-a")).resolves.toMatchObject({ timezone: "Europe/London", setup: { details: true, products: true, publication: true, shipping: true, payments: true, business: true, policies: true } });
+    await expect(new AdminSummaryService(repository, paymentReady).getSummary("store-a")).resolves.toMatchObject({ timezone: "Europe/London", setup: { details: true, products: true, publication: true, design: true, shipping: true, payments: true, business: true, policies: true } });
     expect(paymentReady).toHaveBeenCalledWith("store-a");
   });
 
@@ -34,14 +34,14 @@ describe("AdminSummaryService", () => {
       actionableOrders: [],
       lowStock: [],
       timezone: "UTC",
-      setup: { details: false, products: false, publication: false, shipping: false, payments: false, business: false, policies: false },
+      setup: { details: false, products: false, publication: false, design: false, shipping: false, payments: false, business: false, policies: false },
     });
   });
 
   it("uses the requested store id for every dashboard projection", async () => {
     const { query, repository } = setup([[{ revenueMinor: 0, orderCount: 0 }], [{ publishedProductCount: 0 }], [], []]);
     await new AdminSummaryService(repository).getSummary("store-a");
-    expect(query.mock.calls).toHaveLength(5);
+    expect(query.mock.calls).toHaveLength(6);
     expect(query.mock.calls.every(([, values]) => values?.includes("store-a"))).toBe(true);
   });
 });

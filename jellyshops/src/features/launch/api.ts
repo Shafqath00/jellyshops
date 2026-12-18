@@ -1,5 +1,5 @@
 "use client";
-import { useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { authApiOrigin, useAuth } from "@/features/auth/providers/auth-provider";
 
 /** Mirrors backend/src/launch (LaunchCheck, LaunchStatus, GoLiveResult). */
@@ -43,4 +43,21 @@ export function useLaunchApi(): LaunchApi | null {
   const { activeStore, session } = useAuth();
   const storeId = activeStore?.id, token = session?.access_token;
   return useMemo(() => storeId && token ? createLaunchApi(authApiOrigin(), storeId, token) : null, [storeId, token]);
+}
+
+/** Checks that must be done before Go live opens the shop: without them shoppers cannot buy (samples need an answer). */
+export const REQUIRED_CHECKS: ReadonlyArray<LaunchCheck["id"]> = ["samples", "plan", "payments"];
+export const isRequired = (check: LaunchCheck) => REQUIRED_CHECKS.includes(check.id);
+
+/** The shop's launch checks, loaded once per store; `reload` after something changes (for example after Go live). */
+export function useLaunchStatus() {
+  const api = useLaunchApi();
+  const [state, setState] = useState<{ api: LaunchApi | null; status: LaunchStatus | null; failed: boolean }>({ api: null, status: null, failed: false });
+  const reload = useCallback(() => {
+    if (!api) return;
+    api.status().then((status) => setState({ api, status, failed: false }), () => setState({ api, status: null, failed: true }));
+  }, [api]);
+  useEffect(() => { reload(); }, [reload]);
+  const current = state.api === api ? state : { status: null, failed: false };
+  return { api, status: current.status, failed: current.failed, loading: Boolean(api) && !current.status && !current.failed, reload };
 }

@@ -42,7 +42,8 @@ export interface AdminSales {
 
 export interface AdminSummary {
   timezone: string;
-  setup: { details: boolean; products: boolean; publication: boolean; shipping: boolean; payments: boolean; business: boolean; policies: boolean };
+  /** design: the owner has changed their design (a template, shared section, theme settings or brand kit answer) or published. */
+  setup: { details: boolean; products: boolean; publication: boolean; design: boolean; shipping: boolean; payments: boolean; business: boolean; policies: boolean };
   revenueMinor: number;
   orderCount: number;
   publishedProductCount: number;
@@ -120,10 +121,25 @@ export class AdminSummaryService {
         FROM "Store" s LEFT JOIN "StoreSettings" ss ON ss."storeId" = s."id" LEFT JOIN "StorePreferences" sp ON sp."storeId" = s."id"
         WHERE s."id" = $1`, [storeId]);
       const settings = configuration.rows[0];
+      const design = settings?.publication ? true : await designTouched(tx, storeId);
       const publishedProductCount = products.rows[0]?.publishedProductCount ?? 0;
-      return { timezone: settings?.timezone ?? "UTC", setup: { details: settings?.details ?? false, products: publishedProductCount > 0, publication: settings?.publication ?? false, shipping: settings?.shipping ?? false, payments, business: settings?.business ?? false, policies: settings?.policies ?? false }, revenueMinor: totals.rows[0]?.revenueMinor ?? 0, orderCount: totals.rows[0]?.orderCount ?? 0, publishedProductCount, actionableOrders: actionableOrders.rows, lowStock: lowStock.rows };
+      return { timezone: settings?.timezone ?? "UTC", setup: { details: settings?.details ?? false, products: publishedProductCount > 0, publication: settings?.publication ?? false, design, shipping: settings?.shipping ?? false, payments, business: settings?.business ?? false, policies: settings?.policies ?? false }, revenueMinor: totals.rows[0]?.revenueMinor ?? 0, orderCount: totals.rows[0]?.orderCount ?? 0, publishedProductCount, actionableOrders: actionableOrders.rows, lowStock: lowStock.rows };
     });
   }
+}
+
+/** Has the owner changed the design since it was installed? Installs write revision 0; every save adds one. */
+async function designTouched(tx: CommerceTransaction, storeId: string): Promise<boolean> {
+  const first = await tx.query(`
+    SELECT (EXISTS (SELECT 1 FROM "StorefrontTemplate" t WHERE t."storeId" = $1 AND t."revision" > 0 AND t."handle" NOT LIKE 'previous-%')
+      OR EXISTS (SELECT 1 FROM "GlobalSection" g WHERE g."storeId" = $1 AND g."revision" > 0)
+      OR EXISTS (SELECT 1 FROM "ThemeConfiguration" c WHERE c."storeId" = $1 AND c."revision" > 0)) AS "touched",
+      to_regclass('public."StoreBrandKit"') IS NOT NULL AS "brandKit"`, [storeId]);
+  const row = first.rows[0] as { touched?: boolean; brandKit?: boolean } | undefined;
+  if (row?.touched) return true;
+  if (!row?.brandKit) return false;
+  const kit = await tx.query(`SELECT EXISTS (SELECT 1 FROM "StoreBrandKit" b WHERE b."storeId" = $1 AND b."revision" > 0) AS "touched"`, [storeId]);
+  return Boolean((kit.rows[0] as { touched?: boolean } | undefined)?.touched);
 }
 
 const figures = (row?: { revenueMinor?: number; paidOrders?: number }): SalesFigures => {

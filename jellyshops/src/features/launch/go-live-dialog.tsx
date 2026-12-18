@@ -2,23 +2,27 @@
 
 import { useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { CheckCircle2, Circle } from "lucide-react";
-import { Banner, Button } from "@/components/admin";
+import { ArrowRight, CheckCircle2, ChevronDown, Circle, Rocket } from "lucide-react";
+import { Banner, Button, buttonClass } from "@/components/admin";
 import Link from "@/features/admin/admin-routing";
-import { LaunchRequestError, type GoLiveResult, type LaunchApi, type LaunchStatus } from "./api";
+import "./launch.css";
+import { LaunchRequestError, isRequired, type GoLiveResult, type LaunchApi, type LaunchCheck, type LaunchStatus } from "./api";
 
 /**
- * Go live: the one list of checks and the one button. Sample products still for sale need an answer (take them off
- * sale, or keep them because they are real); everything else on the list is advice the owner can act on later.
+ * Go live. Shows only what stops the shop from taking orders (a plan, payments, and an answer about sample
+ * products) and folds everything else into "Can wait until after you open". While something needed is missing the
+ * button says so instead of letting the owner open a shop nobody can buy from.
  */
 export function GoLiveDialog({ api, status, open, onClose, onDone }: {
   api: LaunchApi; status: LaunchStatus; open: boolean; onClose(): void; onDone(result: GoLiveResult): void;
 }) {
   const samples = status.checks.find((check) => check.id === "samples" && !check.done);
+  const needed = status.checks.filter((check) => isRequired(check) && check.id !== "samples" && !check.done);
+  const later = status.checks.filter((check) => !isRequired(check) && !check.done);
   const [choice, setChoice] = useState<"archive" | "keep">("archive");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const todo = status.checks.filter((check) => !check.done && check.id !== "samples").length;
+  const ready = needed.length === 0;
 
   async function submit() {
     setBusy(true); setProblem(null);
@@ -33,32 +37,45 @@ export function GoLiveDialog({ api, status, open, onClose, onDone }: {
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="jk-overlay" />
       <DialogPrimitive.Content className="jk-dialog jk-launch-dialog">
-        <DialogPrimitive.Title className="jk-dialog-title">Go live</DialogPrimitive.Title>
+        <div className="jk-launch-head">
+          <span className="jk-launch-badge" data-ready={ready || undefined} aria-hidden="true"><Rocket size={22} /></span>
+          <DialogPrimitive.Title className="jk-dialog-title">{ready ? "Ready to open your shop" : needed.length === 1 ? "One thing before you open" : `${needed.length} things before you open`}</DialogPrimitive.Title>
+        </div>
         <div className="jk-dialog-body">
           <DialogPrimitive.Description className="jk-muted">
-            Shoppers will be able to visit your shop straight away: your design and shop pages are published and the password page is switched off.
-            {todo > 0 && ` ${todo === 1 ? "One thing" : `${todo} things`} below can still be finished after you open.`}
+            {ready
+              ? "When you go live, shoppers can visit your shop and buy straight away. Your design and shop pages are published and the password page is switched off."
+              : "Shoppers can't buy from your shop until these are done. Everything else can wait."}
           </DialogPrimitive.Description>
           {problem && <Banner tone="critical" title="Your shop did not go live">{problem}</Banner>}
-          <ul className="jk-launch-list">
-            {status.checks.map((check) => <li key={check.id} data-done={check.done || undefined}>
-              {check.done ? <CheckCircle2 aria-hidden="true" className="jk-launch-icon" /> : <Circle aria-hidden="true" className="jk-launch-icon" />}
-              <span className="jk-launch-text">
-                <strong>{check.label}</strong>
-                {check.done ? <span className="sr-only">(done)</span> : <span className="jk-muted">{check.why}</span>}
-              </span>
-              {!check.done && check.id !== "samples" && <Link href={check.href} className="jk-link jk-launch-action" onClick={onClose}>{check.action}</Link>}
+
+          {needed.length > 0 && <ul className="jk-launch-needed" aria-label="Needed before you open">
+            {needed.map((check) => <li key={check.id}>
+              <Circle aria-hidden="true" className="jk-launch-icon" />
+              <span className="jk-launch-text"><strong>{check.label}</strong><span className="jk-muted">{check.why}</span></span>
+              <Link href={check.href} className={buttonClass("secondary", "small")} onClick={onClose}>{check.action}<ArrowRight size={14} aria-hidden="true" /></Link>
             </li>)}
-          </ul>
-          {samples && <fieldset className="jk-launch-choice">
-            <legend>What should happen to the sample products?</legend>
-            <label><input type="radio" name="go-live-samples" checked={choice === "archive"} onChange={() => setChoice("archive")} /> Take them off sale <span className="jk-muted">(recommended, you can bring them back from Products)</span></label>
-            <label><input type="radio" name="go-live-samples" checked={choice === "keep"} onChange={() => setChoice("keep")} /> Keep them, they are real products</label>
+          </ul>}
+
+          {samples && ready && <fieldset className="jk-launch-choice">
+            <legend>Your shop has sample products for sale. What should happen to them?</legend>
+            <label><input type="radio" name="go-live-samples" checked={choice === "archive"} onChange={() => setChoice("archive")} /> <span>Take them off sale <span className="jk-muted">(recommended, you can bring them back from Products)</span></span></label>
+            <label><input type="radio" name="go-live-samples" checked={choice === "keep"} onChange={() => setChoice("keep")} /> <span>Keep them, they are real products</span></label>
           </fieldset>}
+
+          {later.length > 0 && <details className="jk-launch-later">
+            <summary><ChevronDown size={16} aria-hidden="true" />{later.length === 1 ? "1 thing can wait until after you open" : `${later.length} things can wait until after you open`}</summary>
+            <ul>{later.map((check: LaunchCheck) => <li key={check.id}>
+              <span className="jk-launch-text"><strong>{check.label}</strong><span className="jk-muted">{check.why}</span></span>
+              <Link href={check.href} className="jk-link" onClick={onClose}>{check.action}</Link>
+            </li>)}</ul>
+          </details>}
+
+          {ready && later.length === 0 && <p className="jk-launch-all-done"><CheckCircle2 size={16} aria-hidden="true" /> Everything on your setup list is done.</p>}
         </div>
         <div className="jk-dialog-footer">
           <DialogPrimitive.Close asChild><button type="button" className="jk-button" disabled={busy}>Not yet</button></DialogPrimitive.Close>
-          <Button variant="primary" loading={busy} onClick={submit}>Go live</Button>
+          <Button variant="primary" loading={busy} loadingLabel="Opening your shop…" disabled={!ready} onClick={submit}>Go live</Button>
         </div>
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>

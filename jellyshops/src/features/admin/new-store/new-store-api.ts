@@ -1,8 +1,24 @@
 import { checkStoreAddress, normaliseStoreAddress } from "@jelly/storefront-schema";
 import { markets, type SetupMarket } from "@/features/auth/api/onboarding-api";
 
-/** What the "Add another store" form sends. */
+/** What the "Create new store" flow sends. The design is not asked: every new store starts with DEFAULT_STORE_DESIGN. */
 export interface NewStoreInput { name: string; slug: string; country: SetupMarket; design: string }
+
+/** The design a new store starts with (Jelly Minimal, which has "Make it yours"). Changed later in Online Store. */
+export const DEFAULT_STORE_DESIGN = "jelly-signature";
+
+/** A failed create, with the server code (STORE_SLUG_TAKEN means someone took the address since it was checked). */
+export class CreateStoreError extends Error {
+  constructor(message: string, public code?: string) { super(message); }
+}
+
+/** Other addresses to offer when one is taken: the same words with a shop word or the country added. All valid. */
+export function addressAlternatives(slug: string, country: SetupMarket): string[] {
+  const base = slug.replace(/-+$/, "").slice(0, 30);
+  if (!base) return [];
+  const words = [`${base}-shop`, `${base}-store`, `shop-${base}`, `${base}-${country.toLowerCase()}`, `the-${base}`, `${base}-co`];
+  return [...new Set(words)].filter((candidate) => candidate !== slug && checkStoreAddress(candidate).ok);
+}
 export interface CreatedStore { id: string; slug: string; name: string }
 
 /** A web address made from the store name (same rule as onboarding). */
@@ -20,9 +36,12 @@ export function newStoreProblems(input: NewStoreInput): Partial<Record<keyof New
   return problems;
 }
 
+async function readFailure(response: Response, fallback: string): Promise<{ message: string; code?: string }> {
+  const body = await response.json().catch(() => null) as { error?: { message?: string; code?: string } } | null;
+  return { message: body?.error?.message ?? fallback, code: body?.error?.code };
+}
 async function readError(response: Response, fallback: string): Promise<string> {
-  const body = await response.json().catch(() => null) as { error?: { message?: string } } | null;
-  return body?.error?.message ?? fallback;
+  return (await readFailure(response, fallback)).message;
 }
 
 /** Is this web address free? Uses the same check as onboarding. */
@@ -42,7 +61,10 @@ export async function createStore(apiOrigin: string, token: string, input: NewSt
     method: "POST", headers,
     body: JSON.stringify({ name: input.name.trim(), slug: input.slug, country: input.country, currency: markets[input.country].currency }),
   });
-  if (!response.ok) throw new Error(await readError(response, "Could not create the store. Try again."));
+  if (!response.ok) {
+    const failure = await readFailure(response, "Could not create the store. Try again.");
+    throw new CreateStoreError(failure.message, failure.code);
+  }
   const { store } = await response.json() as { store: CreatedStore };
   if (!input.design) return { store, designInstalled: false };
   const installed = await fetch(`${apiOrigin}/api/stores/${encodeURIComponent(store.id)}/storefront/starters/${encodeURIComponent(input.design)}/install`, { method: "POST", headers })

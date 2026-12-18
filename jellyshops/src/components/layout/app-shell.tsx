@@ -18,6 +18,9 @@ import { storeUrl } from "@jelly/storefront-schema";
 
 type Store = MerchantStore;
 
+/** Admin pages shown full screen, outside the admin frame. */
+const FOCUS_PAGES = new Set(["/admin/stores/new"]);
+
 /**
  * Admin frame (Jelly look): sidebar on the stone page and a rounded canvas whose header row holds page search and
  * store actions. The sidebar is full or an icon rail (Ctrl/Cmd+B, remembered) from 1280px, a rail that can open
@@ -27,11 +30,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { activeStore: store, stores, session, signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const router = useAdminRouter();
+  const pathname = useAdminPathname();
   useEffect(() => {
     document.documentElement.classList.add("admin-ui");
     return () => document.documentElement.classList.remove("admin-ui");
   }, []);
   if (!store) return null;
+  // Focused pages (creating a store) are drawn on their own, without the sidebar and top bar.
+  if (FOCUS_PAGES.has(pathname)) return <ToastProvider>{children}</ToastProvider>;
   // Each shop has its own admin address: switching opens that shop's admin home.
   // Each shop has its own admin address. Switching only navigates there: the shop gate makes the active store follow
   // the address (and remembers it), so the store and the page never disagree. Changing the active store first made
