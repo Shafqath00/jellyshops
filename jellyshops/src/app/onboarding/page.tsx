@@ -211,7 +211,7 @@ export default function OnboardingPage() {
     }
   }
 
-  async function openDashboard(store: MerchantStore, theme: string = suggestedTheme(answers.category)) {
+  async function openDashboard(store: MerchantStore) {
     try {
       await refreshMerchant();
       forgetChosenTemplate();
@@ -231,7 +231,7 @@ export default function OnboardingPage() {
       await save("review", finalAnswers);
       const { store } = await request<{ store: MerchantStore }>("/complete", { method: "POST", body: { revision: revision.current } });
       setCreated(store);
-      await openDashboard(store, finalAnswers.theme);
+      await openDashboard(store);
     } catch (failure) {
       setCreating(false);
       if (failure instanceof SetupRequestError && failure.code === "STORE_SLUG_TAKEN") {
@@ -341,7 +341,7 @@ export default function OnboardingPage() {
       </motion.span>
       <h1>Your store is ready</h1>
       <p>{created.name} is set up as a draft. Nobody can see it until you publish.</p>
-      {error ? <><p role="alert" className={styles.alert}>{error}</p><button type="button" className={styles.primary} disabled={busy} onClick={() => { setError(""); setBusy(true); void openDashboard(created, answers.theme ?? suggestedTheme(answers.category)); }}>Open your dashboard</button></>
+      {error ? <><p role="alert" className={styles.alert}>{error}</p><button type="button" className={styles.primary} disabled={busy} onClick={() => { setError(""); setBusy(true); void openDashboard(created); }}>Open your dashboard</button></>
         : <p role="status" className={styles.hint}>Opening your dashboard…</p>}
     </div>;
   } else {
