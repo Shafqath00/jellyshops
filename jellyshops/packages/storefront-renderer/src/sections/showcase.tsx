@@ -4,7 +4,8 @@
  * is built from them (RESEARCH.md).
  */
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import type { SectionNode } from "@jelly/storefront-schema";
+import { storePath, type SectionNode } from "@jelly/storefront-schema";
+import { placeholderProducts } from "../placeholder-products";
 import { StorefrontContainer } from "@jelly/storefront-ui";
 import type { CommerceDataProvider, PublicProduct, RendererMode } from "../types";
 import { resolveStorefrontHref, type StorefrontRuntimeContext } from "../runtime-context";
@@ -26,6 +27,11 @@ function subscribeMotion(listener: () => void) {
 
 /** The store's products for a section: the page's own list first, then the full list once loaded. */
 export function useStoreProducts(commerce: CommerceDataProvider, wanted: boolean): PublicProduct[] {
+  return useStoreProductList(commerce, wanted).products;
+}
+
+/** The same list, and whether the full list has arrived (so "no products" is known, not just not loaded yet). */
+export function useStoreProductList(commerce: CommerceDataProvider, wanted: boolean): { products: PublicProduct[]; loaded: boolean } {
   const [loaded, setLoaded] = useState<{ source: CommerceDataProvider; products: PublicProduct[] }>();
   useEffect(() => {
     if (!wanted) return;
@@ -33,7 +39,8 @@ export function useStoreProducts(commerce: CommerceDataProvider, wanted: boolean
     void Promise.resolve(commerce.getProducts({ limit: 200 })).then((products) => { if (active) setLoaded({ source: commerce, products }); }).catch(() => { if (active) setLoaded({ source: commerce, products: [] }); });
     return () => { active = false; };
   }, [commerce, wanted]);
-  return loaded?.source === commerce && loaded.products.length ? loaded.products : commerce.initialProducts ?? [];
+  const fresh = loaded?.source === commerce ? loaded : undefined;
+  return { products: fresh?.products.length ? fresh.products : commerce.initialProducts ?? [], loaded: Boolean(fresh) };
 }
 
 /** A chosen product, else the product at `fallbackIndex` (so a new store's pins and spotlight show its own products). */
@@ -131,8 +138,10 @@ export function ShopTheLookSection({ section, commerce, context }: { section: Se
 
 export function FeaturedProductSection({ section, commerce, context }: { section: SectionNode; commerce: CommerceDataProvider; context: StorefrontRuntimeContext }) {
   const editor = context.mode === "editor";
-  const products = useStoreProducts(commerce, true);
-  const product = pickProduct(products, section.settings.productId, 0);
+  const list = useStoreProductList(commerce, true);
+  // A store with no products yet shows an example product, like the product lists do.
+  const product = pickProduct(list.products, section.settings.productId, 0)
+    ?? (list.loaded ? placeholderProducts(1, context.storeSlug ? storePath(context.storeSlug, "/shop") : "#")[0] : undefined);
   if (!product) return editor ? <section className="jelly-section jelly-featured-product" {...sectionData(section)}><StorefrontContainer><p className="jelly-editor-hint">Add a product to your store to show it here.</p></StorefrontContainer></section> : null;
   const image = imageValue(section.settings);
   const photo = image?.url ?? product.imageUrl;

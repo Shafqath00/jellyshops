@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useSyncExternalStore } from "react
 import { StorefrontProductCard } from "@jelly/storefront-ui";
 import type { PublicProduct, StorefrontCartAccess, StorefrontCompareAccess } from "./types";
 import { CardQuickViewContext, QuickViewButton } from "./quick-view";
+import { isPlaceholderProduct } from "./placeholder-products";
 
 /** The shopper's cart for quick add; provided per section by RegistrySectionRenderer (not in the editor). */
 export const CardCartContext = createContext<StorefrontCartAccess | undefined>(undefined);
@@ -68,6 +69,8 @@ export function ProductCard({ product, editorProps, priority }: { product: Publi
   const compare = useContext(CardCompareContext);
   const quickView = useContext(CardQuickViewContext);
   const quickAdd = cart && product.quickAdd && product.available !== false ? product.quickAdd : undefined;
+  // Example cards for an empty store have nothing to add, view or compare.
+  if (isPlaceholderProduct(product)) return <StorefrontProductCard product={product} editorProps={editorProps} priority={priority} />;
   const actions = (cart && quickAdd) || compare || quickView
     ? <>{quickView && <QuickViewButton product={product} quickView={quickView} cart={cart} />}{cart && quickAdd && <QuickAdd product={{ ...product, quickAdd }} cart={cart} />}{compare && <CompareToggle product={product} compare={compare} />}</>
     : undefined;

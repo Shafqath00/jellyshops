@@ -8,6 +8,8 @@ import { sectionData, stringValue, visibleBlocks } from "./shared";
 import { formattedSetting, inlineSetting, SettingText } from "./setting-text";
 import { blockEditorData } from "./block-content";
 import { rowColumnProps } from "../row-columns";
+import { placeholderProducts } from "../placeholder-products";
+import { storePath } from "@jelly/storefront-schema";
 
 export function ProductGridSection({ commerce, section, storeSlug, editor = false }: { commerce: CommerceDataProvider; section: import("@jelly/storefront-schema").SectionNode; storeSlug?: string; editor?: boolean }) {
   const [result, setResult] = useState<{ source: CommerceDataProvider; limit: number; scope: string; products: PublicProduct[]; error?: boolean }>();
@@ -32,8 +34,10 @@ export function ProductGridSection({ commerce, section, storeSlug, editor = fals
     : "Products will appear here once you add them to your store.";
   const current = result?.source === commerce && result.limit === limit && result.scope === scope ? result : undefined;
   const initial = sort || collectionId ? undefined : commerce.initialProducts;
-  const products = current?.products ?? initial?.slice(0, limit) ?? [];
+  const found = current?.products ?? initial?.slice(0, limit) ?? [];
   const loaded = Boolean(current || initial);
+  // A list of the whole store that finds nothing means the store has no products yet: show example cards.
+  const storeIsEmpty = loaded && !found.length && !current?.error && !collectionId;
   useEffect(() => {
     let active = true;
     void commerce.getProducts({ featured: true, limit, ...(sort ? { sort } : {}), ...(collectionId ? { collectionId } : {}) }).then((result) => {
@@ -47,11 +51,12 @@ export function ProductGridSection({ commerce, section, storeSlug, editor = fals
     });
     return () => { active = false; };
   }, [commerce, limit, scope, sort, collectionId]);
-  if (loaded && !products.length && !current?.error && section.settings.hideWhenEmpty === true) return null;
+  if (loaded && !found.length && !current?.error && section.settings.hideWhenEmpty === true) return null;
   const intro = typeof section.settings.text === "string" ? section.settings.text : "";
   const viewAllLabel = typeof section.settings.viewAllLabel === "string" ? section.settings.viewAllLabel.trim() : "";
   const viewAllHref = viewAllLabel ? resolveStorefrontHref(section.settings.viewAllLink || "/shop", storeSlug) : null;
   const columns = typeof section.settings.columns === "number" && Number.isInteger(section.settings.columns) ? Math.max(2, Math.min(4, section.settings.columns)) : 4;
+  const products = storeIsEmpty ? placeholderProducts(Math.min(limit, columns), storeSlug ? storePath(storeSlug, "/shop") : "#") : found;
   const align = section.settings.contentAlignment === "left" || section.settings.contentAlignment === "center" ? section.settings.contentAlignment : undefined;
   // Each card is the same "Product card" element; the editor outlines the one clicked.
   const cardEditorProps = editor ? elementProps(section, "productCard", editor) as Record<string, string> : undefined;
@@ -81,7 +86,7 @@ export function ProductGridSection({ commerce, section, storeSlug, editor = fals
       >{tab.label}</button>)}</div>}
       {viewAllHref && <a className="jelly-button jelly-button--link" href={viewAllHref} {...elementProps(section, "viewAll", editor)}>{viewAllLabel}</a>}
     </div>}
-    {current?.error ? <p role="alert">Products are temporarily unavailable. <button type="button" onClick={() => setRetry((value) => value + 1)}>Retry</button></p> : loaded && products.length === 0 && <p className="jelly-empty-state">{emptyMessage}</p>}
+    {current?.error ? <p role="alert">Products are temporarily unavailable. <button type="button" onClick={() => setRetry((value) => value + 1)}>Retry</button></p> : loaded && !storeIsEmpty && products.length === 0 && <p className="jelly-empty-state">{emptyMessage}</p>}
     <div className="jelly-product-grid-items" {...rowColumnProps(products.length, columns)} {...(tabs.length > 1 ? { id: panelId, role: "tabpanel", "aria-labelledby": `${panelId}-${activeTab?.id}` } : {})}>{products.map((product) => <ProductCard key={product.id} product={product} editorProps={cardEditorProps} />)}</div>
   </StorefrontContainer></section>;
 }

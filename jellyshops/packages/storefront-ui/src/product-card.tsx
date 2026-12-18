@@ -7,6 +7,8 @@ export interface StorefrontProductCardData {
   name: string;
   href: string;
   imageUrl: string;
+  /** Alt text when it differs from the name; "" for a decorative picture (the example cards of an empty store). */
+  imageAlt?: string;
   price: string;
   compareAtPrice?: string;
   badge?: string;
@@ -83,7 +85,7 @@ function CardMedia({ product, priority }: { product: StorefrontProductCardData; 
   const blur = product.imagePlaceholder?.startsWith("data:image/webp;base64,") ? { backgroundImage: `url("${product.imagePlaceholder}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined;
   return <div className="jelly-product-card-media" data-card-part="media">
     {/* The first cards on screen load at once and first in line (they are often the largest thing in view). */}
-    {product.imageUrl ? <img {...photo(product.imageUrl, product.imageWidths)} style={blur} alt={product.name} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} decoding="async" /> : <span className="jelly-product-card-placeholder" aria-hidden="true" />}
+    {product.imageUrl ? <img {...photo(product.imageUrl, product.imageWidths)} style={blur} alt={product.imageAlt ?? product.name} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} decoding="async" /> : <span className="jelly-product-card-placeholder" aria-hidden="true" />}
     {/* Decorative: the name is already on the first photo. Hidden unless the theme setting is on. */}
     {product.imageUrl && product.hoverImageUrl && <img className="jelly-product-card-hover-image" {...photo(product.hoverImageUrl)} alt="" aria-hidden="true" loading="lazy" decoding="async" />}
     {product.badge && <span className="jelly-product-card-badge">{product.badge}</span>}

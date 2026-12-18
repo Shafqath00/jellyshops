@@ -3,7 +3,7 @@ import { COMPLETE_STARTER_PACK_IDS, type StarterMenuItem, type V4StarterPack } f
 import type { SectionNode } from "@jelly/storefront-schema";
 import type { CommerceDatabase, SqlExecutor } from "../../commerce/repository.js";
 import { ApiError } from "../../http/errors.js";
-import { currentLayoutRevision, getStarterPack, isStarterPackId, resolveTheme, validateStarterPack } from "@jelly/storefront-themes";
+import { currentLayoutRevision, getStarterPack, isStarterPackId, resolveTheme, validateStarterPack, withPlaceholderImages } from "@jelly/storefront-themes";
 import { STARTER_PAGES, starterPageContent } from "./page-copy.js";
 import { RETIRED_TEMPLATE_HANDLE_PREFIX } from "../workspace/repositories/template-repository.js";
 
@@ -91,7 +91,8 @@ export class StorefrontStarterInstallationService {
     if (!isStarterPackId(starterPackId)) {
       throw new RangeError("Unknown V4 starter pack");
     }
-    const pack = getStarterPack(starterPackId, themeVersion);
+    // A fresh store starts with placeholder drawings for every photo; the design's own photography stays in the preview.
+    const pack = withPlaceholderImages(getStarterPack(starterPackId, themeVersion));
     const issues = validateStarterPack(pack);
     if (issues.length) throw new Error(`Invalid V4 starter pack: ${issues.map(({ message }) => message).join("; ")}`);
 

@@ -246,7 +246,8 @@ describe("registry-driven section rendering", () => {
 
     const emptyProvider = { getProducts: vi.fn(async () => []) };
     view.rerender(<RegistrySectionRenderer section={productGrid} mode="preview" commerce={emptyProvider} />);
-    expect(await view.findByText("Products will appear here once you add them to your store.")).toBeInTheDocument();
+    // A store with no products shows example cards instead (up to the list limit).
+    expect(await view.findAllByText("Example product")).toHaveLength(3);
   });
 
   it("renders Collection title, supplied live products, and a safe empty state", () => {

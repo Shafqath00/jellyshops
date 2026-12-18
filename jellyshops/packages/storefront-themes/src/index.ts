@@ -22,6 +22,7 @@ export type { CheckoutSettings, StoreLanguage } from "./theme-style-settings.js"
 export { THEME_PART_GROUPS, THEME_PARTS, themeCssClasses, themeCssInternals } from "./theme-parts.js";
 export type { ColorSchemeId, LegacySchemeId, TextStyleLevel } from "./theme-style-settings.js";
 export { isBrandBinding, withoutBrandBindings } from "./brand-bindings.js";
+export { isPlaceholderImageUrl, PLACEHOLDER_IMAGE_BASE, placeholderImageUrl, withPlaceholderImages, wordsOverDarkPhoto } from "./placeholder-content.js";
 export { createStarterPack, DISCOVERED_STARTER_PACK_IDS, getStarterPack, isStarterPackId, listStarterPacks, registerThemeProject, validateStarterPack } from "./starter-packs.js";
 export type { DiscoveredTheme, ThemeManifestInput } from "./types.js";
 export { checkThemeManifest, defineTheme } from "./define-theme.js";
