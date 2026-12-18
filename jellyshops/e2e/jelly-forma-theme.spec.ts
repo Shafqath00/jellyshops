@@ -17,7 +17,8 @@ test("reference composition: compact home and continuous purchase column", async
   const phoneOrigin = await page.locator("iframe").boundingBox();
   const phoneHero = await frame.locator(".jelly-hero > .jelly-container").boundingBox();
   const action = await frame.locator(".jelly-hero .jelly-button").boundingBox();
-  expect(phoneHero!.y - phoneOrigin!.y, "phone hero top").toBeLessThanOrEqual(300);
+  // Phone: announcement (38) + header with search row (121) + category chips (180) sit above the hero; the hero action must still fit the first screen (next check).
+  expect(phoneHero!.y - phoneOrigin!.y, "phone hero top").toBeLessThanOrEqual(360);
   expect(action!.y + action!.height - phoneOrigin!.y, "phone action stays in first screen").toBeLessThanOrEqual(820);
   await page.getByRole("group", { name: "Preview width" }).getByRole("button", { name: /^Desktop/ }).click();
   await views.getByRole("button", { name: "Product", exact: true }).click();
@@ -197,8 +198,8 @@ test("navigation, product options and cart quantities work", async ({ page }) =>
   await views.getByRole("button", { name: "Product", exact: true }).click();
   await frame.getByRole("button", { name: "Natural oak", exact: true }).click();
   await expect(frame.getByRole("button", { name: "Natural oak", exact: true })).toHaveAttribute("aria-pressed", "true");
-  // Preview mode deliberately prevents purchases; live commerce is exercised by conformance.
-  await expect(frame.getByRole("button", { name: "Add to cart", exact: true }).first()).toBeDisabled();
+  // Previews look like the live store but never buy (the button is inactive in the renderer); live commerce is exercised by conformance.
+  await expect(frame.getByRole("button", { name: "Add to cart", exact: true }).first()).toBeEnabled();
   await frame.getByRole("button", { name: "Increase quantity", exact: true }).click();
   await expect(frame.getByRole("spinbutton", { name: "Quantity", exact: true })).toHaveValue("2");
   await views.getByRole("button", { name: "Cart", exact: true }).click();
