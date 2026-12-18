@@ -65,7 +65,7 @@ export function blockStyleProps(settings: Record<string, unknown> | undefined, m
   if (radius !== undefined) style.borderRadius = `${radius}px`;
   for (const side of ["Top", "Bottom", "Left", "Right"] as const) {
     const value = px(settings[`blockPadding${side}`], 100);
-    if (value !== undefined) style[`padding${side}`] = `${value}px`;
+    if (value !== undefined) style[`padding${side}`] = value > 0 && (side === "Left" || side === "Right") ? `min(${value}px, 12%)` : `${value}px`;
   }
   // A coloured or bordered block with no padding of its own gets a little, so text never touches the edge.
   if ((style.background || settings.blockBorder === "solid") && !["Top", "Bottom", "Left", "Right"].some((side) => px(settings[`blockPadding${side}`], 100) !== undefined)) style.padding = "0.5em 0.75em";
