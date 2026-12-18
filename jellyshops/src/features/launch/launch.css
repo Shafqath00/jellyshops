@@ -19,6 +19,8 @@
 .jk-launch-needed .jk-button { gap: 6px; white-space: nowrap; }
 .jk-launch-text { display: grid; gap: 2px; min-width: 0; }
 .jk-launch-text .jk-muted { font-size: 13px; line-height: 1.4; }
+.jk-launch-offers { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-top: 16px; padding: 14px; border-radius: 14px; background: var(--jk-surface-subdued); box-shadow: inset 0 0 0 1px var(--jk-border); }
+.jk-launch-offers .jk-link { white-space: nowrap; }
 .jk-launch-later { margin-top: 16px; border-top: 1px solid var(--jk-border); padding-top: 12px; }
 .jk-launch-later summary { display: flex; align-items: center; gap: 6px; min-height: 36px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--jk-text-subdued); list-style: none; }
 .jk-launch-later summary::-webkit-details-marker { display: none; }
@@ -31,5 +33,5 @@
 @media (max-width: 560px) {
   .jk-launch-needed li { grid-template-columns: auto 1fr; }
   .jk-launch-needed .jk-button { grid-column: 2; justify-self: start; }
-  .jk-launch-later li { flex-direction: column; gap: 4px; }
+  .jk-launch-later li, .jk-launch-offers { flex-direction: column; gap: 4px; }
 }

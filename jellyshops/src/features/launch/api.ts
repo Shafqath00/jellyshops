@@ -4,7 +4,7 @@ import { authApiOrigin, useAuth } from "@/features/auth/providers/auth-provider"
 
 /** Mirrors backend/src/launch (LaunchCheck, LaunchStatus, GoLiveResult). */
 export interface LaunchCheck {
-  id: "samples" | "payments" | "plan" | "products" | "policies" | "business" | "shipping";
+  id: "samples" | "payments" | "plan" | "products" | "policies" | "business" | "shipping" | "offers";
   label: string;
   why: string;
   href: string;

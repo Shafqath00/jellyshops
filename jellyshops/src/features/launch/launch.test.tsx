@@ -30,6 +30,19 @@ describe("Go live", () => {
     expect(violations).toEqual([]);
   });
 
+  it("shows unchanged starter offers in their own notice, not folded away, and still lets the shop open", async () => {
+    show(state([check("samples", true, "Samples"), check("plan", true, "Choose a plan"), check("payments", true, "Connect payments"), check("offers", false, "Check the offers in your design"), check("policies", false, "Publish your shop policies")]));
+    const dialog = await screen.findByRole("dialog");
+    const notice = within(dialog).getByRole("note");
+    expect(within(notice).getByText("Check the offers in your design")).toBeVisible();
+    expect(within(notice).getByRole("link", { name: /Fix offers/ })).toHaveAttribute("href", "/admin/offers");
+    // Only the policies check is folded away; the offers notice is not counted with it.
+    expect(screen.getByText("1 thing can wait until after you open")).toBeVisible();
+    expect(within(dialog).getByRole("button", { name: "Go live" })).toBeEnabled();
+    const violations = (await axe.run(dialog, { rules: { "color-contrast": { enabled: false }, region: { enabled: false } } })).violations.map((violation) => violation.id);
+    expect(violations).toEqual([]);
+  });
+
   it("asks what to do with samples and sends the choice", async () => {
     const onDone = vi.fn();
     goLive.mockResolvedValue({ state: "live", launchedAt: "2026-12-17T10:00:00Z", pagesPublished: 4, pagesToWrite: [], samplesArchived: 24, passwordSwitchedOff: true });

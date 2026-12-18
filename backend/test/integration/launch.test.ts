@@ -133,6 +133,32 @@ describe("launch checks and Go live", () => {
   });
 });
 
+describe("offers in the starter text", () => {
+  it("lists a design's untouched offers and clears once the owner rewrites them", async () => {
+    const { StorefrontStarterInstallationService } = await import("../../src/storefront/starter/installation-service.js");
+    const database = await createPGliteDatabase();
+    try {
+      await seedStore(database, "store-o", "store-o");
+      const transactionDatabase = { async transaction(work: (executor: never) => Promise<unknown>) { return database.transaction((tx) => work({ query: (sql: string, values?: unknown[]) => tx.query(sql, values) } as never)); } };
+      await new StorefrontStarterInstallationService(transactionDatabase as never, () => "install-o").install("store-o", "jelly-halo");
+      const service = new LaunchService({ sql: database, setup: async () => ({ payments: true, policies: true, business: true, shipping: true }), canTrade: async () => true } as unknown as LaunchPorts);
+      const offers = async () => (await service.status("store-o")).checks.find((check) => check.id === "offers")!;
+      const before = await offers();
+      expect(before.done).toBe(false);
+      expect(before.why).toMatch(/free uk delivery/i);
+      // Advice only: it never blocks, and it never makes an otherwise finished shop "not ready".
+      expect(before.blocking).toBe(false);
+      const others = (await service.status("store-o")).checks.filter((check) => check.id !== "offers" && check.id !== "products");
+      expect(others.every((check) => check.done)).toBe(true);
+      // Replace every text value (after a colon, or inside a list) with plain words of the owner's own.
+      const rewrite = (column: string) => `regexp_replace(regexp_replace("${column}"::text, '(:\\s*)"[^"]{4,}"', '\\1"Our own wording"', 'g'), '([\\[,]\\s*)"[^"]{4,}"', '\\1"Our own wording"', 'g')::jsonb`;
+      await database.query(`UPDATE "GlobalSection" SET "section" = ${rewrite("section")} WHERE "storeId" = 'store-o'`);
+      await database.query(`UPDATE "StorefrontTemplate" SET "layout" = ${rewrite("layout")} WHERE "storeId" = 'store-o'`);
+      expect((await offers()).done).toBe(true);
+    } finally { await database.close(); }
+  });
+});
+
 describe("starter information pages", () => {
   it("every design, folder themes included, starts with the seven draft information pages", async () => {
     const { StorefrontStarterInstallationService } = await import("../../src/storefront/starter/installation-service.js");

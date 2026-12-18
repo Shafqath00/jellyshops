@@ -1,6 +1,6 @@
 /** One thing a shop should have before shoppers see it, in the owner's words. Mirrors the frontend list. */
 export interface LaunchCheck {
-  id: "payments" | "plan" | "products" | "samples" | "policies" | "business" | "shipping";
+  id: "payments" | "plan" | "products" | "samples" | "policies" | "business" | "shipping" | "offers";
   label: string;
   why: string;
   /** Admin page that fixes it (without the shop prefix). */
@@ -21,6 +21,8 @@ export interface LaunchFacts {
   policies: boolean;
   business: boolean;
   shipping: boolean;
+  /** Offers from the design's starter text (free delivery, warranty...) still unchanged in the shop's design. */
+  starterOffers?: string[];
 }
 
 /** The single list of launch checks (used by Home, the editor's Publish and Go live). Worst first. */
@@ -33,5 +35,6 @@ export function launchChecks(facts: LaunchFacts): LaunchCheck[] {
     { id: "policies", label: "Publish your shop policies", why: "Shoppers expect to read your refund, privacy, terms and delivery policies before they buy.", href: "/admin/settings/preferences/policies", action: "Review policies", done: facts.policies, blocking: false },
     { id: "business", label: "Add your business address and email", why: "UK rules expect shoppers to be able to see who they are buying from.", href: "/admin/settings/general", action: "Add business details", done: facts.business, blocking: false },
     { id: "shipping", label: "Set your delivery charge", why: "Shoppers see the delivery charge and details at checkout.", href: "/admin/settings/shipping", action: "Set delivery", done: facts.shipping, blocking: false },
+    { id: "offers", label: "Check the offers in your design", why: `Your design still says ${(facts.starterOffers ?? []).slice(0, 3).map((line) => `"${line}"`).join(", ")}${(facts.starterOffers ?? []).length > 3 ? " and more" : ""}. Make sure each one is true for your shop, or change it.`, href: "/admin/online-store/editor", action: "Open the designer", done: (facts.starterOffers ?? []).length === 0, blocking: false },
   ];
 }

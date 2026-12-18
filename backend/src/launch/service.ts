@@ -1,6 +1,8 @@
 import { isDeepStrictEqual } from "node:util";
 import { ApiError } from "../http/errors.js";
 import { STARTER_PAGES, starterPageContent } from "../storefront/starter/page-copy.js";
+import { getStarterPack, isStarterPackId } from "@jelly/storefront-themes";
+import { unchangedStarterOffers } from "./starter-offers.js";
 import { launchChecks, type LaunchCheck, type LaunchFacts } from "./checks.js";
 
 export interface LaunchSql { query<T = Record<string, unknown>>(text: string, values?: unknown[]): Promise<{ rows: T[] }> }
@@ -63,11 +65,26 @@ export class LaunchService {
     }
   }
 
+  /** Offer lines from the installed design that the draft still says word for word. Any failure means no warning, never a blocked launch. */
+  private async starterOffers(storeId: string): Promise<string[]> {
+    try {
+      const workspace = await this.ports.sql.query<{ starterPackId: string | null; starterPackVersion: string | null }>(`SELECT "starterPackId", "starterPackVersion" FROM "StorefrontWorkspace" WHERE "storeId" = $1`, [storeId]);
+      const id = workspace.rows[0]?.starterPackId;
+      if (!id || !isStarterPackId(id)) return [];
+      const templates = await this.ports.sql.query<{ layout: unknown }>(`SELECT "layout" FROM "StorefrontTemplate" WHERE "storeId" = $1 AND "handle" = 'default'`, [storeId]);
+      const sections = await this.ports.sql.query<{ section: unknown }>(`SELECT "section" FROM "GlobalSection" WHERE "storeId" = $1`, [storeId]);
+      const draft = [templates.rows.map((row) => row.layout), sections.rows.map((row) => row.section)];
+      return unchangedStarterOffers(getStarterPack(id, workspace.rows[0]?.starterPackVersion ?? undefined), draft);
+    } catch { return []; }
+  }
+
   async status(storeId: string): Promise<LaunchStatus> {
     const [setup, plan, products, record] = await Promise.all([this.ports.setup(storeId), this.ports.canTrade(storeId), this.sampleCount(storeId), this.record(storeId)]);
-    const facts: LaunchFacts = { ...setup, plan, realProducts: products.real, sampleProducts: products.samples };
+    const starterOffers = await this.starterOffers(storeId);
+    const facts: LaunchFacts = { ...setup, plan, realProducts: products.real, sampleProducts: products.samples, starterOffers };
     const checks = launchChecks(facts);
-    const ready = checks.every((check) => check.done);
+    // The offers check is advice about wording, so it never holds the shop back from "ready".
+    const ready = checks.filter((check) => check.id !== "offers").every((check) => check.done);
     return { state: record.state === "live" ? "live" : ready ? "ready" : "setting-up", launchedAt: record.launchedAt, checks, ready };
   }
 

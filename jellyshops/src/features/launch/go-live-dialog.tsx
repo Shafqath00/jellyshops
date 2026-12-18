@@ -18,7 +18,9 @@ export function GoLiveDialog({ api, status, open, onClose, onDone }: {
 }) {
   const samples = status.checks.find((check) => check.id === "samples" && !check.done);
   const needed = status.checks.filter((check) => isRequired(check) && check.id !== "samples" && !check.done);
-  const later = status.checks.filter((check) => !isRequired(check) && !check.done);
+  // Wording the shop would show shoppers is worth reading before opening, so it is not folded away with the rest.
+  const offers = status.checks.find((check) => check.id === "offers" && !check.done);
+  const later = status.checks.filter((check) => !isRequired(check) && !check.done && check.id !== "offers");
   const [choice, setChoice] = useState<"archive" | "keep">("archive");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -63,6 +65,11 @@ export function GoLiveDialog({ api, status, open, onClose, onDone }: {
             <label><input type="radio" name="go-live-samples" checked={choice === "keep"} onChange={() => setChoice("keep")} /> <span>Keep them, they are real products</span></label>
           </fieldset>}
 
+          {offers && <div className="jk-launch-offers" role="note">
+            <span className="jk-launch-text"><strong>{offers.label}</strong><span className="jk-muted">{offers.why}</span></span>
+            <Link href={offers.href} className="jk-link" onClick={onClose}>{offers.action}</Link>
+          </div>}
+
           {later.length > 0 && <details className="jk-launch-later">
             <summary><ChevronDown size={16} aria-hidden="true" />{later.length === 1 ? "1 thing can wait until after you open" : `${later.length} things can wait until after you open`}</summary>
             <ul>{later.map((check: LaunchCheck) => <li key={check.id}>
@@ -71,7 +78,7 @@ export function GoLiveDialog({ api, status, open, onClose, onDone }: {
             </li>)}</ul>
           </details>}
 
-          {ready && later.length === 0 && <p className="jk-launch-all-done"><CheckCircle2 size={16} aria-hidden="true" /> Everything on your setup list is done.</p>}
+          {ready && later.length === 0 && !offers && <p className="jk-launch-all-done"><CheckCircle2 size={16} aria-hidden="true" /> Everything on your setup list is done.</p>}
         </div>
         <div className="jk-dialog-footer">
           <DialogPrimitive.Close asChild><button type="button" className="jk-button" disabled={busy}>Not yet</button></DialogPrimitive.Close>
