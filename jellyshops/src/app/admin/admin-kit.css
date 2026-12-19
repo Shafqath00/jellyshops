@@ -962,3 +962,13 @@ fieldset.jk-field {border:0;padding:0;margin:0;min-width:0}
 /* Product list: drafts that are not ready to publish */
 .jk-status-stack { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .jk-unfinished { font-size: 12px; font-weight: 600; color: var(--jk-warning-text, #8a5a00); background: var(--jk-warning-bg, rgba(255, 176, 32, .16)); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+
+/* Payments: the card shown before Stripe is connected */
+.jk-getpaid { display: grid; justify-items: start; gap: 12px; padding: 4px 0; }
+.jk-getpaid-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--jk-tone-mint-bg, var(--jk-surface-subdued)); color: var(--jk-tone-mint-fg, var(--jk-text)); }
+.jk-getpaid-title { font-size: var(--jk-text-lg); font-weight: 650; }
+.jk-getpaid-lead { max-width: 56ch; line-height: 1.5; }
+.jk-getpaid-asks { display: grid; gap: 8px; margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--jk-border, rgba(127,127,127,.25)); width: 100%; }
+.jk-getpaid-list { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.jk-getpaid-list li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.45; }
+.jk-getpaid-list svg { flex: none; margin-top: 3px; color: var(--jk-text-subdued); }

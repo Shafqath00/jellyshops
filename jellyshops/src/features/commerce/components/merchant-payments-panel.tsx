@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CreditCard, ExternalLink, Loader2 } from "lucide-react";
-import { Banner, Card, CardSkeleton, EmptyState, StatusBadge } from "@/components/admin";
+import { ExternalLink, Loader2 } from "lucide-react";
+import { Banner, Card, CardSkeleton, StatusBadge } from "@/components/admin";
 import { useAuth } from "@/features/auth/providers/auth-provider";
 import { createMerchantCommerceApi } from "../api/client";
+import { GetPaidCard } from "./get-paid-card";
 import type { StripeMerchantStatus } from "../api/types";
 
 const API_URL =
@@ -154,19 +155,7 @@ export function MerchantPaymentsPanel({
   }
 
   if (!status?.connected) {
-    return (
-      <Card>
-        <EmptyState
-          icon={CreditCard}
-          title="Connect Stripe"
-          description="Complete Stripe onboarding before customers can make payments and payouts can begin."
-          action={<button type="button" onClick={openStripeOnboarding} disabled={opening} className="jk-button jk-button-primary">
-            {opening ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <ExternalLink size={14} aria-hidden="true" />}
-            {opening ? "Opening Stripe…" : "Start onboarding"}
-          </button>}
-        />
-      </Card>
-    );
+    return <GetPaidCard opening={opening} onStart={openStripeOnboarding} />;
   }
 
   if (status.closed) {
