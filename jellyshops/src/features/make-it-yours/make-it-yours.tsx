@@ -104,7 +104,7 @@ function MakeItYoursScreen() {
   const left = requiredLeft(slots, draft);
   return (
     <AdminPage title="Make it yours" description="A few answers and your shop looks like yours. Everything saves as you go.">
-      {activeStore?.id && session?.access_token && <LayoutUpgradePanel kitOnly storeId={activeStore.id} token={session.access_token} />}
+      {activeStore?.id && session?.access_token && <LayoutUpgradePanel storeId={activeStore.id} token={session.access_token} />}
       <div className="jk-miy">
         <div className="jk-miy-form">
           {done
