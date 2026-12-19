@@ -33,3 +33,17 @@ describe("settings search", () => {
     expect(labels("zzz")).toEqual({ pages: [], topics: [] });
   });
 });
+
+describe("SettingsResults", () => {
+  it("lists matches as links, or says nothing matched", async () => {
+    const { render, screen } = await import("@testing-library/react");
+    const { SettingsResults, searchSettings } = await import("./settings-search");
+    const { settingsGroupsFor } = await import("./settings-sections");
+    const groups = settingsGroupsFor(false);
+    const hit = render(<SettingsResults found={searchSettings(groups, "vat")} query="vat" />);
+    expect(screen.getByRole("link", { name: "Taxes and VAT" })).toBeTruthy();
+    hit.unmount();
+    render(<SettingsResults found={searchSettings(groups, "zzzz")} query="zzzz" />);
+    expect(screen.getByRole("status").textContent).toMatch(/Nothing matches/);
+  });
+});

@@ -9,3 +9,6 @@
 .jk-settings-none {padding:4px 12px 8px;font-size:13px;color:var(--jk-text-subdued)}
 .jk-settings-link.is-topic > span {display:flex;flex-direction:column;gap:1px}
 .jk-settings-parent {font-size:12px;color:var(--jk-text-subdued);font-weight:400}
+/* Phones: the results replace the page menu while there is a search */
+.jk-settings-phone-results {display:flex;flex-direction:column;gap:14px}
+.jk-settings-phone-results .jk-settings-link {min-height:44px}

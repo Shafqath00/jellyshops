@@ -1,7 +1,10 @@
 "use client";
 import { Search, X } from "lucide-react";
+import Link from "@/features/admin/admin-routing";
 import "./settings-search.css";
 import type { SettingsGroup, SettingsLink } from "./settings-sections";
+
+type Found = ReturnType<typeof searchSettings>;
 
 /** Words people type that are not in a page's name or description ("logo" finds Site preferences > Branding). */
 const KEYWORDS: Record<string, string> = {
@@ -58,4 +61,28 @@ export function SettingsSearchBox({ value, onChange, onSubmit }: { value: string
       onChange={(event) => onChange(event.target.value)} onKeyDown={(event) => { if (event.key === "Escape" && value) { event.preventDefault(); onChange(""); } }} />
     {value && <button type="button" className="jk-settings-search-clear" aria-label="Clear search" onClick={() => onChange("")}><X size={14} aria-hidden="true" /></button>}
   </form>;
+}
+
+/**
+ * What the search found, as links: matching sub-topics first, then matching pages by group. Used beside the list on
+ * wide screens and under the search box on phones. `current` marks the open page; `onPick` clears the search.
+ */
+export function SettingsResults({ found, query, current, onPick }: { found: Found; query: string; current?: string; onPick?(): void }) {
+  if (query && !found.groups.length && !found.topics.length) {
+    return <p className="jk-settings-none" role="status">Nothing matches &ldquo;{query}&rdquo;. Try another word, like &ldquo;delivery&rdquo; or &ldquo;logo&rdquo;.</p>;
+  }
+  return <>
+    {found.topics.length > 0 && <div className="jk-settings-group">
+      <h2>Inside pages</h2>
+      {found.topics.map((topic) => <Link key={topic.href} href={topic.href} className="jk-settings-link is-topic" onClick={onPick}>
+        <span>{topic.label}<span className="jk-settings-parent">{topic.parent}</span></span>
+      </Link>)}
+    </div>}
+    {found.groups.map((group) => <div key={group.label} className="jk-settings-group">
+      <h2>{group.label}</h2>
+      {group.items.map((item) => <Link key={item.href} href={item.href} className="jk-settings-link" aria-current={item.href === current ? "page" : undefined} onClick={onPick}>
+        <item.icon size={16} aria-hidden="true" />{item.label}
+      </Link>)}
+    </div>)}
+  </>;
 }
