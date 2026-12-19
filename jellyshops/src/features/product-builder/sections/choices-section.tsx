@@ -28,7 +28,7 @@ export function ChoicesSection({ options, templates, categoryName, limitError, o
   return (
     <div className="product-options"><Section title="Product options" description={options.length === 0 ? "Add a size or colour when each version needs its own price or stock." : undefined}>
       {suggestions.length > 0 && (
-        <div className="rounded-xl border border-accent/70 bg-accent/15 p-4">
+        <div className="jk-panel is-accent">
           <p className="flex items-center gap-1.5 text-[13px] font-semibold text-foreground"><Sparkles size={14} />Suggested for {categoryName ?? "this category"}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {suggestions.map((template) => (
@@ -47,10 +47,10 @@ export function ChoicesSection({ options, templates, categoryName, limitError, o
           onMove={(direction) => onChange(moveChoice(options, option.id, direction))} />
       ); })}
 
-      <AnimatedDetails className="rounded-lg border border-border p-3"><summary className="cursor-pointer text-[13px] font-medium">Customer customizations</summary><p className="my-2 text-xs text-muted-foreground">Offer materials, personalization or optional extras without separate stock.</p>{options.filter(option => option.type !== "variant").map(option => <ChoiceCard key={option.id} option={option} index={options.findIndex(item => item.id === option.id)} count={options.length} onChange={update} onRemove={() => onChange(options.filter(item => item.id !== option.id))} onMove={direction => onChange(moveChoice(options, option.id, direction))} />)}<button type="button" className="jk-button mt-3" onClick={() => add(newChoice(options.length, "configuration"))}>Add customization</button></AnimatedDetails>
+      <AnimatedDetails className="jk-panel"><summary className="cursor-pointer text-[13px] font-medium">Customer customizations</summary><p className="my-2 text-xs text-muted-foreground">Offer materials, personalization or optional extras without separate stock.</p>{options.filter(option => option.type !== "variant").map(option => <ChoiceCard key={option.id} option={option} index={options.findIndex(item => item.id === option.id)} count={options.length} onChange={update} onRemove={() => onChange(options.filter(item => item.id !== option.id))} onMove={direction => onChange(moveChoice(options, option.id, direction))} />)}<button type="button" className="jk-button mt-3" onClick={() => add(newChoice(options.length, "configuration"))}>Add customization</button></AnimatedDetails>
 
-      {limitError && <p role="alert" className="rounded-xl border border-destructive/25 bg-destructive/5 px-4 py-3 text-[12px] leading-5 text-destructive">{limitError} Try “Changes the price only” for choices that don&apos;t need separate stock.</p>}
-      {axes > MAX_VARIANT_AXES && <p role="alert" className="rounded-xl border border-destructive/25 bg-destructive/5 px-4 py-3 text-[12px] leading-5 text-destructive">Stock can be tracked for at most {MAX_VARIANT_AXES} choices. Switch one to “Changes the price only”.</p>}
+      {limitError && <p role="alert" className="jk-panel is-critical text-[12px] leading-5 text-destructive">{limitError} Try “Changes the price only” for choices that don&apos;t need separate stock.</p>}
+      {axes > MAX_VARIANT_AXES && <p role="alert" className="jk-panel is-critical text-[12px] leading-5 text-destructive">Stock can be tracked for at most {MAX_VARIANT_AXES} choices. Switch one to “Changes the price only”.</p>}
 
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" onClick={() => add(newChoice(options.length))} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-dashed border-border bg-muted/35 px-4 text-[13px] font-semibold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">

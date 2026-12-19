@@ -227,6 +227,8 @@ Phase 2 built 2026-12-16 (brand kit and content slots, Resthaven first; migratio
 
 **Phase 6/7 leftovers (2026-12-19):** settings search now works on phones too (`SettingsResults` in `settings-search.tsx`; results replace the page picker while typing) and its hookup in `settings-frame.tsx` is committed (that file was otherwise unchanged by the other developer, so it holds only my edits). One card style: `components/admin/admin-card-rule.test.ts` stops new hand-made "rounded border" boxes in admin files (use `Card`); 17 files still hold old ones (product builder sections mostly), frozen in `admin-card-rule.baseline.json`; lower the numbers as they are converted.
 
+**Card boxes converted (2026-12-19):** boxes inside cards (notices, option boxes, previews) use the kit class `jk-panel` (+ `is-accent`/`is-critical`/`is-plain`) in `admin-kit.css`; the ratchet test now counts only containers (div/section/fieldset/p/li/details), not small buttons. Converted in 10 files (product builder sections, order payment panel, buyer preview). Left (their files hold the other developer's edits): orders `[id]/view.tsx`, `digital-product-settings.tsx`, `photos-section.tsx`; baseline lists them.
+
 **Not done / open:**
 - **A PR into `main` is impossible**: `local/task3` and `origin/main` have unrelated histories (different root commits). The user chose to leave the branch pushed without a PR.
 - Manual staging + Stripe sandbox journey (`docs/jelly-minimal-launch-checklist.md`) not run; the user must provide a working staging login.

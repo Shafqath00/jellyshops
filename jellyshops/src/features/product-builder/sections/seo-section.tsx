@@ -42,13 +42,13 @@ export function SeoSection({ draft, errors, storeName, storeSlug, saved, onChang
 
   return (
     <Section title="Search engine listing" hint="Add a title and description to control how this product appears in search results and when it is shared.">
-      <div role="img" aria-label="Preview of the search result" className="rounded-xl border border-border bg-card p-4">
+      <div role="img" aria-label="Preview of the search result" className="jk-panel is-plain">
         <p className="truncate text-[12px] text-muted-foreground">{/^https?:\/\//.test(path) ? path : `${origin || "https://yourstore.com"}${path}`}</p>
         <p className="mt-1 truncate text-[18px] leading-6 text-[#1a0dab] dark:text-[#8ab4f8]">{title}</p>
         <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-muted-foreground">{description}</p>
       </div>
 
-      <AnimatedDetails open={hasContent || Boolean(errors.handle)} className="rounded-xl border border-border/80 bg-muted/25 px-4 py-3.5">
+      <AnimatedDetails open={hasContent || Boolean(errors.handle)} className="jk-panel">
         <summary className="cursor-pointer text-[13px] font-semibold text-foreground">Edit search engine listing</summary>
         <div className="space-y-4 pt-4">
           <div>

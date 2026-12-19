@@ -53,7 +53,7 @@ export function BuyerPreview({ draft, currency, categoryLabel, mediaEnabled = fa
         <span className="rounded-full bg-accent/55 px-2.5 py-1 text-[10px] font-semibold text-foreground">Live</span>
       </div>
       <div className="p-3.5 sm:p-4">
-        <div className="overflow-hidden rounded-xl border border-border/80 bg-card">
+        <div className="jk-panel is-plain overflow-hidden">
           <div className="grid aspect-[4/3] max-h-80 place-items-center bg-muted/50 text-[12px] font-medium text-muted-foreground">
           {/* eslint-disable-next-line @next/next/no-img-element */}
             {mainPhoto ? <img src={mainPhoto.url} alt={mainPhoto.altText ?? ""} className="size-full object-cover" /> : draft.media === undefined && draft.imageUrl ? <img src={draft.imageUrl} alt="" className="size-full object-cover" /> : <span className="flex flex-col items-center gap-2"><Image size={24} aria-hidden="true" />Product photo</span>}

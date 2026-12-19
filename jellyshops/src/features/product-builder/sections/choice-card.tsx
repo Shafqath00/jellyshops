@@ -51,7 +51,7 @@ export function ChoiceCard({ option, index, count, onChange, onRemove, onMove }:
   }
 
   return (
-    <fieldset className="rounded-xl border border-border/80 bg-muted/20 p-4 sm:p-5" aria-label={label}>
+    <fieldset className="jk-panel" aria-label={label}>
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <label htmlFor={`${id}-name`} className="text-[12px] font-semibold text-foreground">Choice name</label>

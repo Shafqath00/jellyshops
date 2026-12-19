@@ -126,7 +126,7 @@ export function OrderPaymentPanel({
       </div>
 
       {payment ? (
-        <div className="mt-3 rounded-2xl border border-black/[0.06] p-4">
+        <div className="jk-panel mt-3">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-[9px] font-black uppercase tracking-[0.09em] text-muted-foreground">
@@ -179,7 +179,7 @@ export function OrderPaymentPanel({
           {disputes.map((dispute) => (
             <div
               key={dispute.stripeDisputeId}
-              className="flex items-start gap-2 rounded-xl border border-tint-border bg-muted/50 px-3.5 py-3 text-[10px] font-semibold leading-5 text-tint-foreground"
+              className="jk-panel is-accent flex items-start gap-2 text-[10px] font-semibold leading-5 text-tint-foreground"
             >
               <ShieldAlert size={15} className="mt-0.5 shrink-0" />
               <span>
@@ -213,7 +213,7 @@ export function OrderPaymentPanel({
 
       {confirming && (
         <div
-          className="mt-4 rounded-2xl border border-tint-border bg-muted/50 p-4"
+          className="jk-panel is-accent mt-4"
           role="dialog"
           aria-modal="true"
           aria-label="Confirm full refund"

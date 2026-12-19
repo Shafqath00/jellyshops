@@ -41,7 +41,7 @@ export function BasicsSection({ draft, errors, onChange, onUpload, hidePhoto }: 
       {!hidePhoto && <div>
         <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Photo</p>
         <div className="mt-2 flex items-center gap-4">
-          <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-xl border border-dashed border-border bg-muted/50 text-[12px] font-bold text-muted-foreground">
+          <div className="jk-panel grid size-24 shrink-0 place-items-center overflow-hidden text-[12px] font-bold text-muted-foreground">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {draft.imageUrl ? <img src={draft.imageUrl} alt="Product cover" className="size-full object-cover" /> : "No photo"}
           </div>

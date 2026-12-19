@@ -979,3 +979,9 @@ fieldset.jk-field {border:0;padding:0;margin:0;min-width:0}
 .jk-visibility-text { flex: 1 1 260px; min-width: 0; }
 .jk-visibility-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: var(--jk-text-md); font-weight: 650; }
 .jk-visibility-text p { margin-top: 2px; }
+
+/* Inset panels inside a card: notices, option boxes, previews (use instead of hand-made rounded borders) */
+.jk-panel {border:1px solid var(--jk-border);border-radius:12px;background:var(--jk-surface-subdued, transparent);padding:14px 16px;min-width:0}
+.jk-panel.is-accent {border-color:var(--jk-accent);background:color-mix(in srgb,var(--jk-accent) 8%,transparent)}
+.jk-panel.is-critical {border-color:color-mix(in srgb,var(--jk-critical, #c92a47) 40%,transparent);background:color-mix(in srgb,var(--jk-critical, #c92a47) 8%,transparent);color:var(--jk-critical, #c92a47)}
+.jk-panel.is-plain {background:var(--jk-surface)}

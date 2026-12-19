@@ -57,7 +57,7 @@ export function NewDefinitionForm({ ownerType, onCreate, onCreated, onCancel }: 
   const onEnter = (event: React.KeyboardEvent) => { if (event.key === "Enter" && (event.target as HTMLElement).tagName !== "TEXTAREA") { event.preventDefault(); void create(); } };
 
   return (
-    <div role="group" aria-label="New custom field" className="space-y-4 rounded-xl border border-border bg-muted/25 p-4" onKeyDown={onEnter}>
+    <div role="group" aria-label="New custom field" className="jk-panel space-y-4" onKeyDown={onEnter}>
       <p className="text-[13px] font-semibold text-foreground">New custom field for {ownerType === "product" ? "products" : "combinations"}</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
@@ -79,7 +79,7 @@ export function NewDefinitionForm({ ownerType, onCreate, onCreated, onCancel }: 
       <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={visible} onChange={(event) => setVisible(event.target.checked)} />Available to my store&apos;s theme</label>
 
       {kinds.length > 0 && (
-        <fieldset className="space-y-3 rounded-lg border border-border/70 p-3">
+        <fieldset className="jk-panel space-y-3">
           <legend className="px-1 text-[13px] font-semibold text-foreground">Rules (optional)</legend>
           {kinds.includes("length") && <div className="grid gap-3 sm:grid-cols-2">
             <div><label htmlFor="rule-min-length" className={label}>Shortest length</label><input id="rule-min-length" inputMode="numeric" className={field} value={rules.minLength} onChange={(event) => setRule({ minLength: event.target.value })} /></div>

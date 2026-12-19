@@ -31,7 +31,7 @@ export function PersonalisationSection({ fields, onChange, collapsible }: Props)
         {fields.map((field, index) => {
           const id = `pb-personalisation-${field.id}`;
           const labelId = index === firstMissing ? "pb-personalisation-missing" : `${id}-label`;
-          return <li key={field.id} className="space-y-3 rounded-xl border border-border/80 bg-muted/25 p-4">
+          return <li key={field.id} className="jk-panel space-y-3">
             <div className="grid gap-3 sm:grid-cols-[1fr_120px]">
               <div>
                 <label htmlFor={labelId} className="text-[13px] font-semibold text-foreground">What to ask for</label>

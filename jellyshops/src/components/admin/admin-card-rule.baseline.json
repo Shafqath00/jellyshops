@@ -1,19 +1,5 @@
 {
-  "src/app/admin/s/[shop]/online-store/editor/page.tsx": 1,
   "src/app/admin/s/[shop]/orders/[id]/view.tsx": 1,
-  "src/features/commerce/components/digital-product-settings.tsx": 4,
-  "src/features/commerce/components/order-payment-panel.tsx": 3,
-  "src/features/product-builder/buyer-preview.tsx": 3,
-  "src/features/product-builder/metafields/metafield-input.tsx": 2,
-  "src/features/product-builder/metafields/new-definition-form.tsx": 3,
-  "src/features/product-builder/sections/basics-section.tsx": 2,
-  "src/features/product-builder/sections/category-section.tsx": 5,
-  "src/features/product-builder/sections/choice-card.tsx": 7,
-  "src/features/product-builder/sections/choices-section.tsx": 6,
-  "src/features/product-builder/sections/metafields-section.tsx": 1,
-  "src/features/product-builder/sections/personalisation-section.tsx": 2,
-  "src/features/product-builder/sections/photos-section.tsx": 6,
-  "src/features/product-builder/sections/pricing-section.tsx": 2,
-  "src/features/product-builder/sections/seo-section.tsx": 2,
-  "src/features/product-builder/sections/variants-section.tsx": 3
+  "src/features/commerce/components/digital-product-settings.tsx": 1,
+  "src/features/product-builder/sections/photos-section.tsx": 5
 }

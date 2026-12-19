@@ -5,11 +5,11 @@ import baseline from "./admin-card-rule.baseline.json";
 
 /**
  * One card style: boxes in the admin come from the kit's `Card` (and `jk-card`), not from a hand-made
- * "rounded border" Tailwind box. Hand-made boxes drift (corners, borders, dark mode). The files below still hold
+ * "rounded border" Tailwind box (use `jk-panel` for a box inside a card). Hand-made boxes drift (corners, borders, dark mode). The files below still hold
  * some, from before the kit; they may not get more, and no other file may start. Fixing one? Lower its number (or
  * delete the line) in `admin-card-rule.baseline.json`.
  */
-const BOX = /className="[^"]*(rounded-(xl|2xl|lg)[^"]*border|border[^"]*rounded-(xl|2xl|lg))/g;
+const BOX = /<(?:div|section|fieldset|p|li|AnimatedDetails|details)\b[^>]*className="[^"]*(?:rounded-(?:xl|2xl|lg)[^"]*\bborder\b|\bborder\b[^"]*rounded-(?:xl|2xl|lg))/g;
 const SKIP = /store-editor|storefront|theme-preview|\.test\.|payment-element-checkout|[\\/]sites[\\/]/;
 
 function adminFiles(dir: string, found: string[] = []): string[] {

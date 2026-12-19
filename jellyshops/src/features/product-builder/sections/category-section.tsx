@@ -42,7 +42,7 @@ export function CategorySection({ taxonomy, loading, error, selectedId, onSelect
   return (
     <Section title="Category" hint="Helps shoppers find it, and lets us suggest the right options later.">
       {selected ? (
-        <div className="gp-cat-chosen flex items-center justify-between gap-3 rounded-xl border border-tint-border bg-muted/50 px-4 py-3">
+        <div className="jk-panel is-accent gp-cat-chosen flex items-center justify-between gap-3">
           <p className="text-[12px] font-semibold text-foreground">{selected.label}</p>
           <button type="button" onClick={() => { onSelect(""); setExpanded(true); }} aria-label="Clear category" className="gp-cat-clear grid size-7 place-items-center rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground"><X size={13} /></button>
         </div>
@@ -50,7 +50,7 @@ export function CategorySection({ taxonomy, loading, error, selectedId, onSelect
         <>
           <label htmlFor="pb-category-search" className="sr-only">Search categories</label>
           <input id="pb-category-search" type="search" className={inputClass} placeholder={loading ? "Loading categories…" : "Choose a category (optional)"} value={query} onFocus={() => setExpanded(true)} onKeyDown={event => { if (event.key === "Escape") setExpanded(false); }} aria-expanded={expanded} aria-controls="pb-category-results" disabled={loading || Boolean(error)} onChange={(event) => setQuery(event.target.value)} />
-      {error && <p role="alert" className="rounded-xl border border-border/80 bg-muted/40 px-4 py-3 text-[12px] leading-5 text-muted-foreground">Categories could not load. You can still save this product without a category.</p>}
+      {error && <p role="alert" className="jk-panel text-[12px] leading-5 text-muted-foreground">Categories could not load. You can still save this product without a category.</p>}
           {expanded && !loading && !error && (
             <ul id="pb-category-results" className="gp-cat-list max-h-56 overflow-y-auto rounded-xl border border-border" aria-label="Categories">
               {matches.length === 0 && <li className="px-4 py-3 text-[13px] text-muted-foreground">No match. Add it below.</li>}
@@ -66,7 +66,7 @@ export function CategorySection({ taxonomy, loading, error, selectedId, onSelect
         </>
       )}
       {onCreate && !loading && !error && (adding ? (
-        <div className="gp-cat-new space-y-3 rounded-xl border border-border bg-muted/30 p-4">
+        <div className="jk-panel gp-cat-new space-y-3">
           <div>
             <label htmlFor="pb-new-category" className={labelClass}>New category name</label>
             <input id="pb-new-category" className={inputClass} value={newName} onChange={(event) => setNewName(event.target.value)} />
