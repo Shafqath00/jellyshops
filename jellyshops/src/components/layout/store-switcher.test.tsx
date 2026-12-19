@@ -10,7 +10,7 @@ import type { MerchantStore } from "@/features/auth/providers/auth-provider";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/admin", useRouter: () => ({ push: vi.fn() }), useParams: () => ({}) }));
 
-const NOW = Date.parse("2026-11-28T12:00:00Z");
+const NOW = Date.now();
 const store = (id: string, name: string, billing?: MerchantStore["billing"]): MerchantStore => ({ id, name, slug: id, currency: "GBP", country: "GB", role: "OWNER", billing });
 const express = store("express-bed", "Express Bed", { status: "trialing", trialEndsAt: new Date(NOW + 9 * 864e5).toISOString(), graceEndsAt: null });
 const harbour = store("harbour", "Harbour Goods", { status: "past_due", trialEndsAt: null, graceEndsAt: null });

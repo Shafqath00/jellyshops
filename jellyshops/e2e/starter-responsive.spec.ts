@@ -19,8 +19,6 @@ const primaryNavigationItems = [
  * editor uses; this is not an authentication or rendering test double.
  */
 async function ensurePrimaryNavigation(page: Page): Promise<void> {
-  const storeId = await page.getByLabel("Switch store").inputValue();
-  expect(storeId).toBeTruthy();
   const token = await page.evaluate(() => {
     const findAccessToken = (value: unknown): string | null => {
       if (!value || typeof value !== "object") return null;
@@ -47,7 +45,13 @@ async function ensurePrimaryNavigation(page: Page): Promise<void> {
   expect(token).toBeTruthy();
   const apiOrigin = process.env.NEXT_PUBLIC_STORE_EDITOR_API_URL
     ?? `http://127.0.0.1:${process.env.JELLY_E2E_BACKEND_PORT ?? "3001"}`;
-  const menusUrl = `${apiOrigin}/api/stores/${encodeURIComponent(storeId)}/storefront/menus`;
+  const slug = /\/admin\/s\/([^/?#]+)/.exec(page.url())?.[1];
+  expect(slug).toBeTruthy();
+  const me = await page.request.get(`${apiOrigin}/api/me`, { headers: { Authorization: `Bearer ${token}` } });
+  expect(me.ok()).toBe(true);
+  const storeId = ((await me.json()) as { stores: { id: string; slug: string }[] }).stores.find((store) => store.slug === slug)?.id;
+  expect(storeId).toBeTruthy();
+  const menusUrl = `${apiOrigin}/api/stores/${encodeURIComponent(storeId!)}/storefront/menus`;
   const headers = { Authorization: `Bearer ${token}` };
   const list = await page.request.get(menusUrl, { headers });
   expect(list.ok()).toBe(true);
@@ -78,7 +82,9 @@ for (const [label, storeName] of [
     test.setTimeout(180_000);
     if (!storeName) throw new Error(`Set JELLY_E2E_${label === "Fresh Market" ? "FRESH" : "ARTISAN"}_STORE_NAME to an installed dedicated test store.`);
     await signInAsE2eMerchant(page, "/admin");
-    await page.getByLabel("Switch store").selectOption({ label: storeName });
+    await page.getByRole("button", { name: /^Store: / }).click();
+    await page.getByRole("menuitem", { name: new RegExp(storeName) }).click();
+    await page.waitForURL(/\/admin\/s\//);
     await ensurePrimaryNavigation(page);
     await page.getByRole("link", { name: "Online Store" }).click();
     const preview = page.frameLocator('iframe[title="Storefront preview"]').locator("body");
