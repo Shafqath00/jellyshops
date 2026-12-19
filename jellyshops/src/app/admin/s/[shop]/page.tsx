@@ -10,10 +10,11 @@ import { createAdminApi, type SalesFigures, type SalesPeriod } from "@/features/
 import { useAdminQuery } from "@/features/admin/hooks/use-admin-query";
 import { SalesChart } from "@/features/admin/home/sales-chart";
 import { changeText } from "@/features/admin/home/change-text";
-import { KpiCard, SetupGuide, trendOf, type SetupStep } from "@/features/admin/home/dashboard-parts";
+import { KpiCard, trendOf } from "@/features/admin/home/dashboard-parts";
+import { FinishSetup, FirstSaleCard } from "@/features/admin/home/finish-setup";
 import { storeUrl } from "@jelly/storefront-schema";
 import { GoLiveDialog } from "@/features/launch/go-live-dialog";
-import { useLaunchStatus, type GoLiveResult } from "@/features/launch/api";
+import { announceLaunchChange, useLaunchStatus, type GoLiveResult } from "@/features/launch/api";
 import { GuidedSetup, LiveCelebration } from "@/features/admin/home/guided-setup";
 import { buildSetupSteps } from "@/features/admin/home/setup-steps";
 
@@ -60,16 +61,6 @@ export default function DashboardPage() {
   const data = summary.data;
   const setup = data?.setup;
   const timeZone = data?.timezone ?? "UTC";
-  const steps: SetupStep[] = [
-    { label: "Add your store details", help: "Your store name and contact email, shown to customers on emails and receipts.", href: "/admin/settings/general", action: "Add store details", done: setup?.details },
-    { label: "Add a product", help: "Make at least one product active so shoppers can buy it.", href: "/admin/products/new", action: "Add product", done: setup?.products },
-    { label: "Publish your store design", help: "Choose a design, customise it and publish it so shoppers can see your store.", href: "/admin/online-store", action: "Choose a design", done: setup?.publication },
-    { label: "Set your delivery charge", help: "What customers pay for delivery and what they read about it. If delivery is free, say so in the delivery details and save.", href: "/admin/settings/shipping", action: "Set delivery", done: setup?.shipping },
-    { label: "Add your business address", help: "Your business name, address and email are shown at the bottom of your store, so shoppers know who they are buying from. UK rules expect this.", href: "/admin/settings/general", action: "Add business details", done: setup?.business },
-    { label: "Publish your shop policies", help: "Your refund, privacy, terms and delivery pages are ready as drafts. Read them, change anything that doesn't fit your shop, then publish them so they show in your footer and at checkout.", href: "/admin/settings/preferences/policies", action: "Review policies", done: setup?.policies },
-    { label: "Turn on payments", help: "Connect Stripe so you can take card payments.", href: "/admin/payments", action: "Set up payments", done: setup?.payments },
-  ];
-  const remaining = steps.filter((step) => !step.done);
   const today = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone }).format(new Date());
   const figures: SalesFigures | undefined = sales.data?.current;
   const before: SalesFigures | undefined = sales.data?.previous;
@@ -86,12 +77,14 @@ export default function DashboardPage() {
       result.samplesArchived > 0 ? `${result.samplesArchived} sample products were taken off sale.` : "",
       result.pagesToWrite.length > 0 ? `${result.pagesToWrite.length} shop page${result.pagesToWrite.length === 1 ? " is" : "s are"} still drafts until you write them (Content, Pages).` : "",
     ].filter(Boolean).join(" "));
-    launch.reload();
+    announceLaunchChange();
     summary.retry();
   }
   const retry = (action: () => void) => <button type="button" className="jk-button" onClick={action}>Try again</button>;
 
-  const dashboard = <>
+  // Before the first order there is nothing to chart: one card says what will show here instead of zeros.
+  const noSalesYet = Boolean(data) && !hasData;
+  const salesPanel = noSalesYet ? <FirstSaleCard shopUrl={storeUrl(store.slug)} /> : <>
     <div className="jk-dash-toolbar">
       <h2 className="jk-section-title">Performance</h2>
       <label className="jk-period"><span className="sr-only">Sales period</span>
@@ -118,8 +111,12 @@ export default function DashboardPage() {
         days === 1 ? <p className="jk-chart-empty">Daily bars show for 7 days or more. Choose a longer period to see sales day by day.</p> :
         sales.data && <SalesChart daily={sales.data.daily} money={money} axisMoney={axisMoney} label={`Sales per day, ${period.label.toLowerCase()}`} />}
     </Card>}
+  </>;
 
-    <div className="jk-home-grid">
+  const dashboard = <>
+    {salesPanel}
+
+    {(!noSalesYet || (data?.lowStock.length ?? 0) > 0) && <div className="jk-home-grid">
       <Card title="Orders that need you" description="Paid or in progress, newest first." actions={<Link href="/admin/orders" className="jk-link">All orders</Link>} flush>
         {!data ? <div className="jk-stack-sm" role="status" aria-label="Loading orders"><SkeletonBlock height={44} /><SkeletonBlock height={44} /></div> : data.actionableOrders.length ? <ul className="jk-list">{data.actionableOrders.map((order) => <li key={order.id}>
           <Link href={`/admin/orders/${order.id}`} className="jk-list-row">
@@ -138,7 +135,7 @@ export default function DashboardPage() {
           </Link></li>;
         })}</ul> : <EmptyState icon={Boxes} title="Stock looks healthy" description="Products that are nearly sold out show up here." />}
       </Card>
-    </div>
+    </div>}
   </>;
 
   if (firstRun || settingUp) return <AdminPage title={`${greeting(timeZone)}`} hero={{ eyebrow: today }}
@@ -156,8 +153,7 @@ export default function DashboardPage() {
     {summary.error && <Banner tone="critical" title="Some of your dashboard did not load" action={retry(summary.retry)}>{summary.error.message}</Banner>}
 
     {!data && !summary.error && <SetupSkeleton />}
-    {data && (remaining.length ? <SetupGuide steps={steps} /> :
-      <Banner tone="success" title="Your store is ready to take orders">Next ideas: <Link href="/admin/products/collections" className="jk-link">group products into collections</Link>, <Link href="/admin/content/blogs" className="jk-link">write a blog post</Link> or <Link href="/admin/settings/notifications" className="jk-link">check your order emails</Link>.</Banner>)}
+    {launch.status && <FinishSetup checks={launch.status.checks.filter((check) => check.id !== "samples")} />}
 
     <nav className="jk-quick" aria-label="Common tasks">
       <Link href="/admin/products/new" className="jk-chip">Add a product</Link>

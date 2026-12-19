@@ -1,0 +1,11 @@
+/* Search box above the settings list (settings-search.tsx). */
+.jk-settings-search {position:relative;display:flex;align-items:center;margin:4px 0 8px}
+.jk-settings-search > svg {position:absolute;left:12px;color:var(--jk-text-subdued);pointer-events:none}
+.jk-settings-search input {width:100%;height:36px;padding:0 34px 0 34px;border-radius:var(--jk-radius-pill);border:1px solid var(--jk-control-border, var(--jk-border));background:var(--jk-surface);font:inherit;font-size:13px;color:var(--jk-text)}
+.jk-settings-search input::-webkit-search-cancel-button {display:none}
+.jk-settings-search input:focus-visible {outline:none;box-shadow:var(--jk-focus-ring);border-color:var(--jk-accent)}
+.jk-settings-search-clear {position:absolute;right:6px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;color:var(--jk-text-subdued)}
+.jk-settings-search-clear:hover {background:var(--jk-surface-hover);color:var(--jk-text)}
+.jk-settings-none {padding:4px 12px 8px;font-size:13px;color:var(--jk-text-subdued)}
+.jk-settings-link.is-topic > span {display:flex;flex-direction:column;gap:1px}
+.jk-settings-parent {font-size:12px;color:var(--jk-text-subdued);font-weight:400}

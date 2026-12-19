@@ -32,7 +32,7 @@ export function NewDiscount({ type, method, template }: { type: string | null; m
   const choice = newDiscountChoice(type, method, template);
   // Built once the shop's time zone is known, so the start date is today in the shop's own time.
   const initial = useMemo(() => (data.loading ? null : draftFromChoice(choice, data.timeZone)), [data.loading, data.timeZone, choice.type, choice.method, choice.template?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <AdminPage title={choice.template ? choice.template.title : "Create discount"} width="full" back={{ label: "Discounts", href: "/admin/discounts" }}>
+  return <AdminPage title={choice.template ? choice.template.title : "Create discount"} width="detail" back={{ label: "Discounts", href: "/admin/discounts" }}>
     {!canManage
       ? <Banner tone="warning">Only the shop owner and admins can create discounts.</Banner>
       : !initial

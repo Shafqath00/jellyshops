@@ -251,3 +251,17 @@
 /* Phones: the store's avatar sits in the top bar too, so the active store is on show without opening the drawer. */
 .admin-topbar-store {display:none}
 @media(max-width:767px){.admin-topbar-store{display:block}.admin-topbar-store .admin-store-switch[data-compact]{margin:0}}
+
+/* Shop state in the top bar (Setting up, Ready to launch, Live): shop-state-pill.tsx */
+.admin-state-pill {
+  display:inline-flex; align-items:center; gap:8px; height:32px; padding:0 12px; border-radius:var(--jk-radius-pill);
+  font:600 var(--jk-text-sm)/1 var(--jk-font); white-space:nowrap; background:var(--jk-surface); color:var(--jk-text); box-shadow:var(--jk-shadow);
+}
+.admin-state-pill:hover {background:var(--jk-surface-hover)}
+.admin-state-pill:focus-visible {outline:none;box-shadow:var(--jk-focus-ring)}
+.admin-state-dot {width:8px; height:8px; border-radius:50%; background:var(--jk-text-subdued); flex:none}
+.admin-state-pill[data-state="ready"] {background:var(--jk-tone-blue-bg); color:var(--jk-tone-blue-fg)}
+.admin-state-pill[data-state="ready"] .admin-state-dot {background:currentColor}
+.admin-state-pill[data-state="live"] {background:var(--jk-success-bg); color:var(--jk-success-text)}
+.admin-state-pill[data-state="live"] .admin-state-dot {background:var(--jk-success-dot, currentColor)}
+@media(max-width:767px){.admin-state-pill{padding:0 10px}.admin-state-label{display:none}.admin-state-pill .admin-state-dot{width:10px;height:10px}}

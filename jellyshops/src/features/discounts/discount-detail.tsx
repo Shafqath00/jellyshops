@@ -62,11 +62,11 @@ export function DiscountDetail({ id }: { id: string }) {
 
   const skeleton = <div className="jk-discount-layout" aria-busy="true"><div className="jk-discount-main"><CardSkeleton /><CardSkeleton /><CardSkeleton /></div><div className="jk-discount-aside"><CardSkeleton /></div></div>;
   if (error) {
-    return <AdminPage title="Discount" width="full" back={{ label: "Discounts", href: "/admin/discounts" }}>
+    return <AdminPage title="Discount" width="detail" back={{ label: "Discounts", href: "/admin/discounts" }}>
       <Banner tone="critical" action={error.status === 404 ? undefined : <Button size="small" onClick={reload}>Try again</Button>}>{error.message}</Banner>
     </AdminPage>;
   }
-  if (!discount) return <AdminPage title="Discount" width="full" back={{ label: "Discounts", href: "/admin/discounts" }}>{skeleton}</AdminPage>;
+  if (!discount) return <AdminPage title="Discount" width="detail" back={{ label: "Discounts", href: "/admin/discounts" }}>{skeleton}</AdminPage>;
 
   const status = DISCOUNT_STATUS_INFO[discount.status];
   const TypeIcon = DISCOUNT_TYPE_INFO[discount.type].icon;
@@ -86,7 +86,7 @@ export function DiscountDetail({ id }: { id: string }) {
 
   return <AdminPage
     title={discount.title}
-    width="full"
+    width="detail"
     back={{ label: "Discounts", href: "/admin/discounts" }}
     badges={<StatusBadge tone={status.tone}>{status.label}</StatusBadge>}
     moreActions={canManage ? [

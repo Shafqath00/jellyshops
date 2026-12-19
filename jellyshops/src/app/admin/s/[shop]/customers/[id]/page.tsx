@@ -34,8 +34,8 @@ export default function CustomerDetailPage() {
     toast("Customer saved");
   }
 
-  if (query.error) return <AdminPage title="Customer" back={{ href: "/admin/customers", label: "Customers" }}><Banner tone="critical" title="Could not load this customer" action={<button type="button" className="jk-button" onClick={query.retry}>Try again</button>}>{query.error.message}</Banner></AdminPage>;
-  if (!customer || !current) return <AdminPage title="Customer" back={{ href: "/admin/customers", label: "Customers" }}><CardSkeleton label="Loading customer" /><CardSkeleton label="Loading orders" /></AdminPage>;
+  if (query.error) return <AdminPage width="detail" title="Customer" back={{ href: "/admin/customers", label: "Customers" }}><Banner tone="critical" title="Could not load this customer" action={<button type="button" className="jk-button" onClick={query.retry}>Try again</button>}>{query.error.message}</Banner></AdminPage>;
+  if (!customer || !current) return <AdminPage width="detail" title="Customer" back={{ href: "/admin/customers", label: "Customers" }}><CardSkeleton label="Loading customer" /><CardSkeleton label="Loading orders" /></AdminPage>;
   const since = customer.createdAt ?? customer.orders.at(-1)?.createdAt;
   const paidOrders = customer.orders.filter((order) => order.status !== "CANCELLED");
 

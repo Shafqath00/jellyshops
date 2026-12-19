@@ -1,0 +1,26 @@
+/* Home: "Finish setting up" picture cards and the first-sale card (finish-setup.tsx). */
+.jk-finish {display:flex;flex-direction:column;gap:12px}
+.jk-finish-head {display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.jk-finish-head p {font-size:var(--jk-text-sm);color:var(--jk-text-subdued)}
+/* Balanced rows: never one card left alone on a row (4 = 2 x 2, or 4 across on wide screens). */
+.jk-finish-grid {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;list-style:none;margin:0;padding:0}
+@media(min-width:640px){.jk-finish-grid:not([data-count="1"]){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:900px){.jk-finish-grid[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1440px){.jk-finish-grid[data-count="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.jk-finish-grid[data-count="1"] .jk-finish-card {flex-direction:row;flex-wrap:wrap;align-items:center}
+.jk-finish-grid[data-count="1"] .jk-finish-card p {flex:1 1 280px}
+.jk-finish-card {display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:20px;border-radius:var(--jk-radius-lg, 16px);background:var(--jk-surface);box-shadow:var(--jk-shadow);min-width:0}
+.jk-finish-card h3 {font-size:var(--jk-text-md);font-weight:650;color:var(--jk-text)}
+.jk-finish-card p {flex:1;font-size:var(--jk-text-sm);color:var(--jk-text-subdued);line-height:1.45}
+.jk-finish-card .jk-button {margin-top:4px}
+.jk-finish-icon {display:grid;place-items:center;width:44px;height:44px;border-radius:14px;flex:none}
+.jk-finish-icon.is-lime {background:var(--jk-tone-lime-bg);color:var(--jk-tone-lime-fg)}
+.jk-finish-icon.is-blue {background:var(--jk-tone-blue-bg);color:var(--jk-tone-blue-fg)}
+.jk-finish-icon.is-pink {background:var(--jk-tone-pink-bg);color:var(--jk-tone-pink-fg)}
+.jk-finish-icon.is-peach {background:var(--jk-tone-peach-bg);color:var(--jk-tone-peach-fg)}
+.jk-finish-icon.is-violet {background:var(--jk-tone-violet-bg);color:var(--jk-tone-violet-fg)}
+.jk-finish-icon.is-mint {background:var(--jk-tone-mint-bg);color:var(--jk-tone-mint-fg)}
+.jk-first-sale {display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.jk-first-sale > div {flex:1;min-width:220px}
+.jk-first-sale h2 {font-size:var(--jk-text-md)!important;font-weight:650;color:var(--jk-text)}
+.jk-first-sale p {margin-top:4px;font-size:var(--jk-text-sm);color:var(--jk-text-subdued);max-width:560px}

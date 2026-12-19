@@ -46,17 +46,17 @@ export function ContentItemEditor({ kind, id }: { kind: ContentKind; id: string 
     return () => { active = false; };
   }, [api, storeId, kind, id, attempt, words.singular]);
 
-  if (!api) return <AdminPage title={words.title}><Banner tone="warning">Sign in to edit your {words.plural}.</Banner></AdminPage>;
+  if (!api) return <AdminPage width="detail" title={words.title}><Banner tone="warning">Sign in to edit your {words.plural}.</Banner></AdminPage>;
   if (error) {
     return (
-      <AdminPage title={id ? `Edit ${words.singular}` : words.add} back={{ href: words.listPath, label: words.title }}>
+      <AdminPage width="detail" title={id ? `Edit ${words.singular}` : words.add} back={{ href: words.listPath, label: words.title }}>
         <Banner tone="critical" title={`The ${words.singular} did not load`} action={<Button size="small" onClick={() => { setError(""); setAttempt((count) => count + 1); }}>Try again</Button>}>{error}</Banner>
       </AdminPage>
     );
   }
   if (!loaded) {
     return (
-      <AdminPage title={id ? `Edit ${words.singular}` : words.add} back={{ href: words.listPath, label: words.title }}>
+      <AdminPage width="detail" title={id ? `Edit ${words.singular}` : words.add} back={{ href: words.listPath, label: words.title }}>
         <div className="jk-detail" aria-busy="true"><div className="jk-detail-main"><CardSkeleton /><CardSkeleton /></div><div className="jk-detail-side"><CardSkeleton /></div></div>
       </AdminPage>
     );
@@ -269,7 +269,7 @@ function EditorForm({ kind, loaded, onBlogsChanged }: { kind: ContentKind; loade
   ];
 
   return (
-    <AdminPage
+    <AdminPage width="detail"
       title={value.title.trim() || (isNew ? words.add : "Untitled")}
       back={{ href: words.listPath, label: words.title }}
       badges={<>

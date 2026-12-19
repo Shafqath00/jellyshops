@@ -55,6 +55,8 @@ export type IndexTableProps<T> = {
   sort?: IndexSort;
   bulkActions?: BulkAction[];
   emptyState: ReactNode;
+  /** The shop has none of these at all (not a search or filter with no results): show only the empty state, without tabs, search and filters, as Shopify does. */
+  nothingYet?: boolean;
   pagination?: { summary?: string; hasPrevious: boolean; hasNext: boolean; onPrevious: () => void; onNext: () => void };
 };
 
@@ -101,7 +103,7 @@ function ToolbarMenu({ label, count, children, align = "end" }: { label: string;
   </details>;
 }
 
-export function IndexTable<T>({ label, rows, rowKey, rowLabel, columns: allColumns, loading = false, error, onRetry, tabs, activeTab, onTabChange, search, filters, moreFilters, moreFiltersActive, sort, bulkActions = [], emptyState, pagination }: IndexTableProps<T>) {
+export function IndexTable<T>({ label, rows, rowKey, rowLabel, columns: allColumns, loading = false, error, onRetry, tabs, activeTab, onTabChange, search, filters, moreFilters, moreFiltersActive, sort, bulkActions = [], emptyState, nothingYet = false, pagination }: IndexTableProps<T>) {
   const { isShown, setShown } = useColumnChoices<T>(label);
   const optionalColumns = allColumns.filter((column) => column.defaultHidden !== undefined);
   const columns = allColumns.filter(isShown);
@@ -123,6 +125,7 @@ export function IndexTable<T>({ label, rows, rowKey, rowLabel, columns: allColum
     finally { setBusy(""); }
   }
   const showSkeleton = loading && rows.length === 0;
+  if (nothingYet && !loading && !error && rows.length === 0) return <section className="jk-index is-first-run" aria-label={label}>{emptyState}</section>;
   return <section className="jk-index" aria-label={label}>
     {tabs && <Tabs label={`${label} views`} tabs={tabs} active={activeTab} onChange={onTabChange} />}
     {selected.size > 0 ? <div className="jk-bulkbar">

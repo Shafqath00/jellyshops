@@ -63,6 +63,15 @@ Every list page has, where it makes sense: search, sort, filters, paging, row se
 - Filters are small `jk-select` dropdowns in `filters`, each starting with an "All …" choice, left out when the store has nothing to choose from, with a "Clear filters" button while any is set.
 - Sorting: give columns a `sortKey` and pass `sort`. Column headings are hidden on phones, so keep a "Sort" select in `filters` when phone users need to sort.
 - Bulk actions that remove or hide things open a `ConfirmDialog` that says how many items are affected.
+- When the shop has none of these at all (not a search or filter with no results), pass `nothingYet`: the list shows only its empty state, with no tabs, search or filters. A first-time empty state has one sentence and one main button (for example "Add product").
+
+## Page widths and headers
+
+Three rules, checked by `src/components/admin/admin-layout-rules.test.ts`:
+
+1. Lists (pages built around an `IndexTable`) are `width="full"`. A page about one thing, with a Back arrow (a product, order, customer, discount, page or post), is `width="detail"` (1000px).
+2. Settings pages are `width="narrow"` (720px).
+3. The page title comes from `AdminPage` only; no page draws its own `<h1>`. Full-screen tools (the theme editor, design previews) are listed in the test.
 
 ## Spreadsheets
 

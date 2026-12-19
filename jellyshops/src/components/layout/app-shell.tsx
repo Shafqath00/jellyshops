@@ -11,6 +11,7 @@ import { StoreSwitcher } from "./store-switcher";
 import type { MerchantStore } from "@/features/auth/providers/auth-provider";
 import { AdminThemeToggle } from "./admin-theme-toggle";
 import { BrandLogo } from "./brand-logo";
+import { ShopStatePill } from "./shop-state-pill";
 import { SidebarProvider, shortcutLabel, useSidebar } from "./sidebar-state";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { ToastProvider } from "@/components/admin/toast";
@@ -54,6 +55,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <SidebarProvider onPhoneToggle={() => setMenuOpen(true)}>
       <ShellFrame store={store} stores={stores} switchStore={switchStore} menuOpen={menuOpen} setMenuOpen={setMenuOpen}
         topbarEnd={<>
+          <ShopStatePill />
           <AdminThemeToggle className="admin-topbar-button" />
           <Link href={storeUrl(store.slug)} className="admin-topbar-button" aria-label="View store" title="View store"><ExternalLink size={16} aria-hidden="true" /><span className="admin-topbar-label">View store</span></Link>
           <AccountMenu storeSlug={store.slug} email={session?.user.email ?? undefined} onSignOut={() => { void signOut(); }} />

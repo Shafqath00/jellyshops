@@ -68,6 +68,7 @@ export default function CustomersPage() {
         <label><span className="sr-only">Sort customers</span><select className="jk-select" value={sort} onChange={(event) => { setSort(event.target.value); first(); }}>{SORTS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
       </>}
       bulkActions={[{ label: "Export to CSV", onAction: (ids) => downloadCustomersCsv(all.filter((customer) => ids.includes(customer.id))) }]}
+      nothingYet={!all.length && !filtered}
       emptyState={all.length || filtered
         ? <EmptyState icon={Users} title="No matching customers" description="Try another search, clear the filters, or choose All." />
         : <EmptyState icon={Users} title="No customers yet" description="Customers appear here after their first order. You can also add someone yourself, for example a customer who orders by phone." action={<Link href="/admin/customers/new" className="jk-button jk-button-primary">Add customer</Link>} />}

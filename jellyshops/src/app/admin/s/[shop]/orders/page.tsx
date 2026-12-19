@@ -361,6 +361,7 @@ export default function OrdersPage() {
             { label: "Print packing slips", onAction: (ids) => printSlips(ids) },
             { label: "Export to CSV", onAction: (ids) => downloadOrdersCsv((result?.orders ?? []).filter((order) => ids.includes(order.id))) },
           ]}
+          nothingYet={!hasFilters}
           emptyState={hasFilters
             ? <EmptyState icon={Package} title="No matching orders" description="Try another search, or choose All to clear the view." />
             : <EmptyState icon={Package} title="No orders yet" description="When a customer checks out, their order appears here so you can pack it and send it." />}

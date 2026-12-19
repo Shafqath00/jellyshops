@@ -168,6 +168,7 @@ export function ContentList({ kind }: { kind: ContentKind }) {
         tabs={tabs}
         activeTab={state}
         onTabChange={(id) => { setState(id as typeof state); setOffset(0); }}
+        nothingYet={totalEver === 0 && !query && !activeFilters}
         search={{ value: search, onChange: setSearch, placeholder: `Search ${words.plural} by title, address, author${kind === "post" ? " or tag" : ""}`, label: `Search ${words.plural}` }}
         sort={{ key: sortKey, direction: sortDirection, onChange: (key, direction) => { setSort(`${key}:${direction}`); setOffset(0); } }}
         filters={<>

@@ -90,6 +90,7 @@ export default function InventoryPage() {
       loading={loading} error={error} onRetry={() => setRevision((n) => n + 1)}
       tabs={TABS} activeTab={stock} onTabChange={(value) => { setStock(value); reset(); }}
       search={{ value: query, onChange: setQuery, label: "Search stock", placeholder: "Search by product, SKU or barcode, then press Enter", onSubmit: () => { setSearch(query); reset(); } }}
+      nothingYet={!search && !stock}
       emptyState={search || stock
         ? <EmptyState icon={Boxes} title={stock === "out" ? "Nothing is sold out" : stock === "low" ? "Nothing is running low" : "No matching products"} description="Choose All to see every product." />
         : <EmptyState icon={Boxes} title="No products to count yet" description="Add a product and turn on stock tracking to see it here." action={<Link href="/admin/products/new" className="jk-button jk-button-primary">Add product</Link>} />}

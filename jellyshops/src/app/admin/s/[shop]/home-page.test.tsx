@@ -35,17 +35,17 @@ const sales = (days: number) => ({
 vi.setConfig({ testTimeout: 20000 });
 
 describe("Home", () => {
-  it("shows setup steps, sales for the chosen period and what needs attention, in plain words", async () => {
+  it("shows what is left to set up, sales for the chosen period and what needs attention, in plain words", async () => {
     const user = userEvent.setup();
-    const fetchMock = vi.fn((url: string) => Promise.resolve(new Response(JSON.stringify(reply(url)))));
+    const checks = ["samples", "plan", "payments", "products", "policies", "business"].map((id) => launchCheck(id, true)).concat(launchCheck("shipping", false));
+    const fetchMock = vi.fn((url: string) => Promise.resolve(new Response(JSON.stringify(reply(url, launchStatus("live", checks))))));
     vi.stubGlobal("fetch", fetchMock);
     const { container } = render(<DashboardPage />);
-    expect(await screen.findByRole("heading", { name: "Set up your store" })).toBeVisible();
-    expect(screen.getByText("6 of 7 done")).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Finish setting up" })).toBeVisible();
+    expect(screen.getByText(/One thing left/)).toBeVisible();
     expectNoRawCodes();
-    expect(screen.getByRole("progressbar", { name: "Setup progress" })).toHaveAttribute("aria-valuenow", "6");
-    expect(screen.getByRole("link", { name: "Publish your store design" })).toHaveAttribute("href", "/admin/online-store");
-    expect(screen.getByRole("link", { name: "Choose a design" })).toHaveAttribute("href", "/admin/online-store");
+    expect(screen.getByRole("heading", { name: "shipping label" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Fix shipping" })).toHaveAttribute("href", "/admin/shipping");
     expect(screen.getByRole("link", { name: /Orders to send/ })).toHaveTextContent("1");
     expect((await screen.findAllByText("£2,048.00"))[0]).toBeVisible();
     expect(screen.getAllByText("Up 100% on the 30 days before")).toHaveLength(2);
@@ -59,6 +59,19 @@ describe("Home", () => {
     expect(await screen.findAllByText("Up 100% on the 7 days before", {}, { timeout: 3000 })).toHaveLength(2);
     const results = await axe.run(container, { rules: { "color-contrast": { enabled: false }, region: { enabled: false } } });
     expect(results.violations.map((violation) => violation.id)).toEqual([]);
+  });
+});
+
+describe("Home with no orders yet", () => {
+  it("says where sales will show instead of zero figures and an empty chart", async () => {
+    const quiet = { ...summary, revenueMinor: 0, orderCount: 0, actionableOrders: [], lowStock: [] };
+    vi.stubGlobal("fetch", vi.fn((url: string) => Promise.resolve(new Response(JSON.stringify(url.includes("/launch/checks") ? launchStatus("live") : url.includes("/sales") ? sales(30) : quiet)))));
+    render(<DashboardPage />);
+    expect(await screen.findByRole("heading", { name: "Your sales will show here" })).toBeVisible();
+    expect(screen.queryByLabelText("Sales period")).toBeNull();
+    expect(screen.queryByText(/Down 100%/)).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Finish setting up" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Orders that need you" })).toBeNull();
   });
 });
 

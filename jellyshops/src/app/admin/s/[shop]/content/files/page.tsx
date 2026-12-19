@@ -73,6 +73,7 @@ export default function FilesPage() {
       loading={query.loading} error={query.error?.message} onRetry={query.retry} tabs={TABS} activeTab={view} onTabChange={setView}
       search={{ value: search, onChange: setSearch, label: "Search files", placeholder: "Search by file name" }}
       bulkActions={[{ label: "Delete", destructive: true, onAction: (ids) => setDeleting(files.filter((file) => ids.includes(file.id))) }]}
+      nothingYet={!files.length}
       emptyState={files.length
         ? <EmptyState icon={FileImage} title="No matching files" description="Try another search, or choose All." />
         : <EmptyState icon={FileImage} title="Upload your first image" description="JPG, PNG, WebP, GIF or AVIF. Images you add to products also appear here." action={<button type="button" className="jk-button jk-button-primary" onClick={() => input.current?.click()}><Upload size={14} aria-hidden="true" />Upload files</button>} />}

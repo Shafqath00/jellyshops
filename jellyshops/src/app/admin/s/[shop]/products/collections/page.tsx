@@ -55,7 +55,8 @@ export default function CollectionsPage(){
         {id:"handle",header:"Web address",cell:row=><span className="jk-muted">/collections/{row.handle}</span>},
         {id:"products",header:"Products",align:"end",sortKey:"products",cell:row=><span className="tabular-nums">{row.productIds?.length??0}</span>},
       ]}
-      emptyState={<EmptyState icon={LayoutGrid} title={shown.filtered?"No matching collections":"Create your first collection"} description={shown.filtered?"Try another search.":"Collections help customers browse related products."}/>}
+      nothingYet={!shown.filtered}
+      emptyState={<EmptyState icon={LayoutGrid} title={shown.filtered?"No matching collections":"Create your first collection"} description={shown.filtered?"Try another search.":"Group products customers look for together, like Beds or Gifts under £20."} action={shown.filtered?undefined:<button type="button" className="jk-button jk-button-primary" onClick={()=>edit({...blank})}>Create collection</button>}/>}
     />
     <Sheet open={draft!==null} onOpenChange={open=>{if(!open&&!busy)setDraft(null);}}><SheetContent onCloseAutoFocus={event=>{event.preventDefault();drawerTrigger.current?.focus();}} className="jk-sheet overflow-y-auto"><SheetTitle>{draft?.id?"Edit collection":"Create collection"}</SheetTitle><SheetDescription className="jk-muted">Choose the products customers will find in this collection.</SheetDescription>{draft&&<form className="jk-form" onSubmit={event=>{event.preventDefault();void save();}}>
       {formError&&<Banner tone="critical">{formError}</Banner>}

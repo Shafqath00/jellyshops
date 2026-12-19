@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { authApiOrigin, useAuth } from "@/features/auth/providers/auth-provider";
 
 /** Mirrors backend/src/launch (LaunchCheck, LaunchStatus, GoLiveResult). */
@@ -49,15 +49,29 @@ export function useLaunchApi(): LaunchApi | null {
 export const REQUIRED_CHECKS: ReadonlyArray<LaunchCheck["id"]> = ["samples", "plan", "payments"];
 export const isRequired = (check: LaunchCheck) => REQUIRED_CHECKS.includes(check.id);
 
+const LAUNCH_CHANGED = "jelly:launch-changed";
+/** Tell every `useLaunchStatus` on the page to load again (after Go live, or a step that changes a check). */
+export function announceLaunchChange() { window.dispatchEvent(new Event(LAUNCH_CHANGED)); }
+
 /** The shop's launch checks, loaded once per store; `reload` after something changes (for example after Go live). */
 export function useLaunchStatus() {
   const api = useLaunchApi();
   const [state, setState] = useState<{ api: LaunchApi | null; status: LaunchStatus | null; failed: boolean }>({ api: null, status: null, failed: false });
+  const latestRef = useRef(api);
+  useEffect(() => { latestRef.current = api; }, [api]);
   const reload = useCallback(() => {
     if (!api) return;
-    api.status().then((status) => setState({ api, status, failed: false }), () => setState({ api, status: null, failed: true }));
+    // A late reply for a shop the owner has since left must not replace the current shop's answer.
+    api.status().then(
+      (status) => { if (latestRef.current === api) setState({ api, status, failed: false }); },
+      () => { if (latestRef.current === api) setState({ api, status: null, failed: true }); });
   }, [api]);
   useEffect(() => { reload(); }, [reload]);
+  // Other parts of the admin (the top bar's shop state) reload when one of them changes the launch state.
+  useEffect(() => {
+    window.addEventListener(LAUNCH_CHANGED, reload);
+    return () => window.removeEventListener(LAUNCH_CHANGED, reload);
+  }, [reload]);
   const current = state.api === api ? state : { status: null, failed: false };
   return { api, status: current.status, failed: current.failed, loading: Boolean(api) && !current.status && !current.failed, reload };
 }
