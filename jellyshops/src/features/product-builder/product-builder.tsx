@@ -42,7 +42,7 @@ export function ProductBuilder({ initial }: { initial?: Product }) {
         <div className="jk-page-title">
           <Link href="/admin/products" className="jk-back" aria-label="Back to products"><ArrowLeft size={16} aria-hidden="true" /></Link>
           <div className="min-w-0"><div className="jk-title-row"><h1>{productId ? draft.title || "Edit product" : "Add product"}</h1>
-            {productId && <StatusBadge kind="product" value={draft.archived ? "ARCHIVED" : draft.published ? "ACTIVE" : "DRAFT"} />}</div>{!productId && <p className="jk-builder-subtitle">Start with a name and price. Everything else is optional.</p>}</div>
+            {productId && <StatusBadge kind="product" value={draft.archived ? "ARCHIVED" : draft.published ? "ACTIVE" : "DRAFT"} />}</div>{!productId && <p className="jk-builder-subtitle">Start with a name and price. Everything else is optional. <Link href="/admin/products/new?guided=1" className="jk-link">Prefer steps? Guide me</Link></p>}</div>
         </div>
         <div className="jk-page-actions">
           <button type="button" className="jk-button" ref={previewTrigger} onClick={() => setPreviewOpen(true)}><Eye size={15} aria-hidden="true" />Preview</button>
