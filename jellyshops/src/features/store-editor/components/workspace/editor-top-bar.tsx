@@ -4,6 +4,7 @@ import { RefreshCw } from "lucide-react";
 import { createRevisionedSaveQueue } from "@/features/store-editor/state/revisioned-save-queue";
 import { pickInitialTemplate, pickTemplateForType } from "@/features/store-editor/template-selection";
 import { mainLanguageName } from "@jelly/storefront-themes";
+import { ShopStatePill } from "@/components/layout/shop-state-pill";
 import { PublishControls } from "@/features/store-editor/components/publish-controls";
 import { PublishHistory } from "@/features/store-editor/components/publish-history";
 import { useLaunchCheck } from "@/features/store-editor/components/launch-checklist-dialog";
@@ -118,7 +119,7 @@ export function EditorTopBar({ ctx }: { ctx: EditorViewContext }) {
               invalidatePreview();
             }}
           /></div>}
-        actions={<><span role="status" className="flex items-center gap-1.5 px-1 text-[11px] text-muted-foreground"><span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${saveState === "error" ? "bg-destructive" : saveState === "saving" ? "bg-muted-foreground/50" : "bg-emerald-500"}`} /><span className="sr-only md:not-sr-only md:whitespace-nowrap">{saveState === "saving" ? "Saving…" : saveState === "error" ? "Not saved" : "All changes saved"}</span></span>          <PublishControls
+        actions={<><ShopStatePill /><span role="status" className="flex items-center gap-1.5 px-1 text-[11px] text-muted-foreground"><span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${saveState === "error" ? "bg-destructive" : saveState === "saving" ? "bg-muted-foreground/50" : "bg-emerald-500"}`} /><span className="sr-only md:not-sr-only md:whitespace-nowrap">{saveState === "saving" ? "Saving…" : saveState === "error" ? "Not saved" : "All changes saved"}</span></span>          <PublishControls
             compact
             mobileActions={[
               { label: "Sections", action: () => { setSelection(null); setActiveGlobalId(undefined); setMobilePanel("sections"); } },

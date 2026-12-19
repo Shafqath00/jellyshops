@@ -972,3 +972,10 @@ fieldset.jk-field {border:0;padding:0;margin:0;min-width:0}
 .jk-getpaid-list { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
 .jk-getpaid-list li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.45; }
 .jk-getpaid-list svg { flex: none; margin-top: 3px; color: var(--jk-text-subdued); }
+
+/* Store designs: who can see the shop */
+.jk-visibility { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.jk-visibility-icon { flex: none; color: var(--jk-text-subdued); }
+.jk-visibility-text { flex: 1 1 260px; min-width: 0; }
+.jk-visibility-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: var(--jk-text-md); font-weight: 650; }
+.jk-visibility-text p { margin-top: 2px; }

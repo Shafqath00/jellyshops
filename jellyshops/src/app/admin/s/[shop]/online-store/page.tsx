@@ -12,6 +12,7 @@ import { galleryTemplate, templateDisplayName, usedCategories, type GalleryTempl
 import { useAuth } from "@/features/auth/providers/auth-provider";
 import type { ThemeCatalogEntry } from "@/features/store-editor/api/types";
 import { ThemeUpgradePanel } from "@/features/theme-upgrade/theme-upgrade-panel";
+import { ShopVisibilityCard } from "@/features/launch/shop-visibility-card";
 import { LayoutUpgradePanel } from "@/features/theme-upgrade/layout-upgrade-panel";
 import { EDITOR_HREF, templatePreviewHref, useStoreDesigns } from "@/features/store-editor/hooks/use-store-designs";
 import { storeUrl } from "@jelly/storefront-schema";
@@ -103,6 +104,7 @@ function StoreDesignLibrary() {
             {/* Only drafts on an uploaded theme (they carry its version id) can be upgraded. */}
             {hasWorkspace && configuration?.draftArtifactId && storeId && token && <ThemeUpgradePanel storeId={storeId} token={token} />}
             {/* Drafts on a Jelly design built from an earlier page layout can move to the current one. */}
+            {hasWorkspace && <ShopVisibilityCard />}
             {hasWorkspace && !configuration?.draftArtifactId && storeId && token && <LayoutUpgradePanel storeId={storeId} token={token} />}
 
             <section aria-labelledby="template-gallery" className="flex flex-col gap-5">

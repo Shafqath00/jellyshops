@@ -33,6 +33,9 @@ const range = (id: string, label: string, group: string, value: number, min: num
 const select = (id: string, label: string, group: string, value: string, options: Array<[string, string]>) => ({ id, type: "select", label, group, default: value, options: options.map(([optionValue, optionLabel]) => ({ value: optionValue, label: optionLabel })) });
 
 const PLATFORM_SETTINGS: PlatformSetting[] = [
+  // Branding comes first: a new merchant looks for the logo before anything else in the designer.
+  { id: "branding.logoUrl", type: "image", label: "Store logo", group: "Branding", default: "" },
+  { id: "branding.faviconUrl", type: "image", label: "Browser tab icon", group: "Branding", default: "" },
   color("background", "Page background", "#faf9f7"),
   color("surface", "Cards and panels", "#ffffff"),
   color("text", "Text", "#1c1b19"),
@@ -69,8 +72,6 @@ const PLATFORM_SETTINGS: PlatformSetting[] = [
   ...style.socialSchema,
   ...style.languageSchema,
   ...style.advancedSchema,
-  { id: "branding.logoUrl", type: "image", label: "Store logo", group: "Branding", default: "" },
-  { id: "branding.faviconUrl", type: "image", label: "Browser tab icon", group: "Branding", default: "" },
 ] as PlatformSetting[];
 
 const isRecord = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === "object" && !Array.isArray(value);
