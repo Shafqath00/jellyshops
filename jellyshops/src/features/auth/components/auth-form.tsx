@@ -82,7 +82,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
   const query = useSearchParams();
   const signup = mode === "signup";
-  const googleEnabled = process.env.NEXT_PUBLIC_JELLYSHOP_GOOGLE_SIGN_IN === "true";
+  const googleEnabled = process.env.NEXT_PUBLIC_JELLYSHOP_GOOGLE_SIGN_IN !== "false";
   const [recovery, setRecovery] = useState(!signup && query.get("recover") === "1");
   // "Use this template" on the home page: onboarding starts with that design (features/brand/chosen-template.ts).
   const chosenTemplate = query.get("template");
