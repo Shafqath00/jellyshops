@@ -12,6 +12,7 @@ import type {
 import type { TenantRepository } from "./repository.js";
 import type { SqlExecutor } from "../commerce/repository.js";
 import { ApiError } from "../http/errors.js";
+import { starterSettings } from "./starter-settings.js";
 import { isRetiredAddress } from "./slug-history.js";
 
 const { Pool } = pg;
@@ -109,6 +110,24 @@ export class PostgresTenantRepository implements TenantRepository {
   }
 }
 
+/**
+ * A home delivery charge (free over a threshold) and the country's time zone, so a new shop can take an order
+ * without visiting Settings first. The free-delivery column is checked first: a failing statement would abort
+ * the store's whole transaction on databases that predate it.
+ */
+async function applyStarterSettings(sql: SqlExecutor, storeId: string, country: string): Promise<void> {
+  const starter = starterSettings(country);
+  if (!starter) return;
+  await sql.query(
+    `UPDATE "StoreSettings" SET "shippingMinor" = $2, "shippingCopy" = $3, "timezone" = COALESCE($4, "timezone") WHERE "storeId" = $1`,
+    [storeId, starter.shippingMinor, starter.shippingCopy, starter.timezone],
+  );
+  const column = await sql.query<{ ready: boolean }>(
+    `SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'StoreSettings' AND column_name = 'freeShippingOverMinor') AS ready`,
+  );
+  if (column.rows[0]?.ready) await sql.query(`UPDATE "StoreSettings" SET "freeShippingOverMinor" = $2 WHERE "storeId" = $1`, [storeId, starter.freeShippingOverMinor]);
+}
+
 /** Create the core store records in an existing transaction. */
 export async function createOwnedStore(sql: SqlExecutor, userId: string, input: CreateStoreInput): Promise<StoreSummary> {
   const user = await sql.query<{ id: number; email: string | null }>(
@@ -134,6 +153,7 @@ export async function createOwnedStore(sql: SqlExecutor, userId: string, input: 
     [storeId, internalId],
   );
   await sql.query(`INSERT INTO "StoreSettings" ("storeId") VALUES ($1)`, [storeId]);
+  await applyStarterSettings(sql, storeId, input.country);
   await sql.query(`INSERT INTO "StorefrontWorkspace" ("storeId", "generation", "updatedAt") VALUES ($1, 0, NOW())`, [storeId]);
   // A new shop starts on the free trial unless its owner (account or email) has had one; then it pays at once
   // (docs/plans/2026-11-25-billing-trial-limits.md, step 3).

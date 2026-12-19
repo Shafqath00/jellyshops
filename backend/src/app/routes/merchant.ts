@@ -12,6 +12,7 @@ import { createStoreKitRouter } from "../../store-kit/routes.js";
 import { createLaunchRouter } from "../../launch/routes.js";
 import { LaunchService } from "../../launch/service.js";
 import { StorefrontAccessService } from "../../storefront/access/service.js";
+import { previewSecret } from "../../storefront/access/preview-secret.js";
 import { PublicOrderRateLimiter } from "../../commerce/rate-limit.js";
 import { createContentRouter, createPublicContentRedirectRouter } from "../../content/routes.js";
 import { createCustomDataRouter } from "../../custom-data/routes.js";
@@ -161,7 +162,7 @@ export function mountCatalogRoutes(app: Express, context: AppContext): void {
     const publication = context.routeDependencies.storefrontPublicationApi;
     const summary = context.adminServices?.summary;
     if (publication && summary) {
-      const access = new StorefrontAccessService(supabasePool as never);
+      const access = new StorefrontAccessService(supabasePool as never, undefined, { previewSecret: previewSecret(context) });
       const launch = new LaunchService({
         sql: supabasePool,
         setup: async (storeId) => (await summary.getSummary(storeId)).setup,

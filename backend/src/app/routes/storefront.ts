@@ -32,13 +32,15 @@ import { LayoutUpgradeService } from "../../storefront/layout-upgrade/service.js
 import { createSectionGroupsRouter } from "../../storefront/section-groups/routes.js";
 import { SectionGroupService } from "../../storefront/section-groups/service.js";
 
+import { previewSecret } from "../../storefront/access/preview-secret.js";
+
 const accessServices = new WeakMap<AppContext, StorefrontAccessService | null>();
 
 /** Password protection for storefronts; needs the database, so it is off in the local JSON mode. */
 function accessService(context: AppContext): StorefrontAccessService | undefined {
   if (!accessServices.has(context)) {
     const database = context.routeDependencies.commerceDatabase;
-    accessServices.set(context, database ? new StorefrontAccessService({ query: (text: string, values?: unknown[]) => database.transaction((transaction) => transaction.query(text, values)) } as never) : null);
+    accessServices.set(context, database ? new StorefrontAccessService({ query: (text: string, values?: unknown[]) => database.transaction((transaction) => transaction.query(text, values)) } as never, undefined, { previewSecret: previewSecret(context) }) : null);
   }
   return accessServices.get(context) ?? undefined;
 }

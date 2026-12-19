@@ -139,7 +139,7 @@ export default function DashboardPage() {
   </>;
 
   if (firstRun || settingUp) return <AdminPage title={`${greeting(timeZone)}`} hero={{ eyebrow: today }}
-    description={<>Let&rsquo;s get {store.name} ready to open. One step at a time.</>} secondaryActions={[{ label: "Preview your shop", href: storeUrl(store.slug) }]}>
+    description={<>Let&rsquo;s get {store.name} ready to open. One step at a time.</>} secondaryActions={[{ label: "Preview your shop", href: "/admin/online-store/view" }]}>
     {summary.error && <Banner tone="critical" title="Some of your setup did not load" action={retry(summary.retry)}>{summary.error.message}</Banner>}
     {!data || !launch.status ? <SetupSkeleton /> :
       <GuidedSetup storeId={store.id} storeName={store.name} steps={guided} welcome={welcome} onGoLive={() => setGoLiveOpen(true)} />}

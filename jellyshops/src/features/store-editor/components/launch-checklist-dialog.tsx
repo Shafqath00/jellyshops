@@ -49,7 +49,8 @@ export function LaunchChecklistDialog({ items, open, onFix, onPublishAnyway }: {
 
 /**
  * The check the editor runs before publishing: resolves true to go ahead. Nothing missing (or the setup could not be
- * read) goes straight through; otherwise the dialog asks.
+ * read) goes straight through; otherwise the dialog asks. A shop that has not gone live shows visitors "Opening soon"
+ * whatever is published, so publishing there never needs the warning: Go live is where the checks matter.
  */
 export function useLaunchCheck(): { beforePublish(): Promise<boolean>; dialog: ReactNode } {
   const [items, setItems] = useState<LaunchItem[] | null>(null);
@@ -60,7 +61,9 @@ export function useLaunchCheck(): { beforePublish(): Promise<boolean>; dialog: R
     if (!api) return true;
     let list: LaunchItem[];
     try {
-      list = (await api.status()).checks;
+      const status = await api.status();
+      if (status.state !== "live") return true;
+      list = status.checks;
     } catch {
       return true;
     }

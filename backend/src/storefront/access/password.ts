@@ -39,3 +39,31 @@ export function tokenMatches(storeId: string, passwordHash: string, token: unkno
   const given = Buffer.from(token);
   return expected.length === given.length && timingSafeEqual(expected, given);
 }
+
+/**
+ * Owner preview of a shop that has not gone live (Shopify-style "opening soon"). A token is
+ * `<kind>.<expiry ms>.<hmac>`, signed with a server secret: `link` tokens are short-lived and travel
+ * in an address once; the storefront swaps one for a `session` token kept in its httpOnly cookie.
+ */
+export type PreviewKind = "link" | "session";
+export const PREVIEW_LINK_MS = 10 * 60_000;
+export const PREVIEW_SESSION_MS = 12 * 60 * 60_000;
+
+function previewSignature(secret: string, storeId: string, kind: PreviewKind, expires: number): string {
+  return createHmac("sha256", secret).update(`storefront-preview:${kind}:${storeId}:${expires}`).digest("base64url");
+}
+
+export function previewToken(secret: string, storeId: string, kind: PreviewKind, now: number): string {
+  const expires = now + (kind === "link" ? PREVIEW_LINK_MS : PREVIEW_SESSION_MS);
+  return `${kind}.${expires}.${previewSignature(secret, storeId, kind, expires)}`;
+}
+
+export function previewTokenValid(secret: string, storeId: string, kind: PreviewKind, token: unknown, now: number): boolean {
+  if (typeof token !== "string" || token.length > 200) return false;
+  const [given, expiresText, signature] = token.split(".");
+  const expires = Number(expiresText);
+  if (given !== kind || !signature || !Number.isSafeInteger(expires) || expires <= now) return false;
+  const expected = Buffer.from(previewSignature(secret, storeId, kind, expires));
+  const actual = Buffer.from(signature);
+  return expected.length === actual.length && timingSafeEqual(expected, actual);
+}

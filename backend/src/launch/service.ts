@@ -3,6 +3,7 @@ import { ApiError } from "../http/errors.js";
 import { STARTER_PAGES, starterPageContent } from "../storefront/starter/page-copy.js";
 import { getStarterPack, isStarterPackId } from "@jelly/storefront-themes";
 import { unchangedStarterOffers } from "./starter-offers.js";
+import { automaticPageContent, type ShopFacts } from "./automatic-pages.js";
 import { launchChecks, type LaunchCheck, type LaunchFacts } from "./checks.js";
 
 export interface LaunchSql { query<T = Record<string, unknown>>(text: string, values?: unknown[]): Promise<{ rows: T[] }> }
@@ -129,11 +130,36 @@ export class LaunchService {
       rows = (await query(false)).rows;
     }
     const publish: string[] = [], toWrite: string[] = [];
+    let facts: ShopFacts | null | undefined;
     for (const row of rows) {
       const placeholder = !row.sample && isDeepStrictEqual(typeof row.content === "string" ? JSON.parse(row.content) : row.content, starterPageContent(row.handle));
-      (placeholder ? toWrite : publish).push(placeholder ? row.handle : row.id);
+      if (!placeholder) { publish.push(row.id); continue; }
+      // The privacy policy and contact page can be written from the shop's own details (Shopify does the same).
+      facts = facts === undefined ? await this.shopFacts(storeId) : facts;
+      const automatic = facts ? automaticPageContent(row.handle, facts) : null;
+      if (!automatic) { toWrite.push(row.handle); continue; }
+      await this.ports.sql.query(`UPDATE "StorePage" SET "content" = $3::jsonb, "updatedAt" = NOW() WHERE "storeId" = $1 AND "id" = $2`, [storeId, row.id, JSON.stringify(automatic)]);
+      publish.push(row.id);
     }
     return { publish, toWrite };
+  }
+
+  /** The shop's name, country, contact email and business address, for its automatic pages. */
+  private async shopFacts(storeId: string): Promise<ShopFacts | null> {
+    const { rows } = await this.ports.sql.query<{ name: string; country: string; contactEmail: string | null }>(
+      `SELECT s."name", s."country", ss."contactEmail" FROM "Store" s LEFT JOIN "StoreSettings" ss ON ss."storeId" = s."id" WHERE s."id" = $1`, [storeId]);
+    if (!rows[0]) return null;
+    let address: string[] = [];
+    try {
+      const saved = await this.ports.sql.query<{ address: Record<string, unknown> | null }>(`SELECT "document"->'business'->'address' AS "address" FROM "StorePreferences" WHERE "storeId" = $1`, [storeId]);
+      const parts = saved.rows[0]?.address ?? {};
+      const line = (key: string) => typeof parts[key] === "string" ? (parts[key] as string).trim() : "";
+      address = [line("line1"), line("line2"), [line("city"), line("region")].filter(Boolean).join(", "), line("postalCode")].filter(Boolean);
+    } catch {
+      // Before the store preferences table exists there is no saved address.
+    }
+    const email = rows[0].contactEmail?.trim();
+    return { name: rows[0].name, country: rows[0].country, contactEmail: email || null, address };
   }
 
   private async generation(storeId: string): Promise<number> {

@@ -15,7 +15,6 @@ import { ShopStatePill } from "./shop-state-pill";
 import { SidebarProvider, shortcutLabel, useSidebar } from "./sidebar-state";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { ToastProvider } from "@/components/admin/toast";
-import { storeUrl } from "@jelly/storefront-schema";
 
 type Store = MerchantStore;
 
@@ -57,7 +56,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         topbarEnd={<>
           <ShopStatePill />
           <AdminThemeToggle className="admin-topbar-button" />
-          <Link href={storeUrl(store.slug)} className="admin-topbar-button" aria-label="View store" title="View store"><ExternalLink size={16} aria-hidden="true" /><span className="admin-topbar-label">View store</span></Link>
+          <Link href="/admin/online-store/view" className="admin-topbar-button" aria-label="View store" title="View store"><ExternalLink size={16} aria-hidden="true" /><span className="admin-topbar-label">View store</span></Link>
           <AccountMenu storeSlug={store.slug} email={session?.user.email ?? undefined} onSignOut={() => { void signOut(); }} />
         </>}>{children}</ShellFrame>
     </SidebarProvider>

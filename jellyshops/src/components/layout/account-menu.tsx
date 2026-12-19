@@ -2,7 +2,6 @@
 import Link from "@/features/admin/admin-routing";
 import { useEffect, useId, useRef, useState } from "react";
 import { ExternalLink, LogOut } from "lucide-react";
-import { storeUrl } from "@jelly/storefront-schema";
 
 export function storeInitial(name: string) {
   return name.trim().charAt(0) || "J";
@@ -12,7 +11,7 @@ export function storeInitial(name: string) {
  * Account button at the right of the top bar: who is signed in, view the store, sign out. The store itself (switch,
  * create, settings) lives in the store switcher at the top of the sidebar.
  */
-export function AccountMenu({ storeSlug, email, onSignOut }: { storeSlug: string; email?: string; onSignOut: () => void }) {
+export function AccountMenu({ email, onSignOut }: { storeSlug: string; email?: string; onSignOut: () => void }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -33,7 +32,7 @@ export function AccountMenu({ storeSlug, email, onSignOut }: { storeSlug: string
     {open && <div className="admin-account-menu" id={id}>
       <div className="admin-account-head"><span className="admin-avatar admin-account-avatar" aria-hidden="true">{initial}</span>
         <div className="min-w-0"><strong>Signed in as</strong>{email && <span>{email}</span>}</div></div>
-      <Link href={storeUrl(storeSlug)} className="admin-account-item" onClick={() => setOpen(false)}><ExternalLink size={16} aria-hidden="true" />View your store</Link>
+      <Link href="/admin/online-store/view" className="admin-account-item" onClick={() => setOpen(false)}><ExternalLink size={16} aria-hidden="true" />View your store</Link>
       <button type="button" className="admin-account-item" onClick={() => { setOpen(false); onSignOut(); }}><LogOut size={16} aria-hidden="true" />Sign out</button>
     </div>}
   </div>;

@@ -3,10 +3,11 @@
 import { useState, type FormEvent } from "react";
 
 /**
- * What shoppers see instead of a password-protected store. Plain markup and the
- * theme's own tokens, so it follows the store's colours and fonts.
+ * What shoppers see instead of a password-protected store, or instead of a shop that has not gone live yet
+ * (`opening`: no password box; its owner opens it from the admin). Plain markup and the theme's own tokens, so it
+ * follows the store's colours and fonts.
  */
-export function StorefrontPasswordPage({ storeSlug, storeName, message }: { storeSlug: string; storeName: string; message: string }) {
+export function StorefrontPasswordPage({ storeSlug, storeName, message, opening = false, ownerHref = "/admin" }: { storeSlug: string; storeName: string; message: string; opening?: boolean; ownerHref?: string }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -27,6 +28,14 @@ export function StorefrontPasswordPage({ storeSlug, storeName, message }: { stor
       setBusy(false);
     }
   }
+
+  if (opening) return <main className="jelly-password-page">
+    <section className="jelly-password-card" aria-labelledby="jelly-password-title">
+      <h1 id="jelly-password-title">{storeName}</h1>
+      <p>Opening soon. We&apos;re getting the shop ready, so please check back shortly.</p>
+      <p className="jelly-password-owner">Is this your shop? <a href={ownerHref}>Open it from your admin</a> to see it before it goes live.</p>
+    </section>
+  </main>;
 
   return <main className="jelly-password-page">
     <form onSubmit={submit} className="jelly-password-card" aria-labelledby="jelly-password-title">

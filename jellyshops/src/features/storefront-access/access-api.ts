@@ -3,10 +3,11 @@
  * access token in a cookie (set by `/api/storefront-access`); the backend checks
  * it, so no secret lives in the frontend.
  */
-export interface AccessStatus { protected: boolean; unlocked: boolean; message: string }
+/** `opening`: the shop has not gone live yet; visitors see "Opening soon" and its owner previews it from the admin. */
+export interface AccessStatus { protected: boolean; unlocked: boolean; message: string; opening?: boolean }
 export interface AccessSettings { enabled: boolean; hasPassword: boolean; message: string }
 
-import { storeCacheTag, storefrontFetchInit } from "@/features/storefront/storefront-cache";
+import { storeCacheTag, storefrontCacheTag, storefrontFetchInit } from "@/features/storefront/storefront-cache";
 
 const origin = () => (process.env.STOREFRONT_API_URL ?? process.env.NEXT_PUBLIC_STORE_EDITOR_API_URL ?? "http://localhost:3001").replace(/\/$/, "");
 
@@ -33,7 +34,7 @@ export async function loadAccessStatus(storeId: string, token: string | undefine
     });
     if (!response.ok) return { protected: false, unlocked: true, message: "" };
     const body = await response.json() as Partial<AccessStatus>;
-    return { protected: body.protected === true, unlocked: body.unlocked !== false, message: typeof body.message === "string" ? body.message : "" };
+    return { protected: body.protected === true, unlocked: body.unlocked !== false, message: typeof body.message === "string" ? body.message : "", ...(body.opening === true ? { opening: true } : {}) };
   } catch {
     return { protected: false, unlocked: true, message: "" };
   }
@@ -50,4 +51,35 @@ export async function requestAccessToken(storeId: string, password: string, fetc
   const body = await response.json().catch(() => ({})) as { token?: string; error?: { message?: string } };
   if (!response.ok || typeof body.token !== "string") throw new Error(response.status === 429 ? "Too many tries. Wait a minute and try again." : body.error?.message ?? "That password isn't right.");
   return body.token;
+}
+
+/** Swaps a short-lived owner preview link (from the admin) for a 12-hour preview token; null when it is wrong or old. */
+export async function exchangePreviewToken(storeId: string, link: string, fetcher: typeof fetch = fetch): Promise<string | null> {
+  try {
+    const response = await fetcher(`${origin()}/api/public/stores/${encodeURIComponent(storeId)}/storefront/access/preview`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ token: link }),
+      cache: "no-store",
+    });
+    const body = await response.json().catch(() => ({})) as { token?: unknown };
+    return response.ok && typeof body.token === "string" ? body.token : null;
+  } catch {
+    return null;
+  }
+}
+
+/** How long an owner's preview lasts on this device, matching the backend's session token. */
+export const PREVIEW_COOKIE_SECONDS = 12 * 60 * 60;
+
+/** A shop's id, name and address from its public details, cached with the shop; null when there is no such shop. */
+export async function loadStoreDetails(slug: string, fetcher: typeof fetch = fetch): Promise<{ id: string; name: string; slug: string } | null> {
+  try {
+    const response = await fetcher(`${origin()}/api/public/storefronts/${encodeURIComponent(slug)}`, { ...storefrontFetchInit([storefrontCacheTag(slug)], undefined, "server"), headers: { Accept: "application/json" } });
+    if (!response.ok) return null;
+    const store = (await response.json() as { store?: { id?: unknown; name?: unknown; slug?: unknown } }).store;
+    return store && typeof store.id === "string" && typeof store.name === "string" && typeof store.slug === "string" ? { id: store.id, name: store.name, slug: store.slug } : null;
+  } catch {
+    return null;
+  }
 }
