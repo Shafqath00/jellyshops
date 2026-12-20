@@ -534,3 +534,12 @@
 /* VAT included (VAT-registered shops; prices include VAT, so this is part of the total, not added to it). */
 .jelly-checkout .jelly-checkout__vat { margin-top: -4px; color: var(--checkout-muted); font-size: 13px; }
 .jelly-checkout .jelly-checkout__vat dt, .jelly-checkout .jelly-checkout__vat dd { font-weight: 400; color: inherit; }
+
+/* Choosing between card and a manual way to pay */
+.jelly-checkout .jelly-checkout__choice { display: grid; gap: 12px; }
+.jelly-checkout .jelly-checkout__choice-list { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+.jelly-checkout .jelly-checkout__choice-item { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px solid var(--checkout-border, currentColor); border-radius: 10px; cursor: pointer; }
+.jelly-checkout .jelly-checkout__choice-item input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+.jelly-checkout .jelly-checkout__choice-item small { display: block; color: var(--checkout-muted); }
+.jelly-checkout .jelly-checkout__choice-item:has(input:checked) { border-color: var(--checkout-primary, currentColor); box-shadow: 0 0 0 1px var(--checkout-primary, currentColor); }
+.jelly-checkout .jelly-checkout__choice-item:has(input:focus-visible) { outline: 2px solid var(--checkout-primary, currentColor); outline-offset: 2px; }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Check, Clock, Mail, MapPin, Package, Truck, X } from "lucide-react";
+import type { PublicManualPayment } from "@/features/commerce/api/types";
 import { ConfirmationOrderSummary, type ConfirmationDetails, type ConfirmationState, type ConfirmationSummary } from "./checkout-confirmation";
 import "../checkout.css";
 import { storePath } from "@jelly/storefront-schema";
@@ -31,11 +32,31 @@ export function maskEmail(email: string): string {
 
 const COPY: Record<ConfirmationState, { title: (name?: string) => string; body: string }> = {
   paid: { title: (name) => (name ? `Thank you, ${name}!` : "Thank you for your order!"), body: "Your order is confirmed and the shop has been told." },
+  placed: { title: (name) => (name ? `Thank you, ${name}!` : "Thank you for your order!"), body: "Your order is placed. The shop will get it ready once your payment is sorted." },
   pending: { title: () => "We're confirming your payment", body: "This usually takes a few seconds. This page updates by itself, and your confirmation email is sent as soon as the payment goes through." },
   failed: { title: () => "Your payment didn't go through", body: "Nothing has been charged. Go back to checkout to try again or use another way to pay." },
   cancelled: { title: () => "This order has been cancelled", body: "Contact the shop if you need help with its payment." },
   refunded: { title: () => "Your refund has been confirmed", body: "It can take a few days to appear on your statement." },
 };
+
+const HOW_TO_PAY: Record<PublicManualPayment["method"], string> = {
+  bank_transfer: "How to pay by bank transfer",
+  cash_on_delivery: "Pay when your order arrives",
+  pay_in_store: "Pay when you collect your order",
+};
+
+/** What a shopper does next for an order placed with a manual method, in the shop's own words. */
+export function HowToPay({ payment }: { payment: PublicManualPayment }) {
+  const due = new Intl.NumberFormat("en-GB", { style: "currency", currency: payment.currency }).format(payment.amountDueMinor / 100);
+  return (
+    <section className="jelly-order__card" aria-labelledby="order-pay-title">
+      <h2 id="order-pay-title" className="jelly-order__card-title">{HOW_TO_PAY[payment.method]}</h2>
+      <p><b>Amount to pay: {due}</b></p>
+      {payment.instructions && <p style={{ whiteSpace: "pre-line" }}>{payment.instructions}</p>}
+      {payment.method === "bank_transfer" && <p className="jelly-checkout__muted">Use your order number as the payment reference so the shop can find your payment.</p>}
+    </section>
+  );
+}
 
 interface OrderThankYouProps {
   state: ConfirmationState;
@@ -55,6 +76,8 @@ interface OrderThankYouProps {
   tracking?: ReactNode;
   /** Pay a balance, when the order has one. */
   actions?: ReactNode;
+  /** How to pay an order placed with a manual method (bank transfer, cash on delivery, pay in store). */
+  manualPayment?: PublicManualPayment;
   /** Shown above everything, for example a refresh problem. */
   notice?: ReactNode;
 }
@@ -64,10 +87,10 @@ interface OrderThankYouProps {
  * the thank-you, what happens next, delivery and tracking on the left; the order summary in the narrow sticky column
  * (a folding bar on phones). Every store gets the same structure in its own colours, fonts and logo.
  */
-export function OrderThankYou({ state, orderNumber, totalLabel, storeSlug, firstName, email, summary, details, arrives, steps, tracking, actions, notice }: OrderThankYouProps) {
+export function OrderThankYou({ state, orderNumber, totalLabel, storeSlug, firstName, email, summary, details, arrives, steps, tracking, actions, notice, manualPayment }: OrderThankYouProps) {
   const copy = COPY[state];
   const paid = state === "paid";
-  const Icon = paid || state === "refunded" ? Check : state === "pending" ? Clock : X;
+  const Icon = paid || state === "refunded" ? Check : state === "pending" || state === "placed" ? Clock : X;
   const physical = details.address.length > 0;
   return (
     <main className="jelly-checkout jelly-order" data-flow="cards" data-page="order" data-state={state}>
@@ -87,6 +110,8 @@ export function OrderThankYou({ state, orderNumber, totalLabel, storeSlug, first
             )}
             {state === "pending" && <span className="jelly-checkout__progress-bar" aria-hidden="true" />}
           </section>
+
+          {state === "placed" && manualPayment && <HowToPay payment={manualPayment} />}
 
           {paid && physical && (
             <section className="jelly-order__card" aria-labelledby="order-next-title">

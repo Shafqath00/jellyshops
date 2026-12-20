@@ -8,6 +8,8 @@ import { useCustomer } from "@/features/customers/providers/customer-provider";
 import { checkoutProblem, type CheckoutProblem } from "./checkout-errors";
 import { forgetDetails, readSavedDetails, saveDetails } from "./checkout-memory";
 import { useBagDiscounts } from "./use-bag-discounts";
+import { useShopperMethods } from "@/features/manual-payments/shopper-methods";
+import type { ManualMethod } from "@/features/manual-payments/api";
 import { deliveryChargeFor, deliveryCountries, freeDeliveryShortfall } from "@jelly/storefront-schema";
 import {
   attemptInput, bagItems, checkoutLines, CONTACT_FIELDS, DEFAULT_CHECKOUT_OPTIONS, EMPTY_DETAILS, needsDelivery, problemsFor, storeCountry, storeDeliveryRates, validateDetails,
@@ -57,6 +59,8 @@ export function useCheckout(storeSlug: string, options: CheckoutOptions = DEFAUL
   const step: CheckoutStep = section === "payment" && prepared ? "payment" : "details";
   const token = session?.user.email_confirmed_at ? session.access_token : undefined;
   const commerceApi = () => createCommerceApi({ token, baseUrl: API_URL });
+  /** Manual ways to pay this shop offers (none for most shops: checkout then goes straight to the card form). */
+  const methods = useShopperMethods(store?.id);
   const items = useMemo(() => bagItems(lines), [lines]);
   // Email only counts once it looks complete (discounts for chosen customers), so typing it doesn't send a request per key.
   const discountEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(details.email.trim()) ? details.email.trim() : undefined;
@@ -139,6 +143,14 @@ export function useCheckout(storeSlug: string, options: CheckoutOptions = DEFAUL
       if (CONTACT_FIELDS.includes(first)) setSection("contact");
       return first;
     }
+    // A shop that also offers a manual way to pay lets the shopper choose first; nothing is created on the server yet.
+    if (methods && methods.length > 0) { setProblem(null); setSection("payment"); return null; }
+    return prepareCard();
+  }
+
+  /** Makes the order and opens Stripe's card form for it. */
+  async function prepareCard(): Promise<CheckoutField | null> {
+    if (!store || !cart || pending) return null;
     setPending(true);
     setProblem(null);
     try {
@@ -160,6 +172,25 @@ export function useCheckout(storeSlug: string, options: CheckoutOptions = DEFAUL
       setPending(false);
     }
     return null;
+  }
+
+  /** Places the order to be paid in the shop's own way. Returns the order's private link token, or null with the problem set. */
+  async function placeManual(method: ManualMethod): Promise<string | null> {
+    if (!store || !cart || pending) return null;
+    setPending(true);
+    setProblem(null);
+    try {
+      const result = await commerceApi().createManualOrder(store.id, { ...attemptInput(cart, lines, details, delivery, store, appliedCode ?? undefined, country), method });
+      if (remember) saveDetails(storeSlug, details); else forgetDetails(storeSlug);
+      return result.publicToken;
+    } catch (error) {
+      const code = typeof error === "object" && error && "code" in error ? String((error as { code: unknown }).code) : "";
+      if (code.startsWith("DISCOUNT_")) { setAppliedCode(null); setDiscountError(checkoutProblem(error).message); }
+      setProblem(checkoutProblem(error));
+      return null;
+    } finally {
+      setPending(false);
+    }
   }
 
   /** Reopens a finished card. The next Continue makes a fresh attempt; the server cancels the old one. */
@@ -191,6 +222,7 @@ export function useCheckout(storeSlug: string, options: CheckoutOptions = DEFAUL
     section, step, pending, problem, prepared,
     discount, appliedCode, discountPending, discountUpdating: bag.pending, discountError, applyDiscount, removeDiscount,
     remember, setRemember, usingSaved, forgetSaved, signedIn: Boolean(session),
+    methods, prepareCard, placeManual,
     continueFromContact, continueToPayment, editSection, editDetails: () => editSection("contact"), clearBag,
   };
 }

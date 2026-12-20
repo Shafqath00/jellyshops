@@ -5,7 +5,8 @@ import { ChevronDown } from "lucide-react";
 import { cardPhotoSrcSet } from "@jelly/storefront-ui";
 import "../checkout.css";
 
-export type ConfirmationState = "paid" | "pending" | "failed" | "cancelled" | "refunded";
+/** "placed": ordered with a manual payment method, still to be paid (or carried on by the shop). */
+export type ConfirmationState = "paid" | "placed" | "pending" | "failed" | "cancelled" | "refunded";
 
 export interface ConfirmationLine {
   key: string;

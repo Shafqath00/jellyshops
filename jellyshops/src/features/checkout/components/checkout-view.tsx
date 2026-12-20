@@ -15,6 +15,7 @@ import { CheckoutEmpty, CheckoutLoading, CheckoutProblemBanner } from "./checkou
 import { ContactForm, DeliveryForm, StepCard, type StepState } from "./contact-delivery-form";
 import { OrderSummary } from "./order-summary";
 import { PaymentStep } from "./payment-step";
+import { PaymentChoice } from "./payment-choice";
 import "../checkout.css";
 import { storePath } from "@jelly/storefront-schema";
 
@@ -100,7 +101,7 @@ export function CheckoutView({ storeSlug, settings }: { storeSlug: string; setti
   return (
     <CheckoutLayout storeSlug={storeSlug} section={section} delivery={delivery} summary={summary} style={accent}>
       <div ref={column} className="jelly-checkout__steps-list">
-        {paymentsReady === false && <div className="jelly-checkout__alert" role="status">
+        {paymentsReady === false && !(checkout.methods && checkout.methods.length > 0) && <div className="jelly-checkout__alert" role="status">
           <p><strong>This shop isn&apos;t taking payments yet.</strong> You can&apos;t place an order right now.{store.contactEmail ? <> Questions? Email <a className="jelly-checkout__link" href={`mailto:${store.contactEmail}`}>{store.contactEmail}</a>.</> : null}</p>
         </div>}
         <StepCard
@@ -147,6 +148,21 @@ export function CheckoutView({ storeSlug, settings }: { storeSlug: string; setti
                 checkout.clearBag();
                 // Replace, not push: Back from the confirmation must not land on a payment form for this order.
                 router.replace(storePath(store.slug, `/order/${prepared.publicToken}?paid=1`));
+              }}
+            />
+          ) : section === "payment" && checkout.methods && checkout.methods.length > 0 ? (
+            <PaymentChoice
+              methods={checkout.methods}
+              cardAvailable={paymentsReady !== false}
+              currency={store.currency}
+              pending={checkout.pending}
+              problem={checkout.problem}
+              onCard={() => { void checkout.prepareCard(); }}
+              onPlace={async (method) => {
+                const token = await checkout.placeManual(method);
+                if (!token) return;
+                checkout.clearBag();
+                router.replace(storePath(store.slug, `/order/${token}`));
               }}
             />
           ) : null}

@@ -47,6 +47,19 @@ export interface PublicOrderResult {
   shipments?: PublicShipment[];
   timeline?: PublicTimelineEntry[];
   progress?: PublicProgressStep[];
+  /** Set when the order was placed with bank transfer, cash on delivery or pay in store. */
+  manualPayment?: PublicManualPayment;
+}
+
+/** How the shopper pays an order placed outside the card form, and what is still due. */
+export interface PublicManualPayment {
+  method: "bank_transfer" | "cash_on_delivery" | "pay_in_store";
+  label: string;
+  instructions: string;
+  /** True until the shop has marked the order paid or carried on with it. */
+  awaiting: boolean;
+  amountDueMinor: number;
+  currency: string;
 }
 
 export interface StripeMerchantStatus {
@@ -64,7 +77,7 @@ export interface StripeOnboardingLink {
   url: string;
 }
 
-export type MerchantOrderStatus = "PENDING_PAYMENT" | "PAID" | "CONFIRMED" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED" | "REFUNDED";
+export type MerchantOrderStatus = "PENDING_PAYMENT" | "AWAITING_PAYMENT" | "PAID" | "CONFIRMED" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED" | "REFUNDED";
 export type MerchantPaymentStatus = "PENDING" | "PROCESSING" | "PAID" | "FAILED" | "CANCELLED" | "REFUNDED";
 export type RefundStatus = "PENDING" | "REQUIRES_ACTION" | "SUCCEEDED" | "FAILED" | "CANCELLED";
 

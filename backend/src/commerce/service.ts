@@ -32,7 +32,7 @@ import {
   type ValidatedCart,
 } from "./checkout-cart.js";
 import { PublicOrderRateLimiter } from "./rate-limit.js";
-import { DEFAULT_HOLD_DAYS, readManualPayments, type ManualMethod } from "../payments/manual-methods.js";
+import { DEFAULT_HOLD_DAYS, MANUAL_METHODS, readManualPayments, type ManualMethod } from "../payments/manual-methods.js";
 import { recordOrderDiscounts, type DiscountSql } from "../discounts/service.js";
 import { lineKey, requireBagDiscounts, type BagDiscounts, type BagInput } from "../discounts/checkout-discounts.js";
 
@@ -156,6 +156,7 @@ export class CheckoutService {
 
     // Explicit public projection: never serialize staff metadata or Stripe IDs.
     const source = order.order;
+    const manualPayment = await this.manualPaymentFor(storeId, source);
     const shipments = buildPublicShipments(order.shipments, order.items);
     const timeline = buildPublicTimeline(source.createdAt, order.events);
     return {
@@ -174,6 +175,7 @@ export class CheckoutService {
         return { titleSnapshot, imageSnapshot, unitPriceMinor, quantity, configurationSnapshot, fulfillmentType };
       }),
       payment: order.payment ? { status: order.payment.status } : null,
+      ...(manualPayment ? { manualPayment } : {}),
       shipments,
       timeline,
       progress: buildPublicProgress({ status: source.status, timeline, shipments }),
@@ -307,6 +309,18 @@ export class CheckoutService {
         );
       },
     );
+  }
+
+  /** What a shopper still has to do for an order placed with a manual method: how, how much, and the shop's instructions. */
+  private async manualPaymentFor(storeId: string, order: { status: string; paymentMethod?: unknown; totalMinor: number; currency: string }) {
+    const method = typeof order.paymentMethod === "string" ? order.paymentMethod : "card";
+    if (method === "card" || (MANUAL_METHODS as readonly string[]).indexOf(method) < 0) return null;
+    const settings = await this.deps.repository.transaction((tx) => tx.query<{ doc: unknown }>(`SELECT to_jsonb(ss)->'manualPayments' AS doc FROM "StoreSettings" ss WHERE ss."storeId" = $1`, [storeId]));
+    const chosen = readManualPayments(settings.rows[0]?.doc)[method as ManualMethod];
+    return {
+      method, label: chosen.label, instructions: order.status === "AWAITING_PAYMENT" ? chosen.instructions : "",
+      awaiting: order.status === "AWAITING_PAYMENT", amountDueMinor: order.status === "AWAITING_PAYMENT" ? order.totalMinor : 0, currency: order.currency,
+    };
   }
 
   /**

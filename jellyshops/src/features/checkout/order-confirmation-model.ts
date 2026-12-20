@@ -11,6 +11,7 @@ export function confirmationState(result: PublicOrderResult, redirectFailed: boo
   const status = String(result.order.status ?? "");
   if (status === "CANCELLED") return "cancelled";
   if (status === "REFUNDED") return "refunded";
+  if (status === "AWAITING_PAYMENT") return "placed";
   if (status === "PENDING_PAYMENT" || status === "PENDING") return redirectFailed || result.payment?.status === "FAILED" ? "failed" : "pending";
   return "paid";
 }
@@ -20,6 +21,7 @@ export type PaymentTone = "success" | "pending" | "danger" | "neutral";
 export function paymentStatus(state: ConfirmationState): { label: string; tone: PaymentTone } {
   switch (state) {
     case "paid": return { label: "Paid", tone: "success" };
+    case "placed": return { label: "Awaiting payment", tone: "pending" };
     case "pending": return { label: "Confirming…", tone: "pending" };
     case "failed": return { label: "Not taken", tone: "danger" };
     case "refunded": return { label: "Refunded", tone: "neutral" };
@@ -60,6 +62,7 @@ export function deliveryExpectation(result: PublicOrderResult, state: Confirmati
   const physical = result.items.some((item) => item.fulfillmentType !== "DIGITAL");
   if (!physical) return state === "paid" ? "Download links are sent to your email" : "Download links are emailed once payment is confirmed";
   if (state === "pending") return "Prepared once your payment is confirmed";
+  if (state === "placed") return "The shop will confirm delivery once your payment is sorted";
   if (state === "failed" || state === "cancelled" || state === "refunded") return "Not being sent";
   const shipments = result.shipments ?? [];
   const delivered = shipments.map((shipment) => shipment.deliveredAt).filter(Boolean).sort().at(-1);

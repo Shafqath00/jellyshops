@@ -64,6 +64,7 @@ function PublicOrderContent({ storeId, settings }: PublicOrderViewProps & { sett
     firstName={firstName}
     email={email}
     arrives={expectedDelivery(typeof order.createdAt === "string" ? order.createdAt : undefined, checkoutSettings(settings).deliveryDays)}
+    manualPayment={result.manualPayment}
     steps={nextSteps(String(order.status ?? ""), shipments.length > 0, shipments.length > 0 && shipments.every((shipment) => shipment.deliveredAt))}
     details={{ payment: paymentStatus(state), address: deliveryLines(result), delivery: deliveryExpectation(result, state) }}
     summary={{

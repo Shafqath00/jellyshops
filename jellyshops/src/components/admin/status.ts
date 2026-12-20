@@ -10,6 +10,7 @@ type Entry = { label: string; tone: StatusTone };
 const MAPS: Record<StatusKind, Record<string, Entry>> = {
   order: {
     PENDING_PAYMENT: { label: "Waiting for payment", tone: "warning" },
+    AWAITING_PAYMENT: { label: "Awaiting payment", tone: "warning" },
     PAID: { label: "Paid, not confirmed", tone: "attention" },
     CONFIRMED: { label: "Confirmed", tone: "info" },
     PROCESSING: { label: "Being prepared", tone: "info" },
@@ -42,6 +43,7 @@ const MAPS: Record<StatusKind, Record<string, Entry>> = {
     RETURNED: { label: "Returned", tone: "neutral" },
     CANCELLED: { label: "Cancelled", tone: "critical" },
     PENDING_PAYMENT: { label: "Waiting for payment", tone: "warning" },
+    AWAITING_PAYMENT: { label: "Awaiting payment", tone: "warning" },
     PAID: { label: "Unfulfilled", tone: "attention" },
     CONFIRMED: { label: "Unfulfilled", tone: "attention" },
     PROCESSING: { label: "Being prepared", tone: "info" },

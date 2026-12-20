@@ -21,10 +21,13 @@ const prepared = { clientSecret: "cs_test", connectedAccountId: "acct_123", orde
  * "no discount route" (no automatic discounts), and asking again about the code just applied repeats the last answer.
  */
 let paymentsReady = true;
+let manualMethods: unknown[] = [];
 function withBagCheck(fetcher: (url: string, init?: RequestInit) => Promise<Response>) {
   let last: { code: string; status: number; body: string } | null = null;
   return vi.fn(async (url: string, init?: RequestInit) => {
     // Checkout asks once whether the shop takes payments; tests that care set paymentsReady.
+    // Manual ways to pay (bank transfer and so on): none unless a test turns some on.
+    if (String(url).includes("/payment-methods")) return new Response(JSON.stringify({ methods: manualMethods }), { status: 200 });
     if (String(url).includes("/payments-ready")) return new Response(JSON.stringify({ ready: paymentsReady }), { status: 200 });
     if (String(url).includes("/checkout/discount")) {
       const code = String(JSON.parse(String(init?.body ?? "{}")).code ?? "").toUpperCase();
@@ -330,4 +333,26 @@ it("shows the expected delivery date from the shop's delivery time", async () =>
   render(<ShopProvider><CheckoutView storeSlug="sweet-bakes" settings={{ checkout: { deliveryDays: "3-5" } }} /></ShopProvider>);
   expect((await screen.findAllByText("Arrives Wed 25 – Fri 27 Nov")).length).toBeGreaterThan(0);
   vi.useRealTimers();
+});
+
+it("lets the shopper pay by bank transfer: no Stripe call, the order is placed and the bag is left for the order page", async () => {
+  bag();
+  manualMethods = [{ method: "bank_transfer", label: "Bank transfer", instructions: "Pay to 12-34-56", feeMinor: 0, maxOrderMinor: null }];
+  const fetcher = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ attemptId: "attempt-9", orderId: "order-9", publicToken: "manual-token" }), { status: 201 }));
+  vi.stubGlobal("fetch", withBagCheck(fetcher));
+  const user = userEvent.setup();
+  try {
+    render(<ShopProvider><CheckoutView storeSlug="sweet-bakes" /></ShopProvider>);
+    await fillDelivery(user);
+    await user.click(screen.getByRole("button", { name: /continue to payment/i }));
+    await user.click(await screen.findByLabelText(/Bank transfer/));
+    expect(screen.getByText("Pay to 12-34-56")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: /pay by bank transfer/i }));
+    await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith("/sweet-bakes/order/manual-token"));
+    const call = fetcher.mock.calls.find(([url]) => String(url).includes("/checkout/manual"));
+    expect(JSON.parse(String(call?.[1]?.body))).toMatchObject({ method: "bank_transfer" });
+    expect(fetcher.mock.calls.some(([url]) => String(url).includes("/payment-intent"))).toBe(false);
+  } finally {
+    manualMethods = [];
+  }
 });
