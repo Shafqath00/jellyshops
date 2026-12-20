@@ -282,6 +282,7 @@ const environmentSchema = z.object({
    * Public address of the photo bucket (e.g. https://img.jellycdn.net). When set, photos are linked straight to it and
    * the API's old photo address redirects there. Set it only once every file is in the bucket.
    */
+  PEXELS_API_KEY: z.preprocess(emptyToUndefined, z.string().min(10).optional()),
   MEDIA_PUBLIC_BASE: z.preprocess(emptyToUndefined, z.string().url().refine((value) => value.startsWith("https://") || value.startsWith("http://localhost") || value.startsWith("http://127.0.0.1"), "MEDIA_PUBLIC_BASE must be an https address").optional()),
 });
 
@@ -341,6 +342,8 @@ export interface AppConfig {
 
   /** Public address photos are served from, without a trailing slash; unset = served through the API. */
   mediaPublicBase?: string;
+  /** Pexels key for the free photo picker; without it the picker says it is not set up. */
+  pexelsApiKey?: string;
 
   /** Pause shops whose trial ended or payment stopped (BILLING_ENFORCED). */
   billingEnforced: boolean;
@@ -503,6 +506,7 @@ export function loadConfig(
       : undefined,
 
     mediaPublicBase: parsed.MEDIA_PUBLIC_BASE?.replace(/\/$/, ""),
+    pexelsApiKey: parsed.PEXELS_API_KEY,
     billingEnforced: parsed.BILLING_ENFORCED === "true",
 
     /*

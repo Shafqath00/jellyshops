@@ -11,6 +11,7 @@ import {
 
 import type { MediaReference } from "@jelly/storefront-schema";
 import type { MediaRecord } from "../../api/types";
+import { StockPhotoPicker, type ChosenStockPhoto } from "./stock-photo-picker";
 
 export type UploadState =
   | {
@@ -94,6 +95,10 @@ export function ImageControl({
         file,
       });
     }
+  };
+
+  const useStock = ({ media, credit }: ChosenStockPhoto) => {
+    onChange({ id: media.id, url: media.url, alt: credit.alt, focalPoint: { x: 50, y: 50 }, fit: "cover" });
   };
 
   const handleFile = (
@@ -208,6 +213,8 @@ export function ImageControl({
             </div>
           </div>
         )}
+
+        <div className="mt-2"><StockPhotoPicker onChosen={useStock} disabled={uploading} /></div>
 
         {/* Upload progress */}
         {state.status ===

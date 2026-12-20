@@ -985,3 +985,15 @@ fieldset.jk-field {border:0;padding:0;margin:0;min-width:0}
 .jk-panel.is-accent {border-color:var(--jk-accent);background:color-mix(in srgb,var(--jk-accent) 8%,transparent)}
 .jk-panel.is-critical {border-color:color-mix(in srgb,var(--jk-critical, #c92a47) 40%,transparent);background:color-mix(in srgb,var(--jk-critical, #c92a47) 8%,transparent);color:var(--jk-critical, #c92a47)}
 .jk-panel.is-plain {background:var(--jk-surface)}
+
+/* Free photo picker (theme editor image fields) */
+.jk-stock-dialog {width:min(720px,calc(100vw - 24px))}
+.jk-stock-search {display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.jk-stock-search input {flex:1;min-width:0;min-height:40px;padding:0 12px;border:1px solid var(--jk-control-border,var(--jk-border));border-radius:12px;background:var(--jk-surface);color:var(--jk-text)}
+.jk-stock-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;list-style:none;margin:0 0 12px;padding:0;max-height:52vh;overflow-y:auto}
+.jk-stock-grid button {position:relative;display:block;width:100%;aspect-ratio:4/3;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--jk-surface-subdued,#eee);cursor:pointer}
+.jk-stock-grid img {width:100%;height:100%;object-fit:cover}
+.jk-stock-grid button:hover img {opacity:.85}
+.jk-stock-grid button:focus-visible {outline:none;box-shadow:var(--jk-focus-ring)}
+.jk-stock-busy {position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.6);color:#111}
+.jk-stock-open {width:100%;justify-content:center}
