@@ -7,6 +7,8 @@ import { authApiOrigin, useAuth } from "@/features/auth/providers/auth-provider"
 export interface OrderAlert {
   orderId: string; number: string; totalMinor: number; currency: string; customerName: string | null;
   createdAt: string; seen: boolean;
+  /** Bank transfer, cash on delivery or pay in store: placed but not paid yet. */
+  awaitingPayment?: boolean;
 }
 export interface OrderAlertState { alerts: OrderAlert[]; unseen: number }
 

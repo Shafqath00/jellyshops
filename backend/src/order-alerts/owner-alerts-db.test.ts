@@ -49,6 +49,22 @@ describe("new-order alerts for the shop owner", () => {
     expect((await alerts()).map((row) => row.orderId)).toEqual(["1", "2"]);
   });
 
+  it("alerts at once for an order placed to be paid outside the card form, and not again when it is marked paid", async () => {
+    // The order triggers that email shoppers come first, as they do on a real database.
+    for (const name of ["20261020140329_store_settings_checkout.sql", "20261022000000_order_management.sql", "20261022010000_notifications_digital.sql", "20261118010000_order_email_after_payment.sql", "20261220000000_manual_payments.sql", "20261220010000_manual_payment_orders.sql", "20261220020000_owner_alert_manual_orders.sql"]) await db.exec(await migration(name));
+    await order("1", "AWAITING_PAYMENT");
+    await db.exec(`UPDATE "Order" SET "paymentMethod"='bank_transfer' WHERE "id"='1'`);
+    expect((await alerts()).map((row) => row.orderId)).toEqual(["1"]);
+    expect(await service.list("s")).toMatchObject({ unseen: 1, alerts: [{ orderId: "1", awaitingPayment: true }] });
+    await service.runEmails(now());
+    expect(mailer.messages[0]?.subject).toContain("awaiting payment");
+    expect(mailer.messages[0]?.text).toContain("Nothing has been paid yet");
+    expect(mailer.messages[0]?.text).toContain("bank transfer");
+    await pay("1");
+    expect(await alerts()).toHaveLength(1);
+    expect(await service.list("s")).toMatchObject({ alerts: [{ orderId: "1", awaitingPayment: false }] });
+  });
+
   it("lists alerts for the bell and marks them read", async () => {
     await order("1"); await pay("1");
     const list = await service.list("s");

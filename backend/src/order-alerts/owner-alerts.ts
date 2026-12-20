@@ -27,6 +27,8 @@ const LEASE_MINUTES = 10;
 export interface OwnerOrderAlert {
   orderId: string; number: string; totalMinor: number; currency: string; customerName: string | null;
   createdAt: string; seen: boolean;
+  /** A bank transfer, cash on delivery or pay in store order that has not been paid yet. */
+  awaitingPayment: boolean;
 }
 export interface OwnerAlertList { available: boolean; alerts: OwnerOrderAlert[]; unseen: number }
 export interface OwnerAlertSettings {
@@ -41,7 +43,7 @@ export interface OwnerAlertSettings {
 interface ClaimedAlert { storeId: string; orderId: string; createdAt: Date | string; emailAttempts: number }
 interface AlertOrder {
   number: string; totalMinor: number | string; currency: string; customerSnapshot: { name?: string; email?: string } | null;
-  storeName: string; storeSlug: string; emailEnabled: boolean | null; emailTo: string | null; ownerEmail: string | null;
+  storeName: string; storeSlug: string; status?: string | null; paymentMethod?: string | null; emailEnabled: boolean | null; emailTo: string | null; ownerEmail: string | null;
 }
 interface AlertItem { titleSnapshot: string; quantity: number | string; unitPriceMinor: number | string; configurationSnapshot: unknown }
 
@@ -69,8 +71,8 @@ export class OwnerOrderAlertService {
   async list(storeId: string, limit = 10): Promise<OwnerAlertList> {
     return this.database.transaction(async (sql) => {
       if (!(await this.tablesReady(sql))) return { available: false, alerts: [], unseen: 0 };
-      const { rows } = await sql.query<{ orderId: string; number: string; totalMinor: number | string; currency: string; customerName: string | null; createdAt: Date | string; seenAt: Date | string | null }>(
-        `SELECT a."orderId", o.number, o."totalMinor", o.currency, NULLIF(o."customerSnapshot"->>'name', '') AS "customerName", a."createdAt", a."seenAt"
+      const { rows } = await sql.query<{ orderId: string; number: string; totalMinor: number | string; currency: string; customerName: string | null; createdAt: Date | string; seenAt: Date | string | null; status: string | null }>(
+        `SELECT a."orderId", o.number, o."totalMinor", o.currency, NULLIF(o."customerSnapshot"->>'name', '') AS "customerName", a."createdAt", a."seenAt", o.status
          FROM "OwnerOrderAlert" a JOIN "Order" o ON o."storeId" = a."storeId" AND o.id = a."orderId"
          WHERE a."storeId" = $1 ORDER BY a."createdAt" DESC LIMIT $2`,
         [storeId, Math.max(1, Math.min(50, limit))],
@@ -81,7 +83,7 @@ export class OwnerOrderAlertService {
         unseen: Number(unseen.rows[0]?.count ?? 0),
         alerts: rows.map((row) => ({
           orderId: row.orderId, number: String(row.number), totalMinor: Number(row.totalMinor), currency: String(row.currency),
-          customerName: row.customerName, createdAt: iso(row.createdAt), seen: row.seenAt !== null,
+          customerName: row.customerName, createdAt: iso(row.createdAt), seen: row.seenAt !== null, awaitingPayment: row.status === "AWAITING_PAYMENT",
         })),
       };
     });
@@ -168,7 +170,7 @@ export class OwnerOrderAlertService {
     }
     const loaded = await this.database.transaction(async (sql) => {
       const order = (await sql.query<AlertOrder>(
-        `SELECT o.number, o."totalMinor", o.currency, o."customerSnapshot", s.name AS "storeName", s.slug AS "storeSlug",
+        `SELECT o.number, o."totalMinor", o.currency, o."customerSnapshot", to_jsonb(o)->>'status' AS status, to_jsonb(o)->>'paymentMethod' AS "paymentMethod", s.name AS "storeName", s.slug AS "storeSlug",
                 st."emailEnabled", st."emailTo", owner.email AS "ownerEmail"
          FROM "Order" o JOIN "Store" s ON s.id = o."storeId"
          LEFT JOIN "StoreOrderAlertSettings" st ON st."storeId" = o."storeId"
@@ -222,6 +224,8 @@ function lineChoices(snapshot: unknown): string[] {
   }).slice(0, 6);
 }
 
+const METHOD_WORDS: Record<string, string> = { bank_transfer: "bank transfer", cash_on_delivery: "cash on delivery", pay_in_store: "paying in store" };
+
 export function ownerAlertMessage(
   order: Omit<AlertOrder, "emailEnabled" | "emailTo" | "ownerEmail"> & { orderId: string; items: AlertItem[] },
   to: string,
@@ -238,16 +242,23 @@ export function ownerAlertMessage(
     line: `${item.titleSnapshot} × ${Number(item.quantity)} — ${money(Number(item.unitPriceMinor) * Number(item.quantity))}`,
     choices: lineChoices(item.configurationSnapshot),
   }));
-  const subject = `New order ${number}: ${total}`;
+  const waiting = order.status === "AWAITING_PAYMENT";
+  const how = METHOD_WORDS[String(order.paymentMethod)] ?? "another way";
+  const subject = waiting ? `New order ${number}: ${total} (awaiting payment)` : `New order ${number}: ${total}`;
+  const waitingNote = !waiting ? "" : order.paymentMethod === "bank_transfer"
+    ? `The shopper chose to pay by ${how}. Nothing has been paid yet: mark the order paid once the money arrives. If it doesn't arrive in time, the order is cancelled and the stock is put back.`
+    : `The shopper chose to pay by ${how}, so nothing has been paid yet. Mark the order paid when you're paid.`;
   const text = [
-    `You have a new paid order in ${order.storeName}.`,
+    `You have a new ${waiting ? "order waiting for payment" : "paid order"} in ${order.storeName}.`,
+    waitingNote,
     `Order ${number} · ${total}${who ? `\nFrom ${who}` : ""}`,
     items.map((item) => [item.line, ...item.choices.map((choice) => `  ${choice}`)].join("\n")).join("\n"),
     link ? `Open the order to get it ready:\n${link}` : "Open Orders in your Jellyshop admin to get it ready.",
     `You get this email because new-order emails are on for ${order.storeName}. To change who gets them, or switch them off, go to Settings > Order emails.`,
   ].filter(Boolean).join("\n\n");
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:22px;color:#14213d;max-width:560px">`
-    + `<p>You have a new paid order in <strong>${escapeHtml(order.storeName)}</strong>.</p>`
+    + `<p>You have a new ${waiting ? "order waiting for payment" : "paid order"} in <strong>${escapeHtml(order.storeName)}</strong>.</p>`
+    + (waitingNote ? `<p style="background:#fff7e6;padding:10px 12px;border-radius:6px">${escapeHtml(waitingNote)}</p>` : "")
     + `<p style="font-size:18px;line-height:26px"><strong>Order ${escapeHtml(number)} · ${escapeHtml(total)}</strong>${who ? `<br><span style="font-size:15px;color:#45516a">From ${escapeHtml(who)}</span>` : ""}</p>`
     + (items.length ? `<ul style="padding-left:20px">${items.map((item) => `<li>${escapeHtml(item.line)}${item.choices.map((choice) => `<br><span style="color:#45516a;font-size:13px">${escapeHtml(choice)}</span>`).join("")}</li>`).join("")}</ul>` : "")
     + (link ? `<p><a href="${escapeHtml(link)}" style="display:inline-block;padding:12px 20px;background:#14213d;color:#ffffff;border-radius:6px;text-decoration:none;font-weight:bold">Open the order</a></p>` : `<p>Open Orders in your Jellyshop admin to get it ready.</p>`)
