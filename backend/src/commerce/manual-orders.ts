@@ -182,6 +182,8 @@ export class ManualOrderService {
       );
       for (const row of due.rows) {
         const order = await lockManualOrder(tx, row.storeId, row.id);
+        // Queued before the status change so the cancel trigger's own email (same key) is skipped: this one says why.
+        await tx.query("SELECT jelly_queue_notification($1, $2, 'CANCELLED', $3, $4::jsonb)", [row.storeId, row.id, `cancelled:${row.id}`, JSON.stringify({ holdExpired: true })]);
         await tx.query(`UPDATE "Order" SET "status" = 'CANCELLED', "revision" = "revision" + 1, "updatedAt" = CURRENT_TIMESTAMP WHERE "storeId" = $1 AND "id" = $2`, [row.storeId, row.id]);
         await tx.query(`UPDATE "Payment" SET "status" = 'CANCELLED' WHERE "storeId" = $1 AND "orderId" = $2 AND "status" = 'PENDING'`, [row.storeId, row.id]);
         await putStockBack(tx, row.storeId, order.attemptId);

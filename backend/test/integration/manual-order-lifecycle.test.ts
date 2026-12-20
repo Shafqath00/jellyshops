@@ -79,6 +79,13 @@ describe("marking manual orders paid, cancelling them and letting holds expire (
     expect(await service.runExpiry()).toMatchObject({ expired: 0 });
   });
 
+  it("emails the shopper once, flagged as a hold that ended, when a bank transfer expires", async () => {
+    await place("o1", "bank_transfer", { expiresIn: "-1 hour" });
+    await service.runExpiry();
+    const sent = await database.query<{ type: string; holdExpired: boolean | null }>(`SELECT "type", ("snapshot"->>'holdExpired')::boolean AS "holdExpired" FROM "OrderNotification" WHERE "orderId" = 'o1' AND "type" = 'CANCELLED'`);
+    expect(sent.rows).toEqual([{ type: "CANCELLED", holdExpired: true }]);
+  });
+
   it("sends one reminder in the last day of a hold, and none before", async () => {
     await place("o1", "bank_transfer", { expiresIn: "6 hours", ageDays: 3 });
     await service.runExpiry();
