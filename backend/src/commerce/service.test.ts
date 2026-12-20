@@ -499,3 +499,41 @@ describe("CheckoutService discount codes", () => {
     await expect(service.previewDiscount("store-1", { code: "save10", currency: "usd", items: validCart.items })).resolves.toMatchObject({ code: "SAVE10", subtotalMinor: 4500, discountMinor: 500, totalMinor: 4000, discounts: [{ code: "SAVE10", label: "US$5.00 off the whole order", amountMinor: 500 }] });
   });
 });
+
+describe("manual payment checkout", () => {
+  const settings = (doc: unknown) => (sql: string) => (sql.includes("manualPayments") ? { rows: [{ doc }] } : sql.includes("COUNT(*)") ? { rows: [{ count: "0" }] } : { rows: [] });
+  const on = { cash_on_delivery: { enabled: true, label: "Cash on delivery", instructions: "" }, bank_transfer: { enabled: true, label: "Bank transfer", instructions: "Pay to 12-34-56", holdDays: 3 } };
+
+  it("refuses a method the shop has not switched on", async () => {
+    const { service, tx } = setup();
+    vi.mocked(tx.query).mockImplementation(async (sql: string) => settings({})(sql) as never);
+    await expect(service.begin(validCart, undefined, "cash_on_delivery")).rejects.toMatchObject({ code: "PAYMENT_METHOD_UNAVAILABLE" });
+  });
+
+  it("places the order as awaiting payment with no Stripe account, and sells stock at once for cash on delivery", async () => {
+    const { service, tx, stripe } = setup();
+    vi.mocked(tx.query).mockImplementation(async (sql: string) => settings(on)(sql) as never);
+    await service.begin(validCart, undefined, "cash_on_delivery");
+    const calls = vi.mocked(tx.query).mock.calls;
+    expect(stripe.getLivePaymentReadiness).not.toHaveBeenCalled();
+    expect(calls.find(([sql]) => sql.includes('INSERT INTO "Order"'))?.[1]).toContain("AWAITING_PAYMENT");
+    expect(calls.find(([sql]) => sql.includes('INSERT INTO "Payment"'))?.[1]?.[3]).toBeNull();
+    expect(calls.some(([sql]) => sql.includes(`"paymentMethod" = $3`))).toBe(true);
+    expect(calls.some(([sql]) => sql.includes(`SET "status" = 'SOLD'`) || sql.includes(`"status" = 'SOLD'`))).toBe(true);
+  });
+
+  it("keeps the stock held for a bank transfer and does not sell it", async () => {
+    const { service, tx } = setup();
+    vi.mocked(tx.query).mockImplementation(async (sql: string) => settings(on)(sql) as never);
+    await service.begin(validCart, undefined, "bank_transfer");
+    const calls = vi.mocked(tx.query).mock.calls;
+    expect(calls.some(([sql]) => sql.includes(`'SOLD'`))).toBe(false);
+    expect(calls.some(([sql]) => sql.includes(`'READY'`))).toBe(true);
+  });
+
+  it("limits open cash-on-delivery orders per email", async () => {
+    const { service, tx } = setup();
+    vi.mocked(tx.query).mockImplementation(async (sql: string) => (sql.includes("COUNT(*)") ? { rows: [{ count: "3" }] } : settings(on)(sql)) as never);
+    await expect(service.begin(validCart, undefined, "cash_on_delivery")).rejects.toMatchObject({ code: "MANUAL_ORDER_LIMIT" });
+  });
+});

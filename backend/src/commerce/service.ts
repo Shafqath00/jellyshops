@@ -32,6 +32,7 @@ import {
   type ValidatedCart,
 } from "./checkout-cart.js";
 import { PublicOrderRateLimiter } from "./rate-limit.js";
+import { DEFAULT_HOLD_DAYS, readManualPayments, type ManualMethod } from "../payments/manual-methods.js";
 import { recordOrderDiscounts, type DiscountSql } from "../discounts/service.js";
 import { lineKey, requireBagDiscounts, type BagDiscounts, type BagInput } from "../discounts/checkout-discounts.js";
 
@@ -83,6 +84,10 @@ export function publicDelivery(snapshot: unknown, customerName?: unknown): Parti
   const address = Object.fromEntries(DELIVERY_FIELDS.flatMap((key) => typeof source[key] === "string" && source[key] ? [[key, (source[key] as string).slice(0, 200)]] : []));
   return Object.keys(address).length ? address : null;
 }
+
+const MAX_OPEN_MANUAL_ORDERS = 3;
+
+interface ManualOrderTerms { method: ManualMethod; holdDays: number; feeMinor: number }
 
 export class CheckoutService {
   private readonly publicOrderRateLimiter: PublicOrderRateLimiter;
@@ -222,6 +227,7 @@ export class CheckoutService {
   async begin(
     rawInput: BeginCheckoutInput,
     customerId?: string,
+    manualMethod?: ManualMethod,
   ): Promise<CheckoutAttemptResult> {
     const input = { ...this.parseInput(rawInput), customerId };
 
@@ -231,7 +237,7 @@ export class CheckoutService {
     // One delivery country per order, and only one the shop delivers to (its own, or one it listed in Shipping and delivery).
     const deliveryCountry = countries.length ? String(countries[0]).toUpperCase() : policy.country;
     if (countries.some((country) => String(country).toUpperCase() !== deliveryCountry) || deliveryChargeFor(ratesOf(policy), deliveryCountry, 0) === null) throw new ApiError(422, "CHECKOUT_DELIVERY_COUNTRY_INVALID", "This shop doesn't deliver to that country.");
-    if (this.deps.enabledCountries && !this.deps.enabledCountries.includes(policy.country)) throw new ApiError(409, "MARKET_PAYMENTS_UNAVAILABLE", "Payments are not yet available for this store's country.");
+    if (!manualMethod && this.deps.enabledCountries && !this.deps.enabledCountries.includes(policy.country)) throw new ApiError(409, "MARKET_PAYMENTS_UNAVAILABLE", "Payments are not yet available for this store's country.");
 
     const cart = await validateCart(
       this.deps,
@@ -241,11 +247,13 @@ export class CheckoutService {
       (subtotalMinor) => deliveryChargeFor(ratesOf(policy), deliveryCountry, subtotalMinor) ?? policy.shippingMinor,
     );
     if (cart.lines.some((line) => line.fulfillmentType !== "DIGITAL") && !countries.length) throw new ApiError(422, "CHECKOUT_DELIVERY_COUNTRY_INVALID", "Enter a delivery address.");
-    const stripeAccountId = await this.getStripeAccountId(input.storeId);
+    const stripeAccountId = manualMethod ? null : await this.getStripeAccountId(input.storeId);
 
     // Buyer/delivery changes must not reuse an attempt holding an older snapshot.
     const discountCode = input.discountCode?.trim() || undefined;
     cart.cartHash = createHash("sha256").update(JSON.stringify([cart.cartHash, input.customerSnapshot, input.deliverySnapshot ?? null, customerId ?? null, discountCode?.toUpperCase() ?? null])).digest("hex");
+
+    if (manualMethod) cart.cartHash = createHash("sha256").update(cart.cartHash + ":" + manualMethod).digest("hex");
 
     return this.deps.repository.withCheckoutLock(
       input.storeId,
@@ -283,17 +291,61 @@ export class CheckoutService {
         const bag = await requireBagDiscounts(tx as unknown as DiscountSql, input.storeId, bagOf(cart, input.currency, input.customerSnapshot.email, discountCode), { lock: true });
         const discount = bag.discounts.length ? bag : undefined;
         if (discount) assertChargeable(discount);
+        let priced: ValidatedCart = discount ? { ...cart, shippingMinor: discount.shippingMinor, totalMinor: discount.totalMinor } : cart;
+        const manual = manualMethod ? await this.manualTerms(tx, input.storeId, manualMethod, input.customerSnapshot.email, priced) : undefined;
+        // A handling fee the shop set for this method is part of the order's delivery line.
+        if (manual?.feeMinor) priced = { ...priced, shippingMinor: priced.shippingMinor + manual.feeMinor, totalMinor: priced.totalMinor + manual.feeMinor };
 
         return this.createCheckout(
           tx,
           input,
-          discount ? { ...cart, shippingMinor: discount.shippingMinor, totalMinor: discount.totalMinor } : cart,
+          priced,
           stripeAccountId,
           discount,
           policy.vat ?? null,
+          manual,
         );
       },
     );
+  }
+
+  /**
+   * Finishes a manual order inside the checkout transaction. The payment row records its method. Cash on delivery and pay
+   * in store sell the stock now (same statement shape the card webhook uses); a bank transfer keeps its hold until the
+   * money arrives or the hold ends.
+   */
+  private async settleManualOrder(tx: CommerceTransaction, storeId: string, orderId: string, attemptId: string, manual: ManualOrderTerms): Promise<void> {
+    await tx.query('UPDATE "Payment" SET "method" = $3 WHERE "storeId" = $1 AND "orderId" = $2', [storeId, orderId, manual.method]);
+    if (manual.method === "bank_transfer") {
+      await tx.query('UPDATE "CheckoutAttempt" SET "status" = \'READY\' WHERE "id" = $1', [attemptId]);
+      return;
+    }
+    await tx.query(`
+      WITH sold AS (
+        UPDATE "InventoryReservation" SET "status" = 'SOLD' WHERE "attemptId" = $1 AND "status" = 'HELD' RETURNING "storeId", "variantId", "quantity"
+      ), totals AS (
+        SELECT "storeId", "variantId", SUM("quantity")::integer AS "quantity" FROM sold GROUP BY "storeId", "variantId"
+      )
+      UPDATE "InventoryLevel" AS inventory SET "reserved" = inventory."reserved" - totals."quantity", "quantity" = inventory."quantity" - totals."quantity", "updatedAt" = CURRENT_TIMESTAMP
+      FROM totals WHERE inventory."storeId" = totals."storeId" AND inventory."variantId" = totals."variantId"`, [attemptId]);
+    await tx.query('UPDATE "CheckoutAttempt" SET "status" = \'SUCCEEDED\' WHERE "id" = $1', [attemptId]);
+  }
+
+  /** What the shop allows for a manual method, checked against this order. Refuses with the shopper's words. */
+  private async manualTerms(tx: CommerceTransaction, storeId: string, method: ManualMethod, email: unknown, cart: ValidatedCart): Promise<ManualOrderTerms> {
+    const row = await tx.query<{ doc: unknown }>(`SELECT to_jsonb(ss)->'manualPayments' AS doc FROM "StoreSettings" ss WHERE ss."storeId" = $1`, [storeId]);
+    const setting = readManualPayments(row.rows[0]?.doc)[method];
+    if (!setting?.enabled) throw new ApiError(409, "PAYMENT_METHOD_UNAVAILABLE", "This way of paying isn't available. Choose another.");
+    const total = cart.totalMinor + (setting.feeMinor ?? 0);
+    if (setting.maxOrderMinor && total > setting.maxOrderMinor) throw new ApiError(422, "MANUAL_ORDER_TOO_LARGE", "This order is too large to pay this way. Choose another way to pay.");
+    if (method !== "bank_transfer") {
+      // Cash on delivery and pay in store hold nothing against the shopper, so cap open unpaid orders per email.
+      const address = typeof email === "string" ? email.trim().toLowerCase() : "";
+      if (!address) throw new ApiError(422, "CHECKOUT_INPUT_INVALID", "Enter your email address.");
+      const open = await tx.query<{ count: string }>(`SELECT COUNT(*) AS count FROM "Order" WHERE "storeId" = $1 AND "status" = 'AWAITING_PAYMENT' AND "paymentMethod" <> 'bank_transfer' AND lower("customerSnapshot"->>'email') = $2`, [storeId, address]);
+      if (Number(open.rows[0]?.count ?? 0) >= MAX_OPEN_MANUAL_ORDERS) throw new ApiError(429, "MANUAL_ORDER_LIMIT", "You already have orders waiting to be paid. Pay for those first, or choose another way to pay.");
+    }
+    return { method, holdDays: setting.holdDays ?? DEFAULT_HOLD_DAYS, feeMinor: setting.feeMinor ?? 0 };
   }
 
   private parseInput(
@@ -348,9 +400,10 @@ export class CheckoutService {
     tx: CommerceTransaction,
     input: z.infer<typeof checkoutInputSchema> & { customerId?: string },
     cart: ValidatedCart,
-    stripeAccountId: string,
+    stripeAccountId: string | null,
     discount?: BagDiscounts,
     vat: VatDetails | null = null,
+    manual?: ManualOrderTerms,
   ): Promise<CheckoutAttemptResult> {
     const orderId =
       `order-${randomUUID()}`;
@@ -382,7 +435,7 @@ export class CheckoutService {
         input.storeId,
         await tx.nextOrderNumber(input.storeId),
         publicToken,
-        "PENDING_PAYMENT",
+        manual ? "AWAITING_PAYMENT" : "PENDING_PAYMENT",
         input.customerSnapshot,
         cart.subtotalMinor,
         cart.shippingMinor,
@@ -443,6 +496,8 @@ export class CheckoutService {
       if (this.deps.enhancedSnapshots) await tx.query('UPDATE "OrderItem" SET "productTitleSnapshot"=$4,"variantTitleSnapshot"=$5,"fulfillmentType"=$6 WHERE "storeId"=$1 AND "orderId"=$2 AND "variantId"=$3 AND "configurationKey"=$7', [input.storeId, orderId, line.variantId, line.productTitleSnapshot, line.variantTitleSnapshot, line.fulfillmentType, line.configurationKey]);
     }
 
+    if (manual) await tx.query('UPDATE "Order" SET "paymentMethod" = $3 WHERE "storeId" = $1 AND "id" = $2', [input.storeId, orderId, manual.method]);
+
     const paymentId =
       `pay-${randomUUID()}`;
 
@@ -481,7 +536,7 @@ export class CheckoutService {
       randomBytes(32).toString("hex");
 
     const expiresAt = new Date(
-      Date.now() + CHECKOUT_TTL_MS,
+      Date.now() + (manual?.method === "bank_transfer" ? manual.holdDays * 24 * 60 * 60 * 1000 : CHECKOUT_TTL_MS),
     );
 
     await tx.query(
@@ -539,6 +594,7 @@ export class CheckoutService {
       throw error;
     }
 
+    if (manual) await this.settleManualOrder(tx, input.storeId, orderId, attemptId, manual);
     if (this.deps.enhancedSnapshots) await tx.query(`INSERT INTO "OrderRevision" (id,"storeId","orderId",number,status,snapshot,"idempotencyKey","requestHash","appliedAt") SELECT 'original-'||o.id,o."storeId",o.id,1,'APPLIED',jsonb_build_object('order',to_jsonb(o),'items',COALESCE((SELECT jsonb_agg(to_jsonb(i)) FROM "OrderItem" i WHERE i."storeId"=o."storeId" AND i."orderId"=o.id),'[]'::jsonb)),'original','original',o."createdAt" FROM "Order" o WHERE o."storeId"=$1 AND o.id=$2 ON CONFLICT DO NOTHING`, [input.storeId, orderId]);
     return {
       attemptId,

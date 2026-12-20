@@ -5,11 +5,12 @@
  * (payment_intent.succeeded) moves them to PAID; an unpaid order can only be
  * paid or cancelled, so it can never jump straight to shipped. The database
  * enforces the same list with the trigger in
- * `sql/migrations/20261118010000_order_email_after_payment.sql`
+ * `sql/migrations/20261220010000_manual_payment_orders.sql`
  * (`order-status.test.ts` keeps the two in step).
  */
 export const ORDER_STATUSES = [
   "PENDING_PAYMENT",
+  "AWAITING_PAYMENT",
   "PENDING",
   "PAID",
   "CONFIRMED",
@@ -24,6 +25,8 @@ export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 export const ORDER_STATUS_TRANSITIONS: Readonly<Record<OrderStatus, readonly OrderStatus[]>> = {
   PENDING_PAYMENT: ["PAID", "CANCELLED"],
+  // Placed with a manual payment (bank transfer, cash on delivery, pay in store): the shop carries on once it is happy, or marks it paid.
+  AWAITING_PAYMENT: ["PAID", "CONFIRMED", "PROCESSING", "SHIPPED", "CANCELLED"],
   // Older orders were created as PENDING; they follow the same rule.
   PENDING: ["PAID", "CANCELLED"],
   PAID: ["CONFIRMED", "PROCESSING", "SHIPPED", "CANCELLED", "REFUNDED"],

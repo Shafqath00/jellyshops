@@ -82,6 +82,7 @@ export type CheckoutAttemptStatus =
 
 export type OrderStatus =
   | "PENDING_PAYMENT"
+  | "AWAITING_PAYMENT"
   | "PAID"
   | "PENDING"
   | "CONFIRMED"

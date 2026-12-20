@@ -23,6 +23,10 @@ const beginCheckoutSchema = z.object({
   discountCode: z.string().trim().max(60).optional(),
 });
 
+const manualCheckoutSchema = beginCheckoutSchema.extend({
+  method: z.enum(["bank_transfer", "cash_on_delivery", "pay_in_store"]),
+});
+
 const discountCheckSchema = z.object({
   code: z.string().trim().max(60).optional(),
   currency: z.string().length(3),
@@ -77,6 +81,27 @@ export function createCommerceRouter(
         response
           .status(201)
           .json(result);
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  // Places an order paid outside the card form (bank transfer, cash on delivery, pay in store). Same bag, discount,
+  // delivery and VAT rules as a card order; the order starts as "awaiting payment".
+  router.post(
+    "/manual",
+    async (request, response, next) => {
+      try {
+        const storeId = getStoreId(request);
+        const parsed = manualCheckoutSchema.safeParse(request.body);
+        if (!parsed.success) throw new ApiError(422, "CHECKOUT_INPUT_INVALID", "Invalid checkout input.");
+        await service.assertCheckoutAccess(storeId, request.ip ?? "unknown", parsed.data.cartKey);
+        const customerId = await resolveCustomer?.(request);
+        const { method, ...rest } = parsed.data;
+        const input = { storeId, ...rest };
+        const result = await withGuessLimit(guesses, storeId, request.ip ?? "unknown", Boolean(input.discountCode?.trim()), () => service.begin(input, customerId, method));
+        response.status(201).json(result);
       } catch (error) {
         next(error);
       }
