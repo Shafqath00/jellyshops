@@ -71,3 +71,28 @@ export function manualPaymentsProblem(methods: ManualPayments): { method: Manual
   if (!Number.isInteger(days) || days < 1 || days > 30) return { method: "bank_transfer", field: "holdDays", message: "Hold the stock for between 1 and 30 days." };
   return null;
 }
+
+/** Merchant actions on one order paid outside the card form. */
+export interface ManualOrderApi {
+  markPaid(orderId: string): Promise<void>;
+  cancel(orderId: string): Promise<void>;
+}
+
+export function createManualOrderApi(origin: string, storeId: string, token: string, fetcher: typeof fetch = fetch): ManualOrderApi {
+  const base = `${origin}/api/stores/${encodeURIComponent(storeId)}/orders`;
+  async function post(orderId: string, action: "mark-paid" | "cancel") {
+    const response = await fetcher(`${base}/${encodeURIComponent(orderId)}/manual/${action}`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: "{}" });
+    if (response.ok) return;
+    const body = await response.json().catch(() => ({})) as { error?: { message?: string; code?: string } };
+    throw new ManualPaymentsError(body.error?.message ?? "Something went wrong. Check your connection and try again.", response.status, body.error?.code);
+  }
+  return { markPaid: (orderId) => post(orderId, "mark-paid"), cancel: (orderId) => post(orderId, "cancel") };
+}
+
+export function useManualOrderApi(): ManualOrderApi | null {
+  const { activeStore, session } = useAuth();
+  const storeId = activeStore?.id, token = session?.access_token;
+  return useMemo(() => storeId && token ? createManualOrderApi(process.env.NEXT_PUBLIC_STORE_EDITOR_API_URL ?? "http://localhost:3001", storeId, token) : null, [storeId, token]);
+}
+
+export const isManualMethod = (value: unknown): value is ManualMethod => typeof value === "string" && (MANUAL_METHODS as readonly string[]).includes(value);

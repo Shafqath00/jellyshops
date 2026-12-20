@@ -18,4 +18,26 @@ describe("fulfilment state machine", () => {
     const repository = { transaction: vi.fn(async (work: any) => work(tx)) } as any;
     await expect(new FulfilmentService(repository).transition("store-1", "order-1", "CONFIRMED")).rejects.toMatchObject({ code: "ORDER_TRANSITION_INVALID" });
   });
+
+  const unpaid = (paymentMethod: string) => {
+    const tx = { query: vi.fn(async (sql: string) => {
+      if (sql.includes("SELECT *")) return { rows: [{ status: "AWAITING_PAYMENT", paymentMethod }] };
+      if (sql.includes('FROM "Payment"')) return { rows: [{ status: "PENDING" }] };
+      return { rows: [] };
+    }) };
+    return { tx, service: new FulfilmentService({ transaction: vi.fn(async (work: any) => work(tx)) } as any) };
+  };
+
+  it("lets a cash on delivery or pay in store order be confirmed before it is paid", async () => {
+    for (const method of ["cash_on_delivery", "pay_in_store"]) {
+      const { tx, service } = unpaid(method);
+      await service.transition("store-1", "order-1", "CONFIRMED");
+      expect(tx.query.mock.calls.some(([sql]) => String(sql).includes("UPDATE \"Order\""))).toBe(true);
+    }
+  });
+
+  it("holds a bank transfer order until it is marked paid", async () => {
+    const { service } = unpaid("bank_transfer");
+    await expect(service.transition("store-1", "order-1", "CONFIRMED")).rejects.toMatchObject({ code: "ORDER_NOT_PAID" });
+  });
 });

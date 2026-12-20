@@ -82,6 +82,8 @@ export type MerchantPaymentStatus = "PENDING" | "PROCESSING" | "PAID" | "FAILED"
 export type RefundStatus = "PENDING" | "REQUIRES_ACTION" | "SUCCEEDED" | "FAILED" | "CANCELLED";
 
 export interface MerchantOrder {
+  /** How the order is paid: card, or a manual method (bank_transfer, cash_on_delivery, pay_in_store). */
+  paymentMethod?: string;
   /** The merchant's own labels, for example "gift" or "wholesale". */
   tags?: string[];
   revision?: number;

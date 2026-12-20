@@ -48,3 +48,11 @@ export function canTransitionOrder(from: string, to: string): boolean {
   if (!isOrderStatus(from) || !isOrderStatus(to)) return false;
   return ORDER_STATUS_TRANSITIONS[from].includes(to);
 }
+
+/**
+ * Cash on delivery and pay in store are paid when the goods change hands, so the shop may prepare and send them while
+ * the payment is still pending. A bank transfer must be marked paid first.
+ */
+export function mayFulfilBeforePayment(paymentMethod: unknown): boolean {
+  return paymentMethod === "cash_on_delivery" || paymentMethod === "pay_in_store";
+}

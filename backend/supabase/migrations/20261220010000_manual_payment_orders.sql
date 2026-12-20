@@ -48,3 +48,26 @@ BEGIN
  END IF;
  RETURN NEW;
 END $$;
+
+-- Emails for orders paid outside the card form.
+-- * ORDER_RECEIVED: "we have your order, here is how to pay" (queued by checkout once the order and its lines exist).
+-- * PAYMENT_REMINDER: a bank transfer is still unpaid and its hold ends soon (queued by the scheduled job).
+-- * The order confirmation (PLACED) is queued when a manual order is marked paid, as it is for card orders.
+ALTER TABLE "OrderNotification" DROP CONSTRAINT IF EXISTS "OrderNotification_type_check";
+ALTER TABLE "OrderNotification" ADD CONSTRAINT "OrderNotification_type_check" CHECK ("type" IN (
+  'PLACED', 'PAYMENT_CONFIRMED', 'PROCESSING', 'PACKED', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED',
+  'SHIPMENT_DELAYED', 'DELIVERY_FAILED', 'CANCELLED', 'REFUND_PROCESSED', 'DIGITAL_READY',
+  'ORDER_RECEIVED', 'PAYMENT_REMINDER'
+));
+
+CREATE OR REPLACE FUNCTION jelly_order_notifications() RETURNS TRIGGER LANGUAGE plpgsql AS $$
+BEGIN
+ IF TG_OP='INSERT' THEN
+  IF NEW."status"='PAID' THEN PERFORM jelly_queue_notification(NEW."storeId",NEW."id",'PLACED','placed:'||NEW."id"); END IF;
+ ELSIF NEW."status" IS DISTINCT FROM OLD."status" THEN
+  IF NEW."status"='PAID' AND OLD."status" IN ('PENDING_PAYMENT','AWAITING_PAYMENT') THEN PERFORM jelly_queue_notification(NEW."storeId",NEW."id",'PLACED','placed:'||NEW."id"); END IF;
+  IF NEW."status" IN ('PROCESSING','SHIPPED','DELIVERED') THEN PERFORM jelly_queue_notification(NEW."storeId",NEW."id",NEW."status",lower(NEW."status")||':'||NEW."id"); END IF;
+  IF NEW."status"='CANCELLED' AND OLD."status"<>'PENDING_PAYMENT' THEN PERFORM jelly_queue_notification(NEW."storeId",NEW."id",'CANCELLED','cancelled:'||NEW."id"); END IF;
+  IF NEW."status" IN ('CANCELLED','REFUNDED') THEN UPDATE "DigitalEntitlement" SET "revokedAt"=CURRENT_TIMESTAMP WHERE "storeId"=NEW."storeId" AND "orderId"=NEW."id" AND "revokedAt" IS NULL; END IF;
+ END IF; RETURN NEW;
+END $$;

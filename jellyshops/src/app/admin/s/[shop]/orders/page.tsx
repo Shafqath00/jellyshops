@@ -51,6 +51,7 @@ const SORT_OPTIONS = [
 /** View tabs: each shows orders at one step. "Paid" orders still need the merchant to confirm them. */
 const ORDER_VIEWS = [
   { status: "PENDING_PAYMENT", label: "Waiting for payment" },
+  { status: "AWAITING_PAYMENT", label: "Awaiting payment" },
   { status: "PAID", label: "To confirm" },
   { status: "CONFIRMED", label: "Confirmed" },
   { status: "PROCESSING", label: "Being prepared" },

@@ -2,9 +2,10 @@ import { ApiError } from "../http/errors.js";
 import type { CommerceRepository } from "./repository.js";
 import { appendOrderEvent } from "./order-management.js";
 import { randomUUID } from "node:crypto";
-import { canTransitionOrder } from "./order-status.js";
+import { canTransitionOrder, mayFulfilBeforePayment } from "./order-status.js";
 
 const fulfilmentTransitions: Record<string, string> = {
+  AWAITING_PAYMENT: "CONFIRMED",
   PAID: "CONFIRMED",
   CONFIRMED: "PROCESSING",
   PROCESSING: "SHIPPED",
@@ -22,6 +23,7 @@ interface OrderRow {
   status: string;
   balanceDueMinor?: number;
   fulfilmentStatus?: string;
+  paymentMethod?: string;
 }
 
 interface PaymentRow {
@@ -79,7 +81,8 @@ export class FulfilmentService {
         const payment = paymentResult.rows[0];
 
         const pending = await tx.query(`SELECT id FROM "OrderRevision" WHERE "storeId"=$1 AND "orderId"=$2 AND status='PENDING'`, [storeId, orderId]);
-        if (payment?.status !== "PAID" || (order.balanceDueMinor ?? 0) > 0 || pending.rows.length > 0) {
+        const paidOrAllowed = payment?.status === "PAID" || (order.status !== "CANCELLED" && payment?.status === "PENDING" && mayFulfilBeforePayment(order.paymentMethod));
+        if (!paidOrAllowed || (order.balanceDueMinor ?? 0) > 0 || pending.rows.length > 0) {
           throw new ApiError(
             409,
             "ORDER_NOT_PAID",

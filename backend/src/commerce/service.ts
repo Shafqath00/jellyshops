@@ -87,7 +87,7 @@ export function publicDelivery(snapshot: unknown, customerName?: unknown): Parti
 
 const MAX_OPEN_MANUAL_ORDERS = 3;
 
-interface ManualOrderTerms { method: ManualMethod; holdDays: number; feeMinor: number }
+interface ManualOrderTerms { method: ManualMethod; holdDays: number; feeMinor: number; label: string; instructions: string }
 
 export class CheckoutService {
   private readonly publicOrderRateLimiter: PublicOrderRateLimiter;
@@ -328,8 +328,11 @@ export class CheckoutService {
    * in store sell the stock now (same statement shape the card webhook uses); a bank transfer keeps its hold until the
    * money arrives or the hold ends.
    */
-  private async settleManualOrder(tx: CommerceTransaction, storeId: string, orderId: string, attemptId: string, manual: ManualOrderTerms): Promise<void> {
+  private async settleManualOrder(tx: CommerceTransaction, storeId: string, orderId: string, attemptId: string, manual: ManualOrderTerms, totalMinor: number, expiresAt: Date): Promise<void> {
     await tx.query('UPDATE "Payment" SET "method" = $3 WHERE "storeId" = $1 AND "orderId" = $2', [storeId, orderId, manual.method]);
+    // "We've received your order, here is how to pay." Queued now that the order and its lines exist, with the shop's own instructions.
+    const holdUntil = manual.method === "bank_transfer" ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" }).format(expiresAt) : undefined;
+    await tx.query("SELECT jelly_queue_notification($1, $2, 'ORDER_RECEIVED', $3, $4::jsonb)", [storeId, orderId, "received:" + orderId, JSON.stringify({ manualPayment: { label: manual.label, instructions: manual.instructions, amountDueMinor: totalMinor, ...(holdUntil ? { holdUntil } : {}) } })]);
     if (manual.method === "bank_transfer") {
       await tx.query('UPDATE "CheckoutAttempt" SET "status" = \'READY\' WHERE "id" = $1', [attemptId]);
       return;
@@ -359,7 +362,7 @@ export class CheckoutService {
       const open = await tx.query<{ count: string }>(`SELECT COUNT(*) AS count FROM "Order" WHERE "storeId" = $1 AND "status" = 'AWAITING_PAYMENT' AND "paymentMethod" <> 'bank_transfer' AND lower("customerSnapshot"->>'email') = $2`, [storeId, address]);
       if (Number(open.rows[0]?.count ?? 0) >= MAX_OPEN_MANUAL_ORDERS) throw new ApiError(429, "MANUAL_ORDER_LIMIT", "You already have orders waiting to be paid. Pay for those first, or choose another way to pay.");
     }
-    return { method, holdDays: setting.holdDays ?? DEFAULT_HOLD_DAYS, feeMinor: setting.feeMinor ?? 0 };
+    return { method, holdDays: setting.holdDays ?? DEFAULT_HOLD_DAYS, feeMinor: setting.feeMinor ?? 0, label: setting.label, instructions: setting.instructions };
   }
 
   private parseInput(
@@ -608,7 +611,7 @@ export class CheckoutService {
       throw error;
     }
 
-    if (manual) await this.settleManualOrder(tx, input.storeId, orderId, attemptId, manual);
+    if (manual) await this.settleManualOrder(tx, input.storeId, orderId, attemptId, manual, cart.totalMinor, expiresAt);
     if (this.deps.enhancedSnapshots) await tx.query(`INSERT INTO "OrderRevision" (id,"storeId","orderId",number,status,snapshot,"idempotencyKey","requestHash","appliedAt") SELECT 'original-'||o.id,o."storeId",o.id,1,'APPLIED',jsonb_build_object('order',to_jsonb(o),'items',COALESCE((SELECT jsonb_agg(to_jsonb(i)) FROM "OrderItem" i WHERE i."storeId"=o."storeId" AND i."orderId"=o.id),'[]'::jsonb)),'original','original',o."createdAt" FROM "Order" o WHERE o."storeId"=$1 AND o.id=$2 ON CONFLICT DO NOTHING`, [input.storeId, orderId]);
     return {
       attemptId,

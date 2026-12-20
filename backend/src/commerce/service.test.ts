@@ -519,6 +519,9 @@ describe("manual payment checkout", () => {
     expect(calls.find(([sql]) => sql.includes('INSERT INTO "Order"'))?.[1]).toContain("AWAITING_PAYMENT");
     expect(calls.find(([sql]) => sql.includes('INSERT INTO "Payment"'))?.[1]?.[3]).toBeNull();
     expect(calls.some(([sql]) => sql.includes(`"paymentMethod" = $3`))).toBe(true);
+    const queued = calls.find(([sql]) => sql.includes("jelly_queue_notification"));
+    expect(queued?.[1]?.[2]).toContain("received:");
+    expect(JSON.parse(String(queued?.[1]?.[3] ?? "{}")).manualPayment).toMatchObject({ label: "Cash on delivery" });
     expect(calls.some(([sql]) => sql.includes(`SET "status" = 'SOLD'`) || sql.includes(`"status" = 'SOLD'`))).toBe(true);
   });
 

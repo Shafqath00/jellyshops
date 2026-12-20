@@ -11,6 +11,8 @@ import { AdminPage, Banner, StatusBadge, statusLabel } from "@/components/admin"
 import { describeActivity, emailName, needsRetry } from "@/features/commerce/order-activity";
 import { printPackingSlips } from "@/features/commerce/packing-slip";
 import { OrderTags } from "@/features/commerce/components/order-tags";
+import { ManualOrderCard } from "@/features/manual-payments/manual-order-card";
+import { isManualMethod } from "@/features/manual-payments/api";
 import { createAdminApi } from "@/features/admin/api/admin-api";
 import { ParcelWeight } from "@/features/commerce/components/parcel-weight";
 import { describeShipping } from "@/features/product-builder/shipping";
@@ -284,7 +286,9 @@ export function OrderDetailView({ orderId }: { orderId: string; }) {
   const canCancel =
     canManage &&
     (payment?.status !== "PAID" || canRefund) &&
-    !["CANCELLED", "REFUNDED", "SHIPPED", "DELIVERED"].includes(order.status);
+    !["CANCELLED", "REFUNDED", "SHIPPED", "DELIVERED"].includes(order.status) &&
+    // Orders paid outside the card form are cancelled from their own card (refunds for them come later).
+    !isManualMethod(order.paymentMethod);
 
   const paymentRows: Array<[string, string]> = [
     ["Subtotal", money(order.subtotalMinor)],
@@ -320,7 +324,10 @@ export function OrderDetailView({ orderId }: { orderId: string; }) {
   const next =
     !physicalItems && order.fulfilmentStatus === "FULFILLED"
       ? undefined
-      : NEXT_ACTIONS[order.status];
+      : order.status === "AWAITING_PAYMENT"
+        // Cash on delivery and pay in store can be prepared before the money is handed over; a bank transfer waits for it.
+        ? (order.paymentMethod === "cash_on_delivery" || order.paymentMethod === "pay_in_store" ? { status: "CONFIRMED" as const, label: "Confirm order" } : undefined)
+        : NEXT_ACTIONS[order.status];
 
   const itemInput = () =>
     [
@@ -516,7 +523,7 @@ export function OrderDetailView({ orderId }: { orderId: string; }) {
       </>}
       description={<>{new Date(order.createdAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: detail.timeZone ?? "UTC" })} · Online store{revision > 1 ? ` · Edited ${revision - 1} ${revision === 2 ? "time" : "times"}` : ""} · {statusLabel("order", order.status)}</>}
       secondaryActions={[
-        ...(canRefund && payment?.status === "PAID" ? [{ label: "Refund", onAction: () => open("refund") }] : []),
+        ...(canRefund && payment?.status === "PAID" && !isManualMethod(order.paymentMethod) ? [{ label: "Refund", onAction: () => open("refund") }] : []),
         ...(canEdit ? [{ label: "Edit items", onAction: () => open("edit") }] : []),
       ]}
       moreActions={[
@@ -533,6 +540,7 @@ export function OrderDetailView({ orderId }: { orderId: string; }) {
 
       <div className="jk-detail">
         <div className="jk-detail-main">
+          <ManualOrderCard orderId={orderId} paymentMethod={order.paymentMethod} status={order.status} paymentStatus={payment?.status} amountDue={money(order.totalMinor)} canManage={canManage} onChanged={() => void load()} />
           <section className={`${panel} is-flush`}>
             <div className="jk-card-header">
               <div>

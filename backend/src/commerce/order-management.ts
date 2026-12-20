@@ -4,6 +4,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { ApiError } from '../http/errors.js';
 import type { StripeGateway } from '../stripe/client.js';
 import type { CommerceRepository, SqlExecutor } from './repository.js';
+import { mayFulfilBeforePayment } from './order-status.js';
 type Row = Record<string, any>;
 export interface OrderQuery {
     query?: string;
@@ -125,7 +126,7 @@ export class OrderManagementService {
         trackingUrl?: string;
     }) { return this.repository.transaction(async (tx) => { await this.lock(tx, storeId, orderId, input.revision); const result = await tx.query<Row>(`UPDATE "OrderFulfilment" SET "trackingNumber"=$3,carrier=$4,"trackingUrl"=$5 WHERE "storeId"=$1 AND "orderId"=$2 AND ($6::text IS NULL OR id=$6) RETURNING *`, [storeId, orderId, input.trackingNumber ?? null, input.carrier ?? null, input.trackingUrl ?? null, input.fulfilmentId ?? null]); if (!result.rows.length)
         fail('FULFILMENT_NOT_FOUND', 'Create a shipment before adding tracking.', 404); await appendOrderEvent(tx, storeId, orderId, 'TRACKING_UPDATED', input); await this.bump(tx, storeId, orderId); return result.rows; }); }
-    private async requirePaid(tx: SqlExecutor, order: Row) { const p = (await tx.query<Row>(`SELECT status FROM "Payment" WHERE "storeId"=$1 AND "orderId"=$2`, [order.storeId, order.id])).rows[0]; const pending = (await tx.query<Row>(`SELECT id FROM "OrderRevision" WHERE "storeId"=$1 AND "orderId"=$2 AND status='PENDING'`, [order.storeId, order.id])).rows.length; if (p?.status !== 'PAID' || order.balanceDueMinor > 0 || pending)
+    private async requirePaid(tx: SqlExecutor, order: Row) { const p = (await tx.query<Row>(`SELECT status FROM "Payment" WHERE "storeId"=$1 AND "orderId"=$2`, [order.storeId, order.id])).rows[0]; const pending = (await tx.query<Row>(`SELECT id FROM "OrderRevision" WHERE "storeId"=$1 AND "orderId"=$2 AND status='PENDING'`, [order.storeId, order.id])).rows.length; if (!(p?.status === 'PAID' || (p?.status === 'PENDING' && mayFulfilBeforePayment(order.paymentMethod))) || order.balanceDueMinor > 0 || pending)
         fail('ORDER_NOT_PAID', 'Verified payment and a settled order balance are required.'); }
     private quantities(items: ItemQuantity[]) { if (!items.length || items.some(i => !Number.isSafeInteger(i.quantity) || i.quantity <= 0) || new Set(items.map(key)).size !== items.length)
         fail('ITEM_QUANTITIES_INVALID', 'Choose distinct items with positive integer quantities.', 422); }

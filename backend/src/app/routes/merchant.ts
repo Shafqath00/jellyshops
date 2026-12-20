@@ -35,6 +35,7 @@ import { BrandKitService } from "../../brand-kit/service.js";
 import { UrlRedirectService } from "../../preferences/redirects.js";
 import { createPreferencesRouter, createPublicPreferencesRouter, createRedirectsRouter } from "../../preferences/routes.js";
 import { StorePreferencesService } from "../../preferences/service.js";
+import { createManualOrderRouter, ManualOrderService } from "../../commerce/manual-orders.js";
 import { createManualPaymentsRouter, createPublicPaymentMethodsRouter, ManualPaymentsService } from "../../payments/manual-methods.js";
 
 export function mountStoreSettingsRoutes(app: Express, context: AppContext): void {
@@ -46,6 +47,18 @@ export function mountStoreSettingsRoutes(app: Express, context: AppContext): voi
     const manualPayments = new ManualPaymentsService(commerceDatabase);
     app.use("/api/stores/:storeId/manual-payments", createManualPaymentsRouter(manualPayments, authProvider));
     app.use("/api/public/stores/:storeId/payment-methods", createPublicPaymentMethodsRouter(manualPayments));
+    // Marking a manual order paid or cancelling it, and the scheduled hold expiry, reminders and stock settling.
+    const manualOrders = new ManualOrderService(commerceDatabase);
+    app.use("/api/stores/:storeId/orders", createManualOrderRouter(manualOrders, authProvider));
+    const earlierWork = app.locals.runOrderWorkers as undefined | (() => Promise<unknown>);
+    app.locals.runOrderWorkers = async () => {
+      const result = earlierWork ? await earlierWork() : {};
+      const manual = await manualOrders.runExpiry().catch((error) => {
+        console.error(JSON.stringify({ level: "error", message: "manual order expiry failed", error: error instanceof Error ? error.message : String(error) }));
+        return { expired: 0, reminded: 0, settled: 0 };
+      });
+      return { ...(result as object), manualOrders: manual };
+    };
     // Store preferences (search listing, sharing, business details, policies, tracking, cookies) and URL redirects.
     const preferences = new StorePreferencesService(commerceDatabase, async (storeId, mediaId) => {
       const record = await context.mediaService.find(storeId, mediaId);
