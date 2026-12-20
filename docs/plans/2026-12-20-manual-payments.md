@@ -1,6 +1,6 @@
 # Manual payment methods (bank transfer, cash on delivery, pay in store)
 
-Status: plan only, nothing built. Written 2026-12-20. Needs the owner's answers in section 7 before work starts.
+Status: phase 1 built (settings, API, Settings card, launch check) 2026-12-20; phases 2-5 not started. Written 2026-12-20. Needs the owner's answers in section 7 before work starts.
 
 ## 1. Why
 
@@ -103,3 +103,12 @@ PayPal, Klarna, Razorpay and other providers (a later "provider list" pattern), 
 ## 8. Files likely touched
 
 Backend: `commerce/order-status.ts` (+ test, trigger migration), `commerce/service.ts` and a new `commerce/manual-checkout.ts`, `commerce/routes.ts`, `commerce/refunds.ts`, `commerce/sweeper.ts`, `commerce/notifications.ts` / queue function, `tenants/settings.ts`, `launch/checks.ts`, `storefront/access` (none). Frontend: `features/checkout/components/payment-step.tsx`, `use-payments-ready.ts`, `order-thank-you.tsx`, `features/commerce/components/merchant-payments-panel.tsx` (or the new Settings > Payments page), the order page actions and badges, `components/admin/status.ts`.
+
+## 9. Decisions taken (2026-12-20)
+
+1. **All three methods** ship together (owner's answer).
+2. Taken with the recommendations while the owner has not said otherwise: bank-transfer hold 5 days (merchant can change 1-30); a manual-only shop may go live without Stripe; status wording "Awaiting payment"; manual refunds are record-only. Still open: cash on delivery in India needing phone confirmation (question 5).
+
+## 10. Phase 1 status
+
+Built: migration `20261220000000_manual_payments.sql` (`StoreSettings.manualPayments` JSONB, **not applied to staging**), `backend/src/payments/manual-methods.ts` (rules, service, `GET/PUT /api/stores/:id/manual-payments`, public `GET /api/public/stores/:id/payment-methods`), admin summary/launch "payments" flag true when any manual method is on, Settings card "Other ways to pay" on the Payments page (`features/manual-payments/`). **Do not deploy phase 1 without phase 2**: until checkout can take a manual order, a shop with only manual methods would pass the launch check but shoppers could not pay. The card also still needs adding to the other developer's new Settings > Payments page when it lands.

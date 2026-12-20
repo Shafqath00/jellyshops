@@ -35,12 +35,17 @@ import { BrandKitService } from "../../brand-kit/service.js";
 import { UrlRedirectService } from "../../preferences/redirects.js";
 import { createPreferencesRouter, createPublicPreferencesRouter, createRedirectsRouter } from "../../preferences/routes.js";
 import { StorePreferencesService } from "../../preferences/service.js";
+import { createManualPaymentsRouter, createPublicPaymentMethodsRouter, ManualPaymentsService } from "../../payments/manual-methods.js";
 
 export function mountStoreSettingsRoutes(app: Express, context: AppContext): void {
   const { authProvider } = context;
   const { commerceDatabase } = context.routeDependencies;
   if (commerceDatabase) {
     app.use("/api/stores/:storeId/settings", createStoreSettingsRouter(authProvider, new StoreSettingsRepository(commerceDatabase)));
+    // Manual payment methods (bank transfer, cash on delivery, pay in store).
+    const manualPayments = new ManualPaymentsService(commerceDatabase);
+    app.use("/api/stores/:storeId/manual-payments", createManualPaymentsRouter(manualPayments, authProvider));
+    app.use("/api/public/stores/:storeId/payment-methods", createPublicPaymentMethodsRouter(manualPayments));
     // Store preferences (search listing, sharing, business details, policies, tracking, cookies) and URL redirects.
     const preferences = new StorePreferencesService(commerceDatabase, async (storeId, mediaId) => {
       const record = await context.mediaService.find(storeId, mediaId);

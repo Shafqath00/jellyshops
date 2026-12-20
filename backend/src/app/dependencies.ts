@@ -1,4 +1,5 @@
 import type express from "express";
+import { ManualPaymentsService } from "../payments/manual-methods.js";
 import { AdminSalesService, AdminSummaryService, CustomerService, OrderTagService } from "../admin/service.js";
 import { DevelopmentAuthProvider } from "../auth/development-auth-provider.js";
 import { FirebaseAuthProvider } from "../auth/firebase-auth-provider.js";
@@ -345,7 +346,10 @@ export function resolveAppDependencies(dependencies: Partial<AppDependencies> = 
   const adminServices = commerceRepository
     ? {
       summary: new AdminSummaryService(commerceRepository, async (storeId) => {
-        if (!stripeAccountService || !commerceDatabase) return false;
+        if (!commerceDatabase) return false;
+        // Any manual method (bank transfer, cash on delivery, pay in store) also lets the shop take orders.
+        if (await new ManualPaymentsService(commerceDatabase).anyEnabled(storeId).catch(() => false)) return true;
+        if (!stripeAccountService) return false;
         const policy = await new StoreSettingsRepository(commerceDatabase).getCheckoutPolicy(storeId);
         const enabledCountries = config.stripe?.secretKey.includes("_live_")
           ? (process.env.LIVE_CHECKOUT_COUNTRIES ?? "").split(",").map((country) => country.trim())

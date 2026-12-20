@@ -1,0 +1,11 @@
+.jk-manual { display: grid; gap: 12px; }
+.jk-manual-method { margin: 0; padding: 14px 16px; border: 1px solid var(--jk-border); border-radius: 12px; min-width: 0; }
+.jk-manual-switch { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.jk-manual-switch input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+.jk-manual-switch span { display: grid; gap: 2px; }
+.jk-manual-switch small { color: var(--jk-text-muted); }
+.jk-manual-fields { display: grid; gap: 14px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--jk-border); }
+.jk-manual-row { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.jk-manual-short { max-width: 120px; }
+.jk-manual-actions { display: flex; justify-content: flex-end; margin-top: 16px; }
+.jk-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
