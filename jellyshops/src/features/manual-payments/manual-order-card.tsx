@@ -12,7 +12,11 @@ interface ManualOrderCardProps {
   paymentStatus: string | undefined;
   /** What the shopper still owes, already formatted for the shop's currency. */
   amountDue: string;
+  /** What was paid, in minor units, and the currency's decimal places are always 2 here. */
+  paidMinor: number;
+  currency: string;
   canManage: boolean;
+  canRefund?: boolean;
   onChanged: () => void;
 }
 
@@ -20,10 +24,12 @@ interface ManualOrderCardProps {
  * Orders paid outside the card form (bank transfer, cash on delivery, pay in store): says what is owed and lets the shop
  * mark the order paid when the money arrives, or cancel it while it is still waiting. Draws nothing for card orders.
  */
-export function ManualOrderCard({ orderId, paymentMethod, status, paymentStatus, amountDue, canManage, onChanged }: ManualOrderCardProps) {
+export function ManualOrderCard({ orderId, paymentMethod, status, paymentStatus, amountDue, paidMinor, currency, canManage, canRefund = false, onChanged }: ManualOrderCardProps) {
   const api = useManualOrderApi();
   const toast = useToast();
-  const [confirming, setConfirming] = useState<"paid" | "cancel" | null>(null);
+  const [confirming, setConfirming] = useState<"paid" | "cancel" | "refund" | null>(null);
+  const [refundAmount, setRefundAmount] = useState("");
+  const [refundReason, setRefundReason] = useState("");
   if (!isManualMethod(paymentMethod)) return null;
   const closed = status === "CANCELLED" || status === "REFUNDED";
   const paid = paymentStatus === "PAID";
@@ -42,9 +48,21 @@ export function ManualOrderCard({ orderId, paymentMethod, status, paymentStatus,
     onChanged();
   }
 
+  async function refund() {
+    const amountMinor = Math.round(Number(refundAmount) * 100);
+    if (!Number.isFinite(amountMinor) || amountMinor <= 0) throw new Error("Enter the amount you paid back.");
+    await api?.refund(orderId, { amountMinor, reason: refundReason.trim() || undefined });
+    toast("Refund recorded.");
+    setRefundAmount(""); setRefundReason("");
+    onChanged();
+  }
+
   return (
     <Card title={paid ? `Paid by ${name.toLowerCase()}` : `Waiting for ${name.toLowerCase()}`}>
-      {paid ? <p>The payment has been recorded.</p> : (
+      {paid ? (<>
+        <p>The payment has been recorded.</p>
+        {canRefund && <Button variant="secondary" onClick={() => setConfirming("refund")}>Record a refund</Button>}
+      </>) : (
         <>
           <p><strong>{amountDue}</strong> still to be paid.</p>
           <p className="jk-help">{paymentMethod === "bank_transfer"
@@ -65,6 +83,17 @@ export function ManualOrderCard({ orderId, paymentMethod, status, paymentStatus,
         open={confirming === "paid"} onOpenChange={(open) => !open && setConfirming(null)}
         title="Mark this order as paid?" description={<p>{amountDue} will be recorded as received by {name.toLowerCase()}. The shopper gets their order confirmation.</p>}
         confirmLabel="Mark as paid" onConfirm={markPaid}
+      />
+      <ConfirmDialog
+        open={confirming === "refund"} onOpenChange={(open) => !open && setConfirming(null)}
+        title="Record a refund" confirmLabel="Record refund" onConfirm={refund}
+        description={<div>
+          <p>Jellyshop doesn&apos;t send this money. Pay it back yourself, then record it here so your totals and the order history stay right.</p>
+          <label className="jk-field-label" htmlFor="manual-refund-amount">Amount paid back ({currency})</label>
+          <input id="manual-refund-amount" className="jk-input" type="number" min="0.01" step="0.01" max={paidMinor / 100} value={refundAmount} onChange={(event) => setRefundAmount(event.target.value)} />
+          <label className="jk-field-label" htmlFor="manual-refund-reason">Note (optional)</label>
+          <input id="manual-refund-reason" className="jk-input" maxLength={500} value={refundReason} onChange={(event) => setRefundReason(event.target.value)} />
+        </div>}
       />
       <ConfirmDialog
         open={confirming === "cancel"} onOpenChange={(open) => !open && setConfirming(null)}

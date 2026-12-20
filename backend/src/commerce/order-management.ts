@@ -192,6 +192,8 @@ export class OrderManagementService {
             await tx.query(`UPDATE "InventoryLevel" SET quantity=quantity+$3,"updatedAt"=now() WHERE "storeId"=$1 AND "variantId"=$2`, [storeId, i.variantId, i.quantity]); const updated = (await tx.query<Row>(`UPDATE "OrderReturn" SET status='RECEIVED',sellable=$4,"receivedAt"=now() WHERE "storeId"=$1 AND "orderId"=$2 AND id=$3 RETURNING *`, [storeId, orderId, returnId, input.sellable])).rows[0]; await this.bump(tx, storeId, orderId); await appendOrderEvent(tx, storeId, orderId, 'RETURN_RECEIVED', { returnId, sellable: input.sellable }); return updated; }); }
     private async previewTx(tx: SqlExecutor, storeId: string, orderId: string, input: OrderEdit) {
         const order = await this.lock(tx, storeId, orderId, input.revision);
+        if (order.paymentMethod && order.paymentMethod !== 'card')
+            fail('MANUAL_ORDER_EDIT_UNAVAILABLE', "Orders paid by bank transfer, cash on delivery or in store can't be edited. Cancel the order and place a new one.");
         await this.requirePaid(tx, order);
         if (!['PAID', 'CONFIRMED'].includes(order.status) || order.fulfilmentStartedAt)
             fail('ORDER_EDIT_LOCKED', 'Item edits are available before processing and digital delivery.');

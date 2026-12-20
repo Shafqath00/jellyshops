@@ -50,9 +50,9 @@ export function createMerchantOrderRouter(service: MerchantOrderService, auth: A
         throw new ApiError(403, 'STORE_FORBIDDEN', 'Cancelling a paid order requires refund permission.'); res.status(202).json(await service.management.cancel(...ids(req), input)); });
     route('get', '/:orderId/invoice', 'orders:view', async (req, res) => { const detail = await service.get(...ids(req)); const chosen = typeof req.query.revision === 'string' ? detail.revisions.find((r: any) => String(r.number) === req.query.revision && r.status === 'APPLIED') : detail.revisions.find((r: any) => r.status === 'APPLIED'); const data = chosen?.snapshot ? (chosen.snapshot.order ? { order: { ...chosen.snapshot.order, ...chosen.snapshot, items: undefined, order: undefined }, items: chosen.snapshot.items } : chosen.snapshot) : detail; res.setHeader('Cache-Control', 'private, no-store'); if (req.query.format === 'pdf') {
         res.type('application/pdf').setHeader('Content-Disposition', `attachment; filename="invoice-${String(detail.order.number).replace(/[^a-zA-Z0-9-]/g, '')}.pdf"`);
-        res.send(invoicePdf(data));
+        res.send(invoicePdf({ ...data, payment: detail.payment }));
     }
     else
-        res.type('html').send(invoiceHtml(data)); });
+        res.type('html').send(invoiceHtml({ ...data, payment: detail.payment })); });
     return router;
 }

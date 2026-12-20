@@ -1,8 +1,10 @@
 import express from "express";
 import { requireMerchant, requireStorePermission } from "../auth/middleware.js";
+import { hasStorePermission } from "../auth/permissions.js";
 import type { AuthProvider } from "../auth/types.js";
 import { ApiError } from "../http/errors.js";
 import { MANUAL_METHODS, readManualPayments, type ManualMethod } from "../payments/manual-methods.js";
+import { randomUUID } from "node:crypto";
 import { appendOrderEvent } from "./order-management.js";
 import type { CommerceDatabase, SqlExecutor } from "./repository.js";
 
@@ -71,6 +73,39 @@ async function putStockBack(tx: SqlExecutor, storeId: string, attemptId: string 
   await tx.query(`UPDATE "CheckoutAttempt" SET "status" = 'CANCELLED' WHERE "id" = $1 AND "status" IN ('READY', 'PAYMENT_INTENT_CREATING')`, [attemptId]);
 }
 
+/** Money the shop has handed back, as recorded so far (nothing is sent anywhere: the shop pays it back itself). */
+async function refundedMinor(tx: SqlExecutor, storeId: string, orderId: string): Promise<number> {
+  const result = await tx.query<{ amount: number }>(`SELECT COALESCE(SUM("amountMinor"), 0)::int AS amount FROM "OrderTransaction" WHERE "storeId" = $1 AND "orderId" = $2 AND "kind" = 'REFUND' AND "status" = 'SUCCEEDED'`, [storeId, orderId]);
+  return Number(result.rows[0]?.amount ?? 0);
+}
+
+/**
+ * Records a refund the shop has paid back itself. A refund of everything closes the order (or leaves a cancelled one
+ * cancelled) and, if nothing has gone out yet and `restock` is true, puts the items back on sale.
+ */
+async function recordRefund(tx: SqlExecutor, storeId: string, orderId: string, actorId: string | null, amountMinor: number, options: { reason?: string; restock: boolean; cancelling?: boolean }) {
+  const payment = (await tx.query<{ id: string; amountMinor: number; status: string }>(`SELECT "id", "amountMinor", "status" FROM "Payment" WHERE "storeId" = $1 AND "orderId" = $2 FOR UPDATE`, [storeId, orderId])).rows[0];
+  if (!payment || payment.status !== "PAID") throw new ApiError(409, "ORDER_NOT_REFUNDABLE", "There's no payment to refund yet. Mark the order as paid first.");
+  const remaining = payment.amountMinor - await refundedMinor(tx, storeId, orderId);
+  if (!Number.isSafeInteger(amountMinor) || amountMinor <= 0) throw new ApiError(422, "REFUND_AMOUNT_INVALID", "Enter an amount to refund.");
+  if (amountMinor > remaining) throw new ApiError(422, "REFUND_AMOUNT_INVALID", "That is more than has been paid and not yet refunded.");
+  const transactionId = `transaction-${randomUUID()}`;
+  await tx.query(`INSERT INTO "OrderTransaction" ("id", "storeId", "orderId", "kind", "amountMinor", "status") VALUES ($1, $2, $3, 'REFUND', $4, 'SUCCEEDED')`, [transactionId, storeId, orderId, amountMinor]);
+  await appendOrderEvent(tx, storeId, orderId, "REFUND_PROCESSED", { transactionId, amountMinor, manual: true, ...(options.reason ? { reason: options.reason } : {}) }, actorId);
+  const everything = remaining - amountMinor === 0;
+  if (everything) {
+    await tx.query(`UPDATE "Payment" SET "status" = 'REFUNDED' WHERE "id" = $1`, [payment.id]);
+    if (!options.cancelling) await tx.query(`UPDATE "Order" SET "status" = CASE WHEN "status" IN ('PAID','CONFIRMED','PROCESSING','SHIPPED','DELIVERED') THEN 'REFUNDED' ELSE "status" END, "lifecycle" = CASE WHEN "lifecycle" = 'CANCELLED' THEN "lifecycle" ELSE 'CLOSED' END WHERE "storeId" = $1 AND "id" = $2`, [storeId, orderId]);
+    const started = (await tx.query<{ started: unknown }>(`SELECT "fulfilmentStartedAt" AS started FROM "Order" WHERE "storeId" = $1 AND "id" = $2`, [storeId, orderId])).rows[0]?.started;
+    if (options.restock && !started) {
+      const attempt = (await tx.query<{ id: string }>(`SELECT "id" FROM "CheckoutAttempt" WHERE "storeId" = $1 AND "orderId" = $2`, [storeId, orderId])).rows[0];
+      await putStockBack(tx, storeId, attempt?.id ?? null);
+      await appendOrderEvent(tx, storeId, orderId, "CANCELLED_STOCK_RESTORED", {}, actorId);
+    }
+  }
+  return { transactionId, refundedMinor: amountMinor, remainingMinor: remaining - amountMinor, closed: everything };
+}
+
 /**
  * What a shop does with an order that is paid outside the card form: mark it paid when the money arrives, or cancel it.
  * Orders are only changed from their "awaiting payment" state (or marked paid once the shop has carried on with them).
@@ -93,15 +128,43 @@ export class ManualOrderService {
     });
   }
 
+  /** True when cancelling this order means giving money back, which needs refund permission. */
+  async cancelNeedsRefund(storeId: string, orderId: string): Promise<boolean> {
+    return this.database.transaction(async (tx) => (await lockManualOrder(tx, storeId, orderId)).paymentStatus === "PAID");
+  }
+
+  /**
+   * Cancels an order that has not gone out yet. One still waiting for payment just goes quiet; one already paid has its
+   * payment recorded as refunded in full (the shop pays the money back itself).
+   */
   async cancel(storeId: string, orderId: string, actorId: string | null, reason?: string) {
     return this.database.transaction(async (tx) => {
       const order = await lockManualOrder(tx, storeId, orderId);
-      if (order.status !== "AWAITING_PAYMENT") throw new ApiError(409, "CANCELLATION_NOT_ALLOWED", "Only an order that is still awaiting payment can be cancelled here.");
-      await tx.query(`UPDATE "Order" SET "status" = 'CANCELLED', "revision" = "revision" + 1, "updatedAt" = CURRENT_TIMESTAMP WHERE "storeId" = $1 AND "id" = $2`, [storeId, orderId]);
-      await tx.query(`UPDATE "Payment" SET "status" = 'CANCELLED' WHERE "storeId" = $1 AND "orderId" = $2 AND "status" = 'PENDING'`, [storeId, orderId]);
-      await putStockBack(tx, storeId, order.attemptId);
+      const paid = order.paymentStatus === "PAID";
+      const allowed = paid ? ["PAID", "CONFIRMED"] : ["AWAITING_PAYMENT", "CONFIRMED"];
+      if (!allowed.includes(order.status)) throw new ApiError(409, "CANCELLATION_NOT_ALLOWED", paid ? "Only an order that hasn't started being prepared can be cancelled. Record a refund instead." : "Only an order that hasn't gone out yet can be cancelled here.");
+      await tx.query(`UPDATE "Order" SET "status" = 'CANCELLED', "lifecycle" = 'CANCELLED', "revision" = "revision" + 1, "updatedAt" = CURRENT_TIMESTAMP WHERE "storeId" = $1 AND "id" = $2`, [storeId, orderId]);
+      if (paid) {
+        const remaining = (await tx.query<{ amountMinor: number }>(`SELECT "amountMinor" FROM "Payment" WHERE "storeId" = $1 AND "orderId" = $2`, [storeId, orderId])).rows[0]!.amountMinor - await refundedMinor(tx, storeId, orderId);
+        if (remaining > 0) await recordRefund(tx, storeId, orderId, actorId, remaining, { reason, restock: true, cancelling: true });
+        else await tx.query(`UPDATE "Payment" SET "status" = 'REFUNDED' WHERE "storeId" = $1 AND "orderId" = $2`, [storeId, orderId]);
+      } else {
+        await tx.query(`UPDATE "Payment" SET "status" = 'CANCELLED' WHERE "storeId" = $1 AND "orderId" = $2 AND "status" = 'PENDING'`, [storeId, orderId]);
+        await putStockBack(tx, storeId, order.attemptId);
+      }
       await appendOrderEvent(tx, storeId, orderId, "CANCELLED_BY_SHOP", { method: order.paymentMethod, ...(reason ? { reason } : {}) }, actorId);
       return { status: "CANCELLED" };
+    });
+  }
+
+  /** Records money the shop has paid back for a paid manual order (nothing is sent to a payment provider). */
+  async refund(storeId: string, orderId: string, actorId: string | null, input: { amountMinor: number; reason?: string; restock?: boolean }) {
+    return this.database.transaction(async (tx) => {
+      const order = await lockManualOrder(tx, storeId, orderId);
+      if (order.status === "CANCELLED" && order.paymentStatus === "REFUNDED") throw new ApiError(409, "ORDER_NOT_REFUNDABLE", "This order has already been refunded in full.");
+      const result = await recordRefund(tx, storeId, orderId, actorId, input.amountMinor, { reason: input.reason, restock: input.restock !== false });
+      await tx.query(`UPDATE "Order" SET "revision" = "revision" + 1, "updatedAt" = CURRENT_TIMESTAMP WHERE "storeId" = $1 AND "id" = $2`, [storeId, orderId]);
+      return result;
     });
   }
 
@@ -163,9 +226,18 @@ export function createManualOrderRouter(service: ManualOrderService, auth: AuthP
   router.post("/:orderId/manual/mark-paid", merchant, requireStorePermission("orders:manage"), async (request, response, next) => {
     try { response.json(await service.markPaid(...params(request), request.merchant?.userId ?? null)); } catch (error) { next(error); }
   });
+  router.post("/:orderId/manual/refund", merchant, requireStorePermission("orders:refund"), async (request, response, next) => {
+    try {
+      const body = request.body ?? {};
+      const reason = typeof body.reason === "string" ? body.reason.slice(0, 500) : undefined;
+      response.json(await service.refund(...params(request), request.merchant?.userId ?? null, { amountMinor: Number(body.amountMinor), reason, restock: body.restock !== false }));
+    } catch (error) { next(error); }
+  });
   router.post("/:orderId/manual/cancel", merchant, requireStorePermission("orders:manage"), async (request, response, next) => {
     try {
       const reason = typeof request.body?.reason === "string" ? request.body.reason.slice(0, 500) : undefined;
+      // Cancelling a paid order gives money back, so it needs the same permission as a refund.
+      if (await service.cancelNeedsRefund(...params(request)) && !hasStorePermission(request.merchant!, request.storeContext!.storeId, "orders:refund")) throw new ApiError(403, "STORE_FORBIDDEN", "Cancelling a paid order requires refund permission.");
       response.json(await service.cancel(...params(request), request.merchant?.userId ?? null, reason));
     } catch (error) { next(error); }
   });

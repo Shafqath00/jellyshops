@@ -524,7 +524,7 @@ export function OrderDetailView({ orderId }: { orderId: string; }) {
       description={<>{new Date(order.createdAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: detail.timeZone ?? "UTC" })} · Online store{revision > 1 ? ` · Edited ${revision - 1} ${revision === 2 ? "time" : "times"}` : ""} · {statusLabel("order", order.status)}</>}
       secondaryActions={[
         ...(canRefund && payment?.status === "PAID" && !isManualMethod(order.paymentMethod) ? [{ label: "Refund", onAction: () => open("refund") }] : []),
-        ...(canEdit ? [{ label: "Edit items", onAction: () => open("edit") }] : []),
+        ...(canEdit && !isManualMethod(order.paymentMethod) ? [{ label: "Edit items", onAction: () => open("edit") }] : []),
       ]}
       moreActions={[
         { label: "Invoice PDF", disabled: busy, onAction: () => void invoice("pdf") },
@@ -540,7 +540,7 @@ export function OrderDetailView({ orderId }: { orderId: string; }) {
 
       <div className="jk-detail">
         <div className="jk-detail-main">
-          <ManualOrderCard orderId={orderId} paymentMethod={order.paymentMethod} status={order.status} paymentStatus={payment?.status} amountDue={money(order.totalMinor)} canManage={canManage} onChanged={() => void load()} />
+          <ManualOrderCard orderId={orderId} paymentMethod={order.paymentMethod} status={order.status} paymentStatus={payment?.status} amountDue={money(order.totalMinor)} paidMinor={order.totalMinor} currency={order.currency} canManage={canManage} canRefund={canRefund} onChanged={() => void load()} />
           <section className={`${panel} is-flush`}>
             <div className="jk-card-header">
               <div>

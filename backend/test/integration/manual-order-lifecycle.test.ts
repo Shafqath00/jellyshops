@@ -94,4 +94,29 @@ describe("marking manual orders paid, cancelling them and letting holds expire (
     expect(await service.runExpiry()).toMatchObject({ settled: 1 });
     expect(await stock()).toEqual({ quantity: 3, reserved: 0 });
   });
+
+  it("records a partial then a full refund of a paid order, and refuses more than was paid", async () => {
+    await place("o9", "cash_on_delivery");
+    await expect(service.refund("store-a", "o9", null, { amountMinor: 500 })).rejects.toMatchObject({ code: "ORDER_NOT_REFUNDABLE" });
+    await service.markPaid("store-a", "o9", null);
+    const part = await service.refund("store-a", "o9", null, { amountMinor: 500 });
+    expect(part).toMatchObject({ remainingMinor: 1500, closed: false });
+    expect(await status("o9")).toMatchObject({ payment: "PAID" });
+    await expect(service.refund("store-a", "o9", null, { amountMinor: 1600 })).rejects.toMatchObject({ code: "REFUND_AMOUNT_INVALID" });
+    const rest = await service.refund("store-a", "o9", null, { amountMinor: 1500 });
+    expect(rest.closed).toBe(true);
+    expect(await status("o9")).toEqual({ order: "REFUNDED", payment: "REFUNDED" });
+    // Nothing had been prepared, so the two items are back on sale.
+    expect((await stock()).quantity).toBe(5);
+  });
+
+  it("cancelling a paid order records the full refund and puts the items back", async () => {
+    await place("o10", "bank_transfer");
+    await service.markPaid("store-a", "o10", null);
+    expect(await service.cancelNeedsRefund("store-a", "o10")).toBe(true);
+    await service.cancel("store-a", "o10", null);
+    expect(await status("o10")).toEqual({ order: "CANCELLED", payment: "REFUNDED" });
+    expect((await stock()).quantity).toBe(5);
+    await expect(service.cancel("store-a", "o10", null)).rejects.toMatchObject({ code: "CANCELLATION_NOT_ALLOWED" });
+  });
 });

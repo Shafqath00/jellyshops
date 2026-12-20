@@ -76,17 +76,19 @@ export function manualPaymentsProblem(methods: ManualPayments): { method: Manual
 export interface ManualOrderApi {
   markPaid(orderId: string): Promise<void>;
   cancel(orderId: string): Promise<void>;
+  /** Records money the shop has paid back itself; nothing is sent to a payment provider. */
+  refund(orderId: string, input: { amountMinor: number; reason?: string }): Promise<void>;
 }
 
 export function createManualOrderApi(origin: string, storeId: string, token: string, fetcher: typeof fetch = fetch): ManualOrderApi {
   const base = `${origin}/api/stores/${encodeURIComponent(storeId)}/orders`;
-  async function post(orderId: string, action: "mark-paid" | "cancel") {
-    const response = await fetcher(`${base}/${encodeURIComponent(orderId)}/manual/${action}`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: "{}" });
+  async function post(orderId: string, action: "mark-paid" | "cancel" | "refund", payload: object = {}) {
+    const response = await fetcher(`${base}/${encodeURIComponent(orderId)}/manual/${action}`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     if (response.ok) return;
     const body = await response.json().catch(() => ({})) as { error?: { message?: string; code?: string } };
     throw new ManualPaymentsError(body.error?.message ?? "Something went wrong. Check your connection and try again.", response.status, body.error?.code);
   }
-  return { markPaid: (orderId) => post(orderId, "mark-paid"), cancel: (orderId) => post(orderId, "cancel") };
+  return { markPaid: (orderId) => post(orderId, "mark-paid"), cancel: (orderId) => post(orderId, "cancel"), refund: (orderId, input) => post(orderId, "refund", input) };
 }
 
 export function useManualOrderApi(): ManualOrderApi | null {
