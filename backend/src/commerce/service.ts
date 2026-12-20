@@ -519,6 +519,7 @@ export class CheckoutService {
       `pay-${randomUUID()}`;
 
     await tx.query(
+      // The method is only written for manual payments, so card checkout keeps working before the manual-payments migration.
       `
         INSERT INTO "Payment" (
           "id",
@@ -529,11 +530,11 @@ export class CheckoutService {
           "chargeId",
           "status",
           "amountMinor",
-          "currency"
+          "currency"${manual ? ", \"method\"" : ""}
         )
         VALUES (
           $1, $2, $3, $4, NULL,
-          NULL, 'PENDING', $5, $6
+          NULL, 'PENDING', $5, $6${manual ? ", $7" : ""}
         )
       `,
       [
@@ -543,6 +544,7 @@ export class CheckoutService {
         stripeAccountId,
         cart.totalMinor,
         input.currency,
+        ...(manual ? [manual.method] : []),
       ],
     );
 

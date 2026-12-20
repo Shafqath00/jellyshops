@@ -518,6 +518,10 @@ describe("manual payment checkout", () => {
     expect(stripe.getLivePaymentReadiness).not.toHaveBeenCalled();
     expect(calls.find(([sql]) => sql.includes('INSERT INTO "Order"'))?.[1]).toContain("AWAITING_PAYMENT");
     expect(calls.find(([sql]) => sql.includes('INSERT INTO "Payment"'))?.[1]?.[3]).toBeNull();
+    // The payment is created as a manual one straight away: a card payment with no Stripe account is refused by the database.
+    const paymentInsert = calls.find(([sql]) => sql.includes('INSERT INTO "Payment"'));
+    expect(paymentInsert?.[0]).toContain('"method"');
+    expect(paymentInsert?.[1]?.[6]).toBe("cash_on_delivery");
     expect(calls.some(([sql]) => sql.includes(`"paymentMethod" = $3`))).toBe(true);
     const queued = calls.find(([sql]) => sql.includes("jelly_queue_notification"));
     expect(queued?.[1]?.[2]).toContain("received:");
