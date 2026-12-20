@@ -231,6 +231,8 @@ Phase 2 built 2026-12-16 (brand kit and content slots, Resthaven first; migratio
 
 **Free photo picker (2026-12-20):** "Choose from free photos" in every theme-editor image field (`store-editor/components/controls/stock-photo-picker.tsx`, in `ImageControl`; the chosen photo's description becomes the alt text). Backend `media/stock-photos.ts` (Pexels search + download by photo number from `images.pexels.com` only) and routes `GET /api/stores/:id/stock-photos?q=&page=`, `POST .../import {id}` (storefront:view / media:upload, 40 a minute per address); the photo is saved as an ordinary upload (plan limits apply). Needs `PEXELS_API_KEY` (free key from pexels.com/api, in the backend env; without it the button disappears after the first open and the dialog says it is not switched on). Pexels licence: free to use, credit not required. Not run against the real Pexels service (no key); unit tests only. Not in the product builder or other upload fields.
 
+**Manual payments plan (2026-12-20):** `docs/plans/2026-12-20-manual-payments.md` (bank transfer, cash on delivery, pay in store; new `AWAITING_PAYMENT` status, nullable `Payment.stripeAccountId`, shared checkout path, manual refunds, 5 phases). Plan only; six owner decisions at its end are still open.
+
 **Not done / open:**
 - **A PR into `main` is impossible**: `local/task3` and `origin/main` have unrelated histories (different root commits). The user chose to leave the branch pushed without a PR.
 - Manual staging + Stripe sandbox journey (`docs/jelly-minimal-launch-checklist.md`) not run; the user must provide a working staging login.
