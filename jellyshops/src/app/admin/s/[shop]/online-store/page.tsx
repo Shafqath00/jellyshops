@@ -10,6 +10,7 @@ import { AdminPage, Banner, buttonClass } from "@/components/admin";
 import { StoreDesignDialogs } from "@/features/store-editor/components/store-design-dialogs";
 import { galleryTemplate, templateDisplayName, usedCategories, type GalleryTemplate, type TemplateCategory } from "@/features/store-editor/template-gallery";
 import { useAuth } from "@/features/auth/providers/auth-provider";
+import { KIT_THEMES, MAKE_IT_YOURS_HREF } from "@/features/make-it-yours/kit-themes";
 import type { ThemeCatalogEntry } from "@/features/store-editor/api/types";
 import { ThemeUpgradePanel } from "@/features/theme-upgrade/theme-upgrade-panel";
 import { ShopVisibilityCard } from "@/features/launch/shop-visibility-card";
@@ -18,6 +19,7 @@ import { EDITOR_HREF, templatePreviewHref, useStoreDesigns } from "@/features/st
 import { storeUrl } from "@jelly/storefront-schema";
 
 const starters = listStarterPacks();
+const makeItYoursHref = MAKE_IT_YOURS_HREF;
 const gallery = starters.map(galleryTemplate);
 const categories = usedCategories(gallery);
 const editorHref = EDITOR_HREF;
@@ -94,7 +96,9 @@ function StoreDesignLibrary() {
                   <p className={`mt-2 max-w-md text-sm leading-6 ${subdued}`}>{current?.summary ?? "Pick up where you left off and make every detail feel like your brand."}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Link href={editorHref} className={primary}><Pencil size={15} aria-hidden="true" />Continue editing</Link>
+                  {current && KIT_THEMES.includes(current.id)
+                    ? <><Link href={makeItYoursHref} className={primary}><Pencil size={15} aria-hidden="true" />Make it yours</Link><Link href={editorHref} className={secondary}>Open the full editor</Link></>
+                    : <Link href={editorHref} className={primary}><Pencil size={15} aria-hidden="true" />Continue editing</Link>}
                   {current && <Link href={templatePreviewHref(current.id)} className={secondary}><Eye size={15} aria-hidden="true" />Preview design</Link>}
                 </div>
                 <p className={`text-xs ${subdued}`}>Edits stay private until you publish.</p>

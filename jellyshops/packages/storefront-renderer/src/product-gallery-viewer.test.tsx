@@ -19,6 +19,14 @@ describe("ProductGalleryViewer", () => {
     render(<ProductGalleryViewer media={[]} title="Shirt" />);
     expect(screen.getByRole("img", { name: "No photo for Shirt" })).toBeVisible();
   });
+
+  it("stacked and grid layouts show the same placeholder instead of an empty column", () => {
+    for (const layout of ["stacked", "grid"] as const) {
+      const { unmount } = render(<ProductPhotoGrid media={[]} title="Shirt" layout={layout} />);
+      expect(screen.getByRole("img", { name: "No photo for Shirt" })).toHaveTextContent("No photo available");
+      unmount();
+    }
+  });
 });
 
 describe("product gallery (Shopify-style)", () => {

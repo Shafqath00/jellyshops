@@ -149,7 +149,7 @@ describe("classifyHost: admin hosts", () => {
   });
 
   it("serves sign-in and already-prefixed admin paths as they are on the merchant admin host", () => {
-    for (const path of ["/admin/orders", "/login", "/signup", "/auth/continue", "/onboarding", "/_next/a.js", "/api/x"]) {
+    for (const path of ["/admin/orders", "/login", "/signup", "/auth/continue", "/onboarding", "/theme-preview/live/jelly-signature", "/theme-preview/jelly-minimal", "/_next/a.js", "/api/x"]) {
       expect(route("admin.jellyshop.io", path)).toEqual({ kind: "pass" });
     }
   });

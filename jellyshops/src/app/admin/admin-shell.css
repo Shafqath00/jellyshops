@@ -83,6 +83,26 @@
 .admin-account-item:hover {background:var(--jk-surface-hover)}
 .admin-account-item:focus-visible {outline:2px solid var(--jk-focus);outline-offset:-2px}
 
+/* New-order bell (top bar) */
+.admin-alerts-trigger {position:relative}
+.admin-alerts-count {position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 5px;border-radius:var(--jk-radius-pill);background:var(--jk-critical-dot);color:#fff;font:700 11px/18px var(--jk-font);text-align:center;box-shadow:0 0 0 2px var(--jk-bg)}
+.admin-alerts-menu {width:min(340px,calc(100vw - 16px))}
+@media(max-width:479px){.admin-alerts-menu{position:fixed;top:calc(var(--jk-topbar-height) + 4px);left:8px;right:8px;width:auto}}
+.admin-alerts-head {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px 10px;margin-bottom:4px;border-bottom:1px solid var(--jk-border);font-size:var(--jk-text-sm)}
+.admin-alerts-head a,.admin-alerts-settings {color:var(--jk-accent);font-size:var(--jk-text-xs);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.admin-alerts-list {max-height:min(360px,60dvh);overflow-y:auto;margin:0;padding:0;list-style:none}
+.admin-alerts-item {gap:10px}
+.admin-alerts-dot {flex:none;width:8px;height:8px;border-radius:50%;background:transparent}
+.admin-alerts-dot[data-unread] {background:var(--jk-accent)}
+.admin-alerts-text {flex:1;min-width:0}
+.admin-alerts-text strong {display:block;font-size:var(--jk-text-sm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-alerts-text > span {display:block;font-size:var(--jk-text-xs);color:var(--jk-text-subdued);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-alerts-total {flex:none;font-size:var(--jk-text-sm);font-weight:600;font-variant-numeric:tabular-nums}
+.admin-alerts-empty {margin:0;padding:10px 12px;font-size:var(--jk-text-sm);color:var(--jk-text-subdued)}
+.admin-alerts-settings {display:block;margin-top:4px;padding:10px 12px 6px;border-top:1px solid var(--jk-border)}
+.admin-alerts :is(a):focus-visible {outline:2px solid var(--jk-focus);outline-offset:-2px}
+@media(pointer:coarse){.admin-alerts-trigger{min-width:44px;height:44px}}
+
 /* Sidebar (desktop) and drawer (below 768px) share the navigation */
 .admin-sidebar {display:none}
 @media(min-width:768px){

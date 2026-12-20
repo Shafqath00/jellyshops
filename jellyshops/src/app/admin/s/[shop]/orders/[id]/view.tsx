@@ -7,8 +7,10 @@ import { Package, X } from "lucide-react";
 
 import { useAuth } from "@/features/auth/providers/auth-provider";
 import { ShipmentActions } from "@/features/commerce/components/shipment-actions";
+import { remainingShipmentQuantities } from "@/features/commerce/shipment-quantities";
 import { AdminPage, Banner, StatusBadge, statusLabel } from "@/components/admin";
 import { describeActivity, emailName, needsRetry } from "@/features/commerce/order-activity";
+import { plainEmailError } from "@/features/commerce/email-error";
 import { printPackingSlips } from "@/features/commerce/packing-slip";
 import { OrderTags } from "@/features/commerce/components/order-tags";
 import { ManualOrderCard } from "@/features/manual-payments/manual-order-card";
@@ -211,7 +213,7 @@ export function OrderDetailView({ orderId }: { orderId: string; }) {
     setCatalog([]);
     key.current = crypto.randomUUID();
 
-    setQuantities(detail.items.map((item) => (next === "edit" ? item.quantity : 0)));
+    setQuantities(next === "edit" ? detail.items.map((item) => item.quantity) : next === "fulfil" ? remainingShipmentQuantities(detail.items, detail.fulfilments) : detail.items.map(() => 0));
 
     const firstShipment = detail.fulfilments?.[0];
     const addresses = Object.fromEntries(
@@ -680,7 +682,7 @@ export function OrderDetailView({ orderId }: { orderId: string; }) {
                 <span className="font-medium">{emailName(notification.type)}</span>
                 <StatusBadge tone={notification.status === "ACCEPTED" ? "success" : needsRetry(notification) ? "critical" : "neutral"}>{EMAIL_STATUS[notification.status] ?? statusLabel("order", notification.status)}</StatusBadge>
               </div>
-              {needsRetry(notification) && (notification.lastError || notification.error) && <p className="mt-1 text-[var(--jk-critical-text)]">Reason: {notification.lastError || notification.error}</p>}
+              {needsRetry(notification) && plainEmailError(notification.lastError || notification.error) && <p className="mt-1 text-[var(--jk-critical-text)]">{plainEmailError(notification.lastError || notification.error)}.</p>}
               {needsRetry(notification) && <button className={`${button} mt-2`} disabled={busy} onClick={() => void run(() => api!.resendOrderNotification(storeId!, orderId, notification.type), false)}>Retry {emailName(notification.type).toLowerCase()}</button>}
             </li>)}</ul></details>}
           </section>}

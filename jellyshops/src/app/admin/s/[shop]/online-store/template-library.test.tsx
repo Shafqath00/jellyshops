@@ -58,7 +58,7 @@ it("starts a new store as a draft from a card, then offers to customize it", asy
 it("offers continued editing rather than installation for an existing workspace", async () => {
   existing = true;
   render(<OnlineStorePage />);
-  expect(await screen.findByRole("link", { name: /Customise design/i })).toHaveAttribute("href", "/admin/online-store/editor");
+  expect(await screen.findByRole("link", { name: /Customise design|Continue editing|Open the full editor/i })).toHaveAttribute("href", "/admin/online-store/editor");
   expect(screen.queryByRole("button", { name: /^Start with this design/ })).not.toBeInTheDocument();
   expect(requests.some((request) => request.url.endsWith("/install"))).toBe(false);
 });

@@ -79,7 +79,7 @@ function GalleryContent({ media, title, fit = "contain", thumbnails = "below", r
   };
   const style = { "--jelly-gallery-ratio": galleryAspectRatio(ratio, media), "--jelly-gallery-fit": fit } as CSSProperties;
 
-  if (!count) return <div className="jelly-gallery" style={style}><div className="jelly-gallery-stage"><div className="jelly-gallery-empty" role="img" aria-label={`No photo for ${title}`}>No photo available</div></div></div>;
+  if (!count) return <div className="jelly-gallery" style={style}><div className="jelly-gallery-stage"><NoPhoto title={title} /></div></div>;
   return <div className="jelly-gallery" data-thumbs={count > 1 ? thumbnails : undefined} style={style}>
     <div className="jelly-gallery-stage" role="region" aria-roledescription="carousel" aria-label={`${title} photos`} onKeyDown={count > 1 ? onKeyDown : undefined}>
       {/* The strip itself takes keyboard focus: it is what scrolls (arrow keys move between photos). */}
@@ -154,9 +154,16 @@ export function GalleryLightbox({ media, title, start, onClose }: { media: Produ
  * Product gallery > Large first image / Grid: every photo on the page at once, each in the same-shape frame, and a
  * click opens the full-screen viewer at that photo.
  */
+/** The box shown in place of a product photo when the product has none. */
+function NoPhoto({ title }: { title: string }) {
+  return <div className="jelly-gallery-empty" role="img" aria-label={`No photo for ${title}`}>No photo available</div>;
+}
+
 export function ProductPhotoGrid({ media, title, fit = "cover", ratio, zoom = true, layout, badge }: { media: ProductMediaLike[]; title: string; fit?: "contain" | "cover"; ratio?: GalleryRatio; zoom?: boolean; layout: "stacked" | "grid"; badge?: string }) {
   const [lightbox, setLightbox] = useState<number | null>(null);
   const style = { "--jelly-gallery-ratio": galleryAspectRatio(ratio, media), "--jelly-gallery-fit": fit } as CSSProperties;
+  // A product with no photos still gets a calm photo-shaped box, so the page never shows an empty half.
+  if (!media.length) return <div className="jelly-photo-grid" data-layout={layout} data-count={0} style={style}><NoPhoto title={title} /></div>;
   return <div className="jelly-photo-grid" data-layout={layout} data-count={media.length} style={style}>
     {media.map((photo, index) => {
       // eslint-disable-next-line @next/next/no-img-element
