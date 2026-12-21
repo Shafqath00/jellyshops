@@ -1,8 +1,10 @@
 "use client";
 
+import { adminPagePath } from "@/features/admin/admin-paths";
+import { DashboardSkeleton } from "@/components/admin/loading";
 import { useEffect } from "react";
 import Link, { useAdminRouter as useRouter } from "@/features/admin/admin-routing";
-import { AlertCircle, LoaderCircle, Sparkles } from "lucide-react";
+import { ShopStatus } from "@/components/admin/shop-status";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/features/auth/providers/auth-provider";
 
@@ -50,70 +52,22 @@ export function AdminAuthGate({
   ]);
 
   if (!configured) {
-    return (
-      <main className="relative grid min-h-screen place-items-center overflow-hidden bg-muted/50 p-6 text-foreground">
-
-        <section className="relative w-full max-w-md rounded-[28px] border border-black/[0.06] bg-card p-7 text-center shadow-[0_24px_80px_rgba(83,61,66,0.10)] sm:p-8">
-          <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-muted text-tint-foreground">
-            <AlertCircle size={21} strokeWidth={2} />
-          </span>
-
-          <div className="mt-5 inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-[0.12em] text-tint-foreground">
-            <Sparkles size={11} />
-            Jellyshop setup
-          </div>
-
-          <h1 className="mt-3 text-[22px] font-black tracking-[-0.04em] text-foreground">
-            Connect merchant authentication
-          </h1>
-
-          <p className="mx-auto mt-3 max-w-sm text-[12px] leading-6 text-muted-foreground">
-            Add your public Supabase URL and anonymous key before opening the
-            merchant studio.
-          </p>
-
-          <Link
-            href="/"
-            className="mt-6 inline-flex h-10 items-center justify-center rounded-full bg-primary px-4 text-[11px] font-black text-primary-foreground shadow-[0_10px_28px_rgba(36,31,32,0.16)] transition hover:-translate-y-0.5 hover:bg-primary"
-          >
-            Back to Jellyshop
-          </Link>
-        </section>
-      </main>
-    );
+    return <main><ShopStatus fullPage title="Merchant sign-in is unavailable"
+      description="Set up the public Supabase URL and anonymous key to open the merchant studio.">
+      <Link href="/" className="jk-button jk-button-primary">Back to Jellyshop</Link>
+    </ShopStatus></main>;
   }
 
-  if (session && merchantStatus === "error") {
-    return <main className="auth-page"><section className="auth-panel auth-message"><p role="alert">{merchantError ?? "Could not load your stores."}</p><button className="button button-primary" onClick={() => { void refreshMerchant().catch(() => {}); }}>Retry loading stores</button></section></main>;
+  if (session && (merchantStatus === "error" || (merchantLoading && merchantError !== null))) {
+    return <main><ShopStatus fullPage busy={merchantLoading}
+      title={merchantLoading ? "Reconnecting to your stores" : "Could not load your stores"}
+      description={merchantLoading ? "Checking the connection again…" : "Check your internet connection and retry. If you’re already online, try again in a moment."}
+      onRetry={() => { void refreshMerchant().catch(() => {}); }}
+    /></main>;
   }
 
   if (loading || merchantLoading || !session || stores.length === 0) {
-    return (
-      <main
-        className="relative grid min-h-screen place-items-center overflow-hidden bg-muted/50 p-6 text-center text-foreground"
-        aria-live="polite"
-        aria-busy="true"
-      >
-
-        <div className="relative flex flex-col items-center">
-          <span className="grid size-12 place-items-center rounded-2xl bg-secondary text-foreground shadow-[inset_0_-2px_0_rgba(36,31,32,0.12)]">
-            <LoaderCircle
-              size={21}
-              strokeWidth={2.3}
-              className="animate-spin"
-            />
-          </span>
-
-          <p className="mt-4 text-[13px] font-black tracking-[-0.02em]">
-            Opening your merchant studio
-          </p>
-
-          <p className="mt-1.5 text-[11px] font-medium text-muted-foreground">
-            Getting your store ready…
-          </p>
-        </div>
-      </main>
-    );
+    return <main><DashboardSkeleton shell path={adminPagePath(adminReturnPath(pathname))} /></main>;
   }
 
   return <>{children}</>;

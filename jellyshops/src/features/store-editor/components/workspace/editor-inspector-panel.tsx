@@ -1,17 +1,18 @@
 "use client";
 
-import { ChevronLeft, LayoutPanelTop, MousePointerClick, Plus, Trash2 } from "lucide-react";
+import { ChevronLeft, MousePointerClick, Plus, Settings2, Trash2, X } from "lucide-react";
 import { blockLabel, getBlockDefinition } from "@jelly/storefront-registry";
 import { GlobalSectionPanel } from "@/features/store-editor/components/global-section-panel";
 import { SettingGroups } from "@/features/store-editor/components/inspector/setting-groups";
 import { RichTextDocumentEditor } from "@/features/store-editor/components/inspector/rich-text-document-editor";
 import { ThemeSettingsPanel } from "@/features/store-editor/components/inspector/theme-settings-panel";
+import { DesignCopies } from "../design-copies";
 import { ThemeLibraryPanel } from "@/features/store-editor/components/theme-library-panel";
 import { ThemeStylesPanel } from "@/features/store-editor/components/theme-styles-panel";
 import { applyThemeStyle, listThemeStyles, resolveTheme } from "@jelly/storefront-themes";
 import { PublishDiagnostics } from "@/features/store-editor/components/publish-diagnostics";
 import { SectionLibrary } from "@/features/store-editor/components/section-library";
-import { blockIcon } from "@/features/store-editor/components/outline-parts";
+import { blockIcon, sectionIcon } from "@/features/store-editor/components/outline-parts";
 import { displayName } from "@/features/store-editor/editor-page-helpers";
 import { mobileKeys } from "@/features/store-editor/mobile-settings";
 import { MobileEditingNote } from "@/features/store-editor/components/mobile-editing-note";
@@ -35,14 +36,38 @@ export function EditorInspectorPanel({ ctx }: { ctx: EditorViewContext }) {
   const { backendStoreId, api, looks, looksError, looksBusy, dynamicSources, catalog, themeCatalog, themeConfiguration, selection, setSelection, activeGlobalId, setMobilePanel, diagnostics, libraryRegion, setLibraryRegion, blockPickerSectionId, setBlockPickerSectionId, blockPickerParentId, setBlockPickerParentId, activeTemplate, presetOptions, globalOptions, selectedGlobal, localSection, selectedLocation, selectedBlock, selectedElement, selectedChildOptions, sectionDefinition, baseControls, responsiveView, selectedControls, selectedSettings, builtInSections, blockPickerSection, blockPickerDefinition, blockPickerTypes, selectedTheme, persistThemeSetting, saveThemeLook, renameThemeLook, deleteThemeLook, insertPreset, saveToLibrary, deletePreset, insertBuiltIn, addBlock, removeSelectedSection, insertGlobal, makeGlobal, detachGlobal, updateSelectedSetting, updateSelectedSettings, resetSelectedDesign, saveRichTextDocument, openDiagnostic } = ctx;
   return (
     <>
-      {selection?.kind === "theme" && (
+      {selection?.kind === "theme" && !libraryRegion && (
         <>
+        <div className="sticky top-0 z-10 flex min-h-[52px] items-center gap-2 border-b border-[var(--line)] bg-card px-3 py-2">
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[var(--te-accent-soft)] text-[var(--te-accent)]"><Settings2 size={16} aria-hidden="true" /></span>
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate text-[14px] font-semibold text-foreground">Theme settings</h2>
+            <p className="truncate text-[11px] text-[var(--ink-soft)]">Colours, fonts and buttons for the whole store</p>
+          </div>
+          <button type="button" aria-label="Close theme settings" title="Close" onClick={() => setSelection(null)} className="grid size-8 shrink-0 place-items-center rounded-lg text-[var(--ink-soft)] transition-colors hover:bg-muted hover:text-foreground"><X size={17} /></button>
+        </div>
+        <details className="te-fold border-b border-[var(--line)]">
+          <summary className="cursor-pointer px-4 py-3 text-[13px] font-medium">Ready-made styles</summary>
         <ThemeStylesPanel
           styles={listThemeStyles(themeConfiguration?.themeId)}
           settings={themeConfiguration ? resolveTheme(themeConfiguration.themeId, themeConfiguration.settings, themeConfiguration.themeVersion).settings : {}}
           busy={looksBusy}
           onApply={(style) => { void persistThemeSetting("", applyThemeStyle(themeConfiguration?.settings ?? {}, style)); }}
         />
+        </details>
+        {ctx.workspace && api.listDesigns && <DesignCopies key={backendStoreId} api={api} storeId={backendStoreId}
+          generation={ctx.workspace.generation} disabled={ctx.isPublishing || ctx.isConverting || ctx.saveState !== "saved"}
+          flush={() => ctx.saveQueueRef.current?.flush() ?? Promise.resolve(false)} />}
+        <ThemeSettingsPanel
+          schema={selectedTheme?.settingsSchema ?? []}
+          settings={themeConfiguration?.settings ?? {}}
+          saving={false}
+          upload={(file, onProgress) => api.uploadMedia(backendStoreId, file, onProgress)}
+          onChange={(path, value) => { void persistThemeSetting(path, value); }}
+          bare
+        />
+        <details className="te-fold border-b border-[var(--line)]">
+          <summary className="cursor-pointer px-4 py-3 text-[13px] font-medium">Saved looks</summary>
         <ThemeLibraryPanel
           looks={looks}
           currentThemeName={selectedTheme?.name ?? "Current theme"}
@@ -54,13 +79,7 @@ export function EditorInspectorPanel({ ctx }: { ctx: EditorViewContext }) {
           onRename={(look, name) => { void renameThemeLook(look, name); }}
           onDelete={(look) => { void deleteThemeLook(look); }}
         />
-        <ThemeSettingsPanel
-          schema={selectedTheme?.settingsSchema ?? []}
-          settings={themeConfiguration?.settings ?? {}}
-          saving={false}
-          upload={(file, onProgress) => api.uploadMedia(backendStoreId, file, onProgress)}
-          onChange={(path, value) => { void persistThemeSetting(path, value); }}
-        />
+        </details>
         </>
       )}
 
@@ -94,6 +113,17 @@ export function EditorInspectorPanel({ ctx }: { ctx: EditorViewContext }) {
             onDeletePreset={(presetId) => { void deletePreset(presetId); }}
             onPreview={ctx.setLibraryPreviewId}
           />
+          {globalOptions.length > 0 && (
+            <div className="border-t border-[var(--line)]">
+              <h3 className="px-4 pt-3 text-[11px] font-semibold text-[var(--ink-soft)]">Shared sections</h3>
+              <GlobalSectionPanel
+                globalSections={globalOptions}
+                onMakeGlobal={() => {}}
+                onInsertGlobal={(globalId) => { void insertGlobal(globalId); setLibraryRegion(undefined); }}
+                onDetachGlobal={() => {}}
+              />
+            </div>
+          )}
         </>
       )}
 
@@ -110,7 +140,7 @@ export function EditorInspectorPanel({ ctx }: { ctx: EditorViewContext }) {
             </button>
             <div>
               <p className="text-[12px] text-[var(--ink-soft)]">{displayName(blockPickerSection.type, ctx.themeConfiguration?.themeVersion)}</p>
-              <h2 className="text-[13px] font-semibold">{blockPickerParentId ? "Add block to group" : "Add content block"}</h2>
+              <h2 className="text-[13px] font-semibold">{blockPickerParentId ? "Add block to group" : "Add block"}</h2>
             </div>
           </div>
           <div className="space-y-1 p-3">
@@ -133,7 +163,7 @@ export function EditorInspectorPanel({ ctx }: { ctx: EditorViewContext }) {
               </div>
             ))}
             {blockPickerTypes.length === 0 && (
-              <p className="py-8 text-center text-[12px] text-[var(--ink-soft)]">This section does not support content blocks.</p>
+              <p className="py-8 text-center text-[12px] text-[var(--ink-soft)]">{ctx.pickerFull ? "This area is full. Remove a block to make room." : "This section does not support content blocks."}</p>
             )}
           </div>
         </>
@@ -141,36 +171,39 @@ export function EditorInspectorPanel({ ctx }: { ctx: EditorViewContext }) {
 
       {localSection && !libraryRegion && !blockPickerSectionId && (
         <>
-          <div className="sticky top-0 z-10 flex min-h-12 items-center justify-between gap-3 border-b border-[var(--line)] bg-card px-3 py-2">
-            <div className="flex min-w-0 items-center gap-2">
-              <button
-                type="button"
-                aria-label={selectedElement && selectedBlock ? "Back to block settings" : selectedLocation?.parent ? "Back to group" : selectedBlock || selectedElement ? "Back to section settings" : "Back to sections"}
-                onClick={() => {
-                  const region = selection && selection.kind !== "theme" ? selection.region : "template";
-                  if (selectedElement) { setSelection(selectedBlock ? { kind: "block", region, sectionId: localSection.id, blockId: selectedBlock.id } : { kind: "section", region, sectionId: localSection.id }); return; }
-                  setSelection(selectedLocation?.parent
-                    ? { kind: "block", region, sectionId: localSection.id, blockId: selectedLocation.parent.id }
-                    : selectedBlock ? { kind: "section", region, sectionId: localSection.id } : null);
-                  if (!selectedBlock) setMobilePanel("sections");
-                }}
-                className="grid size-8 shrink-0 place-items-center rounded-lg text-[var(--ink-soft)] hover:bg-[var(--paper)]"
-              >
-                <ChevronLeft size={16} />
-              </button>
-              <LayoutPanelTop size={16} className="text-[var(--ink-soft)]" />
-              <div className="min-w-0">
-                <nav aria-label="You are editing" className="flex min-w-0 items-center gap-1 text-[12px] text-[var(--ink-soft)]">
-                  <span className="truncate">{activeTemplate.name}</span>
-                  {(selectedBlock || selectedElement) && localSection.type !== "rich-text" && <><span aria-hidden="true">›</span><button type="button" className="truncate underline-offset-2 hover:text-[var(--ink)] hover:underline" onClick={() => setSelection({ kind: "section", region: selection && selection.kind !== "theme" ? selection.region : "template", sectionId: localSection.id })}>{displayName(localSection.type, ctx.themeConfiguration?.themeVersion)}</button></>}
-                  {selectedElement && selectedBlock && <><span aria-hidden="true">›</span><button type="button" className="truncate underline-offset-2 hover:text-[var(--ink)] hover:underline" onClick={() => setSelection({ kind: "block", region: selection && selection.kind !== "theme" ? selection.region : "template", sectionId: localSection.id, blockId: selectedBlock.id })}>{blockLabel(selectedBlock.type)}</button></>}
-                </nav>
-                <p className="truncate text-[13px] font-semibold">
-                  {selectedElement ? selectedElement.label : localSection.type === "rich-text" || !selectedBlock ? displayName(localSection.type, ctx.themeConfiguration?.themeVersion) : blockLabel(selectedBlock.type)}
-                </p>
+          {(() => {
+            const region = selection && selection.kind !== "theme" ? selection.region : "template";
+            const atSection = !selectedBlock && !selectedElement;
+            const backLabel = selectedElement && selectedBlock ? "Back to block settings" : selectedLocation?.parent ? "Back to group" : selectedBlock || selectedElement ? "Back to section settings" : "Back to sections";
+            const goBack = () => {
+              if (selectedElement) { setSelection(selectedBlock ? { kind: "block", region, sectionId: localSection.id, blockId: selectedBlock.id } : { kind: "section", region, sectionId: localSection.id }); return; }
+              setSelection(selectedLocation?.parent
+                ? { kind: "block", region, sectionId: localSection.id, blockId: selectedLocation.parent.id }
+                : selectedBlock ? { kind: "section", region, sectionId: localSection.id } : null);
+              if (!selectedBlock) setMobilePanel("sections");
+            };
+            const Glyph = selectedBlock && localSection.type !== "rich-text" ? blockIcon(selectedBlock.type) : sectionIcon(localSection.type);
+            const sectionName = displayName(localSection.type, ctx.themeConfiguration?.themeVersion);
+            return (
+              <div className="sticky top-0 z-10 flex min-h-[52px] items-center gap-2 border-b border-[var(--line)] bg-card px-3 py-2">
+                {!atSection && <button type="button" aria-label={backLabel} title={backLabel} onClick={goBack} className="grid size-8 shrink-0 place-items-center rounded-lg text-[var(--ink-soft)] transition-colors hover:bg-muted hover:text-foreground"><ChevronLeft size={17} /></button>}
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[var(--te-accent-soft)] text-[var(--te-accent)]"><Glyph size={16} aria-hidden="true" /></span>
+                <div className="min-w-0 flex-1">
+                  {!atSection && localSection.type !== "rich-text" && (
+                    <nav aria-label="You are editing" className="flex min-w-0 items-center gap-1 text-[11px] text-[var(--ink-soft)]">
+                      <button type="button" className="truncate underline-offset-2 hover:text-[var(--ink)] hover:underline" onClick={() => setSelection({ kind: "section", region, sectionId: localSection.id })}>{sectionName}</button>
+                      {selectedElement && selectedBlock && <><span aria-hidden="true">›</span><button type="button" className="truncate underline-offset-2 hover:text-[var(--ink)] hover:underline" onClick={() => setSelection({ kind: "block", region, sectionId: localSection.id, blockId: selectedBlock.id })}>{blockLabel(selectedBlock.type)}</button></>}
+                    </nav>
+                  )}
+                  {atSection && <nav aria-label="You are editing" className="sr-only"><span>{activeTemplate.name}</span></nav>}
+                  <h2 className="truncate text-[14px] font-semibold text-foreground">
+                    {selectedElement ? selectedElement.label : localSection.type === "rich-text" || !selectedBlock ? sectionName : blockLabel(selectedBlock.type)}
+                  </h2>
+                </div>
+                {atSection && <button type="button" aria-label={backLabel} title="Close" onClick={goBack} className="grid size-8 shrink-0 place-items-center rounded-lg text-[var(--ink-soft)] transition-colors hover:bg-muted hover:text-foreground"><X size={17} /></button>}
               </div>
-            </div>
-          </div>
+            );
+          })()}
 
           <div className="border-b border-[var(--line)] px-4 py-4">
             {responsiveView !== "desktop" && localSection.type !== "rich-text" && <MobileEditingNote device={responsiveView} phoneSettings={mobileKeys(baseControls).size} />}
@@ -201,54 +234,56 @@ export function EditorInspectorPanel({ ctx }: { ctx: EditorViewContext }) {
             )}
           </div>
 
-          {!selectedBlock && !selectedElement && selection?.kind === "section" && (
-            <div className="border-b border-[var(--line)] p-3"><ResetDesignButton onReset={() => { void resetSelectedDesign(); }} /></div>
-          )}
-          {!selectedBlock && !selectedElement && (sectionDefinition?.elements ?? []).length > 0 && (
+          {selectedGlobal && selectedBlock && !selectedElement && <div className="flex flex-wrap gap-2 p-3">
+            {(["move-up", "move-down"] as const).map(action => <button type="button" key={action}
+              className="rounded-lg border border-border px-3 py-2 text-xs hover:bg-muted"
+              onClick={() => void ctx.runActionOn({ sectionId: selectedGlobal.id, blockId: selectedBlock.id }, action)}>
+              {action === "move-up" ? "Move up" : "Move down"}
+            </button>)}
+          </div>}
+          {selectedBlock && !selectedElement && selectedChildOptions.types.length > 0 && (
             <div className="border-b border-[var(--line)] p-3">
-              <p className="mb-2 text-xs font-semibold text-muted-foreground">Parts of this section</p>
-              {(sectionDefinition?.elements ?? []).map((element) => <button key={element.id} type="button" onClick={() => setSelection({ kind: "section", region: selection && selection.kind !== "theme" ? selection.region : "template", sectionId: localSection.id, elementId: element.id })} className="flex min-h-9 w-full items-center rounded-lg px-2 text-left text-xs hover:bg-muted">{element.label}</button>)}
-            </div>
-          )}
-          {!selectedBlock && !selectedElement && localSection.blocks.length > 0 && (
-            <div className="border-b border-[var(--line)] p-3">
-              <p className="mb-2 text-xs font-semibold text-muted-foreground">Content blocks</p>
-              {localSection.blocks.map((block) => <button key={block.id} type="button" onClick={() => setSelection({ kind: "block", region: selection && selection.kind !== "theme" ? selection.region : "template", sectionId: localSection.id, blockId: block.id })} className="flex min-h-9 w-full items-center rounded-lg px-2 text-left text-xs hover:bg-muted">{blockLabel(block.type)}</button>)}
-            </div>
-          )}
-          {selectedBlock && !selectedElement && (getBlockDefinition(selectedBlock.type)?.elements ?? []).length > 0 && (
-            <div className="border-b border-[var(--line)] p-3">
-              <p className="mb-2 text-xs font-semibold text-muted-foreground">Parts of this block</p>
-              {(getBlockDefinition(selectedBlock.type)?.elements ?? []).map((element) => <button key={element.id} type="button" onClick={() => setSelection({ kind: "block", region: selection && selection.kind !== "theme" ? selection.region : "template", sectionId: localSection.id, blockId: selectedBlock.id, elementId: element.id })} className="flex min-h-9 w-full items-center rounded-lg px-2 text-left text-xs hover:bg-muted">{element.label}</button>)}
-            </div>
-          )}
-          {selectedBlock && !selectedElement && !selectedGlobal && selectedChildOptions.types.length > 0 && (
-            <div className="border-b border-[var(--line)] p-3">
-              {(selectedBlock.blocks ?? []).length > 0 && <p className="mb-2 text-xs font-semibold text-muted-foreground">Blocks in this group</p>}
-              {(selectedBlock.blocks ?? []).map((block) => <button key={block.id} type="button" onClick={() => setSelection({ kind: "block", region: selection && selection.kind !== "theme" ? selection.region : "template", sectionId: localSection.id, blockId: block.id })} className="flex min-h-9 w-full items-center rounded-lg px-2 text-left text-xs hover:bg-muted">{blockLabel(block.type)}{block.enabled ? "" : " (hidden)"}</button>)}
               <button
                 type="button"
                 disabled={selectedChildOptions.full}
                 onClick={() => { setBlockPickerParentId(selectedBlock.id); setBlockPickerSectionId(localSection.id); }}
-                className="mt-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-[12px] font-semibold text-[var(--ink)] hover:bg-[var(--paper-deep)] disabled:opacity-50"
+                className="flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-[12px] font-semibold text-[var(--ink)] hover:bg-[var(--paper-deep)] disabled:opacity-50"
               >
                 <Plus size={15} /> {selectedChildOptions.full ? "This group is full" : "Add block to group"}
               </button>
             </div>
           )}
-          {!selectedBlock && !selectedGlobal && localSection.type !== "rich-text" && sectionDefinition && sectionDefinition.allowedBlockTypes.length > 0 && (
+          {!selectedBlock && localSection.type !== "rich-text" && sectionDefinition && sectionDefinition.allowedBlockTypes.length > 0 && (
             <div className="border-b border-[var(--line)] p-3">
               <button
                 type="button"
                 onClick={() => { setBlockPickerParentId(undefined); setBlockPickerSectionId(localSection.id); }}
                 className="flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-[12px] font-semibold text-[var(--ink)] hover:bg-[var(--paper-deep)]"
               >
-                <Plus size={15} /> Add content block
+                <Plus size={15} /> Add block
               </button>
             </div>
           )}
+          {!selectedBlock && !selectedElement && (
+            <div className="space-y-1 p-3">
+              <details>
+                <summary className="flex min-h-10 cursor-pointer items-center rounded-xl px-3 text-[13px] font-medium hover:bg-[var(--paper)]">{selectedGlobal ? "Shared section" : "Reuse this section"}</summary>
+                <GlobalSectionPanel
+                  globalSections={globalOptions}
+                  localSection={selectedGlobal ? undefined : localSection}
+                  attachedGlobalId={activeGlobalId}
+                  onMakeGlobal={(section) => { void makeGlobal(section); }}
+                  onInsertGlobal={(globalId) => { void insertGlobal(globalId); }}
+                  onDetachGlobal={(section) => { void detachGlobal(section); }}
+                  onSaveToLibrary={(section, name) => { void saveToLibrary(section, name); }}
+                  suggestedName={displayName(localSection.type, ctx.themeConfiguration?.themeVersion)}
+                />
+              </details>
+              {selection?.kind === "section" && <ResetDesignButton onReset={() => { void resetSelectedDesign(); }} />}
+            </div>
+          )}
           {!selectedBlock && !selectedElement && !selectedGlobal && (
-            <div className="p-3">
+            <div className="border-t border-[var(--line)] p-3">
               <button type="button" aria-label="Remove section" onClick={() => { void removeSelectedSection(); }} className="flex min-h-10 w-full items-center justify-center gap-2 rounded-xl text-[13px] font-semibold text-[var(--destructive)] hover:bg-[var(--paper-deep)]">
                 <Trash2 size={15} aria-hidden="true" /> Remove section
               </button>
@@ -269,23 +304,6 @@ export function EditorInspectorPanel({ ctx }: { ctx: EditorViewContext }) {
         </div>
       )}
 
-      {selection?.kind !== "theme" && !libraryRegion && !blockPickerSectionId && (
-        <>
-          <details className="border-t border-border">
-            <summary className="cursor-pointer px-4 py-3 text-[13px] font-medium">Shared and saved sections</summary>
-          <GlobalSectionPanel
-            globalSections={globalOptions}
-            localSection={selectedGlobal ? undefined : localSection ?? undefined}
-            attachedGlobalId={activeGlobalId}
-            onMakeGlobal={(section) => { void makeGlobal(section); }}
-            onInsertGlobal={(globalId) => { void insertGlobal(globalId); }}
-            onDetachGlobal={(section) => { void detachGlobal(section); }}
-            onSaveToLibrary={(section, name) => { void saveToLibrary(section, name); }}
-            suggestedName={localSection ? displayName(localSection.type, ctx.themeConfiguration?.themeVersion) : undefined}
-          />
-          </details>
-        </>
-      )}
     </>
   );
 }

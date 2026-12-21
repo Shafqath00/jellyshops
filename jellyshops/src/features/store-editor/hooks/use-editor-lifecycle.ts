@@ -89,7 +89,7 @@ export function useEditorLifecycle(ctx: ReturnType<typeof useEditorState>) {
       api.listGlobalSections(backendStoreId),
       api.listMenus(backendStoreId),
       api.listPresets(backendStoreId),
-      api.listCatalog(backendStoreId),
+      api.listCatalog(backendStoreId, previewCurrency(ctx.activeStore?.currency)),
       api.listPages(backendStoreId),
       api.listBlogs(backendStoreId),
       api.listArticles(backendStoreId),
@@ -135,4 +135,9 @@ export function useEditorLifecycle(ctx: ReturnType<typeof useEditorState>) {
       .catch(() => { if (active) setSectionGroups(null); });
     return () => { active = false; };
   }, [api, backendStoreId, loadAttempt]);
+}
+
+/** The shop's currency for preview prices; anything unknown stays in US dollars. */
+function previewCurrency(currency: string | undefined): "GBP" | "INR" | "USD" {
+  return currency === "GBP" || currency === "INR" ? currency : "USD";
 }

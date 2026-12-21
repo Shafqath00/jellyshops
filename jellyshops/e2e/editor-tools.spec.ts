@@ -34,7 +34,7 @@ test("merchant groups blocks, moves them with the toolbar and shortcuts, and lim
   const preview = previewFrame(page);
   try {
     // A group with a heading inside it.
-    await page.getByRole("button", { name: "Add content block" }).click();
+    await page.getByRole("button", { name: "Add block", exact: true }).click();
     await page.getByRole("button", { name: "Group", exact: true }).click();
     await page.getByRole("button", { name: "Add block to group" }).click();
     await page.getByRole("button", { name: "Heading", exact: true }).click();

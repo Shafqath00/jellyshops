@@ -175,6 +175,16 @@ describe("durable PaymentIntent preparation", () => {
     expect((await state()).attempt[0]).toMatchObject({ paymentIntentId: null });
   });
 
+  it("blocks a guest attempt if sign-in became required before payment", async () => {
+    const checkout = new CheckoutService({ repository, catalog: {} as CatalogReader,
+      checkoutPolicy: { getCheckoutPolicy: async () => ({ currency: "USD", country: "US", shippingMinor: 0, accountMode: "required" }) },
+      stripeAccountService: {} as StripeAccountService,
+      stripeGateway: { createDirectPaymentIntent: create, retrievePaymentIntent: retrieve } });
+    await expect(checkout.preparePayment("attempt-1", "store-1")).rejects.toMatchObject({ code: "CUSTOMER_AUTH_REQUIRED" });
+    await expect(checkout.preparePayment("attempt-1", "store-1", "different-customer")).rejects.toMatchObject({ code: "CHECKOUT_ATTEMPT_UNAVAILABLE" });
+    expect(create).not.toHaveBeenCalled();
+  });
+
   it("serves preparation through CheckoutService and the scoped public route", async () => {
     const checkout = new CheckoutService({ repository, catalog: {} as CatalogReader,
       checkoutPolicy: { getCheckoutPolicy: async () => ({ currency: "USD", country: "US", shippingMinor: 0 }) },

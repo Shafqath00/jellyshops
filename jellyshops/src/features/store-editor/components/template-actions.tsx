@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useImperativeHandle, useRef, type Ref, useState, type FormEvent } from "react";
 import { Copy, LayoutTemplate, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { pageTypeLabel } from "@jelly/storefront-registry";
 import type { StorefrontTemplateRecord, StorefrontTemplateType, TemplateMutationResult } from "../api/types";
@@ -32,7 +32,8 @@ const field = "mt-1 h-9 w-full rounded-lg border border-border bg-card px-2 text
  * Create, rename and delete the templates of the page type being edited. Every change waits for
  * pending edits to save first, so a template is never copied or renamed from a stale revision.
  */
-export function TemplateActions({ api, storeId, activeTemplate, templates, latest, blankLayout, flush, disabled, onCreated, onUpdated, onDeleted }: {
+export function TemplateActions({ createRef, api, storeId, activeTemplate, templates, latest, blankLayout, flush, disabled, onCreated, onUpdated, onDeleted }: {
+  createRef?: Ref<() => void>;
   api: TemplateActionsApi;
   storeId: string;
   activeTemplate: StorefrontTemplateRecord;
@@ -51,6 +52,7 @@ export function TemplateActions({ api, storeId, activeTemplate, templates, lates
   const [mode, setMode] = useState<"menu" | "create" | "rename">("menu");
   const [name, setName] = useState("");
   const [start, setStart] = useState<"copy" | "blank">("copy");
+  const [sourceId, setSourceId] = useState(activeTemplate.id);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const root = useRef<HTMLDivElement>(null);
@@ -69,6 +71,17 @@ export function TemplateActions({ api, storeId, activeTemplate, templates, lates
     document.addEventListener("pointerdown", closeOutside);
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, [open]);
+
+  function startCreation() {
+    if (disabled || busy || !assignable) return;
+    setOpen(true);
+    setMode("create");
+    setName("");
+    setStart("copy");
+    setSourceId(activeTemplate.id);
+    setError(undefined);
+  }
+  useImperativeHandle(createRef, () => startCreation);
 
   function close() { setOpen(false); setMode("menu"); setError(undefined); setName(""); }
 
@@ -90,7 +103,7 @@ export function TemplateActions({ api, storeId, activeTemplate, templates, lates
     const handle = templateHandleFromName(trimmed, templates.filter((template) => template.type === type));
     void run(async () => {
       const result = start === "copy"
-        ? await api.cloneTemplate(storeId, activeTemplate.id, { name: trimmed, handle })
+        ? await api.cloneTemplate(storeId, sourceId, { name: trimmed, handle })
         : await api.createTemplate(storeId, { type, name: trimmed, handle, layout: withFreshSectionIds(blankLayout) });
       onCreated(result.template, result.generation);
     });
@@ -117,10 +130,10 @@ export function TemplateActions({ api, storeId, activeTemplate, templates, lates
   };
 
   return <div ref={root} className="relative" onKeyDown={(event) => { if (event.key === "Escape") { close(); trigger.current?.focus(); } }}>
-    <button ref={trigger} type="button" aria-expanded={open} aria-haspopup="dialog" disabled={disabled} onClick={() => (open ? close() : setOpen(true))} className="flex h-9 items-center gap-2 rounded-lg px-2.5 text-[13px] font-medium text-foreground hover:bg-muted disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
-      <LayoutTemplate size={15} className="shrink-0" /><span className="hidden max-w-[140px] truncate md:inline">{activeTemplate.name}</span><span className="sr-only md:hidden">Templates</span>
+    <button ref={trigger} type="button" aria-expanded={open} aria-haspopup="dialog" disabled={disabled} onClick={() => (open ? close() : setOpen(true))} title="Templates for this page: create, rename or delete" className="flex h-9 min-w-9 items-center justify-center gap-1.5 px-2 rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+      <LayoutTemplate size={16} className="shrink-0" aria-hidden="true" /><span aria-hidden="true" className="hidden text-xs font-medium xl:inline">Templates</span><span className="sr-only">Templates: {activeTemplate.name}</span>
     </button>
-    {open && <div role="dialog" aria-label={`Templates for ${label.toLowerCase()}`} className="absolute left-0 top-full z-[80] mt-2 w-[min(320px,88vw)] rounded-xl border border-border bg-card p-3 text-foreground shadow-xl">
+    {open && <div role="dialog" aria-label={`Templates for ${label.toLowerCase()}`} className="absolute left-1/2 -translate-x-1/2 top-full z-[80] max-h-[75dvh] overflow-y-auto mt-2 w-[min(320px,88vw)] rounded-xl border border-border bg-card p-3 text-foreground shadow-xl">
       <p className="text-[11px] font-semibold text-muted-foreground">Templates for {label.toLowerCase()}</p>
       <p className="mt-1 text-[13px] font-semibold">{activeTemplate.name}{main && <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">Main</span>}</p>
       <p className="mt-1 text-xs leading-5 text-muted-foreground">
@@ -133,7 +146,7 @@ export function TemplateActions({ api, storeId, activeTemplate, templates, lates
       {assignable && siblings.length > 1 && mode === "menu" && <p className="mt-1 text-xs text-muted-foreground">{siblings.length} {nouns[type]} templates in total. Switch between them from the page menu.</p>}
 
       {mode === "menu" && <div className="mt-3 grid gap-2">
-        {assignable && <button type="button" className={button} disabled={busy} onClick={() => { setMode("create"); setName(""); setStart("copy"); setError(undefined); }}><Plus size={14} />Create a {nouns[type]} template</button>}
+        {assignable && <button type="button" className={button} disabled={busy} onClick={startCreation}><Plus size={14} />Create a {nouns[type]} template</button>}
         <button type="button" className={button} disabled={busy} onClick={() => { setMode("rename"); setName(activeTemplate.name); setError(undefined); }}><Pencil size={14} />Rename</button>
         {!main && <button type="button" className={`${button} text-destructive`} disabled={busy} onClick={remove}>{busy ? <Loader2 size={14} className="animate-spin motion-reduce:animate-none" /> : <Trash2 size={14} />}Delete template</button>}
       </div>}
@@ -141,7 +154,12 @@ export function TemplateActions({ api, storeId, activeTemplate, templates, lates
       {mode === "create" && <form className="mt-3 grid gap-3" onSubmit={create}>
         <label className="text-xs font-medium text-muted-foreground">Template name<input autoFocus value={name} maxLength={80} onChange={(event) => setName(event.target.value)} placeholder={type === "product" ? "For example: Mattress" : "For example: Sale"} className={field} /></label>
         <fieldset className="grid gap-1 text-[13px]"><legend className="mb-1 text-xs font-medium text-muted-foreground">Start with</legend>
-          <label className="flex items-center gap-2"><input type="radio" name="template-start" checked={start === "copy"} onChange={() => setStart("copy")} /><Copy size={13} />A copy of “{activeTemplate.name}”</label>
+          <label className="flex items-center gap-2"><input type="radio" name="template-start" checked={start === "copy"} onChange={() => setStart("copy")} /><Copy size={13} />A copy of “{siblings.find(item => item.id === sourceId)?.name ?? activeTemplate.name}”</label>
+          {start === "copy" && siblings.length > 1 && <label className="my-1 grid gap-1 text-xs font-medium">Based on
+            <select className={field} value={sourceId} onChange={event => setSourceId(event.target.value)}>
+              {siblings.map(item => <option key={item.id} value={item.id}>{item.name}{isMainTemplate(item) ? " (default)" : ""}</option>)}
+            </select>
+          </label>}
           <label className="flex items-center gap-2"><input type="radio" name="template-start" checked={start === "blank"} onChange={() => setStart("blank")} /><LayoutTemplate size={13} />The basic layout</label>
         </fieldset>
         <div className="flex gap-2"><button type="submit" className={primary} disabled={busy}>{busy && <Loader2 size={14} className="animate-spin motion-reduce:animate-none" />}Create template</button><button type="button" className={button} disabled={busy} onClick={() => setMode("menu")}>Cancel</button></div>

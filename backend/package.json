@@ -8,6 +8,7 @@
   "main": "dist/functions.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
+    "dev:local-api": "tsx scripts/local-api.ts",
     "workers:notifications": "tsx scripts/run-notification-worker.ts",
     "workers:notifications:check": "tsx scripts/run-notification-worker.ts --check",
     "workers:notifications:once": "tsx scripts/run-notification-worker.ts --once",

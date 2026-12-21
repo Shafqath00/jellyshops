@@ -93,7 +93,7 @@ export default function DashboardPage() {
     </div>
 
     {sales.error ? <Banner tone="critical" title="Sales figures did not load" action={retry(sales.retry)}>{sales.error.message}</Banner> :
-      <div className="jk-kpis" role={salesLoading ? "status" : undefined} aria-label={salesLoading ? "Loading sales" : undefined}>
+      <div className="jk-kpis jk-home-metrics" role={salesLoading ? "status" : undefined} aria-label={salesLoading ? "Loading sales" : undefined}>
         <KpiCard icon={Banknote} label="Total sales" loading={salesLoading} value={figures && money(figures.revenueMinor)}
           hint={figures && before && changeText(figures.revenueMinor, before.revenueMinor, period.previous)} trend={figures && before && trendOf(figures.revenueMinor, before.revenueMinor)} />
         <KpiCard icon={ShoppingBag} label="Paid orders" loading={salesLoading} value={figures && String(figures.paidOrders)} href="/admin/orders"
@@ -138,16 +138,17 @@ export default function DashboardPage() {
     </div>}
   </>;
 
-  if (firstRun || settingUp) return <AdminPage title={`${greeting(timeZone)}`} hero={{ eyebrow: today }}
-    description={<>Let&rsquo;s get {store.name} ready to open. One step at a time.</>} secondaryActions={[{ label: "Preview your shop", href: "/admin/online-store/view" }]}>
+  if (firstRun || settingUp || launch.failed) return <AdminPage width="detail" title={welcome ? `Welcome to ${store.name}` : store.name}
+    secondaryActions={[{ label: "Preview your shop", href: "/admin/online-store/view" }]}>
     {summary.error && <Banner tone="critical" title="Some of your setup did not load" action={retry(summary.retry)}>{summary.error.message}</Banner>}
-    {!data || !launch.status ? <SetupSkeleton /> :
-      <GuidedSetup storeId={store.id} storeName={store.name} steps={guided} welcome={welcome} onGoLive={() => setGoLiveOpen(true)} />}
+    {launch.failed && <Banner tone="critical" title="Shop status did not load" action={retry(launch.reload)}>Try again to check your setup progress.</Banner>}
+    {data && launch.status ?
+      <GuidedSetup key={store.id} storeId={store.id} steps={guided} onGoLive={() => setGoLiveOpen(true)} /> : !summary.error && !launch.failed && <SetupSkeleton />}
     {launch.api && launch.status && <GoLiveDialog api={launch.api} status={launch.status} open={goLiveOpen} onClose={() => setGoLiveOpen(false)} onDone={wentLive} />}
     {hasData && dashboard}
   </AdminPage>;
 
-  return <AdminPage title={`${greeting(timeZone)}`} hero={{ eyebrow: today }} description={<>Here is how {store.name} is doing, and what needs you next.</>}
+  return <AdminPage width="detail" title={`${greeting(timeZone)}, ${store.name}`} description={today}
     primaryAction={{ label: "Add product", href: "/admin/products/new" }} secondaryActions={[{ label: "View store", href: storeUrl(store.slug) }]}>
     {celebrate && <LiveCelebration storeUrl={storeUrl(store.slug)} onClose={() => setCelebrate(false)} />}
     {summary.error && <Banner tone="critical" title="Some of your dashboard did not load" action={retry(summary.retry)}>{summary.error.message}</Banner>}
@@ -155,14 +156,13 @@ export default function DashboardPage() {
     {!data && !summary.error && <SetupSkeleton />}
     {launch.status && <FinishSetup checks={launch.status.checks.filter((check) => check.id !== "samples")} />}
 
+    {data && dashboard}
     <nav className="jk-quick" aria-label="Common tasks">
-      <Link href="/admin/products/new" className="jk-chip">Add a product</Link>
       <Link href="/admin/products/import" className="jk-chip">Import products from a spreadsheet</Link>
       <Link href="/admin/orders" className="jk-chip">Send out orders</Link>
       <Link href="/admin/products/inventory?stock=low" className="jk-chip">Update stock that is running low</Link>
       <Link href="/admin/online-store/editor" className="jk-chip">Edit your store design</Link>
     </nav>
 
-    {dashboard}
   </AdminPage>;
 }

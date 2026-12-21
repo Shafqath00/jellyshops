@@ -215,5 +215,5 @@ export function NotFoundMessageSection({ section, context }: { section: SectionN
   const word = useWords();
   const content = copy(section, word("notFound.heading"), context.mode === "editor");
   const href = resolveStorefrontHref(content.href, context.storeSlug);
-  return <section className="jelly-section jelly-not-found"><StorefrontContainer><div><p className="jelly-eyebrow">404</p><h1 {...content.headingProps}>{content.headingContent}</h1><p {...content.bodyProps}>{content.body || word("notFound.body")}</p>{href && <a className="jelly-button" href={href}>{content.button || word("notFound.back")}</a>}</div></StorefrontContainer></section>;
+  return <section className="jelly-section jelly-not-found"><StorefrontContainer><div><p className="jelly-eyebrow">404</p><h1 {...content.headingProps}>{content.headingContent}</h1><p {...content.bodyProps}>{content.body || word("notFound.body")}</p>{href && <a href={href} {...content.buttonProps}>{content.button || word("notFound.back")}</a>}</div></StorefrontContainer></section>;
 }

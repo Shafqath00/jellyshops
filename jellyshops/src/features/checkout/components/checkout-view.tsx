@@ -73,11 +73,26 @@ export function CheckoutView({ storeSlug, settings }: { storeSlug: string; setti
   }
   if (checkout.lines.length === 0) return <CheckoutLayout storeSlug={storeSlug} style={accent}><CheckoutEmpty shopHref={storePath(store.slug, "/shop")} /></CheckoutLayout>;
 
+  const login = storePath(store.slug, "/account/login") + "?next=checkout";
+  if (store.accountMode === "required" && !checkout.signedIn && !prepared) {
+    return <CheckoutLayout storeSlug={storeSlug} style={accent}>
+      {checkout.authLoading ? <CheckoutLoading /> : <section className="jelly-checkout__state">
+        <h1 className="jelly-checkout__title">Sign in to check out</h1>
+        <p>Your bag is saved. Sign in or create an account to continue.</p>
+        <div className="jelly-checkout__actions">
+          <Link className="jelly-checkout__primary jelly-checkout__primary--inline" href={login}>Sign in</Link>
+          <Link className="jelly-checkout__secondary" href={storePath(store.slug, "/account/register") + "?next=checkout"}>Create account</Link>
+        </div>
+      </section>}
+    </CheckoutLayout>;
+  }
+
   const position = ORDER.indexOf(section);
   const stateOf = (key: CheckoutSection): StepState => (key === section ? "open" : ORDER.indexOf(key) < position ? "done" : "waiting");
   const problem = checkout.problem ? <CheckoutProblemBanner problem={checkout.problem} /> : null;
-  const shipping = checkout.estimatedShipping === 0 ? "Free" : formatMoney(checkout.estimatedShipping, store.currency);
-  const freeNote = checkout.freeDeliveryLeft ? `Spend ${formatMoney(checkout.freeDeliveryLeft, store.currency)} more for free delivery` : undefined;
+  const fee = prepared?.totals?.shippingMinor ?? checkout.discount?.shippingMinor ?? checkout.estimatedShipping;
+  const shipping = fee === 0 ? "Free" : formatMoney(fee, store.currency);
+  const freeNote = fee > 0 && checkout.freeDeliveryLeft ? `Spend ${formatMoney(checkout.freeDeliveryLeft, store.currency)} more for free delivery` : undefined;
   const { details } = checkout;
   const arrives = delivery ? expectedDelivery(new Date(), choices.deliveryDays) : undefined;
   const address = [details.line1, details.line2, details.city, details.region, details.postalCode, addressWording(checkout.country).countryName].filter((part) => part.trim()).join(", ");
@@ -94,7 +109,7 @@ export function CheckoutView({ storeSlug, settings }: { storeSlug: string; setti
       discount={{ applied: checkout.discount, pending: checkout.discountPending, error: checkout.discountError, editable: checkout.step === "details", onApply: checkout.applyDiscount, onRemove: checkout.removeDiscount }}
       arrives={arrives}
       vatRate={store.vatRegistered ? store.vatRatePercent ?? 20 : null}
-      trust={{ delivery: choices.deliveryNote || undefined, returns: choices.returnsNote || undefined, returnsHref: storePath(store.slug, "/pages/returns") }}
+      trust={{ delivery: delivery ? store.shippingCopy || choices.deliveryNote || undefined : undefined, returns: choices.returnsNote || undefined, returnsHref: storePath(store.slug, "/pages/returns") }}
     />
   );
 
@@ -109,6 +124,8 @@ export function CheckoutView({ storeSlug, settings }: { storeSlug: string; setti
           onEdit={() => checkout.editSection("contact")} editLabel="Change your details"
           recap={<p>{details.name} · {details.email}{details.phone ? ` · ${details.phone}` : ""}</p>}
         >
+          {store.accountMode !== "guest" && !checkout.signedIn && !checkout.authLoading &&
+            <p className="jelly-checkout__note">Already have an account? <Link className="jelly-checkout__link" href={login}>Sign in</Link> or continue as a guest.</p>}
           <ContactForm
             {...formProps}
             delivery={delivery}
@@ -117,7 +134,6 @@ export function CheckoutView({ storeSlug, settings }: { storeSlug: string; setti
             onRemember={checkout.setRemember}
             usingSaved={checkout.usingSaved}
             onForget={checkout.forgetSaved}
-            signedIn={checkout.signedIn}
             footer={delivery ? null : problem}
           />
         </StepCard>

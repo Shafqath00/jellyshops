@@ -25,17 +25,23 @@ const conflict = () => new ApiError(409, "CUSTOMER_REVISION_CONFLICT", "This rec
 export class CustomerService {
   constructor(private readonly db: CommerceDatabase, private readonly linkSecret?: string) {}
 
-  private async store(sql: SqlExecutor, storeId: string): Promise<string> {
-    const row = (await sql.query<{ country: string }>('SELECT "country" FROM "Store" WHERE "id" = $1 AND "archivedAt" IS NULL', [storeId])).rows[0];
+  private async store(sql: SqlExecutor, storeId: string, requireAccount = false): Promise<string> {
+    const row = (await sql.query<{ country: string; mode: string }>(`SELECT s."country", to_jsonb(ss)->>'accountMode' AS mode
+      FROM "Store" s LEFT JOIN "StoreSettings" ss ON ss."storeId"=s."id"
+      WHERE s."id" = $1 AND s."archivedAt" IS NULL`, [storeId])).rows[0];
     if (!row) throw missing();
+    if (requireAccount && row.mode === "guest") throw new ApiError(403, "CUSTOMER_ACCOUNTS_DISABLED", "This shop accepts guest orders only.");
     return row.country;
   }
   private async customer(sql: SqlExecutor, storeId: string, identity: CustomerIdentity): Promise<Profile> {
     if (!identity.verified || !z.uuid().safeParse(identity.id).success || !z.email().safeParse(identity.email).success) throw new ApiError(401, "CUSTOMER_VERIFICATION_REQUIRED", "Verify your email before accessing your customer account.");
-    await this.store(sql, storeId);
-    const result = await sql.query<Profile>(`INSERT INTO "StoreCustomer" ("id","storeId","authUserId","email") VALUES ($1,$2,$3,$4)
-      ON CONFLICT ("storeId","authUserId") DO UPDATE SET "email" = EXCLUDED."email" RETURNING "id","storeId","email","name","revision"`, [randomUUID(), storeId, identity.id, identity.email.toLowerCase()]);
-    return result.rows[0];
+    await this.store(sql, storeId, true);
+    const result = await sql.query<Profile & { suspended: boolean }>(`INSERT INTO "StoreCustomer" ("id","storeId","authUserId","email") VALUES ($1,$2,$3,$4)
+      ON CONFLICT ("storeId","authUserId") DO UPDATE SET "email" = EXCLUDED."email" RETURNING "id","storeId","email","name","revision",
+      COALESCE((to_jsonb("StoreCustomer")->>'suspended')::boolean, false) AS suspended`, [randomUUID(), storeId, identity.id, identity.email.toLowerCase()]);
+    const { suspended, ...profile } = result.rows[0];
+    if (suspended) throw new ApiError(403, "CUSTOMER_SUSPENDED", "Your account is suspended. Contact the shop for help.");
+    return profile;
   }
   profile(storeId: string, identity: CustomerIdentity): Promise<Profile> { return this.db.transaction((sql) => this.customer(sql, storeId, identity)); }
   updateProfile(storeId: string, identity: CustomerIdentity, raw: unknown) {

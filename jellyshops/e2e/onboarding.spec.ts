@@ -63,7 +63,9 @@ test("storeless merchant goes through the five setup steps and lands on the dash
   // 4 Pick a design: the category suggests Forma; choose Halo instead.
   await expect(page.getByRole("heading", { name: "Pick a design" })).toBeVisible();
   await expect(page.getByRole("radio", { name: /^Forma/ })).toBeChecked();
-  await page.getByRole("radio", { name: /^Halo/ }).check({ force: true });
+  await page.getByText("See all designs").click();
+  await page.getByText("Halo", { exact: true }).first().click();
+  await expect(page.getByRole("radio", { name: /^Halo/ })).toBeChecked();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
 
   // 5 Add your first product, then create the store.
@@ -78,18 +80,20 @@ test("storeless merchant goes through the five setup steps and lands on the dash
   const { store } = await created.json() as { store: { id: string; name: string; slug: string; currency: string } };
   expect(store).toMatchObject({ name: storeName, slug, currency: "GBP" });
 
-  // Dashboard: welcome banner and setup checklist.
-  await expect(page).toHaveURL(/\/admin\?welcome=1$/, { timeout: 30_000 });
-  await expect(page.getByText(new RegExp(`Welcome to Jelly ?Shop`))).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText("Set up your store", { exact: true })).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText("Publish your store design")).toBeVisible();
+  // Home should resume the draft created during onboarding.
+  await expect(page).toHaveURL(`/admin/s/${slug}?welcome=1`, { timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: `Welcome to ${storeName}` })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("progressbar", { name: "Setup progress" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("button", { name: "Take a quick tour" })).toBeVisible();
 
   // The chosen design is installed and the product is a draft.
   const headers = { Authorization: `Bearer ${await accessToken(page)}` };
   const products = await page.request.get(`${apiUrl}/api/stores/${store.id}/catalog/products`, { headers });
   expect(products.ok()).toBe(true);
-  const list = await products.json() as { nodes: Array<{ title: string; status: string }> };
+  const list = await products.json() as { nodes: Array<{ id: string; title: string; status: string }> };
   expect(list.nodes).toEqual(expect.arrayContaining([expect.objectContaining({ title: "Ceramic vase", status: "DRAFT" })]));
+  const draft = list.nodes.find(item => item.title === "Ceramic vase" && item.status === "DRAFT");
+  await expect(page.getByRole("link", { name: "Edit draft" })).toHaveAttribute("href", `/admin/s/${slug}/products/${draft?.id}`);
   const theme = await page.request.get(`${apiUrl}/api/stores/${store.id}/storefront/theme-settings`, { headers });
   expect(theme.ok()).toBe(true);
   expect(await theme.json()).toMatchObject({ themeId: "jelly-halo" });

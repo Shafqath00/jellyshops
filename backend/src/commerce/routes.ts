@@ -147,6 +147,7 @@ export function createCommerceRouter(
         const result = await service.preparePayment(
           parsed.data.attemptId,
           storeId,
+          await resolveCustomer?.(request),
         );
 
         response.json(result);

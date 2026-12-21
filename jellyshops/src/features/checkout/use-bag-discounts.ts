@@ -58,7 +58,7 @@ export function useBagDiscounts({ storeId, currency, items, code, email, country
   }, [key, token]);
 
   if (!storeId || !items.length || !enabled) return { preview: null, codeProblem: null, pending: false };
-  // While the bag is being checked again the last answer stays on screen (marked pending), so totals don't flicker.
-  if (state.key !== key) return { preview: state.preview, codeProblem: null, pending: true };
+  // A previous destination or quantity can have a different fee. Use local estimates until repriced.
+  if (state.key !== key) return { preview: null, codeProblem: null, pending: true };
   return state;
 }

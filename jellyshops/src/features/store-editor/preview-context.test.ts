@@ -122,3 +122,11 @@ describe("createEditorPreviewPageContext", () => {
     expect(editorCollection).toEqual({ id: publicContext.collection.id, title: publicContext.collection.name, description: "" });
   });
 });
+
+describe("example product", () => {
+  it("draws the product page with an example product while the shop has no products", async () => {
+    const { exampleProduct } = await import("./example-product");
+    const context = createEditorPreviewPageContext({ type: "product", storeId: "store-a", catalog: { products: [], collections: [] }, content, searchQuery: "", productDetail: exampleProduct("store-a"), productRuntime });
+    expect(context).toMatchObject({ pageType: "product", resource: { id: "example-product", data: { title: "Example product" } } });
+  });
+});

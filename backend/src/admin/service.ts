@@ -43,7 +43,7 @@ export interface AdminSales {
 export interface AdminSummary {
   timezone: string;
   /** design: the owner has changed their design (a template, shared section, theme settings or brand kit answer) or published. */
-  setup: { details: boolean; products: boolean; publication: boolean; design: boolean; shipping: boolean; payments: boolean; business: boolean; policies: boolean };
+  setup: { draftProductId?: string; details: boolean; products: boolean; publication: boolean; design: boolean; shipping: boolean; payments: boolean; business: boolean; policies: boolean };
   revenueMinor: number;
   orderCount: number;
   publishedProductCount: number;
@@ -52,6 +52,7 @@ export interface AdminSummary {
 }
 
 export interface MerchantCustomer {
+  accountId?: string | null; suspended?: boolean;
   id: string;
   name: string;
   email: string | null;
@@ -88,8 +89,12 @@ export class AdminSummaryService {
           COUNT(o."id")::int AS "orderCount"
         FROM "Order" o LEFT JOIN "Payment" p ON p."storeId" = o."storeId" AND p."orderId" = o."id"
         WHERE o."storeId" = $1`, [storeId]);
-      const products = await tx.query<{ publishedProductCount: number }>(`
-        SELECT COUNT(*)::int AS "publishedProductCount" FROM "Product"
+      const products = await tx.query<{ publishedProductCount: number; draftProductId: string | null }>(`
+        SELECT COUNT(*)::int AS "publishedProductCount",
+          (SELECT d."id" FROM "Product" d
+           WHERE d."storeId" = $1 AND d."status" = 'DRAFT' AND to_jsonb(d)->>'sampleOf' IS NULL
+           ORDER BY d."createdAt" DESC, d."id" LIMIT 1) AS "draftProductId"
+        FROM "Product"
         WHERE "storeId" = $1 AND "status" = 'ACTIVE'`, [storeId]);
       const actionableOrders = await tx.query<AdminOrder>(`
         SELECT o.*, p."status" AS "paymentStatus", p."paymentIntentId", p."chargeId"
@@ -109,7 +114,7 @@ export class AdminSummaryService {
         SELECT COALESCE(ss."timezone", 'UTC') AS "timezone",
           (length(trim(s."name")) > 0 AND length(trim(s."slug")) > 0) AS "details",
           (s."currentPublicationId" IS NOT NULL) AS "publication",
-          (ss."storeId" IS NOT NULL AND (ss."shippingMinor" > 0 OR length(trim(COALESCE(ss."shippingCopy", ''))) > 0)) AS "shipping",
+          (ss."storeId" IS NOT NULL AND (COALESCE((to_jsonb(ss)->>'deliveryReviewed')::boolean, false) OR ss."shippingMinor" > 0 OR length(trim(COALESCE(ss."shippingCopy", ''))) > 0)) AS "shipping",
           (length(trim(COALESCE(ss."contactEmail", ''))) > 0
             AND length(trim(COALESCE(sp."document"->'business'->'address'->>'line1', ''))) > 0
             AND length(trim(COALESCE(sp."document"->'business'->'address'->>'postalCode', ''))) > 0) AS "business",
@@ -123,7 +128,7 @@ export class AdminSummaryService {
       const settings = configuration.rows[0];
       const design = settings?.publication ? true : await designTouched(tx, storeId);
       const publishedProductCount = products.rows[0]?.publishedProductCount ?? 0;
-      return { timezone: settings?.timezone ?? "UTC", setup: { details: settings?.details ?? false, products: publishedProductCount > 0, publication: settings?.publication ?? false, design, shipping: settings?.shipping ?? false, payments, business: settings?.business ?? false, policies: settings?.policies ?? false }, revenueMinor: totals.rows[0]?.revenueMinor ?? 0, orderCount: totals.rows[0]?.orderCount ?? 0, publishedProductCount, actionableOrders: actionableOrders.rows, lowStock: lowStock.rows };
+      return { timezone: settings?.timezone ?? "UTC", setup: { draftProductId: products.rows[0]?.draftProductId ?? undefined, details: settings?.details ?? false, products: publishedProductCount > 0, publication: settings?.publication ?? false, design, shipping: settings?.shipping ?? false, payments, business: settings?.business ?? false, policies: settings?.policies ?? false }, revenueMinor: totals.rows[0]?.revenueMinor ?? 0, orderCount: totals.rows[0]?.orderCount ?? 0, publishedProductCount, actionableOrders: actionableOrders.rows, lowStock: lowStock.rows };
     });
   }
 }
@@ -221,16 +226,23 @@ const CUSTOMER_ROWS = `
       MAX(o."createdAt") AS "latestOrderAt"
     FROM "Order" o LEFT JOIN "Payment" p ON p."storeId" = o."storeId" AND p."orderId" = o."id"
     WHERE o."storeId" = $1 AND COALESCE(o."customerSnapshot"->>'email', '') <> '' GROUP BY 1
+  ), accounts AS (
+    SELECT DISTINCT ON (lower(a."email")) lower(a."email") AS email, a."id" AS "accountId", a."name",
+      COALESCE((to_jsonb(a)->>'suspended')::boolean, false) AS suspended
+    FROM "StoreCustomer" a WHERE a."storeId" = $1
+    ORDER BY lower(a."email"), a."updatedAt" DESC, a."id"
   ), people AS (
-    SELECT COALESCE(c."email", o."email") AS "email", c."firstName", c."lastName", c."phone", c."note", c."tags", c."address",
-      c."revision", c."createdAt" AS "profileCreatedAt", o."orderName", o."orderAddress",
+    SELECT COALESCE(c."email", o."email", a.email) AS "email", a."accountId", a.suspended, c."firstName", c."lastName", c."phone", c."note", c."tags", c."address",
+      c."revision", c."createdAt" AS "profileCreatedAt", COALESCE(o."orderName", a.name) AS "orderName", o."orderAddress",
       COALESCE(o."orderCount", 0) AS "orderCount", COALESCE(o."lifetimeSpendMinor", 0) AS "lifetimeSpendMinor", o."latestOrderAt"
     FROM ordered o FULL OUTER JOIN (SELECT * FROM "CustomerProfile" WHERE "storeId" = $1) c ON c."email" = o."email"
+    FULL OUTER JOIN accounts a ON a.email = COALESCE(c."email", o."email")
   )
   SELECT people.*, (n."id" IS NOT NULL AND n."unsubscribedAt" IS NULL) AS "acceptsEmailMarketing"
   FROM people LEFT JOIN "NewsletterSubscriber" n ON n."storeId" = $1 AND lower(n."email") = people."email"`;
 
 type CustomerRow = {
+  accountId: string | null; suspended: boolean | null;
   email: string; firstName: string | null; lastName: string | null; phone: string | null; note: string | null; tags: string[] | null;
   address: Record<string, string> | null; revision: number | null; profileCreatedAt: Date | null; orderName: string | null;
   orderAddress: Record<string, unknown> | null; orderCount: number; lifetimeSpendMinor: number; latestOrderAt: Date | null; acceptsEmailMarketing: boolean;
@@ -241,6 +253,7 @@ function toCustomer(row: CustomerRow): MerchantCustomer {
   const address = (row.address ?? row.orderAddress ?? null) as Record<string, unknown> | null;
   const location = address ? [address.city, address.country].filter((part) => typeof part === "string" && part).join(", ") : "";
   return {
+    accountId: row.accountId, suspended: Boolean(row.suspended),
     id: customerId(row.email), name: fullName || row.orderName || row.email, email: row.email,
     firstName: row.firstName ?? "", lastName: row.lastName ?? "", phone: row.phone ?? "", note: row.note ?? "", tags: row.tags ?? [],
     address: row.address ?? null, location: location || null, acceptsEmailMarketing: Boolean(row.acceptsEmailMarketing),
@@ -274,6 +287,17 @@ export class OrderTagService {
 
 export class CustomerService {
   constructor(private readonly repository: CommerceRepository) {}
+
+  async setSuspended(storeId: string, id: string, accountId: string, suspended: boolean) {
+    const email = emailOf(id);
+    if (!email) throw new ApiError(404, "CUSTOMER_NOT_FOUND", "Account not found.");
+    await this.repository.transaction(async tx => {
+      const updated = await tx.query(`UPDATE "StoreCustomer" SET "suspended"=$4, "updatedAt"=NOW()
+        WHERE "storeId"=$1 AND "id"=$2 AND lower("email")=$3 RETURNING "id"`, [storeId, accountId, email, suspended]);
+      if (!updated.rows.length) throw new ApiError(404, "CUSTOMER_NOT_FOUND", "Account not found.");
+    });
+    return this.get(storeId, id);
+  }
 
   async list(storeId: string): Promise<MerchantCustomer[]> {
     return this.repository.transaction(async (tx) => {

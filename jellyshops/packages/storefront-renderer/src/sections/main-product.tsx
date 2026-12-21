@@ -1,4 +1,4 @@
-import { createElement, useEffect, useRef, type ComponentType, type RefObject } from "react";
+import { createElement, useEffect, useRef, type CSSProperties, type ComponentType, type RefObject } from "react";
 import { blockLabel, partSectionType } from "@jelly/storefront-registry/runtime";
 import type { BlockNode, SectionNode } from "@jelly/storefront-schema";
 import { StorefrontContainer } from "@jelly/storefront-ui";
@@ -30,6 +30,13 @@ export function MainProductSection({ section, mode, commerce, context, selectedB
   const position = choice(section.settings.mediaPosition, ["left", "right"] as const, "left");
   const width = choice(section.settings.mediaWidth, ["narrow", "medium", "wide"] as const, "medium");
   const sticky = choice(section.settings.stickyColumn, ["media", "details", "none"] as const, "media");
+  const spacing: Record<string, string> = {};
+  for (const [suffix, settings] of [["", section.settings], ["-t", section.responsive?.tablet], ["-m", section.responsive?.mobile]] as const) {
+    for (const [key, limit] of [["purchaseGap", 80], ["galleryGap", 120]] as const) {
+      const px = settings?.[key];
+      if (typeof px === "number" && px >= 0 && px <= limit) spacing[`--product-${key}${suffix}`] = `${px}px`;
+    }
+  }
   const parts = section.blocks.filter((block) => block.enabled);
   // Blocks set to "Under the photos" fill the column below the gallery; the rest make the buying panel.
   const below = parts.filter((block) => block.settings.column === "below");
@@ -40,7 +47,7 @@ export function MainProductSection({ section, mode, commerce, context, selectedB
   // the merchant chose "Neither": then both columns simply scroll with the page.
   const stuck = below.length > 0 && sticky !== "none" ? "details" : sticky;
   useStickyPanel(panelRef, stuck === "details");
-  return <section className="jelly-section jelly-main-product" data-media-position={position} data-media-width={width} data-sticky={stuck} data-has-below={below.length ? "" : undefined}>
+  return <section className="jelly-section jelly-main-product" data-phone-first={section.settings.mobileFirst === "details" ? "details" : "media"} style={spacing as CSSProperties} data-media-position={position} data-media-width={width} data-sticky={stuck} data-has-below={below.length ? "" : undefined}>
     <StorefrontContainer className="jelly-main-product-grid">
       <div className="jelly-main-product-media"><ProductGallerySection context={context} section={section} /></div>
       <div className="jelly-main-product-details" ref={panelRef}>{panel.map(draw)}</div>

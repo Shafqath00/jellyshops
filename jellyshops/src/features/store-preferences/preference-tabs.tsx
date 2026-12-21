@@ -144,6 +144,10 @@ export function TrackingTab() {
 export function PrivacyTab() {
   const { form } = useSitePreferences();
   return <>
+    <PasswordCard />
+    <Card title="Customer accounts" description="Choose whether customers need to sign in before checkout.">
+      <Link className="jk-row-link underline" href="/admin/settings/customer-accounts">Manage customer accounts</Link>
+    </Card>
     <Card title="Cookie banner" description="Asks shoppers before analytics and ad cookies are used.">
       <PrefSelect form={form} path="privacy.cookieBanner" label="Show the banner" options={[
         { value: "required-regions", label: "Where the law requires it (recommended)" },
@@ -160,7 +164,6 @@ export function PrivacyTab() {
       <PrefCheck form={form} path="spam.newsletter" label="Email sign-up forms" />
       <PrefCheck form={form} path="spam.accountForms" label="Sign-in and account forms" />
     </Card>
-    <PasswordCard />
   </>;
 }
 

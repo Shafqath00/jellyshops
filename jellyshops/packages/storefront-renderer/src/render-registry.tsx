@@ -78,9 +78,9 @@ export class SectionRenderRegistry {
 
 function builtInRegistry(): SectionRenderRegistry {
   const registry = new SectionRenderRegistry();
-  registry.register("announcement-bar", ({ section, mode, context }) => <AnnouncementBarSection section={section} editor={mode === "editor"} storeSlug={context.storeSlug} />);
+  registry.register("announcement-bar", ({ section, mode, context, selectedBlockId }) => <AnnouncementBarSection section={section} editor={mode === "editor"} storeSlug={context.storeSlug} selectedBlockId={selectedBlockId} />);
   registry.register("header", ({ section, context }) => <HeaderSection section={section} context={context} />);
-  registry.register("footer", ({ section, context, commerce, mode }) => <FooterSection section={section} context={context} subscribe={commerce.subscribeNewsletter} mode={mode} />);
+  registry.register("footer", ({ section, context, commerce, mode, selectedBlockId }) => <FooterSection section={section} context={context} subscribe={commerce.subscribeNewsletter} mode={mode} selectedBlockId={selectedBlockId} />);
   registry.register("hero", ({ section, mode, context, selectedBlockId, commerce }) => <HeroSection section={section} editor={mode === "editor"} context={context} selectedBlockId={selectedBlockId} commerce={commerce} />);
   registry.register("offer-panel", ({ section, context }) => <OfferPanelSection section={section} context={context} />);
   registry.register("size-picker", ({ section, context }) => <SizePickerSection section={section} context={context} />);

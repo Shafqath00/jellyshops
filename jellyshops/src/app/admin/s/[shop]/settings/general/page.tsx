@@ -1,8 +1,9 @@
 "use client";
 
+import { SettingsSkeleton } from "@/components/admin/loading";
 import { useState } from "react";
 import { storeUrl } from "@jelly/storefront-schema";
-import { AdminPage, Banner, Card, CardSkeleton, ConfirmDialog, Field, HelpTip, ResourceForm, useToast } from "@/components/admin";
+import { AdminPage, Banner, Card, ConfirmDialog, Field, HelpTip, ResourceForm, useToast } from "@/components/admin";
 import { toShopAdmin, useAdminRouter } from "@/features/admin/admin-routing";
 import { useStoreSettings, type StoreSettings } from "@/features/admin/settings/use-store-settings";
 import { useAuth } from "@/features/auth/providers/auth-provider";
@@ -59,9 +60,9 @@ export default function GeneralSettingsPage() {
     toast("Settings saved");
   }
 
-  return <AdminPage title="General" width="narrow" back={{ href: "/admin/settings", label: "Settings" }} description="Your store's name and how customers reach you.">
+  return <AdminPage title="General" width="narrow" description="Your store's name and how customers reach you.">
     {error && <Banner tone="critical" title="Could not load your settings" action={<button type="button" className="jk-button" onClick={reload}>Try again</button>}>{error}</Banner>}
-    {!settings || !current ? !error && <CardSkeleton label="Loading settings" /> :
+    {!settings || !current ? !error && <SettingsSkeleton groups={[6, 2, 5]} label="Loading settings" /> :
       <ResourceForm dirty={dirty} onDiscard={() => setDraft(null)} onSubmit={async () => {
         if (moving) { setConfirmMove(true); return; }
         await persist();

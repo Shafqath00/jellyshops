@@ -30,6 +30,24 @@ function read(settings: Record<string, unknown>, path: string): unknown {
   return path.split(".").reduce<unknown>((value, key) => value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>)[key] : undefined, settings);
 }
 
+/**
+ * Numbered or per-style groups (Colour scheme 1-16, Text style: Heading 1…, Text role: …) fold into one row each with
+ * sub-headings, as Shopify does, so the theme settings list stays short. Returns [row name, [sub-heading, fields][]].
+ */
+const FAMILIES: Array<[RegExp, string]> = [[/^Colour scheme \d+$/, "Colour schemes"], [/^Text style: /, "Text styles"], [/^Text role: /, "Text roles"]];
+export function themeSettingRows(schema: ThemeSettingDefinition[]): Array<[string, Array<[string | null, ThemeSettingDefinition[]]>]> {
+  const rows = new Map<string, Map<string | null, ThemeSettingDefinition[]>>();
+  for (const [group, fields] of Object.entries(grouped(schema))) {
+    const family = FAMILIES.find(([pattern]) => pattern.test(group))?.[1];
+    const row = family ?? (group === "Colors" ? "Colours" : group);
+    const parts = rows.get(row) ?? new Map<string | null, ThemeSettingDefinition[]>();
+    const sub = family ? group.replace(/^Text (style|role): /, "") : null;
+    parts.set(sub, [...(parts.get(sub) ?? []), ...fields]);
+    rows.set(row, parts);
+  }
+  return [...rows.entries()].map(([row, parts]) => [row, [...parts.entries()]]);
+}
+
 function grouped(schema: ThemeSettingDefinition[]) {
   return schema.reduce<Record<string, ThemeSettingDefinition[]>>((result, definition) => {
     const group = definition.group ?? "Theme settings";
@@ -38,7 +56,9 @@ function grouped(schema: ThemeSettingDefinition[]) {
   }, {});
 }
 
-export function ThemeSettingsPanel({ schema, settings, saving, error, upload, onChange }: {
+export function ThemeSettingsPanel({ schema, settings, saving, error, upload, onChange, bare = false }: {
+  /** Leave out the panel's own title (the editor draws one header above the whole theme panel). */
+  bare?: boolean;
   schema: ThemeSettingDefinition[];
   settings: Record<string, unknown>;
   saving: boolean;
@@ -48,9 +68,9 @@ export function ThemeSettingsPanel({ schema, settings, saving, error, upload, on
 }) {
   return (
     <aside aria-label="Theme settings" className="min-h-0 bg-[var(--white)]">
-      <header className="border-b border-[var(--line)] px-4 py-3"><p className="text-[10px] font-medium text-[var(--ink-soft)]">Global</p><h2 className="mt-0.5 text-[13px] font-semibold text-[var(--ink)]">Theme settings</h2></header>
+      {!bare && <header className="border-b border-[var(--line)] px-4 py-3"><p className="text-[10px] font-medium text-[var(--ink-soft)]">Global</p><h2 className="mt-0.5 text-[13px] font-semibold text-[var(--ink)]">Theme settings</h2></header>}
       {error ? <p role="alert" className="m-3 rounded-lg bg-red-50 p-2 text-[11px] text-red-700">{error}</p> : null}
-      {Object.entries(grouped(themeSchemaForPanel(schema, settings))).map(([group, fields]) => <details key={group} className="border-b border-[var(--line)]"><summary className="cursor-pointer px-4 py-3 text-[13px] font-medium">{group}</summary><div className="space-y-4 px-4 pb-4">{fields.map((field) => <ThemeSettingControl key={field.id} field={field} value={read(settings, field.id) ?? field.default} disabled={saving} upload={upload} onChange={(value) => onChange(field.id, value)} />)}</div></details>)}
+      {themeSettingRows(themeSchemaForPanel(schema, settings)).map(([group, parts]) => <details key={group} className="border-b border-[var(--line)]"><summary className="cursor-pointer px-4 py-3 text-[13px] font-medium">{group}</summary><div className="space-y-4 px-4 pb-4">{parts.map(([sub, fields]) => <div key={sub ?? "fields"} className={sub ? "space-y-4 border-t border-[var(--line)] pt-4 first:border-t-0 first:pt-0" : "space-y-4"}>{sub && <h3 className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--ink-soft)]">{sub}</h3>}{fields.map((field) => <ThemeSettingControl key={field.id} field={field} value={read(settings, field.id) ?? field.default} disabled={saving} upload={upload} onChange={(value) => onChange(field.id, value)} />)}</div>)}</div></details>)}
       {!schema.length ? <p className="p-6 text-center text-[12px] text-[var(--ink-soft)]">This theme does not declare editable global settings.</p> : null}
     </aside>
   );

@@ -22,6 +22,18 @@ describe("merchant customers", () => {
   });
   afterEach(async () => { await database.close(); });
 
+  it("shows registered customers without orders and limits suspension to their store and identity", async () => {
+    await database.exec(await readFile(new URL("../../sql/migrations/20261218000000_customer_account_mode.sql", import.meta.url), "utf8"));
+    await database.query(`INSERT INTO "StoreCustomer" ("id","storeId","authUserId","email")
+      VALUES ('account','store-a','11111111-1111-4111-8111-111111111111','a@example.com')`);
+    const [person] = await customers.list("store-a");
+    expect(person).toMatchObject({ accountId: "account", suspended: false, orderCount: 0 });
+    await expect(customers.setSuspended("store-b", person.id, "account", true)).rejects.toMatchObject({ status: 404 });
+    await expect(customers.setSuspended("store-a", person.id, "other", true)).rejects.toMatchObject({ status: 404 });
+    expect(await customers.setSuspended("store-a", person.id, "account", true)).toMatchObject({ suspended: true });
+    expect(await customers.setSuspended("store-a", person.id, "account", false)).toMatchObject({ suspended: false });
+  });
+
   let counter = 0;
   async function order(storeId: string, email: string, name: string, totalMinor: number, status = "PAID", payment = "PAID") {
     const id = `order-${++counter}`;

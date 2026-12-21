@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Home, Search } from "lucide-react";
+import { isAssignableTemplateType } from "../template-names";
+import { ChevronDown, Home, Plus, Search } from "lucide-react";
 import type { StorefrontTemplateType } from "../api/types";
 import { isRetainedTemplate } from "../template-selection";
 import { BUILT_IN_PAGES_NOTE, pagePickerButtonLabel, pagePickerGroups, pagePickerTemplateLabel, previewResourceNoun } from "../page-picker-groups";
@@ -9,7 +10,8 @@ import type { PreviewResourceOption, TemplateSelectorOption } from "./template-r
 
 const resourceFreeTypes: readonly StorefrontTemplateType[] = ["home", "search", "cart", "not-found", "checkout", "wishlist", "customer-login", "customer-register", "customer-recovery", "customer-account", "customer-orders", "customer-order", "customer-addresses", "order-success"];
 
-export function EditorPagePicker({ templates, activeTemplateId, previewResources, previewResourceId, previewQuery, onTemplateChange, onPreviewResourceChange, onPageTypeChange, onPreviewQueryChange }: {
+export function EditorPagePicker({ onCreateTemplate, templates, activeTemplateId, previewResources, previewResourceId, previewQuery, onTemplateChange, onPreviewResourceChange, onPageTypeChange, onPreviewQueryChange }: {
+  onCreateTemplate?(): void;
   templates: TemplateSelectorOption[];
   activeTemplateId: string;
   previewResources: PreviewResourceOption[];
@@ -56,6 +58,11 @@ export function EditorPagePicker({ templates, activeTemplateId, previewResources
         })}
         {!groups.length && <p className="p-3 text-xs text-muted-foreground">No matching pages.</p>}
       </div>
+      {active && isAssignableTemplateType(active.type) && onCreateTemplate && <button type="button"
+        className="mt-1 flex min-h-9 w-full items-center gap-2 rounded-md px-2 text-[13px] font-medium hover:bg-muted"
+        onClick={() => { setOpen(false); setQuery(""); onCreateTemplate(); }}>
+        <Plus size={15} aria-hidden="true" />Create a {previewResourceNoun(active.type)} template
+      </button>}
       {olderCount > 0 && !(active && isRetainedTemplate(active)) && <button type="button" onClick={() => setShowOlder(!showOlder)} className="mt-1 w-full rounded-md px-2 py-1.5 text-left text-[12px] text-muted-foreground hover:bg-muted">{showOlder ? "Hide earlier versions" : `Show earlier versions (${olderCount})`}</button>}
       <p className="mt-1 border-t border-border px-2 pt-2 text-[11px] leading-4 text-muted-foreground">{BUILT_IN_PAGES_NOTE}</p>
       {active && !resourceFreeTypes.includes(active.type) && <label className="mt-2 block border-t border-border pt-2 text-xs font-medium text-muted-foreground">{`Which ${previewResourceNoun(active.type)} to show`}<select aria-label={`Which ${previewResourceNoun(active.type)} to show`} value={previewResourceId ?? ""} disabled={!previewResources.length} onChange={(event) => onPreviewResourceChange(event.target.value)} className="mt-1 h-9 w-full rounded-lg border border-border bg-card px-2 text-foreground disabled:opacity-50">{!previewResourceId && <option value="">Choose a {previewResourceNoun(active.type)}</option>}{previewResources.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>}

@@ -52,6 +52,18 @@ describe("Main product", () => {
     expect(screen.getByRole("button", { name: "Add to basket" })).toBeInTheDocument();
   });
 
+  it("sets independent phone and tablet spacing without changing purchase functionality", () => {
+    const section = mainProduct([{ id: "buy", type: "part-product-purchase", enabled: true, settings: { label: "Add to basket" } }], { mobileFirst: "details", purchaseGap: 28 });
+    section.responsive = { mobile: { purchaseGap: 0, galleryGap: 12 }, tablet: { purchaseGap: 16 } };
+    expect(validateSectionAgainstRegistry(section, "product")).toEqual([]);
+    const { container } = render(<RegistrySectionRenderer mode="published" commerce={commerce} page={product as never} section={section} />);
+    const root = container.querySelector<HTMLElement>(".jelly-main-product")!;
+    expect(root.dataset.phoneFirst).toBe("details");
+    expect(root.style.getPropertyValue("--product-purchaseGap-m")).toBe("0px");
+    expect(root.style.getPropertyValue("--product-purchaseGap-t")).toBe("16px");
+    expect(screen.getByRole("button", { name: "Add to basket" })).toBeInTheDocument();
+  });
+
   it("selects the whole part in the editor, not a piece inside it", () => {
     const onSelect = vi.fn();
     render(<RegistrySectionRenderer mode="editor" commerce={commerce} page={product as never} onSelect={onSelect} section={mainProduct([

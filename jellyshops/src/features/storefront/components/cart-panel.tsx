@@ -1,5 +1,7 @@
 "use client";
 
+import { deliveryProgress } from "../delivery-progress";
+
 import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus, ShoppingBag, X } from "lucide-react";
@@ -133,7 +135,8 @@ export function CartPanel({
             )}
           </div>
 
-          {/* Summary */}
+          {lines.some(line => line?.product.fulfillmentType !== "DIGITAL") && store.freeShippingOverMinor && store.shippingMinor > 0
+            ? <p role="status">{deliveryProgress(store, subtotal)?.message}</p> : null}
           <CartSummary
             subtotal={formatMoney(subtotal, store.currency)}
             checkoutHref={storePath(store.slug, "/checkout")}

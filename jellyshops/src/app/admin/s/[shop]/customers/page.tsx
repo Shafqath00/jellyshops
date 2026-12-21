@@ -48,7 +48,7 @@ export default function CustomersPage() {
   const tabs = TABS.map((tab) => ({ ...tab, count: query.data ? (tab.id ? all.filter(VIEW_TEST[tab.id]).length : all.length) : undefined }));
 
   const columns: IndexColumn<MerchantCustomer>[] = [
-    { id: "name", header: "Customer", mobile: "primary", cell: (customer) => <div className="min-w-0"><Link href={`/admin/customers/${encodeURIComponent(customer.id)}`} className="jk-cell-strong">{customer.name}</Link>{customer.email && customer.email !== customer.name && <span className="jk-cell-sub truncate">{customer.email}</span>}</div> },
+    { id: "name", header: "Customer", mobile: "primary", cell: (customer) => <div className="min-w-0"><Link href={`/admin/customers/${encodeURIComponent(customer.id)}`} className="jk-cell-strong">{customer.name}</Link> <span className="jk-muted">{customer.suspended ? "Suspended" : customer.accountId ? "Registered" : "Guest"}</span>{customer.email && customer.email !== customer.name && <span className="jk-cell-sub truncate">{customer.email}</span>}</div> },
     { id: "subscription", header: "Email marketing", defaultHidden: true, cell: (customer) => customer.acceptsEmailMarketing ? <StatusBadge tone="success">Subscribed</StatusBadge> : <StatusBadge tone="neutral">Not subscribed</StatusBadge> },
     { id: "location", header: "Location", mobile: "hidden", defaultHidden: true, cell: (customer) => customer.location || <span className="jk-muted">None</span> },
     { id: "orders", header: "Orders", align: "end", cell: (customer) => customer.orderCount },

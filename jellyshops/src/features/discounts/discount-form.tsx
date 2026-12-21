@@ -24,7 +24,7 @@ export interface DiscountFormProps {
   /** Extra cards under the summary (status and results, codes). */
   side?: ReactNode;
   /** New discounts only: reopen the type picker. */
-  onChangeType?: () => void;
+  onChangeType?: (method: DiscountDraft["method"]) => void;
   onSaved: (saved: MerchantDiscount) => void;
   onDiscard: () => void;
 }
@@ -155,9 +155,18 @@ export function DiscountForm({ discount, initial, data, currency, side, onChange
       <div className="jk-discount-main">
         <div className="jk-discount-kind">
           <span className="jk-discount-type-icon" aria-hidden="true"><TypeIcon size={16} /></span>
-          <span><strong>{info.label}</strong> <span className="jk-muted">· {DISCOUNT_METHOD_INFO[draft.method].label}</span></span>
-          {onChangeType && <Button size="small" variant="quiet" onClick={onChangeType}>Change</Button>}
+          <span><strong>{info.label}</strong>{!onChangeType && <span className="jk-muted"> · {DISCOUNT_METHOD_INFO[draft.method].label}</span>}</span>
+          {onChangeType && <Button size="small" variant="quiet" onClick={() => onChangeType(draft.method)}>Change</Button>}
         </div>
+        {onChangeType && <div className="jk-discount-method">
+          <div className="jk-segmented jk-segmented-wide" role="radiogroup" aria-label="How customers get it">
+            {(["code", "automatic"] as const).map((value) => {
+              const MethodIcon = DISCOUNT_METHOD_INFO[value].icon;
+              return <label key={value}><input type="radio" name="discount-method" value={value} checked={draft.method === value} onChange={() => set("method", value)} /><MethodIcon size={15} aria-hidden="true" /> {DISCOUNT_METHOD_INFO[value].label}</label>;
+            })}
+          </div>
+          <p className="jk-muted jk-discount-help">{DISCOUNT_METHOD_INFO[draft.method].explain}</p>
+        </div>}
 
         {draft.method === "code"
           ? <Card title="Code">

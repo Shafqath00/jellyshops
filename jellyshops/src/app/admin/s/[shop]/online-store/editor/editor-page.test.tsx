@@ -62,6 +62,11 @@ it("selects a section, shows its settings, and saves a hidden block through the 
   const tree = await loaded();
   await user.click(within(tree).getByRole("button", { name: "Custom section" }));
   expect(await screen.findByRole("navigation", { name: "You are editing" })).toBeInTheDocument();
+  // The settings panel holds settings only: the section's blocks are listed once, in the tree.
+  const settings = screen.getByRole("complementary", { name: "Section settings" });
+  expect(within(settings).getByRole("button", { name: "Add block" })).toBeInTheDocument();
+  expect(within(settings).queryByText("Content blocks")).not.toBeInTheDocument();
+  expect(within(settings).getByText("Reuse this section")).toBeInTheDocument();
   // Selecting a section opens it in the tree.
   expect(within(tree).getByRole("button", { name: "Collapse Custom section" })).toBeInTheDocument();
   await user.click(within(tree).getByRole("button", { name: /^Hide Button: Shop now/ }));

@@ -98,7 +98,7 @@ export function BillingSettings({ storeId, token, fetcher = fetch, now = new Dat
           <span><strong>{PLAN_PRICES[value].label}</strong> {PLAN_PRICES[value].price}{PLAN_PRICES[value].note && <em> · {PLAN_PRICES[value].note}</em>}</span>
         </label>)}
       </fieldset>}
-      {chargeable && summary.checkoutAvailable && <div className="jk-billing-actions">
+      {chargeable && summary.checkoutAvailable && <div className="jk-billing-actions" data-action={canSubscribe ? "subscribe" : "manage"}>
         {canSubscribe && <Button variant="primary" loading={opening === "checkout"} loadingLabel="Opening Stripe…" disabled={opening !== null} onClick={() => open("checkout", summary.annualAvailable ? interval : undefined)}>Choose a plan</Button>}
         {summary.hasSubscription && <Button variant={canSubscribe ? "secondary" : "primary"} loading={opening === "portal"} loadingLabel="Opening Stripe…" disabled={opening !== null} onClick={() => open("portal")}>Manage billing</Button>}
         <p className="jk-hint">{canSubscribe ? "You'll pay securely on Stripe and come back here." : "Change your card, see invoices or cancel on Stripe."}</p>

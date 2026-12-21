@@ -30,6 +30,19 @@ test.beforeEach(async ({ page }) => {
   await expect(page.frameLocator("iframe").getByRole("heading", { name: "Resthaven", level: 1 })).toBeVisible();
 });
 
+test("home content shares a page edge from the hero through the product grid", async ({ page }) => {
+  for (const [device, width] of devices) {
+    const frame = await open(page, "Home", device);
+    const headings = ["Bright bedrooms, beautifully rested.", "Shop by category", "Best sellers"];
+    const edges = await Promise.all(headings.map(async name => {
+      const heading = frame.locator("main").getByRole("heading", { name, exact: true });
+      await expect(heading).toBeVisible();
+      return heading.evaluate(element => element.getBoundingClientRect().left);
+    }));
+    expect(Math.max(...edges) - Math.min(...edges), `Heading edges at ${width}px: ${edges.join(", ")}`).toBeLessThanOrEqual(2);
+  }
+});
+
 for (const { tab, text } of pages) {
   test(`${tab} page renders without overflow and with named controls at every width`, async ({ page }) => {
     const errors: string[] = [];

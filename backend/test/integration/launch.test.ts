@@ -57,6 +57,17 @@ describe("launch checks and Go live", () => {
 
   const ownProduct = () => catalog.createProduct("store-a", { handle: "my-bed", title: "My bed", status: "ACTIVE", variants: [{ title: "Default", priceMinor: 100, sku: "MINE-1" }] } as never);
 
+  it("skips delivery for digital-only shops and restores it for physical products", async () => {
+    await database.exec(`ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "fulfillmentType" TEXT NOT NULL DEFAULT 'PHYSICAL'`);
+    const needsShipping = async () => (await launch.status("store-a")).checks.some(check => check.id === "shipping");
+    expect(await needsShipping()).toBe(true);
+    await ownProduct();
+    await database.query(`UPDATE "Product" SET "fulfillmentType"='DIGITAL' WHERE "storeId"='store-a'`);
+    expect(await needsShipping()).toBe(false);
+    await database.query(`UPDATE "Product" SET "fulfillmentType"='PHYSICAL' WHERE "storeId"='store-a'`);
+    expect(await needsShipping()).toBe(true);
+  });
+
   it("lists sample products still for sale as the one blocking check", async () => {
     await installer.install("store-a", "jelly-resthaven");
     const status = await launch.status("store-a");

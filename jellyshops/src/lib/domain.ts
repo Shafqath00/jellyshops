@@ -17,6 +17,7 @@ export interface Store {
   /** Contact email shown to shoppers (Settings > General); only set on stores read from the API. */
   contactEmail?: string;
   /** Shipping basics (Settings > Shipping and delivery); absent = home delivery only at `shippingMinor`. */
+  accountMode?: AccountMode;
   freeShippingOverMinor?: number | null;
   internationalShippingMinor?: number | null;
   deliveryCountries?: string[];
@@ -347,3 +348,5 @@ export function getEffectiveCategoryOptionDefinitions(categoryId: string, catego
 
 /** What the media API knows about a stored photo beyond its address: the resized copies that exist and a blur. */
 export interface MediaHints { variantWidths?: number[]; placeholder?: string; /** Direct address on the public photo domain. */ publicUrl?: string }
+
+export type AccountMode = "guest" | "optional" | "required";

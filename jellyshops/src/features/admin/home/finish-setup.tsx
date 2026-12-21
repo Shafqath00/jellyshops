@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import Link from "@/features/admin/admin-routing";
 import { ArrowRight, BadgePercent, Building2, CreditCard, FileText, Package, PackageX, Truck, Wallet, type LucideIcon } from "lucide-react";
 import { buttonClass } from "@/components/admin";
@@ -26,7 +27,8 @@ export function openChecks(checks: LaunchCheck[], limit = 4): LaunchCheck[] {
  * one button (Shopify's Home cards). Nothing is drawn once everything is done.
  */
 export function FinishSetup({ checks }: { checks: LaunchCheck[] }) {
-  const open = openChecks(checks);
+  const [expanded, setExpanded] = useState(false);
+  const open = openChecks(checks, expanded ? checks.length : 4);
   const left = checks.filter((check) => !check.done).length;
   if (!open.length) return null;
   return <section className="jk-finish" aria-labelledby="jk-finish-title">
@@ -34,7 +36,7 @@ export function FinishSetup({ checks }: { checks: LaunchCheck[] }) {
       <h2 id="jk-finish-title" className="jk-section-title">Finish setting up</h2>
       <p>{left === 1 ? "One thing left" : `${left} things left`}. Each takes a few minutes.</p>
     </div>
-    <ul className="jk-finish-grid" data-count={open.length}>{open.map((check) => {
+    <ul className="jk-finish-grid" data-count={Math.min(open.length, 4)}>{open.map((check) => {
       const look = LOOK[check.id] ?? LOOK.products;
       return <li key={check.id} className="jk-finish-card">
         <span className={`jk-finish-icon is-${look.tone}`} aria-hidden="true"><look.icon size={22} /></span>
@@ -43,6 +45,8 @@ export function FinishSetup({ checks }: { checks: LaunchCheck[] }) {
         <Link href={check.href} className={buttonClass("secondary")}>{check.action}<ArrowRight size={14} aria-hidden="true" /></Link>
       </li>;
     })}</ul>
+    {left > 4 && <div><button type="button" className={buttonClass("secondary")} aria-expanded={expanded}
+      onClick={() => setExpanded(value => !value)}>{expanded ? "Show fewer tasks" : `Show all ${left} tasks`}</button></div>}
   </section>;
 }
 

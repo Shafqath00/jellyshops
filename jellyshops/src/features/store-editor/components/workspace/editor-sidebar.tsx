@@ -80,7 +80,9 @@ export function EditorSidebar({ ctx }: { ctx: EditorViewContext }) {
                   setMobilePanel("settings");
                 }}
                 onAddBlock={(sectionId, parentId) => {
-                  setBlockPickerSectionId(sectionId);
+                  const owner = validGlobals.find(global => global.id === sectionId);
+                  setActiveGlobalId(owner?.id);
+                  setBlockPickerSectionId(typeof owner?.section.id === "string" ? owner.section.id : sectionId);
                   setBlockPickerParentId(parentId);
                   setLibraryRegion(undefined);
                   setMobilePanel("settings");

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { SettingsSkeleton } from "@/components/admin/loading";
 import { AdminPage, Banner, Button, Card, CardSkeleton, ConfirmDialog, DetailLayout, StatusBadge, useToast } from "@/components/admin";
 import { useAdminRouter } from "@/features/admin/admin-routing";
 import { DiscountCodesCard } from "./discount-codes-card";
@@ -60,7 +61,7 @@ export function DiscountDetail({ id }: { id: string }) {
     } catch (failure) { toast((failure as Error).message); } finally { setBusy(false); }
   }
 
-  const skeleton = <div className="jk-discount-layout" aria-busy="true"><div className="jk-discount-main"><CardSkeleton /><CardSkeleton /><CardSkeleton /></div><div className="jk-discount-aside"><CardSkeleton /></div></div>;
+  const skeleton = <div className="jk-discount-layout" aria-busy="true"><div className="jk-discount-main"><SettingsSkeleton label="Loading discount" groups={[2, 3, 2]} /></div><div className="jk-discount-aside"><CardSkeleton /></div></div>;
   if (error) {
     return <AdminPage title="Discount" width="detail" back={{ label: "Discounts", href: "/admin/discounts" }}>
       <Banner tone="critical" action={error.status === 404 ? undefined : <Button size="small" onClick={reload}>Try again</Button>}>{error.message}</Banner>

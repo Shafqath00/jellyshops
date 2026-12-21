@@ -7,13 +7,15 @@ export interface StoreSettings {
   shippingMinor: number; shippingCopy: string; contactEmail: string | null; timezone: string; revision: number;
   description?: string; category?: string; businessType?: string;
   /** Shipping basics; absent from backends without the delivery migration. */
+  accountMode?: import("@/lib/domain").AccountMode;
   freeShippingOverMinor?: number | null; internationalShippingMinor?: number | null; deliveryCountries?: string[];
   /** True once the backend can save the delivery settings above. */
   deliveryRatesAvailable?: boolean;
+  deliveryReviewed?: boolean; taxReviewed?: boolean; setupReviewAvailable?: boolean;
   /** VAT basics; `vatAvailable` is true once the backend can save them. */
   vatRegistered?: boolean; vatNumber?: string | null; vatRatePercent?: number; vatAvailable?: boolean;
 }
-export type StoreSettingsPatch = Partial<Pick<StoreSettings, "name" | "slug" | "contactEmail" | "timezone" | "shippingMinor" | "shippingCopy" | "freeShippingOverMinor" | "internationalShippingMinor" | "deliveryCountries" | "vatRegistered" | "vatNumber" | "vatRatePercent" | "description" | "category" | "businessType">>;
+export type StoreSettingsPatch = Partial<Pick<StoreSettings, "accountMode" | "name" | "slug" | "contactEmail" | "timezone" | "shippingMinor" | "shippingCopy" | "freeShippingOverMinor" | "internationalShippingMinor" | "deliveryCountries" | "vatRegistered" | "vatNumber" | "vatRatePercent" | "description" | "category" | "businessType">>;
 
 async function read(response: Response): Promise<StoreSettings> {
   const body = await response.json().catch(() => ({})) as { settings?: StoreSettings; error?: { message?: string } };

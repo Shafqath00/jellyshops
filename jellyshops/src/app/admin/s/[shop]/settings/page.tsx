@@ -1,17 +1,12 @@
 "use client";
-import Link from "@/features/admin/admin-routing";
-import { AdminPage } from "@/components/admin";
-import { useAdvancedOptions } from "@/features/admin/advanced-options";
-import { settingsGroupsFor } from "@/features/admin/settings-sections";
+import { useEffect } from "react";
+import { SettingsSkeleton } from "@/components/admin/loading";
+import { useAdminRouter } from "@/features/admin/admin-routing";
+import { FIRST_SETTINGS_PAGE } from "@/features/admin/settings-frame";
 
+/** Settings opens straight on its first page; the list beside it picks the others. */
 export default function SettingsIndexPage() {
-  const [advanced] = useAdvancedOptions();
-  return <AdminPage title="Settings" description="Everything about how your store works behind the scenes. Pick a topic to change it.">
-    {settingsGroupsFor(advanced).map((group) => <section key={group.label} aria-labelledby={`settings-${group.label}`} className="jk-stack-sm">
-      <h2 id={`settings-${group.label}`} className="jk-eyebrow">{group.label}</h2>
-      <div className="jk-settings-list">{group.items.map((item) => <Link key={item.href} href={item.href} className="jk-settings-tile">
-        <item.icon size={18} aria-hidden="true" /><span><span className="jk-strong">{item.label}</span><p>{item.description}</p></span>
-      </Link>)}</div>
-    </section>)}
-  </AdminPage>;
+  const router = useAdminRouter();
+  useEffect(() => { router.replace(FIRST_SETTINGS_PAGE); }, [router]);
+  return <SettingsSkeleton groups={[6, 2]} label="Opening settings" />;
 }

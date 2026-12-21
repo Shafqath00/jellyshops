@@ -41,6 +41,14 @@ describe("Shop the look", () => {
     expect(screen.getByRole("list").textContent).toContain("Harbour bed");
   });
 
+  it("keeps unassigned room pins out of a real store and accepts explicit products", () => {
+    const room = { ...look, id: "store:resthaven-shop-look", blocks: [block("pin", "hotspot", {})] };
+    const view = render(<ShopTheLookSection section={room} commerce={commerce} context={context} />);
+    expect(screen.queryByRole("button", { name: /^Show / })).toBeNull();
+    view.rerender(<ShopTheLookSection section={{ ...room, blocks: [block("pin", "hotspot", { productId: "p2" })] }} commerce={commerce} context={context} />);
+    expect(screen.getByRole("button", { name: "Show Linen duvet cover" })).toBeTruthy();
+  });
+
   it("opens one card at a time and closes it with Escape", () => {
     render(<ShopTheLookSection section={look} commerce={commerce} context={context} />);
     const [first] = screen.getAllByRole("button", { name: /^Show / });
@@ -51,6 +59,13 @@ describe("Shop the look", () => {
     expect(first!.getAttribute("aria-expanded")).toBe("false");
   });
 
+  it("draws pins still waiting for a product in the editor only, so they can be selected", () => {
+    const room = { ...look, id: "store:resthaven-shop-look", blocks: [block("pin", "hotspot", {})] };
+    render(<ShopTheLookSection section={room} commerce={commerce} context={{ ...context, mode: "editor" }} />);
+    expect(screen.getByRole("button", { name: "Show Example product" })).toBeTruthy();
+    expect(screen.queryByRole("list")).toBeNull();
+  });
+
   it("stays hidden on the live store without a photo", () => {
     const { container } = render(<ShopTheLookSection section={section("shop-the-look", {})} commerce={commerce} context={context} />);
     expect(container.innerHTML).toBe("");
@@ -58,6 +73,20 @@ describe("Shop the look", () => {
 });
 
 describe("Featured product", () => {
+  it("never substitutes the first item for an unconfigured Resthaven spotlight or missing selection", () => {
+    const spotlight = { ...section("featured-product", {}), id: "store:resthaven-spotlight" };
+    const view = render(<FeaturedProductSection section={spotlight} commerce={commerce} context={context} />);
+    expect(view.container.textContent).not.toContain("Harbour bed");
+    view.rerender(<FeaturedProductSection section={section("featured-product", { productId: "deleted" })} commerce={commerce} context={context} />);
+    expect(view.container.textContent).not.toContain("Harbour bed");
+  });
+  it("draws a waiting spotlight with an example product in the editor so its words can be designed", async () => {
+    const spotlight = { ...section("featured-product", { eyebrow: "Our favourite" }), id: "store:resthaven-spotlight" };
+    render(<FeaturedProductSection section={spotlight} commerce={commerce} context={{ ...context, mode: "editor" }} />);
+    expect(await screen.findByText("Our favourite")).toBeTruthy();
+    expect(screen.getByText(/shoppers don't see this section/)).toBeTruthy();
+    expect(screen.queryByText("Harbour bed")).toBeNull();
+  });
   it("shows the product's name, sale price, rating and the merchant's words", () => {
     render(<FeaturedProductSection section={section("featured-product", { text: "Our most-loved bed.", buttonLabel: "View the bed" })} commerce={commerce} context={context} />);
     expect(screen.getByRole("heading", { name: "Harbour bed" })).toBeTruthy();
@@ -68,6 +97,13 @@ describe("Featured product", () => {
 });
 
 describe("rotating announcement", () => {
+  it("shows the message being edited in the editor", () => {
+    const messages = section("announcement-bar", { text: "Free delivery over £50" }, [block("m1", "announcement-message", { text: "100-night sleep trial" }), block("m2", "announcement-message", { text: "Free returns" })]);
+    render(<AnnouncementBarSection section={messages} editor selectedBlockId="m2" />);
+    expect(screen.getByText("Free returns")).toBeTruthy();
+    expect(screen.queryByText("Free delivery over £50")).toBeNull();
+  });
+
   afterEach(() => vi.useRealTimers());
   const bar = section("announcement-bar", { text: "Free delivery over £50", rotateSeconds: 4 }, [block("m1", "announcement-message", { text: "100-night sleep trial" })]);
 

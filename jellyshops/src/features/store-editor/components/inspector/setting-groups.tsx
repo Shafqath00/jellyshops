@@ -3,6 +3,8 @@ import type {
   ControlGroup,
 } from "@jelly/storefront-registry";
 import { controlConditionMet } from "@jelly/storefront-registry";
+import { ChevronDown } from "lucide-react";
+import { useState } from "react";
 
 import type {
   DemoCatalog,
@@ -24,17 +26,6 @@ const groups: Array<{
   { id: "advanced", label: "Advanced" },
 ];
 
-const descriptions: Record<string, string> = {
-  heading: "The title shown in this section.",
-  text: "The text shown to your customers.",
-  image: "The image displayed in this section.",
-  link: "Where customers go when they select this item.",
-  productId: "Choose the product to display.",
-  collectionId: "Choose the collection to display.",
-  columns: "The number of items shown side by side.",
-  colorScheme: "The colors used for this section.",
-  padding: "The space around the content.",
-};
 
 /** An older setting stays visible only while the section still uses it: a saved value other than the first option. */
 export function legacyInUse(control: ControlDefinition, value: unknown): boolean {
@@ -49,6 +40,19 @@ function displayValue(value: unknown): unknown {
   if (setting.kind === "dynamic") return setting.fallback;
   if (setting.kind === "static") return setting.value;
   return value;
+}
+
+/** Help under a setting: one short line, the rest behind "More" (long paragraphs made the panel hard to scan). */
+export function SettingHint({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  const first = text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
+  const long = text.length > 110 && first.length < text.length;
+  return (
+    <p className="mt-1.5 text-[12px] leading-[1.45] text-muted-foreground">
+      {long && !open ? first : text}
+      {long && <button type="button" aria-expanded={open} onClick={() => setOpen((value) => !value)} className="ml-1 font-medium text-[var(--te-accent,currentColor)] underline-offset-2 hover:underline">{open ? "Less" : "More"}</button>}
+    </p>
+  );
 }
 
 export function SettingGroups({
@@ -78,7 +82,7 @@ export function SettingGroups({
     || (control.visibleWhenSaved === true && settings[control.key] !== undefined && settings[control.key] !== null && settings[control.key] !== "");
   const visible = controls.filter((control) => shown(control) && (!control.legacy || legacyInUse(control, settings[control.key])));
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {groups.map(({ id, label }) => {
         const grouped = visible.filter((control) => control.group === id);
         if (!grouped.length) return null;
@@ -88,7 +92,7 @@ export function SettingGroups({
             {control.type === "rich-text" && onPatch && (settings[control.key] === undefined || typeof settings[control.key] === "string")
               ? <RichTextSetting id={`setting-${control.key}`} settingKey={control.key} label={control.label} maxLength={control.maxLength} settings={settings} inline={control.inline} onPatch={onPatch} />
               : <ControlRenderer definition={control} value={displayValue(settings[control.key] ?? control.defaultValue)} catalog={catalog} upload={upload} linkPalette onChange={(value) => onChange(control.key, value)} />}
-            {(control.description ?? descriptions[control.key]) && <p className="mt-1 text-xs text-muted-foreground">{control.description ?? descriptions[control.key]}</p>}
+            {control.description && <SettingHint text={control.description} />}
             <DynamicSourcePicker acceptedTypes={control.dynamicTypes ?? []} sources={dynamicSources} onSelect={(binding) => onChange(control.key, { kind: "dynamic", binding })} />
           </div>
         );
@@ -99,7 +103,7 @@ export function SettingGroups({
           const box = (
             <div key="padding-box" data-editor-control-key={sides[0].key}>
               <LinkedPaddingControl controls={sides} values={Object.fromEntries(sides.map((side) => [side.key, displayValue(settings[side.key])]))} onPatch={(patch) => onPatch ? onPatch(patch) : Object.entries(patch).forEach(([key, value]) => onChange(key, value))} />
-              {sides[0].description && <p className="mt-1 text-xs text-muted-foreground">{sides[0].description}</p>}
+              {sides[0].description && <SettingHint text={sides[0].description} />}
             </div>
           );
           // The box takes the place of the first side; the other sides are part of it.
@@ -121,19 +125,19 @@ export function SettingGroups({
           const body = parts.length
             ? parts.map((part, index) => <section key={`${id}-${index}`} className="space-y-4"><h3 className="text-[13px] font-semibold text-foreground">{part.heading}</h3>{renderPart(part.controls)}</section>)
             : contents;
-          return <details key={id} className="border-t border-border pt-5"><summary className="cursor-pointer"><h2 className="inline text-[10px] font-semibold uppercase tracking-[0.07em] text-muted-foreground">Advanced</h2></summary><div className="mt-3 space-y-6">{body}</div></details>;
+          return <details key={id} className="group/advanced -mx-4 border-t border-border px-4 pt-4"><summary className="flex cursor-pointer list-none items-center justify-between rounded-md text-[13px] font-semibold text-foreground [&::-webkit-details-marker]:hidden"><h2 className="inline text-[13px] font-semibold">Advanced</h2><ChevronDown size={16} aria-hidden="true" className="text-muted-foreground transition-transform duration-200 group-open/advanced:rotate-180" /></summary><p className="mt-1 text-[12px] text-muted-foreground">Fine-tune spacing, fonts and colours for this section only.</p><div className="te-tree-children mt-4 space-y-6">{body}</div></details>;
         }
         if (parts.length) {
           return parts.map((part, index) => (
-            <section key={`${id}-${index}`} className="border-t border-border pt-5">
+            <section key={`${id}-${index}`} className="-mx-4 border-t border-border px-4 pt-4 first:border-t-0 first:pt-0">
               <h2 className="mb-3 text-[13px] font-semibold text-foreground">{part.heading}</h2>
               <div className="space-y-4">{renderPart(part.controls)}</div>
             </section>
           ));
         }
         return (
-          <section key={id}>
-            <h2 className="mb-3 text-[10px] font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+          <section key={id} className="-mx-4 border-t border-border px-4 pt-4 first:border-t-0 first:pt-0">
+            <h2 className="mb-3 text-[13px] font-semibold text-foreground">
               {label}
             </h2>
 

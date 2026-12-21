@@ -186,7 +186,7 @@ export function TemplatePreview({ template, config, productLayout, collectionLay
   });
   // The sample bag's item count, so each design shows its bag badge.
   const bagCount = Object.values(config.cart).reduce((sum, quantity) => sum + quantity, 0);
-  const commerce: CommerceDataProvider = { initialProducts: products, cart, bagCount, suggestProducts: (query, limit) => rankSuggestions(products, query, limit), ratings: config.ratings, reviews: sampleReviews, compare: compareOn ? compare : undefined, async getProducts(input) { return products.slice(0, input?.limit ?? products.length); } };
+  const commerce: CommerceDataProvider = { sampleCatalog: true, initialProducts: products, cart, bagCount, suggestProducts: (query, limit) => rankSuggestions(products, query, limit), ratings: config.ratings, reviews: sampleReviews, compare: compareOn ? compare : undefined, async getProducts(input) { return products.slice(0, input?.limit ?? products.length); } };
   const pages = previewPages(config, productPage, cartPage);
   const page = pages[template];
   // The live loader picks the template and lays it out; it runs again only when the page or the data set changes.

@@ -2,7 +2,7 @@
 
 import type { CompilationDiagnosticLocation, BlockNode, SectionNode, RichTextDocument, StorefrontSectionGroups } from "@jelly/storefront-schema";
 import { copyBlockWithNewIds, updateBlock } from "@jelly/storefront-schema";
-import { displayName } from "@/features/store-editor/editor-page-helpers";
+import { displayName, normalizeSection } from "@/features/store-editor/editor-page-helpers";
 import { applySelectionAction, findTarget, moveBefore, moveBlockTo, type SelectionAction, type SelectionTarget } from "@/features/store-editor/selection-actions";
 import { useEditorShortcuts } from "@/features/store-editor/use-editor-shortcuts";
 import { addBlockTo, createBlock } from "@/features/store-editor/block-editing";
@@ -120,10 +120,15 @@ export function useEditorActions(ctx: ReturnType<typeof useEditorState> & Return
     if (!activeTemplate || !blockPickerSection) return;
     const block: BlockNode | null = createBlock(blockType);
     if (!block) return;
-    const layout = blockPickerParentId
-      ? updateInlineSection(activeTemplate.layout, blockPickerSection.id, (current) => addBlockTo(current, blockPickerParentId, block))
-      : appendBlock(activeTemplate.layout, blockPickerSection.id, block);
-    if (!await persistLayout(layout)) return;
+    if (blockPickerParentId && !ctx.blockPickerTypes.includes(blockType)) return;
+    if (selectedGlobal && blockPickerSection.id === selectedGlobal.section.id) {
+      if (!await persistGlobalSection(addBlockTo(blockPickerSection, blockPickerParentId, block))) return;
+    } else {
+      const layout = blockPickerParentId
+        ? updateInlineSection(activeTemplate.layout, blockPickerSection.id, (current) => addBlockTo(current, blockPickerParentId, block))
+        : appendBlock(activeTemplate.layout, blockPickerSection.id, block);
+      if (!await persistLayout(layout)) return;
+    }
     setSelection({ kind: "block", region: "template", sectionId: blockPickerSection.id, blockId: block.id });
     setBlockPickerSectionId(undefined);
     setBlockPickerParentId(undefined);
@@ -272,8 +277,22 @@ export function useEditorActions(ctx: ReturnType<typeof useEditorState> & Return
     if (!result.select) setMobilePanel("sections");
   };
   // The same actions from the page tree's hover buttons (hide/show or delete a section or block); the selection stays unless it was deleted.
-  const runActionOn = async (target: SelectionTarget, action: "toggle" | "remove" | "duplicate") => {
+  const runActionOn = async (target: SelectionTarget, action: "toggle" | "remove" | "duplicate" | "move-up" | "move-down") => {
     if (!activeTemplate) return;
+    const owner = target.blockId && ctx.validGlobals.find(global => global.id === target.sectionId);
+    if (owner) {
+      const section = normalizeSection(owner.section);
+      if (!section) return;
+      const change = applySelectionAction({ sections: [{ kind: "inline", section }] }, { ...target, sectionId: section.id }, action);
+      const next = (change?.layout.sections as { section: SectionNode }[] | undefined)?.[0]?.section;
+      if (!next || !await persistGlobalSection(next, true, owner.id)) return;
+      if (action === "remove" && activeGlobalId === owner.id) setSelection(null);
+      if (action === "duplicate" && change?.select?.blockId) {
+        setActiveGlobalId(owner.id);
+        setSelection({ kind: "block", sectionId: section.id, blockId: change.select.blockId, region: "template" });
+      }
+      return;
+    }
     const result = applySelectionAction(activeTemplate.layout, target, action);
     if (!result || !await persistLayout(result.layout)) return;
     if (action === "duplicate" && result.select) {

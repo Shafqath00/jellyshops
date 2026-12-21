@@ -1,4 +1,5 @@
 "use client";
+import { FieldsSkeleton } from "@/components/admin/loading";
 import { useEffect, useState } from "react";
 import { authApiOrigin, useAuth } from "@/features/auth/providers/auth-provider";
 interface Asset { id: string; filename: string; sizeBytes: number; maxDownloads: number | null; expiresAfterDays: number | null }
@@ -21,7 +22,7 @@ export function DigitalProductSettings({ productId }: { productId: string }) {
     <h2 id="delivery-settings-title" className="font-bold text-lg">Product delivery</h2>
     <p className="text-sm text-muted-foreground">Private digital files become available after verified payment. Changes apply to future orders.</p>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    {!data ? <p aria-live="polite">Loading delivery settings…</p> : <>
+    {!data ? <FieldsSkeleton label="Loading delivery settings…" /> : <>
       <label className="flex flex-col gap-2 text-sm">Delivery type<select className="rounded-lg border border-border bg-background p-2" value={data.fulfillmentType} disabled={busy} onChange={(e) => void mutate(() => request("", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fulfillmentType: e.target.value }) }))}><option value="PHYSICAL">Physical product</option><option value="DIGITAL">Digital download</option></select></label>
       {data.fulfillmentType === "DIGITAL" && <>
         {data.assets.length === 0 && <p className="text-sm text-amber-700">Upload a file before accepting digital orders.</p>}

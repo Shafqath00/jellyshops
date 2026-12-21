@@ -27,9 +27,10 @@ const API_URL = process.env.NEXT_PUBLIC_STORE_EDITOR_API_URL ?? "http://localhos
  * bag lines, the shopper's details, which card is open, and preparing the payment on the server.
  */
 export function useCheckout(storeSlug: string, options: CheckoutOptions = DEFAULT_CHECKOUT_OPTIONS) {
-  const { session } = useCustomer();
+  const { session: customerSession, loading: authLoading } = useCustomer();
   const { repository, state, hydrated } = useShop();
   const store = repository.getStoreBySlug(storeSlug);
+  const session = store?.accountMode === "guest" ? null : customerSession;
   const cart = repository.getCartForStore(storeSlug);
   const lines = useMemo(() => checkoutLines(cart, state.products), [cart, state.products]);
   const delivery = needsDelivery(lines);
@@ -41,8 +42,8 @@ export function useCheckout(storeSlug: string, options: CheckoutOptions = DEFAUL
   const country = chosenCountry && countries.includes(chosenCountry) ? chosenCountry : homeCountry;
   const estimatedSubtotal = lines.reduce((sum, line) => sum + line.lineMinor, 0);
   /** Delivery to the chosen country for this bag (the server's total on the payment step is the final word). */
-  const estimatedShipping = rates ? deliveryChargeFor(rates, country, estimatedSubtotal) ?? store?.shippingMinor ?? 0 : 0;
-  const freeDeliveryLeft = rates && country === homeCountry ? freeDeliveryShortfall(rates, estimatedSubtotal) : null;
+  const estimatedShipping = delivery && rates ? deliveryChargeFor(rates, country, estimatedSubtotal) ?? store?.shippingMinor ?? 0 : 0;
+  const freeDeliveryLeft = delivery && rates && country === homeCountry ? freeDeliveryShortfall(rates, estimatedSubtotal) : null;
 
   const [details, setDetails] = useState<CheckoutDetails>(() => ({ ...EMPTY_DETAILS, email: session?.user.email ?? "" }));
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<CheckoutField, string>>>({});
@@ -221,7 +222,7 @@ export function useCheckout(storeSlug: string, options: CheckoutOptions = DEFAUL
     details, setField, checkField, fieldErrors,
     section, step, pending, problem, prepared,
     discount, appliedCode, discountPending, discountUpdating: bag.pending, discountError, applyDiscount, removeDiscount,
-    remember, setRemember, usingSaved, forgetSaved, signedIn: Boolean(session),
+    remember, setRemember, usingSaved, forgetSaved, signedIn: Boolean(token), authLoading,
     methods, prepareCard, placeManual,
     continueFromContact, continueToPayment, editSection, editDetails: () => editSection("contact"), clearBag,
   };

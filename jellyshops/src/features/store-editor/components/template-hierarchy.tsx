@@ -4,13 +4,13 @@ import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, us
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
-import { ChevronDown, ChevronRight, Eye, EyeOff, Image as ImageIcon, LayoutGrid, Link2, Lock, MousePointerClick, Plus, Search, Type, X } from "lucide-react";
+import { ChevronDown, ChevronRight, CirclePlus, Eye, EyeOff, Image as ImageIcon, LayoutGrid, Link2, Lock, MousePointerClick, Search, Type, X } from "lucide-react";
 
 /** Icon for a part of a section, by what it is. */
 const ELEMENT_ICONS = { image: ImageIcon, button: MousePointerClick, link: Link2, "product-card": LayoutGrid } as const;
 import type { EditorSelection } from "../model/types";
 import type { StorefrontTemplateRecord } from "../api/types";
-import { blockLabel as blockTypeLabel, getSectionDefinition, isStaticBlock } from "@jelly/storefront-registry";
+import { blockLabel as blockTypeLabel, getBlockDefinition, getSectionDefinition, isStaticBlock } from "@jelly/storefront-registry";
 import { displayName } from "../editor-page-helpers";
 import { RowMenu, blockIcon, sectionIcon } from "./outline-parts";
 
@@ -74,7 +74,7 @@ type GlobalLabel = {
   name: string;
   sectionType?: string;
   sectionId?: string;
-  blocks?: Array<{ id: string; type: string }>;
+  blocks?: TreeBlock[];
 };
 
 function placements(template: Pick<StorefrontTemplateRecord, "layout">): TemplatePlacement[] {
@@ -138,9 +138,9 @@ function PlacementRow({ placement, globalSections, selection, activeGlobalId, on
   const hidden = placement.kind === "inline" && placement.section.enabled === false;
   const SectionGlyph = sectionIcon(placement.kind === "inline" ? placement.section.type : shared?.sectionType ?? "");
   return <div className="group/row">
-    <div className={clsx("flex min-h-8 items-center rounded-lg text-[13px] hover:bg-muted", selected && (selection?.kind === "section" && !selection.elementId ? "bg-primary/10 text-primary" : "bg-muted"))}>
+    <div data-selected={selected ? (selection?.kind === "section" && !selection.elementId ? "section" : "inside") : undefined} className={clsx("te-row flex min-h-8 items-center rounded-lg text-[13px]", !selected && "hover:bg-muted")}>
       <button type="button" aria-label={`${expanded ? "Collapse" : "Expand"} ${label}`} aria-expanded={expanded} onClick={onExpand} className="grid size-7 shrink-0 place-items-center rounded text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">{expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}</button>
-      <button type="button" aria-label={label} aria-current={selected && selection?.kind === "section" && !selection.elementId ? "true" : undefined} onClick={() => placement.kind === "global" ? onGlobalSelect?.(id) : onSelect({ kind: "section", region: region === "overlay" ? "footer" : region, sectionId: id })} className="flex min-w-0 flex-1 items-center gap-2 py-1 text-left" title={label}><SectionGlyph size={14} className="shrink-0 text-muted-foreground" aria-hidden="true" /><span className={clsx("truncate", hidden && "text-muted-foreground line-through decoration-muted-foreground/60")}>{label}</span>{hidden && <span className="text-[9px] text-muted-foreground">Hidden</span>}{shared && <span className="rounded-full bg-muted px-1.5 text-[10px] text-muted-foreground" title="Shared: changes show on every page that uses it">Shared</span>}</button>
+      <button type="button" aria-label={label} aria-current={selected && selection?.kind === "section" && !selection.elementId ? "true" : undefined} onClick={() => placement.kind === "global" ? onGlobalSelect?.(id) : onSelect({ kind: "section", region: region === "overlay" ? "footer" : region, sectionId: id })} className="flex min-w-0 flex-1 items-center gap-2 py-1 text-left" title={label}><SectionGlyph size={14} className="shrink-0 text-muted-foreground" aria-hidden="true" /><span className={clsx("truncate", hidden && "text-muted-foreground line-through decoration-muted-foreground/60")}>{label}</span>{hidden && <span className="text-[9px] text-muted-foreground">Hidden</span>}{shared && <span className="shrink-0 rounded-full border border-current/20 px-1.5 text-[10px] opacity-70" title="Shared: changes show on every page that uses it">Shared</span>}</button>
       {onMove && <div className="flex shrink-0 items-center gap-0.5 pr-1">
         {onToggle && placement.kind === "inline" && <button type="button" aria-label={`${hidden ? "Show" : "Hide"} ${label}`} title={hidden ? "Show on the page" : "Hide from the page"} onClick={() => onToggle(id, hidden)} className={clsx("grid size-6 place-items-center rounded text-muted-foreground hover:bg-card hover:text-foreground", !hidden && "opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100 [@media(hover:none)]:opacity-100")}>{hidden ? <EyeOff size={13} /> : <Eye size={13} />}</button>}
         <div className="opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100 has-[details[open]]:opacity-100 [@media(hover:none)]:opacity-100"><RowMenu label={label} actions={[
@@ -152,9 +152,9 @@ function PlacementRow({ placement, globalSections, selection, activeGlobalId, on
         ]} /></div>
       </div>}
     </div>
-    {expanded && <div className="ml-5 border-l border-border pl-2">{placement.kind === "inline" && sectionMatches && shownElements(placement.section, themeVersion).map((element) => {
+    {expanded && <div className="te-tree-children ml-5 border-l border-border pl-2">{placement.kind === "inline" && sectionMatches && shownElements(placement.section, themeVersion).map((element) => {
       const elementSelected = selection?.kind === "section" && selection.sectionId === id && selection.elementId === element.id;
-      return <button key={`element:${element.id}`} type="button" aria-label={`${element.label} (part of ${label})`} aria-current={elementSelected ? "true" : undefined} onClick={() => onSelect({ kind: "section", region: region === "overlay" ? "footer" : region, sectionId: id, elementId: element.id })} className={clsx("flex min-h-8 w-full min-w-0 items-center gap-2 rounded-md px-2 text-left text-xs hover:bg-muted", elementSelected && "bg-primary/10 font-medium text-primary")}>{(() => { const Icon = ELEMENT_ICONS[element.kind as keyof typeof ELEMENT_ICONS] ?? Type; return <Icon size={14} className="shrink-0 text-muted-foreground" aria-hidden="true" />; })()}<span className="truncate">{element.label}</span></button>;
+      return <button key={`element:${element.id}`} type="button" aria-label={`${element.label} (part of ${label})`} aria-current={elementSelected ? "true" : undefined} onClick={() => onSelect({ kind: "section", region: region === "overlay" ? "footer" : region, sectionId: id, elementId: element.id })} className={clsx("flex min-h-8 w-full min-w-0 items-center gap-2 rounded-md px-2 text-left text-[13px] transition-colors hover:bg-muted", elementSelected && "bg-[var(--te-accent-soft)] font-medium text-[var(--te-accent)]")}>{(() => { const Icon = ELEMENT_ICONS[element.kind as keyof typeof ELEMENT_ICONS] ?? Type; return <Icon size={14} className="shrink-0 text-muted-foreground" aria-hidden="true" />; })()}<span className="truncate">{element.label}</span></button>;
     })}{blocks.map(function renderBlock(block: TreeBlock): React.ReactNode {
       const sectionId = placement.kind === "inline" ? id : shared?.sectionId ?? id;
       const blockSelected = selection?.kind === "block" && selection.sectionId === sectionId && selection.blockId === block.id;
@@ -162,8 +162,8 @@ function PlacementRow({ placement, globalSections, selection, activeGlobalId, on
       // A static block is a fixed part of its section: it can be edited but not hidden, copied or deleted.
       const fixed = placement.kind === "inline" && blocks.includes(block) && isStaticBlock(placement.section.type, block.type, themeVersion);
       const row = <div key={block.id} className="group/block flex items-center rounded-md hover:bg-muted">
-        <button type="button" aria-label={describeBlock(block)} aria-current={blockSelected ? "true" : undefined} onClick={() => onSelect({ kind: "block", region: region === "overlay" ? "footer" : region, sectionId, blockId: block.id })} title={describeBlock(block)} className={clsx("flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2 text-left text-xs", blockSelected && "bg-primary/10 font-medium text-primary")}>{(() => { const Glyph = blockIcon(block.type); return <Glyph size={14} className="shrink-0" aria-hidden="true" />; })()}<span className={clsx("truncate", blockHidden && "text-muted-foreground line-through decoration-muted-foreground/60")}>{describeBlock(block)}</span>{blockHidden && <span className="text-[9px] text-muted-foreground">Hidden</span>}{fixed && <span className="ml-auto flex shrink-0 items-center gap-0.5 text-[9px] text-muted-foreground" title="A fixed part of this section"><Lock size={10} aria-hidden="true" />Fixed</span>}</button>
-        {onBlockAction && placement.kind === "inline" && !fixed && <div className="flex shrink-0 items-center gap-0.5 pr-1">
+        <button type="button" aria-label={describeBlock(block)} aria-current={blockSelected ? "true" : undefined} onClick={() => onSelect({ kind: "block", region: region === "overlay" ? "footer" : region, sectionId, blockId: block.id })} title={describeBlock(block)} className={clsx("flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2 text-left text-[13px] transition-colors", blockSelected && "bg-[var(--te-accent-soft)] font-medium text-[var(--te-accent)]")}>{(() => { const Glyph = blockIcon(block.type); return <Glyph size={14} className="shrink-0" aria-hidden="true" />; })()}<span className={clsx("truncate", blockHidden && "text-muted-foreground line-through decoration-muted-foreground/60")}>{describeBlock(block)}</span>{blockHidden && <span className="text-[9px] text-muted-foreground">Hidden</span>}{fixed && <span className="ml-auto flex shrink-0 items-center gap-0.5 text-[9px] text-muted-foreground" title="A fixed part of this section"><Lock size={10} aria-hidden="true" />Fixed</span>}</button>
+        {onBlockAction && (placement.kind === "inline" || shared?.sectionId) && !fixed && <div className="flex shrink-0 items-center gap-0.5 pr-1">
           <button type="button" aria-label={`${blockHidden ? "Show" : "Hide"} ${describeBlock(block)}`} title={blockHidden ? "Show" : "Hide"} onClick={() => onBlockAction(id, block.id, "toggle")} className={clsx("grid size-6 place-items-center rounded text-muted-foreground hover:bg-card hover:text-foreground", !blockHidden && "opacity-0 group-hover/block:opacity-100 group-focus-within/block:opacity-100 [@media(hover:none)]:opacity-100")}>{blockHidden ? <EyeOff size={13} /> : <Eye size={13} />}</button>
           <div className="opacity-0 group-hover/block:opacity-100 group-focus-within/block:opacity-100 has-[details[open]]:opacity-100 [@media(hover:none)]:opacity-100"><RowMenu label={describeBlock(block)} actions={[
             { label: "Duplicate", ariaLabel: `Duplicate ${describeBlock(block)}`, onAction: () => onBlockAction(id, block.id, "duplicate") },
@@ -171,11 +171,13 @@ function PlacementRow({ placement, globalSections, selection, activeGlobalId, on
           ]} /></div>
         </div>}
       </div>;
-      if (!block.blocks) return row;
+      // Only blocks that can hold blocks (groups) open a level; others may carry an empty list from older saves.
+      if (!block.blocks?.length && !(getBlockDefinition(block.type)?.allowedBlockTypes?.length)) return row;
+      const children = block.blocks ?? [];
       // A group: its blocks sit one step in, with their own "Add block".
-      const shownChildren = !query || sectionMatches || describeBlock(block).toLowerCase().includes(query) ? block.blocks : block.blocks.filter((child) => blockMatches(child, query));
-      return <div key={block.id}>{row}<div className="ml-4 border-l border-border pl-2">{shownChildren.map(renderBlock)}{onAddBlock && placement.kind === "inline" && <button type="button" aria-label={`Add block to ${describeBlock(block)}`} onClick={() => onAddBlock(id, block.id)} className="flex min-h-8 items-center gap-2 px-2 text-xs font-medium text-primary"><Plus size={14} /> Add block</button>}</div></div>;
-    })}{onAddBlock && placement.kind === "inline" && <button type="button" aria-label={`Add block to ${label}`} onClick={() => onAddBlock(id)} className="flex min-h-8 items-center gap-2 px-2 text-xs font-medium text-primary"><Plus size={14} /> Add block</button>}</div>}
+      const shownChildren = !query || sectionMatches || describeBlock(block).toLowerCase().includes(query) ? children : children.filter((child) => blockMatches(child, query));
+      return <div key={block.id}>{row}<div className="te-tree-children ml-4 border-l border-border pl-2">{shownChildren.map(renderBlock)}{onAddBlock && (placement.kind === "inline" || shared?.sectionId) && <button type="button" aria-label={`Add block to ${describeBlock(block)}`} onClick={() => onAddBlock(id, block.id)} className="te-add flex min-h-8 items-center gap-2 rounded-md px-2 text-[13px] font-medium"><CirclePlus size={15} aria-hidden="true" /> Add block</button>}</div></div>;
+    })}{onAddBlock && (placement.kind === "inline" || shared?.sectionId) && <button type="button" aria-label={`Add block to ${label}`} onClick={() => onAddBlock(id)} className="te-add flex min-h-8 items-center gap-2 rounded-md px-2 text-[13px] font-medium"><CirclePlus size={15} aria-hidden="true" /> Add block</button>}</div>}
   </div>;
 }
 
@@ -290,13 +292,13 @@ export function TemplateHierarchy({
   return (
     <aside className="flex min-h-0 flex-1 flex-col bg-[var(--white)]" aria-label="Template hierarchy">
       <div className="h-10 shrink-0 border-b border-[var(--line)] px-4 py-2.5">
-        <h1 className="truncate text-[13px] font-semibold text-[var(--ink)]">{template.name}</h1>
+        <h1 className="truncate text-[14px] font-semibold text-[var(--ink)]">{template.name}</h1>
       </div>
 
       <div className="shrink-0 border-b border-[var(--line)] px-3 py-2">
         <label className="flex h-8 items-center gap-2 rounded-lg border border-border bg-card px-2 focus-within:ring-2 focus-within:ring-black/[0.06]">
           <Search size={14} className="shrink-0 text-muted-foreground" aria-hidden="true" />
-          <input type="search" aria-label="Search sections and blocks" placeholder="Search sections and blocks" value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Escape" && search) { event.stopPropagation(); setSearch(""); } }} className="min-w-0 flex-1 bg-transparent text-[12px] outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden" />
+          <input type="search" aria-label="Search sections and blocks" placeholder="Search sections and blocks" value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Escape" && search) { event.stopPropagation(); setSearch(""); } }} className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden" />
           {search && <button type="button" aria-label="Clear search" onClick={() => setSearch("")} className="grid size-5 place-items-center rounded text-muted-foreground hover:text-foreground"><X size={13} /></button>}
         </label>
       </div>
@@ -305,8 +307,8 @@ export function TemplateHierarchy({
         {query && matchCount === 0 && <p role="status" className="px-2 py-3 text-[12px] text-muted-foreground">Nothing matches &ldquo;{search.trim()}&rdquo;.</p>}
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         {(sectionGroups ? ["header", "template", "footer", "overlay"] as const : ["header", "template", "footer"] as const).map((region) => (
-          <section key={region} className="mb-3 last:mb-0">
-            <h2 className="px-2 py-2 text-[13px] font-semibold text-foreground">
+          <section key={region} className="mb-2 border-b border-border pb-2 last:mb-0 last:border-b-0">
+            <h2 className="px-2 pb-1 pt-2 text-[13px] font-semibold text-foreground">
               {REGION_TITLES[region]}
               {sectionGroups && region !== "template" && <span className="ml-1.5 text-[11px] font-normal text-muted-foreground">{region === "overlay" ? "Pop-ups and the slide-out bag" : "On every page"}</span>}
             </h2>
@@ -352,9 +354,9 @@ export function TemplateHierarchy({
                   type="button"
                   aria-label={`Add section to ${REGION_TITLES[region]}`}
                   onClick={() => onAddSection(region)}
-                  className="mt-1 flex min-h-9 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[12px] font-medium text-[var(--ink)] hover:bg-[var(--paper-deep)]"
+                  className="te-add mt-0.5 ml-6 flex min-h-8 w-[calc(100%-1.5rem)] items-center gap-2 rounded-lg px-2.5 text-left text-[13px] font-medium"
                 >
-                  <Plus size={15} /> Add section
+                  <CirclePlus size={15} aria-hidden="true" /> Add section
                 </button>
               )}
             </div>

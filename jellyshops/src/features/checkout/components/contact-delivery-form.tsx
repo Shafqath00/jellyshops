@@ -100,10 +100,9 @@ export function ContactForm(props: FormProps & {
   onRemember: (value: boolean) => void;
   usingSaved: boolean;
   onForget: () => void;
-  signedIn?: boolean;
   footer?: ReactNode;
 }) {
-  const { delivery, onContinue, pending, options, remember, onRemember, usingSaved, onForget, signedIn, footer } = props;
+  const { delivery, onContinue, pending, options, remember, onRemember, usingSaved, onForget, footer } = props;
   const form = useRef<HTMLFormElement>(null);
   const field = useFields(props);
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -116,7 +115,7 @@ export function ContactForm(props: FormProps & {
     <form ref={form} className="jelly-checkout__form" onSubmit={submit} noValidate aria-busy={pending}>
       {usingSaved
         ? <p className="jelly-checkout__note jelly-checkout__saved">Filled in with details saved on this device. <button type="button" className="jelly-checkout__link" onClick={onForget}>Forget them</button></p>
-        : signedIn ? null : <p className="jelly-checkout__note">No account needed: check out as a guest.</p>}
+        : null}
       <div className="jelly-checkout__fields">
         <Field {...field("email")} label="Email" type="email" inputMode="email" autoComplete="email" enterKeyHint="next" required wide hint="For your receipt and delivery updates." />
         <Field {...field("name")} label="Full name" autoComplete={delivery ? "shipping name" : "name"} enterKeyHint="next" required wide />

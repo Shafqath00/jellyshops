@@ -2,7 +2,9 @@ import { translateSection, type RuntimeMenuV4, type SectionNode } from "@jelly/s
 import { CardCartContext, CardCompareContext, CardRatingsContext } from "./product-card";
 import { CardQuickViewContext } from "./quick-view";
 import { createElement } from "react";
-import { sectionDisplayLabel, sectionEmptyMessage } from "@jelly/storefront-registry/runtime";
+import { StorefrontContainer } from "@jelly/storefront-ui";
+import { renderBlocks } from "./sections/custom-content";
+import { supportsFramedGroups, sectionDisplayLabel, sectionEmptyMessage } from "@jelly/storefront-registry/runtime";
 import {
   defaultSectionRenderRegistry,
   type SectionRenderComponent,
@@ -64,9 +66,15 @@ export function RegistrySectionRenderer({
 
   const RenderComponent = sectionComponent(themeId ?? DEFAULT_THEME_ID, section.type, registry, themeVersion);
   const context = createStorefrontRuntimeContext({ mode, region, themeVersion, commerce, page, menus, storeSlug, collectionLinks, resourceLinks });
+  const groups = supportsFramedGroups(section.type) ? section.blocks.filter(block => block.type === "group") : [];
+  const native = groups.length ? { ...section, blocks: section.blocks.filter(block => block.type !== "group") } : section;
+  const additional = groups.some(block => block.enabled) && <StorefrontContainer className="jelly-framed-groups">
+    {renderBlocks(groups, { context, editor: mode === "editor", selectedBlockId: selected?.kind === "block" ? selected.blockId : undefined })}
+  </StorefrontContainer>;
+  const above = section.settings.groupPosition === "before";
   const content = RenderComponent
     ? createElement(RenderComponent, {
-      section,
+      section: native,
       mode,
       commerce,
       context,
@@ -115,5 +123,5 @@ export function RegistrySectionRenderer({
         ? { kind: "block", region, sectionId: section.id, blockId, fieldKey: block?.dataset.editorFieldKey }
         : { kind: "section", region, sectionId: section.id });
     } : undefined}
-  ><SectionCustomCss section={section} /><CardCartContext.Provider value={editor ? undefined : commerce.cart}><CardRatingsContext.Provider value={commerce.ratings}><CardCompareContext.Provider value={editor ? undefined : commerce.compare}><CardQuickViewContext.Provider value={editor ? undefined : commerce.quickView}><StorefrontLanguage.Provider value={language ?? null}>{content}</StorefrontLanguage.Provider></CardQuickViewContext.Provider></CardCompareContext.Provider></CardRatingsContext.Provider></CardCartContext.Provider>{editor ? <p className="jelly-section-empty" data-section-empty="">{sectionEmptyMessage(section.type)}</p> : null}</SectionFrame>;
+  ><SectionCustomCss section={section} /><CardCartContext.Provider value={editor ? undefined : commerce.cart}><CardRatingsContext.Provider value={commerce.ratings}><CardCompareContext.Provider value={editor ? undefined : commerce.compare}><CardQuickViewContext.Provider value={editor ? undefined : commerce.quickView}><StorefrontLanguage.Provider value={language ?? null}>{above && additional}{content}{!above && additional}</StorefrontLanguage.Provider></CardQuickViewContext.Provider></CardCompareContext.Provider></CardRatingsContext.Provider></CardCartContext.Provider>{editor ? <p className="jelly-section-empty" data-section-empty="">{sectionEmptyMessage(section.type)}</p> : null}</SectionFrame>;
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { ExternalLink, Loader2 } from "lucide-react";
-import { Banner, Card, CardSkeleton, StatusBadge } from "@/components/admin";
+import { Banner, Card, StatusBadge } from "@/components/admin";
 import { useAuth } from "@/features/auth/providers/auth-provider";
 import { createMerchantCommerceApi } from "../api/client";
 import { GetPaidCard } from "./get-paid-card";
@@ -143,7 +143,15 @@ export function MerchantPaymentsPanel({
   }
 
   if (loading) {
-    return <CardSkeleton lines={4} label="Loading payment status" />;
+    return <Card>
+      <div className="jk-empty" role="status" aria-label="Loading payment status">
+        <span className="jk-skeleton size-14" />
+        <span className="jk-skeleton h-5 w-40" />
+        <span className="jk-skeleton h-3 w-full max-w-sm" />
+        <span className="jk-skeleton h-3 w-2/3 max-w-xs" />
+        <span className="jk-skeleton mt-3 h-10 w-40" />
+      </div>
+    </Card>;
   }
 
   if (!api) {

@@ -7,6 +7,9 @@ import { createRepository } from "@/lib/repository";
 import { CheckoutView } from "./view";
 import { bagKey } from "@/features/checkout/checkout-memory";
 
+const customer = vi.hoisted(() => ({ session: null as null | { user: { email: string; email_confirmed_at: string }; access_token: string }, loading: false }));
+vi.mock("@/features/customers/providers/customer-provider", () => ({ useCustomer: () => customer }));
+
 const mockRouter = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => mockRouter, useParams: () => ({ storeSlug: "sweet-bakes" }) }));
 vi.mock("@/features/checkout/components/payment-step", () => ({
@@ -64,6 +67,42 @@ async function fillDelivery(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText(/^state/i), "Karnataka");
   await user.type(screen.getByLabelText(/^pin code/i), "560001");
 }
+
+it("keeps the bag and offers a return to checkout when sign-in is required", async () => {
+  const repository = bag();
+  const store = repository.getStoreBySlug("sweet-bakes")!;
+  repository.saveStore({ ...store, accountMode: "required" });
+  vi.stubGlobal("fetch", withBagCheck(vi.fn()));
+  render(<ShopProvider><CheckoutView storeSlug="sweet-bakes" /></ShopProvider>);
+  expect(await screen.findByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/sweet-bakes/account/login?next=checkout");
+  expect(screen.getByRole("link", { name: "Create account" })).toHaveAttribute("href", "/sweet-bakes/account/register?next=checkout");
+  expect(screen.queryByLabelText(/^email/i)).toBeNull();
+  expect(repository.getCartForStore("sweet-bakes")?.items.length).toBeGreaterThan(0);
+});
+
+it("lets a verified customer proceed in a signed-in-only shop", async () => {
+  const repository = bag();
+  repository.saveStore({ ...repository.getStoreBySlug("sweet-bakes")!, accountMode: "required" });
+  vi.stubGlobal("fetch", withBagCheck(vi.fn()));
+  customer.session = { user: { email: "shopper@example.test", email_confirmed_at: "2026-01-01" }, access_token: "test" };
+  try {
+    render(<ShopProvider><CheckoutView storeSlug="sweet-bakes" /></ShopProvider>);
+    expect(await screen.findByLabelText(/^email/i)).toHaveValue("shopper@example.test");
+    expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
+  } finally {
+    customer.session = null;
+  }
+});
+
+it.each(["guest", "optional"] as const)("allows checkout without signing in for %s mode", async accountMode => {
+  const repository = bag();
+  const store = repository.getStoreBySlug("sweet-bakes")!;
+  repository.saveStore({ ...store, accountMode });
+  vi.stubGlobal("fetch", withBagCheck(vi.fn()));
+  render(<ShopProvider><CheckoutView storeSlug="sweet-bakes" /></ShopProvider>);
+  expect(await screen.findByLabelText(/^email/i)).toBeVisible();
+  expect(Boolean(screen.queryByRole("link", { name: "Sign in" }))).toBe(accountMode === "optional");
+});
 
 it("lets the shopper pick a country the shop delivers to, shows its charge and sends it with the order", async () => {
   const repository = bag();

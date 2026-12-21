@@ -18,7 +18,7 @@ it("hydrates backend Collection descriptions into only the matching public store
   testRepository = createRepository(memoryStorage());
   const other = testRepository.createCollection({ storeId: "store-bloom-home", name: "Private", description: "Store B only" });
   vi.stubGlobal("fetch", vi.fn(async (input: string) => {
-    if (input.endsWith("/api/public/storefronts/sweet-bakes")) return Response.json({ store: { id: "store-sweet-bakes", name: "Sweet Bakes", slug: "sweet-bakes", currency: "USD" } });
+    if (input.endsWith("/api/public/storefronts/sweet-bakes")) return Response.json({ store: { id: "store-sweet-bakes", name: "Sweet Bakes", slug: "sweet-bakes", currency: "USD", freeShippingOverMinor: 5000, internationalShippingMinor: 1200, deliveryCountries: ["CA"] } });
     if (input.includes("/catalog/products")) return Response.json({ nodes: [], nextCursor: null });
     if (input.includes("/catalog/collections")) return Response.json({ nodes: [
       { id: "cakes", storeId: "store-sweet-bakes", externalId: null, handle: "cakes", title: "Cakes", description: "Baked today", productIds: [] },
@@ -29,6 +29,7 @@ it("hydrates backend Collection descriptions into only the matching public store
 
   render(<StorefrontCatalogSync storeSlug="sweet-bakes"><Status /></StorefrontCatalogSync>);
   await screen.findByText("ready");
+  expect(testRepository.getStoreBySlug("sweet-bakes")).toMatchObject({ freeShippingOverMinor: 5000, internationalShippingMinor: 1200, deliveryCountries: ["CA"] });
   await waitFor(() => expect(testRepository.getCollections("store-sweet-bakes")).toContainEqual({ id: "cakes", storeId: "store-sweet-bakes", name: "Cakes", slug: "cakes", description: "Baked today" }));
   expect(testRepository.getCollections("store-sweet-bakes").find((item) => item.id === "plain")).not.toHaveProperty("description");
   expect(testRepository.getCollections("store-bloom-home")).toContainEqual(other);

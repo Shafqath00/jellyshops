@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductSkeleton } from "@/components/admin/loading";
 import Link from "@/features/admin/admin-routing";
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/features/auth/providers/auth-provider";
@@ -28,7 +29,7 @@ export function ProductBuilderEdit({ productId }: { productId: string }) {
     return () => { active = false; };
   }, [api, storeId, productId, scope]);
 
-  if (loaded?.scope !== scope) return <p aria-live="polite">Loading product…</p>;
+  if (loaded?.scope !== scope) return <ProductSkeleton />;
   if (loaded.error) return <p role="alert">{loaded.error}</p>;
   if (!loaded.product) return <p>Product not found. <Link href="/admin/products" className="underline">Back to products</Link></p>;
   return <GuidedProductBuilder key={scope} initial={loaded.product} />;

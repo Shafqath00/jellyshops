@@ -11,7 +11,7 @@ import { formattedSetting, inlineSetting, SettingText } from "./setting-text";
 import { blockStyle } from "../block-style";
 import { blockEditorData, buttonProps } from "./block-content";
 import { announcementMessages, MarqueeAnnouncement, RotatingAnnouncement } from "./showcase";
-import { SectionGroups } from "./custom-content";
+import { renderBlocks, SectionGroups } from "./custom-content";
 import { mediaPhoto } from "../media-photo";
 
 function text(section: SectionNode, fallback: string): string {
@@ -54,7 +54,7 @@ function Actions({ buttons, storeSlug }: { buttons: ReturnType<typeof blockCopy>
   return <div className="jelly-section-actions">{links.map((button, index) => <a key={button.id} href={button.href} {...buttonProps(button.settings, index, button.mobile)} {...button.editorData}>{button.label}</a>)}</div>;
 }
 
-export function AnnouncementBarSection({ section, editor = false, storeSlug }: { section: SectionNode; editor?: boolean; storeSlug?: string }) {
+export function AnnouncementBarSection({ section, editor = false, storeSlug, selectedBlockId }: { section: SectionNode; editor?: boolean; storeSlug?: string; selectedBlockId?: string }) {
   const message = text(section, "Welcome to our store");
   const href = typeof section.settings.link === "string" && section.settings.link ? resolveStorefrontHref(section.settings.link, storeSlug) : null;
   // The message is the section's own part when it comes from its settings (not from a block).
@@ -64,31 +64,50 @@ export function AnnouncementBarSection({ section, editor = false, storeSlug }: {
   if (blocks.length) {
     const first = typeof section.settings.text === "string" && section.settings.text.trim() ? [{ id: "message", text: section.settings.text, href }] : [];
     const messages = [...first, ...blocks];
-    if (messages.length > 1) return section.settings.style === "marquee" ? <MarqueeAnnouncement messages={messages} /> : <RotatingAnnouncement section={section} messages={messages} editor={editor} />;
+    if (messages.length > 1) return section.settings.style === "marquee" ? <MarqueeAnnouncement messages={messages} /> : <RotatingAnnouncement section={section} messages={messages} editor={editor} selectedBlockId={selectedBlockId} />;
   }
   return <aside className="jelly-announcement">{href ? <a href={href} {...own}>{message}</a> : <span {...own}>{message}</span>}</aside>;
 }
 
 export function ImageWithTextSection({ section, context }: { section: SectionNode; context: StorefrontRuntimeContext }) {
-  const image = imageValue(section.settings);
+  const phoneImage = imageValue(section.settings, "mobileImage");
+  const image = imageValue(section.settings) ?? phoneImage;
+  const rows: SectionNode["blocks"][] = [];
+  for (const block of visibleBlocks(section)) {
+    const last = rows.at(-1);
+    if (last && (block.type === "button" || block.type === "group") && last[0].type === block.type) last.push(block);
+    else rows.push([block]);
+  }
+  const gapVars: Record<string, string> = {};
+  for (const [device, value] of [["base", section.settings.splitGap], ["mobile", section.responsive?.mobile?.splitGap], ["tablet", section.responsive?.tablet?.splitGap]] as const) {
+    if (typeof value === "number" && value >= 0 && value <= 120) gapVars[`--split-gap-${device}`] = `${value}px`;
+  }
   const content = blockCopy(section, "Image with text", context.mode === "editor");
   const alignment = choice(section.settings, "contentAlignment", ["left", "center", "right"] as const, "left");
   const imagePosition = choice(section.settings, "imagePosition", ["left", "right"] as const, "left");
   const eyebrow = stringValue(section.settings, "eyebrow");
   return <section className={`jelly-section jelly-image-text${image ? " has-image" : ""}`} {...sectionData(section, { "data-image-position": imagePosition })}>
     <StorefrontContainer>
-      <div className={`jelly-image-text-layout align-${alignment}`}>
+      <div className={`jelly-image-text-layout align-${alignment}`} data-phone-order={section.settings.phoneOrder === "copy" ? "copy" : "photo"} style={gapVars as CSSProperties}>
         {image && <div className="jelly-image-text-media" {...elementProps(section, "image", context.mode === "editor")}>
-          {/* Local uploads are served by the media API and are not Next Image assets. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={image.url} {...mediaPhoto(image.url, "(min-width: 768px) 50vw, 100vw")} alt={typeof image.alt === "string" ? image.alt : ""} loading="lazy" style={{ objectPosition: `${image.focalPoint?.x ?? 50}% ${image.focalPoint?.y ?? 50}%`, objectFit: image.fit === "contain" ? "contain" : "cover" }} />
+          <picture style={phoneImage ? { "--split-phone-position": `${phoneImage.focalPoint?.x ?? 50}% ${phoneImage.focalPoint?.y ?? 50}%`, "--split-phone-fit": phoneImage.fit ?? "cover" } as CSSProperties : undefined}>
+            {phoneImage && <source media="(max-width: 767px)" srcSet={phoneImage.url} {...mediaPhoto(phoneImage.url, "100vw")} />}
+            <img src={image.url} {...mediaPhoto(image.url, "(min-width: 768px) 50vw, 100vw")} alt={image.alt ?? ""} loading="lazy" style={{ objectPosition: `${image.focalPoint?.x ?? 50}% ${image.focalPoint?.y ?? 50}%`, objectFit: image.fit === "contain" ? "contain" : "cover" }} />
+          </picture>
         </div>}
         <div className="jelly-image-text-content">
           {eyebrow && <p className="jelly-eyebrow" {...elementProps(section, "eyebrow", context.mode === "editor")}>{eyebrow}</p>}
-          <h2 {...content.headingProps}>{content.headingContent}</h2>
-          <SettingText text={content.body} document={content.bodyDocument} {...content.bodyProps} />
-          <Actions buttons={content.buttons} storeSlug={context.storeSlug} />
-          <SectionGroups section={section} context={context} />
+          {section.blocks.length ? rows.map(row => {
+            const first = row[0];
+            const children = renderBlocks(row, { context, editor: context.mode === "editor" });
+            if (first.type === "group") return <div key={first.id} className="jelly-section-groups">{children}</div>;
+            if (first.type === "button") return <div key={first.id} className="jelly-section-actions">{children}</div>;
+            return children;
+          }) : <>
+            <h2 {...content.headingProps}>{content.headingContent}</h2>
+            <SettingText text={content.body} document={content.bodyDocument} {...content.bodyProps} />
+            <Actions buttons={content.buttons} storeSlug={context.storeSlug} />
+          </>}
         </div>
       </div>
     </StorefrontContainer>

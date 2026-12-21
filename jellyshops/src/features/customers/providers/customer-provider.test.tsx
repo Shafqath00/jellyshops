@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const { customerSupabase } = vi.hoisted(() => ({ customerSupabase: vi.fn() }));
 vi.mock("@/features/auth/lib/supabase-clients", () => ({ customerSupabase, supabaseConfigured: true }));
 vi.mock("next/navigation", () => ({ useParams: () => ({ storeSlug: "shop" }) }));
-vi.mock("@/contexts/shop-context", () => ({ useShop: () => ({ repository: { getStoreBySlug: () => undefined } }) }));
+const shop = vi.hoisted(() => ({ accountMode: "optional" }));
+vi.mock("@/contexts/shop-context", () => ({ useShop: () => ({ repository: { getStoreBySlug: () => shop } }) }));
 
 import { CustomerProvider, useCustomer } from "./customer-provider";
 
@@ -26,6 +27,19 @@ function fakeClient() {
 describe("CustomerProvider and the sign-in library", () => {
   beforeEach(() => { vi.clearAllMocks(); window.localStorage.clear(); window.history.replaceState({}, "", "/shop"); customerSupabase.mockResolvedValue(fakeClient()); });
   afterEach(() => window.localStorage.clear());
+
+  it("ignores a saved session and callback in a guest-only shop", async () => {
+    shop.accountMode = "guest";
+    try {
+      window.localStorage.setItem("jelly-customer-auth", "{}");
+      window.history.replaceState({}, "", "/shop/account?code=abc");
+      render(<CustomerProvider><Status /></CustomerProvider>);
+      expect(screen.getByText("guest")).toBeInTheDocument();
+      expect(customerSupabase).not.toHaveBeenCalled();
+    } finally {
+      shop.accountMode = "optional";
+    }
+  });
 
   it("does not load the sign-in library for a visitor who never signed in", async () => {
     render(<CustomerProvider><Status /></CustomerProvider>);

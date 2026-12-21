@@ -38,7 +38,9 @@ export const SECTION_CONTROL_TYPES: Record<string, Record<string, string>> = {
     "extraLink": "link"
   },
   "hero": {
-    "image": "image"
+    "image": "image",
+    "mobileImage": "image",
+    "secondImage": "image"
   },
   "image-banner": {
     "image": "image"
@@ -54,7 +56,8 @@ export const SECTION_CONTROL_TYPES: Record<string, Record<string, string>> = {
     "collectionId": "collection"
   },
   "image-with-text": {
-    "image": "image"
+    "image": "image",
+    "mobileImage": "image"
   },
   "journal-teaser": {
     "body": "rich-text",

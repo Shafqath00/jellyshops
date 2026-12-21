@@ -16,6 +16,7 @@ import { ShopStatePill } from "./shop-state-pill";
 import { SidebarProvider, shortcutLabel, useSidebar } from "./sidebar-state";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { ToastProvider } from "@/components/admin/toast";
+import { FeatureGuide, GuideButton } from "@/features/admin/guide/feature-guide";
 
 type Store = MerchantStore;
 
@@ -56,6 +57,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <ShellFrame store={store} stores={stores} switchStore={switchStore} menuOpen={menuOpen} setMenuOpen={setMenuOpen}
         topbarEnd={<>
           <ShopStatePill />
+          <GuideButton />
           <OrderAlertsBell />
           <AdminThemeToggle className="admin-topbar-button" />
           <Link href="/admin/online-store/view" className="admin-topbar-button" aria-label="View store" title="View store"><ExternalLink size={16} aria-hidden="true" /><span className="admin-topbar-label">View store</span></Link>
@@ -70,6 +72,8 @@ function ShellFrame({ store, stores, switchStore, menuOpen, setMenuOpen, topbarE
   topbarEnd: React.ReactNode; children: React.ReactNode;
 }) {
   const { mode, overlay, toggle, closeOverlay } = useSidebar();
+  const { session } = useAuth();
+  const guideKey = `jelly-tour:v1:${session?.user.id}:${store.id}`;
   const pathname = useAdminPathname();
   const rail = mode === "rail";
   // Transitions start after the first paint, so a remembered rail never animates in on load.
@@ -121,6 +125,7 @@ function ShellFrame({ store, stores, switchStore, menuOpen, setMenuOpen, topbarE
         <div className="admin-topbar-center"><AdminSearch /></div>
         <div className="admin-topbar-end">{topbarEnd}</div>
       </header>
+      <FeatureGuide key={guideKey} storageKey={guideKey} />
       <main className="admin-content">{children}</main>
     </div>
   </div>;

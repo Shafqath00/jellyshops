@@ -3,6 +3,7 @@ import type { SqlExecutor } from "../commerce/repository.js";
 
 export interface PublicStoreDetails {
   shippingMinor: number;
+  accountMode: "optional" | "guest" | "required";
   freeShippingOverMinor: number | null;
   internationalShippingMinor: number | null;
   deliveryCountries: string[];
@@ -21,7 +22,7 @@ export function createPublicStoreRouter(database: SqlExecutor): Router {
   const router = Router({ mergeParams: true });
   router.get<{ storeId: string }>("/", async (request, response) => {
     const result = await database.query<PublicStoreDetails>(
-      `SELECT s."id", s."name", s."slug", s."currency", s."country", COALESCE(ss."shippingMinor", 0) AS "shippingMinor", COALESCE(ss."shippingCopy",'') AS "shippingCopy" FROM "Store" s LEFT JOIN "StoreSettings" ss ON ss."storeId" = s."id" WHERE s."id" = $1 AND s."archivedAt" IS NULL`,
+      `SELECT s."id", s."name", s."slug", s."currency", s."country", COALESCE(to_jsonb(ss)->>'accountMode','optional') AS "accountMode", COALESCE(ss."shippingMinor", 0) AS "shippingMinor", COALESCE(ss."shippingCopy",'') AS "shippingCopy" FROM "Store" s LEFT JOIN "StoreSettings" ss ON ss."storeId" = s."id" WHERE s."id" = $1 AND s."archivedAt" IS NULL`,
       [String(request.params.storeId)],
     );
     const store = result.rows[0];

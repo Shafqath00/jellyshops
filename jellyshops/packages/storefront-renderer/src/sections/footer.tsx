@@ -43,7 +43,7 @@ function footerColumns(section: SectionNode, context: StorefrontRuntimeContext):
   return columns.filter((column) => column.kind === "menu" ? (context.menus?.[column.handle]?.items.length ?? 0) > 0 : column.links.length > 0);
 }
 
-export function FooterSection({ section, context, subscribe, mode = "preview" }: { section: SectionNode; context: StorefrontRuntimeContext; subscribe?: (email: string, source: string) => Promise<void>; mode?: RendererMode }) {
+export function FooterSection({ section, context, subscribe, mode = "preview", selectedBlockId }: { section: SectionNode; context: StorefrontRuntimeContext; subscribe?: (email: string, source: string) => Promise<void>; mode?: RendererMode; selectedBlockId?: string }) {
   const text = stringSetting(section.settings.text);
   const storeName = stringSetting(section.settings.storeName);
   const contactEmail = stringSetting(section.settings.contactEmail);
@@ -87,12 +87,12 @@ export function FooterSection({ section, context, subscribe, mode = "preview" }:
         {contactEmail && <a href={`mailto:${encodeURIComponent(contactEmail)}`} {...elementProps(section, "email", editor)}>{contactEmail}</a>}
       </div>
       {columns.length > 0 && <nav className="jelly-footer-links" aria-label="Footer navigation">{columns.map((column) => <div className="jelly-footer-column" key={column.id}>
-        {column.heading && <h2 {...blockEditorData(column.block, editor, column.kind === "menu" ? "Menu" : "Column heading")}>{column.heading}</h2>}
-        {column.kind === "menu" ? <MenuList handle={column.handle} context={context} /> : <ul>{column.links.map((link) => <li key={link.id} {...blockEditorData(link.block, editor, "Link")}><a href={link.href}>{link.label}</a></li>)}</ul>}
+        {column.heading && <h2 {...blockEditorData(column.block, editor, column.kind === "menu" ? "Menu" : "Column heading", selectedBlockId)}>{column.heading}</h2>}
+        {column.kind === "menu" ? <MenuList handle={column.handle} context={context} /> : <ul>{column.links.map((link) => <li key={link.id} {...blockEditorData(link.block, editor, "Link", selectedBlockId)}><a href={link.href}>{link.label}</a></li>)}</ul>}
       </div>)}</nav>}
       {(contacts.length > 0 || socials.length > 0) && <div className="jelly-footer-contact">
-        {contacts.length > 0 && <ul>{contacts.map((item) => <li key={item.id} {...blockEditorData(item.block, editor, "Contact detail")}>{item.label && <span>{item.label}</span>}{item.value}</li>)}</ul>}
-        {socials.length > 0 && <ul className="jelly-footer-social" aria-label="Social media">{socials.map((item) => <li key={item.id} {...(item.block ? blockEditorData(item.block, editor, "Social link") : {})}><a href={item.href} rel="noopener noreferrer" target="_blank">{item.label}</a></li>)}</ul>}
+        {contacts.length > 0 && <ul>{contacts.map((item) => <li key={item.id} {...blockEditorData(item.block, editor, "Contact detail", selectedBlockId)}>{item.label && <span>{item.label}</span>}{item.value}</li>)}</ul>}
+        {socials.length > 0 && <ul className="jelly-footer-social" aria-label="Social media">{socials.map((item) => <li key={item.id} {...(item.block ? blockEditorData(item.block, editor, "Social link", selectedBlockId) : {})}><a href={item.href} rel="noopener noreferrer" target="_blank">{item.label}</a></li>)}</ul>}
       </div>}
     </div>
     {/* With payment methods the credit and the methods share one row; without, the credit stays as it always was. */}

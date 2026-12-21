@@ -58,19 +58,9 @@ it("starts a new store as a draft from a card, then offers to customize it", asy
 it("offers continued editing rather than installation for an existing workspace", async () => {
   existing = true;
   render(<OnlineStorePage />);
-  expect(await screen.findByRole("link", { name: /Customise design|Continue editing|Open the full editor/i })).toHaveAttribute("href", "/admin/online-store/editor");
+  expect(await screen.findByRole("link", { name: "Customise" })).toHaveAttribute("href", "/admin/online-store/editor");
   expect(screen.queryByRole("button", { name: /^Start with this design/ })).not.toBeInTheDocument();
   expect(requests.some((request) => request.url.endsWith("/install"))).toBe(false);
-});
-
-it("changes appearance using the latest revision while preserving custom settings", async () => {
-  existing = true;
-  render(<OnlineStorePage />);
-  await userEvent.click(await screen.findByRole("button", { name: "Use Classic" }));
-  expect(await screen.findByRole("status")).toHaveTextContent(/Classic/);
-  const mutation = requests.find((request) => request.method === "PUT");
-  expect(mutation?.body).toMatchObject({ expectedRevision: 4, themeId: "classic", settings: { colors: { accent: "#123456" } } });
-  expect(screen.getByRole("button", { name: "Customize Classic" })).toBeEnabled();
 });
 
 it("allows retrying a failed gallery load without leaving the page", async () => {

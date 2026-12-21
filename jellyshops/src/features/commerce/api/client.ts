@@ -91,6 +91,7 @@ export interface PublicCollectionsResponse {
 export interface PublicStoreDetails {
   /** The store's contact email (Settings > General), shown to shoppers in the footer and on receipts. */
   contactEmail?: string | null;
+  accountMode?: import("@/lib/domain").AccountMode;
   freeShippingOverMinor?: number | null;
   internationalShippingMinor?: number | null;
   deliveryCountries?: string[];

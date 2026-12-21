@@ -1,0 +1,191 @@
+/*
+ * Theme editor look: one calm text size, Jellyshop colours (admin kit tokens), and short motion
+ * (panels slide in, tree levels open, the selection toolbar pops in). Everything is scoped to the editor.
+ */
+
+.admin-store-editor {
+  --te-accent: var(--jk-accent, #2f5bff);
+  --te-accent-text: var(--jk-accent-text, #fff);
+  --te-accent-soft: color-mix(in srgb, var(--te-accent) 10%, transparent);
+  --te-canvas: var(--jk-page, var(--background));
+  --te-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  font-size: 13px;
+  line-height: 1.45;
+  background: var(--te-canvas);
+}
+
+/* The three columns: page tree | preview | settings. The settings column only takes room when it has something to show. */
+.te-columns {
+  transition: grid-template-columns 260ms var(--te-ease);
+}
+
+.te-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
+}
+
+/* Settings panel content slides in from the right when the selection changes. */
+@keyframes te-slide-in {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: none; }
+}
+.te-panel-enter {
+  animation: te-slide-in 220ms var(--te-ease) both;
+}
+
+/* A section or group opening in the tree. */
+@keyframes te-open {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+.te-tree-children {
+  animation: te-open 180ms var(--te-ease) both;
+}
+
+/* Tree rows: Shopify-style solid bar for the selected section, soft tint for a selected block. */
+.te-row {
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.te-row[data-selected="section"] {
+  background: var(--te-accent);
+  color: var(--te-accent-text);
+}
+.te-row[data-selected="section"] svg,
+.te-row[data-selected="section"] button {
+  color: var(--te-accent-text);
+}
+.te-row[data-selected="section"] button:hover {
+  background: color-mix(in srgb, var(--te-accent-text) 16%, transparent);
+}
+.te-row[data-selected="inside"] {
+  background: var(--te-accent-soft);
+}
+.te-add {
+  color: var(--te-accent);
+}
+.te-add:hover {
+  background: var(--te-accent-soft);
+}
+
+/* Top bar tabs (Sections / Theme settings) and the device switch. */
+.te-tab[aria-pressed="true"] {
+  background: var(--te-accent-soft);
+  color: var(--te-accent);
+}
+.te-segment {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--muted);
+}
+.te-segment > button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.12);
+}
+
+/* The floating toolbar over the selected section in the preview. */
+@keyframes te-pop {
+  from { opacity: 0; transform: translateY(4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.te-toolbar {
+  animation: te-pop 160ms var(--te-ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .te-columns,
+  .te-row { transition: none; }
+  .te-panel-enter,
+  .te-tree-children,
+  .te-toolbar { animation: none; }
+}
+
+/* The selected section's row actions (hide, more) stay visible, as in Shopify. */
+.te-row[data-selected="section"] .opacity-0 {
+  opacity: 1;
+}
+
+/* Publish in Jellyshop blue; More actions without a box. */
+.admin-store-editor .jk-editor-publish {
+  background: var(--te-accent);
+  color: var(--te-accent-text);
+  transition: filter 140ms ease;
+}
+.admin-store-editor .jk-editor-publish:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.admin-store-editor summary[aria-label="More actions"] {
+  border-color: transparent;
+}
+
+/* Fold-outs in the settings panel: one chevron style instead of the browser's triangle. */
+.admin-store-editor aside[aria-label="Section settings"] summary:not(:has(svg)) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  list-style: none;
+}
+.admin-store-editor aside[aria-label="Section settings"] summary::-webkit-details-marker {
+  display: none;
+}
+.admin-store-editor aside[aria-label="Section settings"] summary:not(:has(svg))::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  border-right: 1.5px solid var(--muted-foreground);
+  border-bottom: 1.5px solid var(--muted-foreground);
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 200ms var(--te-ease);
+}
+.admin-store-editor aside[aria-label="Section settings"] details[open] > summary:not(:has(svg))::after {
+  transform: translateY(1px) rotate(-135deg);
+}
+.admin-store-editor aside[aria-label="Section settings"] details[open] > :not(summary) {
+  animation: te-open 180ms var(--te-ease) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-store-editor aside[aria-label="Section settings"] summary::after { transition: none; }
+  .admin-store-editor aside[aria-label="Section settings"] details[open] > :not(summary) { animation: none; }
+}
+
+/* Inside the preview frame (these styles are copied into it): selection outline and name tag in Jellyshop blue. */
+.theme-preview-viewport {
+  --te-select: #2f5bff;
+}
+.theme-preview-viewport [data-editor-section-id]:hover:not(:has([data-editor-block-id]:hover)),
+.theme-preview-viewport [data-editor-block-id]:hover:not(:has([data-editor-block-id]:hover)) {
+  outline-color: var(--te-select);
+}
+.theme-preview-viewport [data-editor-selected="true"],
+.theme-preview-viewport [data-editor-block-selected="true"],
+.theme-preview-viewport [data-editor-current] {
+  outline-color: var(--te-select) !important;
+}
+.theme-preview-viewport [data-editor-element]:hover {
+  outline-color: var(--te-select);
+}
+.theme-preview-viewport [data-editor-section-id]:hover:not(:has([data-editor-block-id]:hover))::before,
+.theme-preview-viewport [data-editor-selected="true"]::before,
+.theme-preview-viewport [data-editor-block-id]:hover:not(:has([data-editor-block-id]:hover))::before,
+.theme-preview-viewport [data-editor-block-selected="true"]::before {
+  padding: 5px 9px;
+  border-radius: 0 0 8px 0;
+  background: var(--te-select);
+  font-size: 12px;
+}
+
+/* A panel folded into a row (Ready-made styles, Saved looks) does not repeat its own title. */
+.admin-store-editor .te-fold > section > h2:first-child {
+  display: none;
+}
+.admin-store-editor .te-fold > section {
+  border-bottom: 0;
+  padding-top: 0;
+}

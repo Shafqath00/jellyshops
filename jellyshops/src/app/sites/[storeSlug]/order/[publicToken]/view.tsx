@@ -11,6 +11,7 @@ import { confirmationState, deliveryExpectation, deliveryLines, orderVat, paymen
 import { useClearBagAfterPayment } from "@/features/checkout/use-clear-bag";
 import { useOrderStatus } from "@/features/checkout/use-order-status";
 import { OrderTimeline, ShipmentList } from "@/features/commerce/components/order-tracking";
+import { useCustomer } from "@/features/customers/providers/customer-provider";
 import { useShop } from "@/contexts/shop-context";
 import { useThemePresentation } from "@/features/storefront/components/storefront-shell";
 import { storePath } from "@jelly/storefront-schema";
@@ -24,6 +25,8 @@ interface PublicOrderViewProps {
 
 function PublicOrderContent({ storeId, settings }: PublicOrderViewProps & { settings?: Record<string, unknown> }) {
   const { storeSlug, publicToken } = useParams<{ storeSlug: string; publicToken: string }>();
+  const { session, loading } = useCustomer();
+  const shop = useShop().repository.getStoreBySlug(storeSlug);
   const { result, missing, refreshError } = useOrderStatus({ storeSlug, publicToken, storeId });
   const search = new URLSearchParams(useSyncExternalStore(noSubscription, () => window.location.search, () => ""));
   // Stripe adds redirect_status after a bank or wallet redirect; ?paid=1 is our own in-page success. Neither proves payment.
@@ -83,7 +86,9 @@ function PublicOrderContent({ storeId, settings }: PublicOrderViewProps & { sett
     }}
     tracking={tracking}
     notice={refreshError ? <p role="alert" className="jelly-checkout__alert">We couldn’t refresh the latest status. Retrying…</p> : undefined}
-    actions={Number(order.balanceDueMinor ?? 0) > 0 ? <Link className="jelly-checkout__primary jelly-checkout__primary--inline" href={storePath(storeSlug, `/order/${publicToken}/balance`)}>Pay balance {money(order.balanceDueMinor)}</Link> : null}
+    actions={Number(order.balanceDueMinor ?? 0) > 0 ? <Link className="jelly-checkout__primary jelly-checkout__primary--inline" href={storePath(storeSlug, `/order/${publicToken}/balance`)}>Pay balance {money(order.balanceDueMinor)}</Link>
+      : state === "paid" && shop?.accountMode === "optional" && !session && !loading
+        ? <Link className="jelly-checkout__secondary" href={storePath(storeSlug, "/account/register")}>Create an account for future orders</Link> : null}
   />;
 }
 

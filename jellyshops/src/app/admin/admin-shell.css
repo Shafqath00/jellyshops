@@ -285,3 +285,19 @@
 .admin-state-pill[data-state="live"] {background:var(--jk-success-bg); color:var(--jk-success-text)}
 .admin-state-pill[data-state="live"] .admin-state-dot {background:var(--jk-success-dot, currentColor)}
 @media(max-width:767px){.admin-state-pill{padding:0 10px}.admin-state-label{display:none}.admin-state-pill .admin-state-dot{width:10px;height:10px}}
+
+/* Give page search its own line when the shop controls fill the first one. */
+@media(max-width:639px){
+  .admin-workspace { --jk-topbar-height:106px; }
+  .admin-topbar { grid-template-columns:1fr auto; grid-template-rows:54px 40px; gap:0; padding:0 10px 10px; }
+  .admin-topbar-center { grid-column:1/-1; grid-row:2; }
+  .admin-topbar-end { grid-column:2; grid-row:1; }
+  .admin-topbar .admin-finder { max-width:none; }
+  .admin-topbar .admin-finder-field input { font-size:16px; }
+  .admin-topbar .admin-brand-name { display:none; }
+  .admin-topbar .admin-brand-icon { display:block; }
+}
+@media(max-width:389px){
+  .admin-topbar .admin-brand-compact { display:none; }
+  .admin-topbar .admin-topbar-end, .admin-topbar .admin-topbar-start { gap:2px; }
+}

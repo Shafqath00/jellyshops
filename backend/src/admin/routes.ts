@@ -6,7 +6,7 @@ import type { AuthProvider } from "../auth/types.js";
 import { SALES_PERIODS, type AdminSalesService, type AdminSummaryService, type CustomerService, type OrderTagService, type SalesPeriod } from "./service.js";
 
 export function createAdminRouter(
-  services: { summary: Pick<AdminSummaryService, "getSummary">; customers: Pick<CustomerService, "list" | "get"> & Partial<Pick<CustomerService, "create" | "update">>; sales?: Pick<AdminSalesService, "getSales">; orderTags?: Pick<OrderTagService, "setTags"> },
+  services: { summary: Pick<AdminSummaryService, "getSummary">; customers: Pick<CustomerService, "list" | "get"> & Partial<Pick<CustomerService, "create" | "update" | "setSuspended">>; sales?: Pick<AdminSalesService, "getSales">; orderTags?: Pick<OrderTagService, "setTags"> },
   auth: AuthProvider,
 ): Router {
   const router = Router({ mergeParams: true });
@@ -35,6 +35,14 @@ export function createAdminRouter(
       if (!services.customers.create) { response.status(404).json({ error: { code: "NOT_FOUND", message: "Adding customers is not available." } }); return; }
       const input = profile.extend({ email: z.string().trim().min(3).max(254) }).parse(request.body);
       response.status(201).json({ customer: await services.customers.create(request.storeContext!.storeId, input) });
+    } catch (error) { next(error); }
+  });
+  router.patch("/customers/:customerId/account", requireMerchant(auth), requireStorePermission("orders:manage"), async (request, response, next) => {
+    try {
+      if (!services.customers.setSuspended) return response.sendStatus(404);
+      const { accountId, suspended } = z.object({ accountId: z.string().min(1), suspended: z.boolean() }).strict().parse(request.body);
+      const customer = await services.customers.setSuspended(request.storeContext!.storeId, String(request.params.customerId), accountId, suspended);
+      response.json({ customer });
     } catch (error) { next(error); }
   });
   router.patch("/customers/:customerId", requireMerchant(auth), requireStorePermission("orders:manage"), async (request, response, next) => {

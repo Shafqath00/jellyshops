@@ -100,9 +100,10 @@ export class CheckoutService {
       new PublicOrderRateLimiter(deps.repository, { limit: 30 });
   }
 
-  preparePayment(
+  async preparePayment(
     attemptId: string,
     storeId: string,
+    customerId?: string,
   ): Promise<PreparedPayment> {
     const gateway = this.deps.stripeGateway;
 
@@ -119,9 +120,12 @@ export class CheckoutService {
       stripeGateway: gateway,
     });
 
+    const { accountMode } = await this.deps.checkoutPolicy.getCheckoutPolicy(storeId);
+    if (accountMode === "required" && !customerId) throw new ApiError(401, "CUSTOMER_AUTH_REQUIRED", "Sign in to check out.");
     return service.preparePayment(
       attemptId,
       storeId,
+      { customerId, accountMode },
     );
   }
 
@@ -237,6 +241,12 @@ export class CheckoutService {
     const input = { ...this.parseInput(rawInput), customerId };
 
     const policy = await this.deps.checkoutPolicy.getCheckoutPolicy(input.storeId);
+    if (policy.accountMode === "required" && !customerId) {
+      throw new ApiError(401, "CUSTOMER_AUTH_REQUIRED", "Sign in to check out. Your bag is saved.");
+    }
+    if (policy.accountMode === "guest" && customerId) {
+      throw new ApiError(403, "CUSTOMER_ACCOUNTS_DISABLED", "This shop accepts guest orders only. Refresh to continue as a guest.");
+    }
     if (input.currency !== policy.currency) throw new ApiError(422, "CHECKOUT_CURRENCY_MISMATCH", "Use the store's currency to check out.");
     const countries = [input.deliverySnapshot?.country, (input.deliverySnapshot?.address as Record<string, unknown> | undefined)?.country, (input.customerSnapshot.address as Record<string, unknown> | undefined)?.country].filter((value) => value !== undefined);
     // One delivery country per order, and only one the shop delivers to (its own, or one it listed in Shipping and delivery).

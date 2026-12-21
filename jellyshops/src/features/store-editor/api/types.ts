@@ -148,9 +148,9 @@ export interface MediaRecord { id: string; storeId: string; url: string; mimeTyp
 export interface CatalogAdminVariant { id: string; title: string; sku: string | null; priceMinor: number; compareAtPriceMinor?: number | null; options?: Record<string, unknown>; trackInventory?: boolean; quantity: number | null; reserved?: number | null; available: boolean }
 export interface CatalogAdminProduct { tags?: string[]; id: string; storeId: string; handle: string; title: string; description: string; specifications?: Record<string, string>; vendor?: string | null; productType: string | null; status: "DRAFT" | "ACTIVE" | "ARCHIVED"; media: Array<{ id: string; url: string; altText: string | null; position: number; appliesTo?: Record<string, string[]>; width?: number; height?: number; mimeType?: string; originalName?: string }>; variants: CatalogAdminVariant[]; available: boolean; primaryCategoryId?: string | null; additionalCategoryIds?: string[]; brandId?: string | null; collectionIds?: string[]; categoryMetadata?: unknown | null; brandMetadata?: unknown | null; collectionMetadata?: unknown[]; options?: unknown[]; inventoryOptionIds?: string[]; /** Theme id when this is sample content from a design (store kit); absent = the merchant's own. */ sampleOf?: string | null }
 export interface CatalogAdminCollectionDetail { id: string; storeId: string; handle: string; title: string; description: string; productIds: string[]; products: CatalogAdminProduct[] }
-export interface DemoProduct { id: string; slug: string; name: string; imageUrl: string; priceMinor: number; currency: "USD" }
+export interface DemoProduct { id: string; slug: string; name: string; imageUrl: string; priceMinor: number; currency: "INR" | "GBP" | "USD" }
 export interface DemoCollection { id: string; slug: string; name: string; imageUrl: string; productIds: string[] }
-export interface DemoCatalog { products: DemoProduct[]; collections: DemoCollection[] }
+export interface DemoCatalog { products: DemoProduct[]; collections: DemoCollection[]; /** The shop's currency; prices in the preview use it. Absent = US dollars (old callers). */ currency?: DemoProduct["currency"] }
 export type { ArticleResource, BlogResource, PageResource };
 export interface ApiIssue { path: string; message: string }
 

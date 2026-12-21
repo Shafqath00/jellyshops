@@ -166,7 +166,7 @@ export function NavigationWorkspace({ storeId, storeSlug, api, editor, content }
           </form>
         </Card>
       )}
-      {loading ? <CardSkeleton label="Loading navigation" /> : !menus.length ? (
+      {loading ? <div className="jnav-layout"><CardSkeleton label="Loading navigation" /><div className="jnav-main"><CardSkeleton lines={5} label="Loading menu links" /></div></div> : !menus.length ? (
         <Card><EmptyState icon={ListTree} title="No menus yet" description="Menus hold the links in your header and footer. Create one to start." action={<Button variant="primary" onClick={() => setCreating(true)}>Create menu</Button>} /></Card>
       ) : (
         <div className="jnav-layout">

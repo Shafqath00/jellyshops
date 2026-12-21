@@ -8,10 +8,10 @@ import type { BlockDefinition, SectionDefinition } from "../types.js";
  * the columns are the section's markup, not CSS guessing which sections sit next to each other.
  */
 
-import { PRODUCT_PART_SECTIONS, partBlockType, type ProductPartSection } from "../parts.js";
+import { PRODUCT_PART_SECTIONS, partBlockType } from "../parts.js";
 import { mainProductColumnControl, mainProductColumnSchema } from "../main-product-column.js";
 
-export { PART_BLOCK_PREFIX, PRODUCT_PART_SECTIONS, partBlockType, partSectionType, type ProductPartSection } from "../parts.js";
+export { PART_BLOCK_PREFIX, PRODUCT_PART_SECTIONS, partBlockType, partSectionType } from "../parts.js";
 
 /** A part block has the same settings (and child blocks) as the section it stands for, without the section-wide styling. */
 export function productPartBlocks(sections: SectionDefinition[]): BlockDefinition[] {
@@ -32,6 +32,9 @@ export function productPartBlocks(sections: SectionDefinition[]): BlockDefinitio
 }
 
 const layoutSchema = z.object({
+  purchaseGap: z.number().min(0).max(80).optional(),
+  galleryGap: z.number().min(0).max(120).optional(),
+  mobileFirst: z.enum(["media", "details"]).optional(),
   mediaPosition: z.enum(["left", "right"]).optional(),
   mediaWidth: z.enum(["narrow", "medium", "wide"]).optional(),
   stickyColumn: z.enum(["media", "details", "none"]).optional(),
@@ -52,6 +55,9 @@ export function mainProductSection(sections: SectionDefinition[]): SectionDefini
       { type: "segmented", key: "mediaPosition", label: "Photos", group: "layout", options: [{ label: "On the left", value: "left" }, { label: "On the right", value: "right" }] },
       { type: "segmented", key: "mediaWidth", label: "Photo column", group: "layout", description: "How much of the width the photos take on large screens.", options: [{ label: "Narrow", value: "narrow" }, { label: "Half", value: "medium" }, { label: "Wide", value: "wide" }] },
       { type: "select", key: "stickyColumn", label: "Keep in view while scrolling", group: "layout", options: [{ label: "Photos", value: "media" }, { label: "Buying details", value: "details" }, { label: "Neither", value: "none" }] },
+      { type: "range", key: "purchaseGap", label: "Space between buying details", group: "layout", min: 0, max: 80, step: 2, unit: "px", mobile: true },
+      { type: "range", key: "galleryGap", label: "Space between photos and details", group: "layout", min: 0, max: 120, step: 2, unit: "px", mobile: true },
+      { type: "segmented", key: "mobileFirst", label: "Show first on phones", group: "layout", options: [{ value: "media", label: "Photos" }, { value: "details", label: "Buying details" }] },
       // The page arrangement is this section's own job, so the older page layout picker is left out.
       ...gallery.controls.filter((control) => control.key !== "pageLayout"),
     ],

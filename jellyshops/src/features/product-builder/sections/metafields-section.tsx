@@ -1,5 +1,6 @@
 "use client";
 
+import { FieldsSkeleton } from "@/components/admin/loading";
 import { useState } from "react";
 import { MetafieldFields } from "../metafields/metafield-fields";
 import type { InputContext } from "../metafields/metafield-input";
@@ -22,7 +23,7 @@ export function MetafieldsSection({ state, context, canCreate = true, collapsibl
 
   return (
     <Section collapsible={collapsible && !state.loading && productDefinitions.length === 0 && !state.loadError} summary="Add extra product details such as materials and care instructions." title="Custom data" hint="Extra details your theme can show, like material, care instructions or a size guide. Each field is set up once and used on every product.">
-      {state.loading && <p role="status" className="text-[13px] text-muted-foreground">Loading custom fields…</p>}
+      {state.loading && <FieldsSkeleton label="Loading custom fields…" />}
       {state.loadError && <p role="alert" className="text-[13px] font-semibold text-destructive">{state.loadError}</p>}
 
       {!state.loading && !state.loadError && productDefinitions.length === 0 && !adding && (

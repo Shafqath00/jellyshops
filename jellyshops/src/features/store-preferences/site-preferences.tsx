@@ -2,7 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, type ReactNode } from "react";
 import Link, { useAdminPathname, useAdminRouter } from "@/features/admin/admin-routing";
-import { AdminPage, Banner, Button, CardSkeleton, SaveBar, useUnsavedChangesWarning } from "@/components/admin";
+import { SettingsSkeleton } from "@/components/admin/loading";
+import { AdminPage, Banner, Button, SaveBar, useUnsavedChangesWarning } from "@/components/admin";
 import { useAuth } from "@/features/auth/providers/auth-provider";
 import { useStoreSettings, type StoreSettings } from "@/features/admin/settings/use-store-settings";
 import { usePreferencesForm, type PreferencesForm } from "./use-preferences-form";
@@ -17,6 +18,11 @@ export const PREFERENCE_TABS = [
   { id: "advanced", label: "Advanced", href: "/admin/settings/preferences/advanced" },
 ] as const;
 export type PreferenceTab = (typeof PREFERENCE_TABS)[number]["id"];
+
+const placeholderFields: Record<PreferenceTab, number[]> = {
+  search: [3, 2], branding: [5, 2, 1], tracking: [3, 2],
+  policies: [8], privacy: [2, 1, 5], advanced: [4],
+};
 
 /** Which tab holds a setting, so Save can open the tab with the first problem. */
 export function tabForPath(path: string): PreferenceTab {
@@ -50,6 +56,7 @@ export function useSitePreferences(): SitePreferencesContext {
 export function SitePreferences({ children }: { children: ReactNode }) {
   const router = useAdminRouter();
   const pathname = useAdminPathname();
+  const activeTab = PREFERENCE_TABS.find(tab => tab.href === pathname)?.id ?? "search";
   const onProblem = useCallback((path: string) => {
     const tab = PREFERENCE_TABS.find((item) => item.id === tabForPath(path))!;
     if (pathname !== tab.href) router.push(tab.href);
@@ -89,12 +96,12 @@ export function SitePreferences({ children }: { children: ReactNode }) {
     storeSlug: settings?.slug ?? activeStore?.slug ?? "",
   }), [form, settings, activeStore]);
 
-  return <AdminPage title="Site preferences" width="narrow" description="How your store looks in search and when shared, plus policies, tracking and privacy.">
+  return <AdminPage title="Site preferences" width="narrow" description="Manage branding, search listings and policies. Open Privacy and access to set a store password or manage sign-in.">
     <nav ref={tabsRef} className="jk-pref-tabs" aria-label="Site preferences">
       {PREFERENCE_TABS.map((tab) => <Link key={tab.id} href={tab.href} className="jk-pref-tab-link" aria-current={pathname === tab.href ? "page" : undefined}>{tab.label}</Link>)}
     </nav>
     {form.loadError ? <Banner tone="critical" title="Preferences didn't load" action={<Button onClick={() => void form.reload()}>Try again</Button>}>{form.loadError}</Banner>
-      : !form.draft || !form.stored ? <><CardSkeleton label="Loading preferences" /><CardSkeleton lines={3} label="Loading preferences" /></>
+      : !form.draft || !form.stored ? <SettingsSkeleton label="Loading preferences" groups={placeholderFields[activeTab]} />
         : <div className="jk-pref-body">
           {!form.stored.available && <Banner tone="warning">Site preferences are still being set up for this store, so saving won&apos;t work yet.</Banner>}
           {form.conflict && <Banner tone="warning" action={<Button onClick={() => void form.reload()}>Reload</Button>}>Someone else saved these settings. Reload to see theirs; your unsaved edits will be lost.</Banner>}

@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/features/admin/admin-routing";
 import { useState } from "react";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, CheckCircle2, ChevronDown, Circle, Minus, type LucideIcon } from "lucide-react";
 

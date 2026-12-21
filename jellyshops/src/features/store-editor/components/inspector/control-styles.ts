@@ -5,11 +5,11 @@
  */
 
 /** Small grey label above a control. */
-export const labelClass = "mb-2 block text-xs font-medium text-[var(--ink-soft)]";
+export const labelClass = "mb-1.5 block text-[12.5px] font-medium text-foreground";
 
 /** Text boxes, number boxes and dropdowns (the input itself carries the border). */
 export const inputClass =
-  "h-9 w-full rounded-lg border border-border bg-card px-3 text-[12px] font-medium text-foreground outline-none transition placeholder:text-muted-foreground hover:border-tint-border focus:border-tint-border focus:ring-2 focus:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-60";
+  "h-9 w-full rounded-lg border border-border bg-card px-3 text-[13px] text-foreground outline-none transition placeholder:text-muted-foreground hover:border-tint-border focus:border-tint-border focus:ring-2 focus:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-60";
 
 /** A bordered wrapper around a bare input (number with a unit, hex colour, padding side): same box, focus ring on the wrapper. */
 export const fieldShellClass =
@@ -17,7 +17,7 @@ export const fieldShellClass =
 
 /** Multi-line text. */
 export const textareaClass =
-  "w-full resize-y rounded-lg border border-border bg-card px-3 py-2.5 text-[12px] font-medium leading-5 text-foreground outline-none transition placeholder:text-muted-foreground hover:border-tint-border focus:border-tint-border focus:ring-2 focus:ring-ring/40";
+  "w-full resize-y rounded-lg border border-border bg-card px-3 py-2.5 text-[13px] leading-5 text-foreground outline-none transition placeholder:text-muted-foreground hover:border-tint-border focus:border-tint-border focus:ring-2 focus:ring-ring/40";
 
 /** Small square or round buttons next to a control (reset, link, palette). */
 export const iconButtonClass =

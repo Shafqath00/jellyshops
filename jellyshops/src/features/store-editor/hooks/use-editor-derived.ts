@@ -18,6 +18,7 @@ import { normalizeSection, templateSections, draftPreviewLayout, selectedInlineS
 import { editorSearchFor } from "@/features/store-editor/editor-navigation";
 import { createEditorPreviewPageContext, editorPreviewResourceOptions } from "@/features/store-editor/preview-context";
 import { catalogProductToProduct } from "@/features/storefront/product-presentation";
+import { exampleProduct } from "../example-product";
 import { fetchPublicMetaobjects } from "@/features/storefront/metaobjects-api";
 import { childBlockOptions, locateBlock } from "@/features/store-editor/block-editing";
 import { controlsForView, settingsForView } from "@/features/store-editor/mobile-settings";
@@ -51,7 +52,8 @@ export function useEditorDerived(ctx: ReturnType<typeof useEditorState>) {
 
   useEffect(() => {
     if (!api || activeTemplate?.type !== "product" || !previewResourceId) {
-      setPreviewProduct(null);
+      // A shop with no products still gets a product page to design, drawn with an example product.
+      setPreviewProduct(activeTemplate?.type === "product" && catalog.products.length === 0 ? exampleProduct(backendStoreId) : null);
       setPreviewProductSelections([]);
       setPreviewProductQuantity(1);
       return;
@@ -64,7 +66,7 @@ export function useEditorDerived(ctx: ReturnType<typeof useEditorState>) {
       .then((detail) => { if (active && detail?.storeId === backendStoreId) setPreviewProduct(catalogProductToProduct(detail)); })
       .catch(() => { if (active) setPreviewProduct(null); });
     return () => { active = false; };
-  }, [api, activeTemplate?.type, backendStoreId, previewResourceId]);
+  }, [api, activeTemplate?.type, backendStoreId, previewResourceId, catalog.products.length]);
 
   useEffect(() => {
     if (!api || activeTemplate?.type !== "collection" || !previewResourceId) {
@@ -122,7 +124,7 @@ export function useEditorDerived(ctx: ReturnType<typeof useEditorState>) {
       name: global.name,
       sectionType: typeof global.section.type === "string" ? global.section.type : undefined,
       sectionId: typeof global.section.id === "string" ? global.section.id : undefined,
-      blocks: Array.isArray(global.section.blocks) ? global.section.blocks.flatMap((block) => block && typeof block === "object" && typeof block.id === "string" && typeof block.type === "string" ? [{ id: block.id, type: block.type }] : []) : [],
+      blocks: normalizeSection(global.section)?.blocks ?? [],
     },
   ])), [validGlobals]);
   const presetOptions = useMemo(() => presets.flatMap((preset) => {
@@ -202,11 +204,12 @@ export function useEditorDerived(ctx: ReturnType<typeof useEditorState>) {
     let count = 0;
     try { return createLibrarySection(libraryPreviewId, () => `library-preview-${++count}`, themeConfiguration?.themeVersion); } catch { return null; }
   }, [libraryRegion, libraryPreviewId, themeConfiguration]);
-  const blockPickerSection = sections.find((section) => section.id === blockPickerSectionId);
+  const blockPickerSection = selectedGlobal && localSection?.id === blockPickerSectionId ? localSection
+    : sections.find((section) => section.id === blockPickerSectionId);
   const blockPickerDefinition = blockPickerSection ? getSectionDefinition(blockPickerSection.type, themeConfiguration?.themeVersion) : undefined;
-  const blockPickerTypes = blockPickerSection && blockPickerParentId
-    ? childBlockOptions(blockPickerSection, blockPickerParentId).types
-    : blockPickerDefinition?.allowedBlockTypes ?? [];
+  const childOptions = blockPickerSection && blockPickerParentId ? childBlockOptions(blockPickerSection, blockPickerParentId) : null;
+  const pickerFull = childOptions ? childOptions.full : Boolean(blockPickerSection && blockPickerDefinition?.maxBlocks !== undefined && blockPickerSection.blocks.length >= blockPickerDefinition.maxBlocks);
+  const blockPickerTypes = pickerFull ? [] : childOptions?.types ?? blockPickerDefinition?.allowedBlockTypes ?? [];
   const selectedTheme = useMemo(() => {
     if (!themeConfiguration) return undefined;
     try { const manifest = validateThemeManifest(getThemeDefinition(themeConfiguration.themeId, themeConfiguration.themeVersion).manifest); return { ...manifest, available: manifest.enabled }; }
@@ -235,5 +238,5 @@ export function useEditorDerived(ctx: ReturnType<typeof useEditorState>) {
       setPreviewResourceId(previewResources[0]?.id);
     }
   }, [previewResourceId, previewResources]);
-  return { activeGroups, activeTemplate, previewThemeStyle, validGlobals, sections, previewResources, globalLabels, presetOptions, globalOptions, selectedGlobal, localSection, selectedLocation, selectedBlock, selectedElement, selectedChildOptions, sectionDefinition, baseControls, responsiveView, colorPalette, languages, activeLanguage, selectedControls, selectedSettings, previewLayout, previewPageContext, builtInSections, libraryPreviewSection, blockPickerSection, blockPickerDefinition, blockPickerTypes, selectedTheme, commerce };
+  return { activeGroups, activeTemplate, previewThemeStyle, validGlobals, sections, previewResources, globalLabels, presetOptions, globalOptions, selectedGlobal, localSection, selectedLocation, selectedBlock, selectedElement, selectedChildOptions, sectionDefinition, baseControls, responsiveView, colorPalette, languages, activeLanguage, selectedControls, selectedSettings, previewLayout, previewPageContext, builtInSections, libraryPreviewSection, blockPickerSection, blockPickerDefinition, pickerFull, blockPickerTypes, selectedTheme, commerce };
 }

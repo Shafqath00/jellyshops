@@ -63,3 +63,16 @@ it("deduplicates consented subscriptions and verifies store-bound unsubscribe si
   await service.unsubscribe("a", first.token);
   expect((await db.query('SELECT "unsubscribedAt" FROM "NewsletterSubscriber"')).rows[0].unsubscribedAt).not.toBeNull();
 });
+
+it("keeps account restrictions local to a shop and restores the same profile", async () => {
+  await db.exec(await readFile(new URL("../../sql/migrations/20261218000000_customer_account_mode.sql", import.meta.url), "utf8"));
+  const profile = await service.profile("a", alice);
+  await db.query('UPDATE "StoreCustomer" SET "suspended"=true WHERE "id"=$1', [profile.id]);
+  await expect(service.orders("a", alice)).rejects.toMatchObject({ code: "CUSTOMER_SUSPENDED" });
+  await expect(service.profile("b", alice)).resolves.toMatchObject({ storeId: "b" });
+  await db.query('UPDATE "StoreCustomer" SET "suspended"=false WHERE "id"=$1', [profile.id]);
+  await db.query(`INSERT INTO "StoreSettings" ("storeId","accountMode") VALUES ('a','guest') ON CONFLICT ("storeId") DO UPDATE SET "accountMode"='guest'`);
+  await expect(service.profile("a", alice)).rejects.toMatchObject({ code: "CUSTOMER_ACCOUNTS_DISABLED" });
+  await db.query(`UPDATE "StoreSettings" SET "accountMode"='optional' WHERE "storeId"='a'`);
+  expect(await service.profile("a", alice)).toEqual(profile);
+});

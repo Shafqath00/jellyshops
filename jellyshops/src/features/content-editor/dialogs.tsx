@@ -1,5 +1,6 @@
 "use client";
 
+import { PhotoTiles } from "@/components/admin/loading";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ImageIcon, Loader2, Upload } from "lucide-react";
@@ -161,7 +162,7 @@ function ImageForm({ close, media, onInsert }: {
         ) : (
           // Only a list of options when there are options; a message is just text.
           <div className="jce-media-grid" role="status">
-            {items === null ? <p className="jk-muted">Loading your photos…</p> : loadError ? <p className="jk-muted">{loadError}</p> : <p className="jk-muted">No photos yet. Upload one to use it here.</p>}
+            {items === null ? <><span className="sr-only">Loading your photos…</span><PhotoTiles /></> : loadError ? <p className="jk-muted">{loadError}</p> : <p className="jk-muted">No photos yet. Upload one to use it here.</p>}
           </div>
         )
       ) : null}

@@ -1,8 +1,9 @@
 "use client";
 
+import { ShopStatus } from "@/components/admin/shop-status";
+import { DashboardSkeleton } from "@/components/admin/loading";
 import { Fragment, useEffect, type ReactNode } from "react";
 import { BillingNotices } from "@/features/billing/billing-notices";
-import { LoaderCircle } from "lucide-react";
 import { useAuth } from "@/features/auth/providers/auth-provider";
 import { toShopAdmin, useShopSlug } from "./admin-routing";
 
@@ -28,7 +29,7 @@ export function ShopAdminGate({ children }: { children: ReactNode }) {
 }
 
 function AdminLoading() {
-  return <div className="jk-page" role="status" aria-live="polite"><LoaderCircle className="animate-spin" size={20} aria-hidden="true" /><span className="sr-only">Loading</span></div>;
+  return <DashboardSkeleton />;
 }
 
 /** "You don't have access to this shop": never says whether the shop exists. */
@@ -41,19 +42,16 @@ export function NoShopAccess() {
     window.location.assign(`/login?next=${encodeURIComponent(next)}`);
   };
   return (
-    <main className="jk-page">
-      <section className="jk-card jk-stack" aria-labelledby="no-access-title">
-        <h1 id="no-access-title" className="jk-title">You don&apos;t have access to this shop</h1>
-        <p>{email ? <>You&apos;re signed in as <strong>{email}</strong>. </> : null}Ask the shop owner to invite you, or sign in with another account.</p>
+    <ShopStatus title="You don't have access to this shop"
+      description={<>{email && <>You&apos;re signed in as <strong>{email}</strong>. </>}Ask the shop owner to invite you, or sign in with another account.</>}>
         <div className="jk-row">
-          <button type="button" className="jk-button" onClick={switchAccount}>Switch account</button>
+          <button type="button" className="jk-button jk-button-primary" onClick={switchAccount}>Switch account</button>
         </div>
         {stores.length > 0 && <div className="jk-stack-sm">
           <h2 className="jk-subtitle">Your shops</h2>
           <ul className="jk-rows">{stores.map((store) => <li key={store.id} className="jk-rows-item"><a href={toShopAdmin(store.slug, "/admin")}>{store.name}</a></li>)}</ul>
         </div>}
-      </section>
-    </main>
+    </ShopStatus>
   );
 }
 

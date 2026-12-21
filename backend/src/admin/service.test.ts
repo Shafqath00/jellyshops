@@ -20,6 +20,13 @@ describe("AdminSummaryService", () => {
     expect(paymentReady).toHaveBeenCalledWith("store-a");
   });
 
+  it("returns a saved product draft without counting it as published", async () => {
+    const { repository } = setup([[], [{ publishedProductCount: 0, draftProductId: "draft-a" }], [], [], []]);
+    await expect(new AdminSummaryService(repository).getSummary("store-a")).resolves.toMatchObject({
+      setup: { draftProductId: "draft-a", products: false },
+    });
+  });
+
   it("leaves payment setup incomplete when Stripe cannot be reached", async () => {
     const { repository } = setup([[], [], [], [], []]);
     await expect(new AdminSummaryService(repository, async () => { throw new Error("unavailable"); }).getSummary("store-a")).resolves.toMatchObject({ setup: { payments: false } });

@@ -17,6 +17,7 @@ import { DynamicValueResolver } from "../../dynamic-sources/resolver.js";
 import { createPublicMetaobjectRouter, PublicMetaobjectService } from "../../custom-data/public-metaobjects.js";
 import { createMerchantAccessRouter, createPublicAccessRouter } from "../../storefront/access/routes.js";
 import { StorefrontAccessService } from "../../storefront/access/service.js";
+import { DesignService } from "../../storefront/theme-library/designs.js";
 import { createThemeLibraryRouter } from "../../storefront/theme-library/routes.js";
 import { ThemeLibraryService } from "../../storefront/theme-library/service.js";
 import { createPublicThemeVersionRouter, createThemePackageRouter } from "../../storefront/theme-packages/routes.js";
@@ -172,7 +173,7 @@ export function mountStorefrontRoutes(app: Express, context: AppContext): void {
   const access = accessService(context);
   if (access) app.use("/api/stores/:storeId/storefront", createMerchantAccessRouter(access, authProvider));
   const library = libraryService(context);
-  if (library) app.use("/api/stores/:storeId/storefront", createThemeLibraryRouter(library, authProvider));
+  if (library) app.use("/api/stores/:storeId/storefront", createThemeLibraryRouter(library, authProvider, new DesignService(context.routeDependencies.commerceDatabase!)));
   const tokens = tokenService(context);
   if (tokens) app.use("/api/stores/:storeId", createDeveloperTokenRouter(tokens, authProvider));
   const merchantReviews = reviewService(context);

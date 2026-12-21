@@ -98,6 +98,18 @@ describe("CheckoutService", () => {
     expect(order?.[1]?.[8]).toBe(4975);
   });
 
+  it("enforces the store account policy before starting payment", async () => {
+    const { service, checkoutPolicy, tx } = setup();
+    const policy = { currency: "USD", country: "US", shippingMinor: 0 };
+    checkoutPolicy.getCheckoutPolicy.mockResolvedValue({ ...policy, accountMode: "required" } as never);
+    await expect(service.begin(validCart)).rejects.toMatchObject({ code: "CUSTOMER_AUTH_REQUIRED" });
+    checkoutPolicy.getCheckoutPolicy.mockResolvedValue({ ...policy, accountMode: "guest" } as never);
+    await expect(service.begin(validCart, "customer")).rejects.toMatchObject({ code: "CUSTOMER_ACCOUNTS_DISABLED" });
+    expect(tx.query).not.toHaveBeenCalled();
+    checkoutPolicy.getCheckoutPolicy.mockResolvedValue({ ...policy, accountMode: "required" } as never);
+    await service.begin(validCart, "customer");
+  });
+
   it("makes home delivery free once the items reach the shop's free delivery amount", async () => {
     const { service, tx, checkoutPolicy } = setup();
     checkoutPolicy.getCheckoutPolicy.mockResolvedValue({ currency: "USD", country: "US", shippingMinor: 475, delivery: { country: "US", domesticMinor: 475, freeOverMinor: 4000, internationalMinor: null, countries: [] } } as never);

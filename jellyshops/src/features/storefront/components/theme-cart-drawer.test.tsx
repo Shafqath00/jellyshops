@@ -48,3 +48,15 @@ it("opens as a sheet when the theme asks, and shows progress towards free delive
   expect(container.querySelector(".jelly-cart-drawer-progress")).toHaveTextContent(/Spend .+ more for free delivery/);
   expect(screen.getByRole("progressbar", { name: "Progress towards free delivery" })).toBeInTheDocument();
 });
+
+it("uses the saved store threshold instead of a conflicting theme amount", async () => {
+  localStorage.clear();
+  const repository = createRepository(localStorage);
+  const store = repository.getStoreBySlug("sweet-bakes")!;
+  repository.saveStore({ ...store, country: "GB", shippingMinor: 400, freeShippingOverMinor: 100 });
+  const cart = repository.createCart(store.slug);
+  repository.updateCartItem(cart.id, "vanilla-cake", 1);
+  render(<ShopProvider><ThemeCartDrawer storeSlug={store.slug} open onClose={() => undefined} freeDeliveryFromMinor={99_999_900} /></ShopProvider>);
+  expect(await screen.findByRole("progressbar")).toHaveAttribute("max", "100");
+  expect(screen.getByText(/qualifies for free delivery/)).toHaveTextContent("United Kingdom");
+});

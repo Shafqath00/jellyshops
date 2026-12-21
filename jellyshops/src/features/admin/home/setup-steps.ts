@@ -21,45 +21,45 @@ export interface GuidedStep {
 
 /** The Home summary's setup flags (see backend admin/service.ts). */
 export interface SetupFlags {
-  publication?: boolean; design?: boolean; products?: boolean; business?: boolean; policies?: boolean; payments?: boolean;
+  draftProductId?: string; publication?: boolean; design?: boolean; products?: boolean; business?: boolean; policies?: boolean; payments?: boolean;
 }
 
-/**
- * The order a new shop is set up in. Design first, so the owner sees the shop take shape while adding things; then a
- * product, then who they are (business details and policies), then the two things that let shoppers pay (payments,
- * plan), then Go live. Shopify, Big Cartel and Wix guides use the same shape: one list, one next step, launch last.
- */
+/** The first three tasks form the illustrated row on Home. */
 export function buildSetupSteps(setup: SetupFlags | undefined, launch: LaunchStatus | null): GuidedStep[] {
   const check = (id: string) => launch?.checks.find((item) => item.id === id);
   const products = check("products")?.done ?? Boolean(setup?.products);
+  const draft = !products && setup?.draftProductId;
   const business = Boolean(setup?.business ?? check("business")?.done);
   const policies = Boolean(setup?.policies ?? check("policies")?.done);
   const payments = Boolean(setup?.payments ?? check("payments")?.done);
   const plan = check("plan")?.done ?? true;
   const live = launch?.state === "live";
   return [
-    { id: "design", title: "Make your shop look like yours", action: "Customise your design", href: "/admin/online-store",
-      why: "Start here so you can see your shop take shape. It begins with the Minimal design: add your name, words and photos, or pick a different design.",
+    { id: "design", title: "Choose your shop design", action: "Customise design", href: "/admin/online-store",
+      why: "Choose a theme, then add your logo, colours and photos.", doneNote: "Preview your storefront and fine-tune the design.",
       done: Boolean(setup?.design ?? setup?.publication) || live },
-    { id: "product", title: "Add your first product", action: "Add a product", href: "/admin/products/new",
-      why: "Shoppers need something to buy. A name, a photo and a price are enough to start; you can add more any time.",
+    draft ? { id: "product", title: "Finish your first product", action: "Edit draft",
+      href: `/admin/products/${encodeURIComponent(draft)}`,
+      why: "Review your saved draft, add a photo and put it on sale when it’s ready.", done: false }
+    : { id: "product", title: "Add your first product", action: "Add a product", href: products ? "/admin/products" : "/admin/products/new",
+      why: "Add a name, price and photo. Put the product on sale when it’s ready.", doneNote: "Your first listing is on sale. You can edit it or add more products.",
       done: products },
+    { id: "payments", title: "Set up payments", action: "Connect payments", href: "/admin/payments",
+      why: "Connect Stripe so customers can pay by card at checkout.", doneNote: "Your payment account is connected.",
+      done: payments },
     { id: "about", title: "Tell shoppers who you are", action: business ? "Review your policies" : "Add business details",
       href: business ? "/admin/settings/preferences/policies" : "/admin/settings/general",
-      why: "UK rules expect shoppers to see who they're buying from, and to read your refund, privacy, terms and delivery policies. Ready-made policies are waiting for you to check.",
+      why: "Add your contact details and publish your shop policies.",
       done: business && policies,
       subtasks: [
         { label: "Business address and email", href: "/admin/settings/general", action: "Add details", done: business },
         { label: "Refund, privacy, terms and delivery policies", href: "/admin/settings/preferences/policies", action: "Review and publish", done: policies },
       ] },
-    { id: "payments", title: "Set up payments", action: "Connect payments", href: "/admin/payments",
-      why: "Connect Stripe so shoppers can pay by card. The money goes to your own bank account.",
-      done: payments },
     { id: "plan", title: "Choose a plan", action: "Choose a plan", href: "/admin/settings/billing",
       why: "Your shop needs a plan to take orders once the free trial ends.",
-      done: plan, doneNote: plan && launch?.state !== "live" ? "Nothing to do while your free trial runs. We'll remind you before it ends." : undefined },
+      done: plan, doneNote: plan && launch?.state !== "live" ? "Your plan or free trial covers you for now." : undefined },
     { id: "launch", title: "Go live", action: "Go live",
-      why: "Open your shop to shoppers. Your design and pages are published and the password page is switched off.",
+      why: "Review the final checks before opening your shop to customers.",
       done: live },
   ];
 }

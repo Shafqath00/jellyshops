@@ -41,7 +41,7 @@ interface PaymentIntentDeps {
 
 interface CheckoutState {
   attempt: CheckoutAttemptRow;
-  order: OrderRow;
+  order: OrderRow & { customerId?: string | null };
   payment: PaymentRow;
 }
 
@@ -362,6 +362,7 @@ export class PaymentIntentService {
   async preparePayment(
     attemptId: string,
     storeId: string,
+    access?: { customerId?: string; accountMode?: "guest" | "optional" | "required" },
   ): Promise<PreparedPayment> {
     if (!attemptId?.trim() || !storeId?.trim()) {
       throw new ApiError(
@@ -382,6 +383,11 @@ export class PaymentIntentService {
           attemptId,
           storeId,
         );
+        if (access && ((state.order.customerId && state.order.customerId !== access.customerId)
+          || (access.accountMode === "required" && !state.order.customerId)
+          || (access.accountMode === "guest" && state.order.customerId))) {
+          throw unavailableError();
+        }
 
         let intent: Stripe.PaymentIntent;
 

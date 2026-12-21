@@ -39,12 +39,13 @@ function missingColumn(error: unknown): boolean {
 export class LaunchService {
   constructor(private readonly ports: LaunchPorts) {}
 
-  private async sampleCount(storeId: string): Promise<{ real: number; samples: number }> {
+  private async sampleCount(storeId: string): Promise<{ real: number; samples: number; digitalOnly?: boolean }> {
     try {
-      const { rows } = await this.ports.sql.query<{ real: number; samples: number }>(
-        `SELECT COUNT(*) FILTER (WHERE "sampleOf" IS NULL)::int AS real, COUNT(*) FILTER (WHERE "sampleOf" IS NOT NULL)::int AS samples
-         FROM "Product" WHERE "storeId" = $1 AND "status" = 'ACTIVE'`, [storeId]);
-      return { real: rows[0]?.real ?? 0, samples: rows[0]?.samples ?? 0 };
+      const { rows } = await this.ports.sql.query<{ real: number; samples: number; digitalOnly: boolean }>(
+        `SELECT COUNT(*) FILTER (WHERE "sampleOf" IS NULL)::int AS real, COUNT(*) FILTER (WHERE "sampleOf" IS NOT NULL)::int AS samples,
+          bool_and(COALESCE(to_jsonb(p)->>'fulfillmentType', 'PHYSICAL') = 'DIGITAL') FILTER (WHERE "sampleOf" IS NULL) AS "digitalOnly"
+         FROM "Product" p WHERE "storeId" = $1 AND "status" = 'ACTIVE'`, [storeId]);
+      return { real: rows[0]?.real ?? 0, samples: rows[0]?.samples ?? 0, digitalOnly: rows[0]?.digitalOnly === true };
     } catch (error) {
       // Before the sample-content migration every product is the shop's own.
       if (!missingColumn(error)) throw error;
@@ -83,7 +84,7 @@ export class LaunchService {
     const [setup, plan, products, record] = await Promise.all([this.ports.setup(storeId), this.ports.canTrade(storeId), this.sampleCount(storeId), this.record(storeId)]);
     const starterOffers = await this.starterOffers(storeId);
     const facts: LaunchFacts = { ...setup, plan, realProducts: products.real, sampleProducts: products.samples, starterOffers };
-    const checks = launchChecks(facts);
+    const checks = launchChecks(facts).filter(check => !products.digitalOnly || check.id !== "shipping");
     // The offers check is advice about wording, so it never holds the shop back from "ready".
     const ready = checks.filter((check) => check.id !== "offers").every((check) => check.done);
     return { state: record.state === "live" ? "live" : ready ? "ready" : "setting-up", launchedAt: record.launchedAt, checks, ready };

@@ -1,5 +1,6 @@
 import { compareThemeVersions, customCssProblem, isRichTextDocument, MAX_BLOCK_DEPTH, translationsProblem, type BlockNode, type PageType, type SectionNode } from "@jelly/storefront-schema";
 import { z, type ZodType } from "zod";
+import { supportsFramedGroups } from "./section-groups.js";
 import { defineSection } from "./define.js";
 import { setRuntimeDefinitionLookup } from "./runtime-lookup.js";
 import { blockDefinitions } from "./blocks.js";
@@ -56,6 +57,18 @@ function acceptBoundImages(schema: ZodType, controls: ControlDefinition[]): ZodT
 }
 
 function prepareSection(definition: SectionDefinition): SectionDefinition {
+  if (supportsFramedGroups(definition.type)) {
+    definition = {
+      ...definition,
+      allowedBlockTypes: [...definition.allowedBlockTypes, "group"],
+      controls: [...definition.controls, {
+        type: "segmented", key: "groupPosition", label: "Content groups", group: "layout",
+        description: "Place additional groups above or below this section’s main content.",
+        options: [{ value: "before", label: "Above" }, { value: "after", label: "Below" }],
+      }],
+      settingsSchema: z.intersection(definition.settingsSchema, z.object({ groupPosition: z.enum(["before", "after"]).optional() })),
+    };
+  }
   // Block sets become the block types they stand for; `blockSets` remembers what was declared.
   const blockSets = blockSetsIn(definition.allowedBlockTypes);
   const allowedBlockTypes = blockSets.length ? expandBlockTypes(definition.allowedBlockTypes, blockDefinitions.values()) : definition.allowedBlockTypes;

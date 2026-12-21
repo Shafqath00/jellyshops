@@ -62,79 +62,42 @@ it("shows a recoverable starter installation conflict and remains on the chooser
   expect(router.push).not.toHaveBeenCalled();
 });
 
-it("renders catalog themes and marks the configured theme selected", async () => {
+it("shows the current design with Customise and lists only the other designs", async () => {
+  api.getThemeConfiguration.mockResolvedValue({ storeId: "store-a", revision: 4, themeId: "fresh-market", themeVersion: "1.0.0", settings: {}, draftArtifactId: null });
+  api.listThemeCatalog.mockResolvedValue([...catalog, { id: "fresh-market", name: "Fresh Market", version: "1.0.0", description: "", available: true }]);
   render(<OnlineStorePage />);
-  expect(await screen.findByRole("heading", { name: "API One" })).toBeVisible();
-  expect(screen.getByRole("button", { name: "Customize API One" })).toBeEnabled();
-  expect(screen.getByRole("button", { name: "Use API Two" })).toBeEnabled();
+  expect(await screen.findByRole("heading", { name: "Fresh Market" })).toBeVisible();
+  expect(screen.getByRole("link", { name: "Customise" })).toHaveAttribute("href", "/admin/online-store/editor");
+  expect(screen.queryByRole("article", { name: "Fresh Market" })).not.toBeInTheDocument();
+  expect(screen.getByRole("article", { name: "Avenue" })).toBeVisible();
 });
 
-it("saves catalog id and version with the current revision and preserved settings", async () => {
-  const user = userEvent.setup(); render(<OnlineStorePage />);
-  await user.click(await screen.findByRole("button", { name: "Use API Two" }));
-  await waitFor(() => expect(api.saveThemeConfiguration).toHaveBeenCalledWith("store-a", 4, {
-    themeId: "api-two", themeVersion: "3.0.0", settings: { colors: { accent: "#123456" } }, draftArtifactId: "artifact-a",
-  }));
-  expect(await screen.findByText(/API Two selected/)).toBeVisible();
-  expect(api.publish).not.toHaveBeenCalled();
+it("no longer offers the old theme-only switch list", async () => {
+  render(<OnlineStorePage />);
+  await screen.findByRole("heading", { name: "More designs" });
+  expect(screen.queryByText(/keep your pages/i)).toBeNull();
+  expect(screen.queryByRole("button", { name: "Use API Two" })).toBeNull();
+  expect(screen.queryByRole("group", { name: "Filter by shop type" })).toBeNull();
 });
 
-it("shows unavailable configured themes without saving on load", async () => {
+it("warns when the current design is no longer available, without saving on load", async () => {
   api.getThemeConfiguration.mockResolvedValue({ storeId: "store-a", revision: 4, themeId: "removed-theme", themeVersion: "1.0.0", settings: {}, draftArtifactId: null });
   render(<OnlineStorePage />);
-  expect(await screen.findByText("Your theme is no longer available")).toBeVisible();
+  expect(await screen.findByText("Your design is no longer available")).toBeVisible();
   expect(screen.queryByText(/removed-theme/)).toBeNull();
   expect(api.saveThemeConfiguration).not.toHaveBeenCalled();
-  expect(screen.getAllByRole("button", { name: "Use API Two" })[0]).toBeEnabled();
 });
 
-it("surfaces catalog and save failures", async () => {
+it("asks before switching an existing store to another design", async () => {
+  const user = userEvent.setup();
+  render(<OnlineStorePage />);
+  await user.click(within(await screen.findByRole("article", { name: "Avenue" })).getByRole("button", { name: "Use this design" }));
+  expect(await screen.findByRole("dialog", { name: "Switch to Avenue?" })).toBeVisible();
+  expect(api.installStarterPack).not.toHaveBeenCalled();
+});
+
+it("surfaces catalog failures", async () => {
   api.listThemeCatalog.mockRejectedValueOnce(new Error("catalog offline"));
   render(<OnlineStorePage />);
   expect(await screen.findByRole("alert")).toHaveTextContent("catalog offline");
-});
-
-it("prevents duplicate theme saves while a selection is pending", async () => {
-  const user = userEvent.setup(); let resolveSave: (value: unknown) => void = () => undefined;
-  api.saveThemeConfiguration.mockImplementationOnce(() => new Promise((resolve) => { resolveSave = resolve; }));
-  render(<OnlineStorePage />);
-  const button = await screen.findByRole("button", { name: "Use API Two" });
-  await user.click(button); await user.click(button);
-  expect(api.saveThemeConfiguration).toHaveBeenCalledTimes(1);
-  expect(button).toBeDisabled();
-  resolveSave({ theme: { storeId: "store-a", revision: 5, themeId: "api-two", themeVersion: "3.0.0", settings: {}, draftArtifactId: null }, generation: 9 });
-  expect(await screen.findByText(/API Two selected/)).toBeVisible();
-});
-
-it("recovers from a rejected pending theme save and allows another selection", async () => {
-  const user = userEvent.setup(); let rejectSave: (reason: unknown) => void = () => undefined;
-  api.saveThemeConfiguration.mockImplementationOnce(() => new Promise((_resolve, reject) => { rejectSave = reject; }));
-  render(<OnlineStorePage />);
-  const button = await screen.findByRole("button", { name: "Use API Two" });
-  await user.click(button);
-  expect(button).toBeDisabled();
-  rejectSave(new StoreEditorApiError(409, "STOREFRONT_REVISION_CONFLICT", "Theme settings were changed by another editor", undefined, 5));
-  expect(await screen.findByRole("alert")).toHaveTextContent("Theme settings were changed by another editor");
-  expect(button).toBeEnabled();
-  expect(screen.getByRole("button", { name: "Customize API One" })).toBeEnabled();
-  await user.click(button);
-  await waitFor(() => expect(api.saveThemeConfiguration).toHaveBeenCalledTimes(2));
-});
-
-it("surfaces revision conflicts without changing the selected theme", async () => {
-  const user = userEvent.setup();
-  api.saveThemeConfiguration.mockRejectedValueOnce(new StoreEditorApiError(409, "STOREFRONT_REVISION_CONFLICT", "Theme settings were changed by another editor", undefined, 5));
-  render(<OnlineStorePage />);
-  await user.click(await screen.findByRole("button", { name: "Use API Two" }));
-  await waitFor(() => expect(api.saveThemeConfiguration).toHaveBeenCalledWith("store-a", 4, expect.any(Object)));
-  expect(await screen.findByRole("alert")).toHaveTextContent("Theme settings were changed by another editor");
-  expect(screen.getByRole("button", { name: "Customize API One" })).toBeEnabled();
-});
-
-it("renders an empty catalog without offering saves", async () => {
-  api.listThemeCatalog.mockResolvedValueOnce([]);
-  render(<OnlineStorePage />);
-  expect(await screen.findByText("No additional themes are available.")).toBeVisible();
-  expect(screen.queryByRole("button", { name: "Use API Two" })).not.toBeInTheDocument();
-  expect(api.saveThemeConfiguration).not.toHaveBeenCalled();
 });

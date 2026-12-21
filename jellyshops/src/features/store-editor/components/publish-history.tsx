@@ -1,8 +1,9 @@
 "use client";
 
+import { HistorySkeleton } from "@/components/admin/loading";
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { History, Loader2, X } from "lucide-react";
+import { History, X } from "lucide-react";
 
 export interface PublishedVersion {
   id: string;
@@ -64,7 +65,7 @@ export function PublishHistory({ list, restore, disabled = false, onRestored }: 
             </div>
             {message && <p role={message.failed ? "alert" : "status"} className={`mt-3 text-xs ${message.failed ? "text-destructive" : "text-muted-foreground"}`}>{message.text}</p>}
             <ul className="mt-3 max-h-80 space-y-1 overflow-auto">
-              {!versions && <li className="flex items-center gap-2 py-3 text-xs text-muted-foreground"><Loader2 size={14} className="animate-spin motion-reduce:animate-none" />Loading…</li>}
+              {!versions && <li><HistorySkeleton /></li>}
               {versions?.length === 0 && !message && <li className="py-3 text-xs text-muted-foreground">Nothing has been published yet.</li>}
               {versions?.map((version) => (
                 <li key={version.id} className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-xs">

@@ -152,3 +152,26 @@ it("shows the blocks inside a group one step in, with their own Add block", asyn
   await userEvent.click(screen.getByRole("button", { name: "Add block to Group" }));
   expect(onAddBlock).toHaveBeenCalledWith("custom-1", "g");
 });
+
+describe("TemplateHierarchy blocks", () => {
+  it("offers Add block inside a group only, not under a heading saved with an empty block list", () => {
+    const withBlocks = {
+      ...template,
+      layout: { sections: [{ kind: "inline", section: { id: "custom-1", type: "custom-content", enabled: true, settings: {}, blocks: [
+        { id: "title", type: "heading", enabled: true, settings: { text: "Hello" }, blocks: [] },
+        { id: "row", type: "group", enabled: true, settings: {} },
+      ] } }] },
+    };
+    render(
+      <TemplateHierarchy
+        template={withBlocks}
+        globalSections={{}}
+        selection={{ kind: "section", region: "template", sectionId: "custom-1" }}
+        onSelect={vi.fn()}
+        onAddBlock={vi.fn()}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: "Add block to Heading: Hello" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add block to Group" })).toBeInTheDocument();
+  });
+});

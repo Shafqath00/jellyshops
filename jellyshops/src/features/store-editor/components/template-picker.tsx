@@ -1,8 +1,8 @@
 "use client";
 
+import { FieldsSkeleton } from "@/components/admin/loading";
 import { useEffect, useState } from "react";
 import Link from "@/features/admin/admin-routing";
-import { Loader2 } from "lucide-react";
 import type { StorefrontTemplateRecord, StorefrontTemplateType, TemplateAssignmentRecord } from "../api/types";
 import { isMainTemplate, selectableTemplates, type AssignableTemplateType } from "../template-names";
 
@@ -69,7 +69,7 @@ export function TemplatePicker({ api, storeId, resourceType, resourceId, classNa
     } finally { setSaving(false); }
   }
 
-  if (!templates) return <div className={className}><p className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 size={13} className="animate-spin motion-reduce:animate-none" />Loading page layouts…</p></div>;
+  if (!templates) return <div className={className}><FieldsSkeleton label="Loading page layouts…" /><span className="jk-skeleton mt-2 h-3 w-4/5" aria-hidden="true" /></div>;
 
   const others = templates.filter((template) => !isMainTemplate(template));
   return <div className={className}>

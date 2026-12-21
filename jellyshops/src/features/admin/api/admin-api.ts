@@ -1,6 +1,6 @@
 export interface AdminSummary {
   timezone?: string;
-  setup?: { details: boolean; products: boolean; publication: boolean; design?: boolean; shipping: boolean; payments: boolean; business?: boolean; policies?: boolean };
+  setup?: { draftProductId?: string; details: boolean; products: boolean; publication: boolean; design?: boolean; shipping: boolean; payments: boolean; business?: boolean; policies?: boolean };
   revenueMinor: number;
   orderCount: number;
   publishedProductCount: number;
@@ -20,6 +20,7 @@ export interface AdminSales {
 
 export interface CustomerAddress { line1?: string; line2?: string; city?: string; region?: string; postalCode?: string; country?: string }
 export interface MerchantCustomer {
+  accountId?: string | null; suspended?: boolean;
   id: string;
   name: string;
   email: string | null;
@@ -62,6 +63,8 @@ export function createAdminApi({ baseUrl, token, fetch: fetcher = fetch }: { bas
     listCustomers: (storeId: string) => request<{ customers: MerchantCustomer[] }>(`/api/stores/${encodeURIComponent(storeId)}/customers`),
     getCustomer: (storeId: string, customerId: string) => request<{ customer: MerchantCustomerDetail }>(`/api/stores/${encodeURIComponent(storeId)}/customers/${encodeURIComponent(customerId)}`),
     createCustomer: (storeId: string, input: CustomerInput & { email: string }) => request<{ customer: MerchantCustomerDetail }>(`/api/stores/${encodeURIComponent(storeId)}/customers`, { method: "POST", body: input }),
+    setSuspended: (storeId: string, customerId: string, accountId: string, suspended: boolean) =>
+      request<{ customer: MerchantCustomerDetail }>(`/api/stores/${encodeURIComponent(storeId)}/customers/${encodeURIComponent(customerId)}/account`, { method: "PATCH", body: { accountId, suspended } }),
     updateCustomer: (storeId: string, customerId: string, input: CustomerInput) => request<{ customer: MerchantCustomerDetail }>(`/api/stores/${encodeURIComponent(storeId)}/customers/${encodeURIComponent(customerId)}`, { method: "PATCH", body: input }),
     setOrderTags: (storeId: string, orderId: string, tags: string[]) => request<{ tags: string[] }>(`/api/stores/${encodeURIComponent(storeId)}/orders/${encodeURIComponent(orderId)}/tags`, { method: "PUT", body: { tags } }),
   };

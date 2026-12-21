@@ -1,5 +1,6 @@
 "use client";
 
+import { EditorSkeleton } from "@/components/admin/loading";
 import Link from "@/features/admin/admin-routing";
 import { createPortal } from "react-dom";
 import { useAuth } from "@/features/auth/providers/auth-provider";
@@ -23,8 +24,13 @@ function StoreEditorWorkspace() {
     return <main className="grid min-h-[70vh] place-items-center p-8 text-center text-[var(--ink)]"><div><h1 className="text-xl font-semibold">Could not load Online Store</h1><p role="alert" className="mt-2 text-sm text-[var(--destructive)]">{loadError}</p><button type="button" onClick={() => { setLoadError(undefined); setLoadAttempt((value) => value + 1); }} className="mt-5 rounded-xl border border-[var(--line)] px-5 py-3 text-sm font-semibold">Try again</button></div></main>;
   }
 
+  const loading = (label: string) => {
+    const placeholder = <EditorSkeleton label={label} />;
+    return mountedOnClient ? createPortal(placeholder, document.body) : placeholder;
+  };
+
   if (!workspace) {
-    return <main className="grid min-h-[70vh] place-items-center text-[13px] text-[var(--ink-soft)]" aria-live="polite">Loading Online Store editor…</main>;
+    return loading("Loading Online Store editor…");
   }
 
   if (templates.length === 0) {
@@ -40,7 +46,7 @@ function StoreEditorWorkspace() {
   }
 
   if (!activeTemplate) {
-    return <main className="grid min-h-[70vh] place-items-center text-[13px] text-[var(--ink-soft)]" aria-live="polite">Loading template…</main>;
+    return loading("Loading template…");
   }
 
   const shell = <EditorWorkspaceView ctx={{ ...ctx, api, workspace, activeTemplate }} />;

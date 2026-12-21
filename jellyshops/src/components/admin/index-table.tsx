@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown, Search } from "lucide-react";
-import { Banner, TableSkeleton } from "./feedback";
+import { Banner, SkeletonBlock } from "./feedback";
 import { Button } from "./button";
 import { Tabs } from "./tabs";
 
@@ -147,10 +147,12 @@ export function IndexTable<T>({ label, rows, rowKey, rowLabel, columns: allColum
     </div>}
     {error && <div className="jk-pad"><Banner tone="critical" title={`Could not load ${label.toLowerCase()}`} action={onRetry && <button type="button" className="jk-button" onClick={onRetry}>Try again</button>}>{error}</Banner></div>}
     {bulkError && <div className="jk-pad"><Banner tone="critical" onDismiss={() => setBulkError("")}>{bulkError}</Banner></div>}
-    {showSkeleton ? <TableSkeleton columns={Math.min(columns.length, 6)} label={`Loading ${label.toLowerCase()}`} /> : !rows.length ? (!error && emptyState) :
-      <div className="jk-table-scroll"><table className="jk-table" aria-busy={loading}>
+    {!showSkeleton && !rows.length ? (!error && emptyState) :
+      <div className="jk-table-scroll">
+        {showSkeleton && <span className="sr-only" role="status" aria-label={`Loading ${label.toLowerCase()}`}>Loading {label.toLowerCase()}</span>}
+        <table className="jk-table" aria-busy={loading}>
         <thead><tr>
-          {selectable && <th className="jk-check-cell"><input ref={selectAll} type="checkbox" aria-label={`Select all ${label.toLowerCase()} on this page`} checked={allSelected} onChange={() => setSelected(allSelected ? new Set() : new Set(keys))} /></th>}
+          {selectable && <th className="jk-check-cell"><input disabled={showSkeleton} ref={selectAll} type="checkbox" aria-label={`Select all ${label.toLowerCase()} on this page`} checked={allSelected} onChange={() => setSelected(allSelected ? new Set() : new Set(keys))} /></th>}
           {columns.map((column) => { const sorted = sort && column.sortKey === sort.key ? sort.direction : undefined; const Arrow = sorted === "asc" ? ArrowUp : sorted === "desc" ? ArrowDown : ArrowUpDown;
             return <th key={column.id} scope="col" className={column.align === "end" ? "is-end" : ""} aria-sort={sort && column.sortKey ? (sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : "none") : undefined}>
               {sort && column.sortKey
@@ -158,7 +160,17 @@ export function IndexTable<T>({ label, rows, rowKey, rowLabel, columns: allColum
                 : column.hideHeader ? <span className="sr-only">{column.header}</span> : column.header}
             </th>; })}
         </tr></thead>
-        <tbody>{rows.map((row) => { const key = rowKey(row); return <tr key={key} onClick={openRow} className={selected.has(key) ? "is-selected" : ""}>
+        <tbody>{showSkeleton ? Array.from({ length: 6 }, (_, index) => (
+          <tr key={index} aria-hidden="true" style={{ cursor: "default" }}>
+            {selectable && <td className="jk-check-cell"><SkeletonBlock width={16} height={16} /></td>}
+            {columns.map((column) => <td key={column.id} data-label={column.hideHeader ? undefined : column.header} data-mobile={column.mobile ?? "show"}>
+              {column.mobile === "primary" ? <div className="grid h-[38px] content-center gap-2">
+                <SkeletonBlock width={index % 2 ? "68%" : "82%"} />
+                <SkeletonBlock width="50%" height={10} />
+              </div> : <span className={column.hideHeader ? "flex h-2 items-center md:h-5" : "flex h-5 items-center"}><SkeletonBlock width={54} /></span>}
+            </td>)}
+          </tr>
+        )) : rows.map((row) => { const key = rowKey(row); return <tr key={key} onClick={openRow} className={selected.has(key) ? "is-selected" : ""}>
           {selectable && <td className="jk-check-cell"><input type="checkbox" aria-label={`Select ${rowLabel(row)}`} checked={selected.has(key)} onChange={() => toggle(key)} /></td>}
           {columns.map((column) => <td key={column.id} data-label={column.hideHeader ? undefined : column.header} data-mobile={column.mobile ?? "show"} className={column.align === "end" ? "is-end" : ""}>{column.cell(row)}</td>)}
         </tr>; })}</tbody>

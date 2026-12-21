@@ -1,6 +1,7 @@
 import type { CollectionPresentationContext, ProductPresentationContext, PublicProduct, StorefrontPageContext } from "@jelly/storefront-renderer";
+import { EXAMPLE_PRODUCT_ID } from "./example-product";
 import type { StorefrontTemplateType, ArticleResource, BlogResource, CatalogAdminCollectionDetail, DemoCatalog, PageResource } from "./api/types";
-import type { ConfiguredOptionSelection, Product } from "@/lib/domain";
+import { formatMoney, type ConfiguredOptionSelection, type Currency, type Product } from "@/lib/domain";
 import { createProductPresentationContext } from "@/features/storefront/product-presentation";
 import { pairProducts, recommendProducts } from "@/features/storefront/recommendations";
 
@@ -12,13 +13,13 @@ function previewQuickAdd(product: CatalogAdminCollectionDetail["products"][numbe
   return { quickAdd: { variantId: variant.id, max: Math.min(stock, 99) } };
 }
 
-function collectionPresentation(detail: CatalogAdminCollectionDetail): CollectionPresentationContext {
+function collectionPresentation(detail: CatalogAdminCollectionDetail, currency: Currency): CollectionPresentationContext {
   const products = detail.products.filter((product) => product.storeId === detail.storeId).map((product): PublicProduct => {
     const priceMinor = product.variants[0]?.priceMinor;
     return {
       id: product.id, name: product.title, href: `/products/${product.handle}`,
       imageUrl: product.media[0]?.url ?? "",
-      price: priceMinor === undefined ? "" : new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(priceMinor / 100),
+      price: priceMinor === undefined ? "" : formatMoney(priceMinor, currency),
       // Same facts the live store gives product lists, so sorting and filters behave alike in the preview.
       ...(priceMinor === undefined ? {} : { priceMinor }),
       available: product.available,
@@ -64,9 +65,9 @@ export interface EditorProductPreviewRuntime {
   onQuantityChange(quantity: number): void;
 }
 
-function previewProductPresentation(product: Product, runtime: EditorProductPreviewRuntime, relatedProducts: PublicProduct[], pairedProducts: PublicProduct[]): ProductPresentationContext {
+function previewProductPresentation(product: Product, currency: Currency, runtime: EditorProductPreviewRuntime, relatedProducts: PublicProduct[], pairedProducts: PublicProduct[]): ProductPresentationContext {
   return createProductPresentationContext({
-    product, currency: "USD", selections: runtime.selections, quantity: runtime.quantity,
+    product, currency, selections: runtime.selections, quantity: runtime.quantity,
     onSelectionsChange: runtime.onSelectionsChange, onQuantityChange: runtime.onQuantityChange,
     // Editor preview deliberately exercises the same delegated contract without mutating a shopper cart.
     onAddToCart: async () => ({ ok: false, message: "Cart changes are disabled in editor preview" }),
@@ -132,12 +133,13 @@ export function createEditorPreviewPageContext({
     };
   }
   if (type === "product") {
-    if (!productDetail || !productRuntime || productDetail.id !== resourceId) return null;
-    return { pageType: "product", resource: { id: productDetail.id, handle: productDetail.slug, data: { title: productDetail.name, product: productDetail, productPresentation: previewProductPresentation(productDetail, productRuntime, editorRecommendations(catalog, productDetail.id), editorPairings(catalog, productDetail.id)) } } };
+    if (!productDetail || !productRuntime) return null;
+    if (productDetail.id !== resourceId && !(resourceId === undefined && productDetail.id === EXAMPLE_PRODUCT_ID)) return null;
+    return { pageType: "product", resource: { id: productDetail.id, handle: productDetail.slug, data: { title: productDetail.name, product: productDetail, productPresentation: previewProductPresentation(productDetail, catalog.currency ?? "USD", productRuntime, editorRecommendations(catalog, productDetail.id), editorPairings(catalog, productDetail.id)) } } };
   }
   if (type === "collection") {
     if (!collectionDetail || collectionDetail.id !== resourceId || collectionDetail.storeId !== storeId) return null;
-    const presentation = collectionPresentation(collectionDetail);
+    const presentation = collectionPresentation(collectionDetail, catalog.currency ?? "USD");
     return {
       pageType: "collection",
       resource: {

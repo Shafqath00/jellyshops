@@ -3,7 +3,8 @@
 import "./content-admin.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAdminRouter, useShopAdminHref } from "@/features/admin/admin-routing";
-import { AdminPage, Banner, Button, Card, CardSkeleton, ConfirmDialog, Field, StatusBadge, useToast, type PageAction } from "@/components/admin";
+import { SettingsSkeleton } from "@/components/admin/loading";
+import { AdminPage, Banner, Button, Card, ConfirmDialog, Field, StatusBadge, useToast, type PageAction } from "@/components/admin";
 import { storeUrl, type RichTextDocument } from "@jelly/storefront-schema";
 import type { ArticleResource, BlogResource, ContentTemplate, HandleCheck, PageResource, TemplateAssignment } from "@/features/content/api/client";
 import { ContentEditor } from "@/features/content-editor/content-editor";
@@ -57,7 +58,22 @@ export function ContentItemEditor({ kind, id }: { kind: ContentKind; id: string 
   if (!loaded) {
     return (
       <AdminPage width="detail" title={id ? `Edit ${words.singular}` : words.add} back={{ href: words.listPath, label: words.title }}>
-        <div className="jk-detail" aria-busy="true"><div className="jk-detail-main"><CardSkeleton /><CardSkeleton /></div><div className="jk-detail-side"><CardSkeleton /></div></div>
+        <div role="status" aria-label="Loading editor" className="jk-detail">
+          <div className="jk-detail-main">
+            <div className="jk-card grid gap-2">
+              <span className="jk-skeleton h-5 w-20" />
+              <span className="jk-skeleton h-10" />
+            </div>
+            <div className="jk-card grid min-h-[460px] content-start gap-5">
+              <div className="flex flex-wrap gap-2">
+                {Array.from({ length: 12 }, (_, i) => <span key={i} className="jk-skeleton size-8" />)}
+              </div>
+              <span className="jk-skeleton h-3 w-2/3" />
+              <span className="jk-skeleton h-3 w-1/2" />
+            </div>
+          </div>
+          <SettingsSkeleton label="Loading publishing settings" groups={[2, 1, 1, 3]} />
+        </div>
       </AdminPage>
     );
   }

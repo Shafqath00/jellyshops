@@ -10,7 +10,7 @@ import { existingStoreSlugSchema, storeSlugSchema } from "./store-slug.js";
 import { MAX_DELIVERY_COUNTRIES, MAX_VAT_RATE, normaliseDeliveryCountries, normaliseVatNumber, vatNumberProblem, type DeliveryRates, type VatDetails } from "@jelly/storefront-schema";
 
 export const MARKET_CURRENCIES: Readonly<Record<string, string>> = { IN: "INR", GB: "GBP", US: "USD" };
-export interface CheckoutPolicy { currency: string; country: string; shippingMinor: number; /** Missing = home delivery only at `shippingMinor`. */ delivery?: DeliveryRates; /** Set when the store is VAT registered (prices include VAT). */ vat?: VatDetails | null }
+export interface CheckoutPolicy { accountMode?: "optional" | "guest" | "required"; currency: string; country: string; shippingMinor: number; /** Missing = home delivery only at `shippingMinor`. */ delivery?: DeliveryRates; /** Set when the store is VAT registered (prices include VAT). */ vat?: VatDetails | null }
 export interface StoreSettings extends Omit<CheckoutPolicy, "delivery" | "vat"> {
   id: string; name: string; slug: string; contactEmail: string | null; timezone: string; revision: number; shippingCopy: string;
   description: string; category: string; businessType: string;
@@ -18,6 +18,7 @@ export interface StoreSettings extends Omit<CheckoutPolicy, "delivery" | "vat"> 
   freeShippingOverMinor: number | null; internationalShippingMinor: number | null; deliveryCountries: string[];
   /** False until the delivery migration is applied (the admin page then hides those settings). */
   deliveryRatesAvailable?: boolean;
+  deliveryReviewed?: boolean; taxReviewed?: boolean; setupReviewAvailable?: boolean;
   /** VAT basics (migration 20261130000000_vat_basics): off until the store says it is VAT registered. */
   vatRegistered: boolean; vatNumber: string | null; vatRatePercent: number;
   /** False until the VAT migration is applied (the admin page then hides the VAT settings). */
@@ -53,6 +54,7 @@ async function hasDeliveryColumns(sql: SqlExecutor): Promise<boolean> {
   return deliveryColumnsReady;
 }
 const patchSchema = z.object({
+  accountMode: z.enum(["optional", "guest", "required"]).optional(),
   revision: z.number().int().nonnegative(),
   name: z.string().trim().min(1).max(120).optional(),
   slug: existingStoreSlugSchema.optional(),
@@ -78,8 +80,12 @@ export class StoreSettingsRepository {
   private async read(sql: SqlExecutor, storeId: string): Promise<StoreSettings> {
     const result = await sql.query<StoreSettings>(`
       SELECT s."id", s."name", s."slug", s."currency", s."country", ss."contactEmail",
+        COALESCE(to_jsonb(ss)->>'accountMode', 'optional') AS "accountMode",
         COALESCE(ss."timezone", 'UTC') AS timezone,
         COALESCE(ss."revision", 0) AS revision,
+        EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = '"StoreSettings"'::regclass AND attname = 'deliveryReviewed' AND NOT attisdropped) AS "setupReviewAvailable",
+        COALESCE((to_jsonb(ss)->>'deliveryReviewed')::boolean, false) AS "deliveryReviewed",
+        COALESCE((to_jsonb(ss)->>'taxReviewed')::boolean, false) AS "taxReviewed",
         COALESCE(ss."shippingMinor", 0) AS "shippingMinor",
         COALESCE(ss."shippingCopy", '') AS "shippingCopy",
         COALESCE(ss."description", '') AS "description",
@@ -106,7 +112,7 @@ export class StoreSettingsRepository {
   async getCheckoutPolicy(storeId: string): Promise<CheckoutPolicy> {
     const store = await this.get(storeId);
     if (MARKET_CURRENCIES[store.country] !== store.currency) throw new ApiError(409, "STORE_MARKET_INVALID", "This store's country and currency require review before checkout can open.");
-    return { currency: store.currency, country: store.country, shippingMinor: store.shippingMinor, delivery: deliveryRatesOf(store), vat: vatOf(store) };
+    return { accountMode: store.accountMode, currency: store.currency, country: store.country, shippingMinor: store.shippingMinor, delivery: deliveryRatesOf(store), vat: vatOf(store) };
   }
   async update(storeId: string, raw: Patch): Promise<StoreSettings> {
     const parsed = patchSchema.safeParse(raw);
@@ -150,6 +156,14 @@ export class StoreSettingsRepository {
           input.description ?? current.description, input.category ?? current.category,
           input.businessType ?? current.businessType,
         ]);
+        const reviewedDelivery = input.shippingMinor !== undefined || input.shippingCopy !== undefined || touchesDelivery;
+        if (current.setupReviewAvailable && (reviewedDelivery || touchesVat)) {
+          await sql.query(`UPDATE "StoreSettings" SET "deliveryReviewed" = "deliveryReviewed" OR $2,
+            "taxReviewed" = "taxReviewed" OR $3 WHERE "storeId" = $1`, [storeId, reviewedDelivery, touchesVat]);
+        }
+        if (input.accountMode !== undefined) {
+          await sql.query('UPDATE "StoreSettings" SET "accountMode" = $2 WHERE "storeId" = $1', [storeId, input.accountMode]);
+        }
         if (touchesVat) {
           await sql.query(`UPDATE "StoreSettings" SET "vatRegistered" = $2, "vatNumber" = $3, "vatRatePercent" = $4 WHERE "storeId" = $1`, [
             storeId, input.vatRegistered ?? current.vatRegistered, vatNumber, input.vatRatePercent ?? current.vatRatePercent,

@@ -18,7 +18,7 @@ export function extractTrackingId(kind: "ga" | "gtm" | "pixel", pasted: string):
 
 export function PasswordCard() {
   const { activeStore, session } = useAuth();
-  return <Card title="Store password" description="Keep your store private while you get it ready. This saves on its own.">
+  return <Card title="Store password" description="Visitors use one shared password to enter the shop. You can manage personal sign-in separately below.">
     <div id="password">
       {activeStore && session ? <StorefrontAccessSettings key={activeStore.id} storeId={activeStore.id} token={session.access_token} /> : <CardSkeleton label="Loading" />}
     </div>

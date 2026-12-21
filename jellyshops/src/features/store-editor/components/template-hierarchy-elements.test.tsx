@@ -10,6 +10,20 @@ const template = {
 };
 
 describe("TemplateHierarchy section parts", () => {
+  it("selects nested content in a shared header and adds children to the right parent", async () => {
+    const add = vi.fn();
+    const select = vi.fn();
+    const header = { id: "global-1", name: "Header", sectionType: "header", sectionId: "inside", blocks: [
+      { id: "row", type: "group", blocks: [{ id: "message", type: "text", settings: { text: "Weekend delivery" } }] },
+    ] };
+    render(<TemplateHierarchy template={{ ...template, layout: { sections: [{ kind: "global", globalSectionId: "global-1" }] } }}
+      globalSections={{ "global-1": header }} selection={null} onSelect={select} onAddBlock={add} />);
+    await userEvent.click(screen.getByRole("button", { name: "Expand Header" }));
+    await userEvent.click(screen.getByRole("button", { name: /Text: Weekend delivery/ }));
+    expect(select).toHaveBeenCalledWith(expect.objectContaining({ sectionId: "inside", blockId: "message" }));
+    await userEvent.click(screen.getByRole("button", { name: /Add block to Group/i }));
+    expect(add).toHaveBeenCalledWith("global-1", "row");
+  });
   it("lists the parts that have content, selects one, and marks it as current", async () => {
     const onSelect = vi.fn();
     const view = render(<TemplateHierarchy template={template} globalSections={{}} selection={{ kind: "section", region: "template", sectionId: "grid-1", elementId: "heading" }} onSelect={onSelect} />);

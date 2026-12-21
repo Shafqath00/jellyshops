@@ -30,6 +30,15 @@ function setup(active = main, overrides: Partial<TemplateActionsApi> = {}, flush
 afterEach(() => vi.restoreAllMocks());
 
 describe("TemplateActions", () => {
+  it("copies a different base without switching the active template", async () => {
+    const { api } = setup();
+    await userEvent.click(screen.getByRole("button", { name: /Templates: Product/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Create a product template/i }));
+    await userEvent.selectOptions(screen.getByLabelText("Based on"), bed.id);
+    await userEvent.type(screen.getByLabelText("Template name"), "Daybed");
+    await userEvent.click(screen.getByRole("button", { name: "Create template" }));
+    expect(api.cloneTemplate).toHaveBeenCalledWith("store-a", bed.id, { name: "Daybed", handle: "daybed" });
+  });
   it("explains that the main template is used by every product", async () => {
     setup();
     await userEvent.click(screen.getByRole("button", { name: /Product/ }));

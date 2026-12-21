@@ -15,6 +15,18 @@ const hero = (settings: Record<string, unknown>): SectionNode => ({
 });
 const noViolations = async (container: HTMLElement) => (await axe.run(container, { rules: { "color-contrast": { enabled: false }, region: { enabled: false } } })).violations.map((violation) => violation.id);
 
+it("preserves merchant order and uses alternate mobile art and a stacked pair", () => {
+  const section = hero({ layout: "overlay", mobileImage: { url: "/phone.webp" }, secondImage: { url: "/room.webp" }, stackImages: true, contentGap: 14, copyWidth: 550 });
+  section.blocks.push({ id: "after", type: "text", enabled: true, settings: { text: "After button" } });
+  expect(validateSectionAgainstRegistry(section, "home")).toEqual([]);
+  const { container } = render(<HeroSection section={section} context={context} />);
+  const content = container.querySelector(".jelly-hero-content")!;
+  expect(content.textContent).toBe("Glow, gentlyShop nowAfter button");
+  expect(content).toHaveStyle({ gap: "14px" });
+  expect(container.querySelector('[data-pair="stack"] source')).toHaveAttribute("srcset", "/phone.webp");
+  expect(container.querySelector(".jelly-hero-secondary img")).toHaveAttribute("src", "/room.webp");
+});
+
 describe("countdown time", () => {
   it("reads the date as UK time, in winter and in summer", () => {
     expect(new Date(countdownTarget("2026-12-01 18:00")!).toISOString()).toBe("2026-12-01T18:00:00.000Z");

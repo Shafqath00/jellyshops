@@ -3,6 +3,19 @@ import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { EditorPagePicker } from "./editor-page-picker";
 
+it("starts a template from the current resource without assigning it", async () => {
+  const create = vi.fn();
+  const change = vi.fn();
+  render(<EditorPagePicker templates={[{ id: "product", type: "product", handle: "default", name: "Default product" }]}
+    activeTemplateId="product" previewResources={[]} onTemplateChange={change} onPreviewResourceChange={change}
+    onPageTypeChange={change} onPreviewQueryChange={change} onCreateTemplate={create} />);
+  await userEvent.click(screen.getByRole("button"));
+  await userEvent.click(screen.getByRole("button", { name: "Create a product template" }));
+  expect(create).toHaveBeenCalledOnce();
+  expect(change).not.toHaveBeenCalled();
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
 it("filters page types and selects a template without changing preview data", async () => {
   const onTemplateChange = vi.fn();
   const onPreviewResourceChange = vi.fn();

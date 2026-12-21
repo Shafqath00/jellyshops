@@ -96,7 +96,10 @@ export function StorefrontCatalogSync({
           id: storeId,
           name: details.store.name,
           slug: details.store.slug,
-          country: details.store.country,
+          country: details.store.country, accountMode: details.store.accountMode ?? "optional",
+          freeShippingOverMinor: details.store.freeShippingOverMinor ?? null,
+          internationalShippingMinor: details.store.internationalShippingMinor ?? null,
+          deliveryCountries: details.store.deliveryCountries ?? [],
           shippingMinor: details.store.shippingMinor ?? 0,
           shippingCopy: details.store.shippingCopy ?? "",
           currency:

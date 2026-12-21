@@ -45,12 +45,12 @@ export default function CustomDataSettingsPage() {
       .catch((reason: unknown) => active && setError(reason instanceof Error ? reason.message : "We could not load your custom fields."))
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [headers, origin, ownerType, attempt]);
+  }, [headers, origin, ownerType, attempt, storeId]);
 
-  if (!headers) return <AdminPage width="narrow" title="Custom data" back={{ href: "/admin/settings", label: "Settings" }}><Banner tone="warning">Sign in to manage custom data.</Banner></AdminPage>;
+  if (!headers) return <AdminPage title="Extra fields" width="narrow"><Banner tone="warning">Sign in to manage custom data.</Banner></AdminPage>;
 
   return (
-    <AdminPage width="narrow" title="Custom data" back={{ href: "/admin/settings", label: "Settings" }} description="Extra fields you can fill in on products, collections and other items, and show in your store. Store designs use a field's technical name, which never changes once the field exists.">
+    <AdminPage width="narrow" title="Extra fields" description="Your own fields on products, collections and other items, such as material or care instructions. Each one is set up once and can be shown in your store.">
       <IndexTable<MetafieldDefinition>
         label="Custom fields"
         rows={definitions}
@@ -68,7 +68,7 @@ export default function CustomDataSettingsPage() {
           { id: "type", header: "Type", cell: (row) => humanizeCode(row.type) },
           { id: "visibility", header: "Shown in store", cell: (row) => <StatusBadge tone={row.storefrontVisible ? "success" : "neutral"}>{row.storefrontVisible ? "Yes" : "Admin only"}</StatusBadge> },
         ]}
-        emptyState={<EmptyState icon={Braces} title={`No custom fields for ${OWNER_LABELS[ownerType].toLowerCase()} yet`} description={ownerType === "product" ? "Add one from a product: open the product, then More details, then Custom data." : "Extra fields for these items will be listed here once they exist."} />}
+        emptyState={<EmptyState icon={Braces} title={`No custom fields for ${OWNER_LABELS[ownerType].toLowerCase()} yet`} description={ownerType === "product" ? "Add one from a product: open the product and choose Custom data." : "Extra fields for these items will be listed here once they exist."} />}
       />
     </AdminPage>
   );

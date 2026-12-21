@@ -1,8 +1,9 @@
 "use client";
 
+import { SettingsSkeleton } from "@/components/admin/loading";
 import { useState } from "react";
 import { DEFAULT_VAT_RATE, MAX_VAT_RATE, includedVat, normaliseVatNumber, vatNumberProblem } from "@jelly/storefront-schema";
-import { AdminPage, Banner, Card, CardSkeleton, Field, ResourceForm, useToast } from "@/components/admin";
+import { AdminPage, Banner, Card, Field, ResourceForm, useToast } from "@/components/admin";
 import { useStoreSettings, type StoreSettings } from "@/features/admin/settings/use-store-settings";
 
 type Draft = { registered: boolean; number: string; rate: string };
@@ -32,9 +33,9 @@ export default function TaxSettingsPage() {
   const money = (minor: number) => settings ? new Intl.NumberFormat("en-GB", { style: "currency", currency: settings.currency }).format(minor / 100) : "";
   const rate = Number(current?.rate) || 0;
 
-  return <AdminPage title="Taxes and VAT" width="narrow" back={{ href: "/admin/settings", label: "Settings" }} description="Tell us if you're VAT registered. Your prices already include VAT, so what customers pay stays the same.">
+  return <AdminPage title="Taxes and VAT" width="narrow" description="Tell us if you're VAT registered. Your prices already include VAT, so what customers pay stays the same.">
     {error && <Banner tone="critical" title="Could not load your settings" action={<button type="button" className="jk-button" onClick={reload}>Try again</button>}>{error}</Banner>}
-    {!settings || !current ? !error && <CardSkeleton label="Loading tax settings" /> : !settings.vatAvailable ? (
+    {!settings || !current ? !error && <SettingsSkeleton groups={[1]} label="Loading tax settings" /> : !settings.vatAvailable ? (
       <Banner tone="info" title="VAT settings are on their way">They will appear here once your shop has been updated. Until then, receipts show no VAT.</Banner>
     ) : (
       <ResourceForm dirty={dirty} onDiscard={() => { setDraft(null); setProblems({}); }} onSubmit={async () => {
@@ -45,6 +46,8 @@ export default function TaxSettingsPage() {
       }}>
         <Card title="VAT" description="In the UK you must register for VAT once your sales pass the VAT threshold. If you're not sure, ask an accountant or check GOV.UK.">
           <label className="jk-check"><input type="checkbox" checked={current.registered} onChange={(event) => set({ registered: event.target.checked })} /> My business is VAT registered</label>
+          {!dirty && !current.registered && settings.setupReviewAvailable && !settings.taxReviewed &&
+            <div><button type="submit" className="jk-button">Confirm I’m not VAT registered</button></div>}
           {current.registered && <>
             <Field id="vat-number" label="VAT number" error={problems.number} help="Shown on receipts, invoices and at the bottom of your store. You can leave it empty while your registration is being processed.">
               <input id="vat-number" autoComplete="off" spellCheck={false} placeholder="GB123456789" value={current.number} onChange={(event) => set({ number: event.target.value })} />

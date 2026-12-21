@@ -79,8 +79,8 @@ const footerControls: SectionDefinition["controls"] = [
   { type: "text", key: "contactEmail", label: "Contact email", group: "content", maxLength: 160 },
   { type: "text", key: "copyright", label: "Copyright text", group: "content", maxLength: 160 },
   { type: "checkbox", key: "showNewsletter", label: "Show newsletter sign-up", group: "content" },
-  { type: "text", key: "newsletterHeading", label: "Newsletter heading", group: "content", maxLength: 120 },
-  { type: "rich-text", key: "newsletterText", label: "Newsletter text", group: "content", maxLength: 240 },
+  { type: "text", key: "newsletterHeading", label: "Newsletter heading", group: "content", maxLength: 120, visibleIf: { key: "showNewsletter", equals: true } },
+  { type: "rich-text", key: "newsletterText", label: "Newsletter text", group: "content", maxLength: 240, visibleIf: { key: "showNewsletter", equals: true } },
   { type: "checkbox", key: "wordmark", label: "Show the store name very large at the foot", group: "style" },
   { type: "text", key: "paymentMethods", label: "Payment methods", description: "Shown at the foot of the page, separated by commas, for example: Visa, Mastercard, PayPal.", group: "content", maxLength: 200 },
 ];

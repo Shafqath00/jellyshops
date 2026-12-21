@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { RefreshCw } from "lucide-react";
 import { createRevisionedSaveQueue } from "@/features/store-editor/state/revisioned-save-queue";
 import { pickInitialTemplate, pickTemplateForType } from "@/features/store-editor/template-selection";
@@ -19,6 +20,7 @@ import type { EditorViewContext } from "../../hooks/use-editor-controller";
 
 /** The toolbar (page picker, language, undo, publish), the restore-session offer and the save-error banner. */
 export function EditorTopBar({ ctx }: { ctx: EditorViewContext }) {
+  const createTemplate = useRef<() => void>(null);
   const { editorNotice, setEditorNotice, router, backendStoreId, api, workspace, setWorkspace, templates, templateDrafts, globalDrafts, setTemplates, themeConfiguration, themeDraft, setActiveTemplateId, previewResourceId, setPreviewResourceId, previewQuery, setPreviewQuery, selection, setSelection, setActiveGlobalId, viewport, setViewport, setEditLanguage, setMobilePanel, setDesktopSidebarOpen, previewInspectorEnabled, setPreviewInspectorEnabled, diagnostics, setDiagnostics, setPreviewSnapshot, previewVersion, invalidatePreview, setLibraryRegion, setBlockPickerSectionId, saveState, setSaveState, saveError, setSaveError, isConverting, isPublishing, setIsPublishing, setLoadAttempt, history, refreshHistory, historyScope, saveQueueRef, restorable, activeTemplate, previewResources, languages, activeLanguage, selectedTheme, restoreLastSession, discardLastSession, playHistory } = ctx;
   const launch = useLaunchCheck();
   return (
@@ -39,7 +41,9 @@ export function EditorTopBar({ ctx }: { ctx: EditorViewContext }) {
         onInspector={() => setPreviewInspectorEnabled((enabled) => !enabled)}
         onUndo={() => { void playHistory("undo"); }}
         onRedo={() => { void playHistory("redo"); }}
-        pagePicker={<div inert={isPublishing} className="flex min-w-0 items-center gap-1">          <EditorPagePicker
+        pagePicker={<div inert={isPublishing} className="flex min-w-0 items-center gap-1">
+          <EditorPagePicker
+            onCreateTemplate={isPublishing || isConverting ? undefined : () => createTemplate.current?.()}
             templates={templates.map(({ id, type, handle, name }) => ({ id, type, handle, name }))}
             activeTemplateId={activeTemplate.id}
             previewResources={previewResources}
@@ -88,6 +92,7 @@ export function EditorTopBar({ ctx }: { ctx: EditorViewContext }) {
             }}
           />
           <TemplateActions
+            createRef={createTemplate}
             api={api}
             storeId={backendStoreId}
             activeTemplate={activeTemplate}

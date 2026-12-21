@@ -73,13 +73,19 @@ export function ShopTheLookSection({ section, commerce, context }: { section: Se
   const hotspots = visibleBlocks(section, "hotspot");
   // Pins without a chosen product take the store's other products in order, never one another pin already shows.
   const chosen = new Set(hotspots.map((block) => block.settings.productId).filter((id): id is string => typeof id === "string" && products.some((product) => product.id === id)));
-  const spare = products.filter((product) => !chosen.has(product.id));
+  // A styled room should never point to arbitrary inventory in a merchant's store.
+  const manualPins = !commerce.sampleCatalog && (section.id.endsWith("resthaven-shop-look") || section.settings.requireSelection === true);
+  const spare = manualPins ? [] : products.filter((product) => !chosen.has(product.id));
   let nextSpare = 0;
-  const pins = hotspots.flatMap((block) => {
+  const placed = hotspots.map((block) => {
     const id = block.settings.productId;
-    const product = typeof id === "string" && chosen.has(id) ? products.find((item) => item.id === id) : spare[nextSpare++];
-    return product ? [{ block, product, x: numberValue(block.settings, "x", 50, 0, 100), y: numberValue(block.settings, "y", 50, 0, 100) }] : [];
+    const product = typeof id === "string" && id ? products.find((item) => item.id === id) : spare[nextSpare++];
+    return { block, product, x: numberValue(block.settings, "x", 50, 0, 100), y: numberValue(block.settings, "y", 50, 0, 100) };
   });
+  const pins = placed.flatMap((pin) => pin.product ? [{ ...pin, product: pin.product }] : []);
+  // The editor also draws pins still waiting for a product (as an example), so they can be selected and moved.
+  const example = placeholderProducts(1, "#")[0];
+  const shownPins = editor ? placed.map((pin) => ({ ...pin, product: pin.product ?? example })) : pins;
   const [open, setOpen] = useState<string | null>(null);
   const baseId = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -92,7 +98,7 @@ export function ShopTheLookSection({ section, commerce, context }: { section: Se
     document.addEventListener("pointerdown", close);
     return () => { document.removeEventListener("keydown", close); document.removeEventListener("pointerdown", close); };
   }, [open]);
-  if (!image && !editor) return null;
+  if (!editor && (!image || (manualPins && !pins.length))) return null;
   const heading = stringValue(section.settings, "heading");
   const text = stringValue(section.settings, "text");
   const eyebrow = stringValue(section.settings, "eyebrow");
@@ -102,7 +108,7 @@ export function ShopTheLookSection({ section, commerce, context }: { section: Se
       <div className="jelly-shop-look-media" ref={root} {...elementProps(section, "image", editor)}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {image ? <img src={image.url} {...mediaPhoto(image.url, "(min-width: 900px) 60vw, 100vw")} alt={typeof image.alt === "string" ? image.alt : ""} loading="lazy" /> : <div className="jelly-shop-look-placeholder">Add a room photo</div>}
-        {pins.map(({ block, product, x, y }, index) => {
+        {shownPins.map(({ block, product, x, y }, index) => {
           const id = `${baseId}-${block.id}`;
           const isOpen = open === block.id;
           return <div key={block.id} className="jelly-hotspot" style={{ "--x": `${x}%`, "--y": `${y}%` } as CSSProperties} data-open={isOpen || undefined} data-side={x > 60 ? "left" : "right"} {...blockEditorData(block, editor, "Pin")}>
@@ -128,7 +134,7 @@ export function ShopTheLookSection({ section, commerce, context }: { section: Se
           {product.imageUrl && <img src={product.imageUrl} {...mediaPhoto(product.imageUrl, "72px")} alt="" loading="lazy" />}
           <div><a href={product.href}>{product.name}</a><Price product={product} /></div>
         </li>)}</ol>}
-        {editor && pins.length === 0 && <p className="jelly-editor-hint">Add pin blocks and choose a product for each.</p>}
+        {editor && (!pins.length || pins.length < hotspots.length) && <p className="jelly-editor-hint">Choose a product for each pin. Unassigned pins are hidden from shoppers.</p>}
       </div>
     </div>
   </StorefrontContainer></section>;
@@ -139,16 +145,24 @@ export function ShopTheLookSection({ section, commerce, context }: { section: Se
 export function FeaturedProductSection({ section, commerce, context }: { section: SectionNode; commerce: CommerceDataProvider; context: StorefrontRuntimeContext }) {
   const editor = context.mode === "editor";
   const list = useStoreProductList(commerce, true);
-  // A store with no products yet shows an example product, like the product lists do.
-  const product = pickProduct(list.products, section.settings.productId, 0)
-    ?? (list.loaded ? placeholderProducts(1, context.storeSlug ? storePath(context.storeSlug, "/shop") : "#")[0] : undefined);
-  if (!product) return editor ? <section className="jelly-section jelly-featured-product" {...sectionData(section)}><StorefrontContainer><p className="jelly-editor-hint">Add a product to your store to show it here.</p></StorefrontContainer></section> : null;
+  const productId = stringValue(section.settings, "productId");
+  const needsSelection = !commerce.sampleCatalog && (section.id.endsWith("resthaven-spotlight") || section.settings.requireSelection === true);
+  const chosen = productId ? list.products.find(item => item.id === productId)
+    : needsSelection ? undefined : pickProduct(list.products, undefined, 0)
+      ?? (list.loaded && commerce.sampleCatalog ? placeholderProducts(1, context.storeSlug ? storePath(context.storeSlug, "/shop") : "#")[0] : undefined);
+  // In the editor a spotlight still waiting for its product is drawn with an example one, so its words and layout
+  // can be designed; shoppers see nothing until a product is chosen.
+  const waiting = editor && !chosen && list.loaded;
+  const product = chosen ?? (waiting ? placeholderProducts(1, "#")[0] : undefined);
+  if (!product) return editor ? <section className="jelly-section jelly-featured-product" {...sectionData(section)}><StorefrontContainer><p className="jelly-editor-hint">Choose a product for this spotlight. It stays hidden from shoppers until a product is available.</p></StorefrontContainer></section> : null;
   const image = imageValue(section.settings);
   const photo = image?.url ?? product.imageUrl;
   const rating = ratingFor(product, commerce);
   const eyebrow = stringValue(section.settings, "eyebrow");
-  const text = stringValue(section.settings, "text");
-  const label = stringValue(section.settings, "buttonLabel", "View details");
+  const copy = stringValue(section.settings, "text");
+  const button = stringValue(section.settings, "buttonLabel", "View details");
+  const text = needsSelection && copy === "Our most-loved bed: a deep, padded headboard, a solid base and a choice of twelve fabrics. Made to order and delivered to the room of your choice." ? undefined : copy;
+  const label = needsSelection && button === "View the bed" ? "View product" : button;
   const position = section.settings.imagePosition === "right" ? "right" : "left";
   return <section className="jelly-section jelly-featured-product" {...sectionData(section, { "data-image-position": position })}><StorefrontContainer>
     <div className="jelly-featured-product-layout">
@@ -166,6 +180,7 @@ export function FeaturedProductSection({ section, commerce, context }: { section
         {text && <p className="jelly-featured-product-text" {...elementProps(section, "text", editor)}>{text}</p>}
         {product.swatches && product.swatches.length > 0 && <ul className="jelly-featured-product-swatches" aria-label="Colours">{product.swatches.slice(0, 6).map((swatch) => <li key={swatch.label} title={swatch.label} style={swatch.color ? { background: swatch.color } : undefined}><span className="jelly-visually-hidden">{swatch.label}</span></li>)}</ul>}
         <a className="jelly-button" href={product.href} {...elementProps(section, "button", editor)}>{label}</a>
+        {waiting && <p className="jelly-editor-hint">Choose a product in this section's settings. Until then shoppers don't see this section.</p>}
       </div>
     </div>
   </StorefrontContainer></section>;
@@ -185,7 +200,7 @@ export function announcementMessages(section: SectionNode, storeSlug?: string): 
 }
 
 /** Two or more messages take turns; the shopper can pause them, and reduced motion never moves them on its own. */
-export function RotatingAnnouncement({ section, messages, editor }: { section: SectionNode; messages: Message[]; editor: boolean }) {
+export function RotatingAnnouncement({ section, messages, editor, selectedBlockId }: { section: SectionNode; messages: Message[]; editor: boolean; selectedBlockId?: string }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const seconds = numberValue(section.settings, "rotateSeconds", 5, 3, 12);
@@ -196,9 +211,11 @@ export function RotatingAnnouncement({ section, messages, editor }: { section: S
     const timer = window.setInterval(() => setIndex((value) => (value + 1) % messages.length), seconds * 1000);
     return () => window.clearInterval(timer);
   }, [paused, still, editor, messages.length, seconds]);
-  const current = messages[index % messages.length];
+  // In the editor the message being edited is the one shown, so changes to it can be seen.
+  const picked = editor && selectedBlockId ? messages.findIndex((message) => message.block?.id === selectedBlockId) : -1;
+  const current = messages[picked >= 0 ? picked : index % messages.length];
   const step = (by: number) => setIndex((value) => (value + by + messages.length) % messages.length);
-  const props = current.block ? blockEditorData(current.block, editor, "Message") : {};
+  const props = current.block ? blockEditorData(current.block, editor, "Message", selectedBlockId) : {};
   return <aside className="jelly-announcement jelly-announcement--rotating" aria-label="Store news" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
     <button type="button" className="jelly-announcement-step" onClick={() => step(-1)} aria-label="Previous message">‹</button>
     <p className="jelly-announcement-message" aria-live={paused || still ? "polite" : "off"} key={current.id} {...props}>{current.href ? <a href={current.href}>{current.text}</a> : current.text}</p>

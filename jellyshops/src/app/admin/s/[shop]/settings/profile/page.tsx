@@ -1,11 +1,12 @@
 "use client";
 
+import { SettingsSkeleton } from "@/components/admin/loading";
 import { useEffect, useState } from "react";
-import { AdminPage, Banner, Card, CardSkeleton, Field, ResourceForm, useToast } from "@/components/admin";
+import { AdminPage, Banner, Card, Field, ResourceForm, useToast } from "@/components/admin";
+import { useAdvancedOptions } from "@/features/admin/advanced-options";
 import { setupRequest, type AccountProfile } from "@/features/auth/api/onboarding-api";
 import { SetupImageControl, useSetupImage } from "@/features/auth/components/setup-images";
 import { authApiOrigin, useAuth } from "@/features/auth/providers/auth-provider";
-import { useAdvancedOptions } from "@/features/admin/advanced-options";
 
 export default function AccountProfilePage() {
   const [advanced, setAdvanced] = useAdvancedOptions();
@@ -32,9 +33,9 @@ export default function AccountProfilePage() {
     return () => controller.abort();
   }, [attempt, getAccessToken, owner]);
 
-  return <AdminPage title="Account profile" width="narrow" description="Manage your personal JellyShop details." back={{ href: "/admin/settings", label: "Settings" }}>
+  return <AdminPage title="Your profile" width="narrow" description="Your own details. Customers never see these.">
     {error && <Banner tone="critical" title="Could not load your profile" action={<button type="button" className="jk-button" onClick={() => setAttempt((value) => value + 1)}>Try again</button>}>{error}</Banner>}
-    {!profile || !current ? !error && <CardSkeleton label="Loading profile" /> : <>
+    {!profile || !current ? !error && <SettingsSkeleton groups={[3, 1]} label="Loading profile" /> : <>
       <ResourceForm dirty={Boolean(draft && (draft.fullName !== profile.fullName || draft.bio !== profile.bio))} onDiscard={() => setDraft(null)} onSubmit={async () => {
         const next = await setupRequest<AccountProfile>(authApiOrigin(), "/profile", await getAccessToken(), {
           method: "PATCH", body: { fullName: current.fullName.trim(), bio: current.bio.trim() },

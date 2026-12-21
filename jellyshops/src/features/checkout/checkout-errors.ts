@@ -3,6 +3,9 @@
  */
 
 const BY_CODE: Record<string, string> = {
+  CUSTOMER_AUTH_REQUIRED: "Sign in to check out. Your bag is saved.",
+  CUSTOMER_SUSPENDED: "Your account is suspended. Contact the shop for help.",
+  CUSTOMER_ACCOUNTS_DISABLED: "This shop accepts guest orders only. Refresh to continue.",
   OUT_OF_STOCK: "Something in your bag has just sold out. Go back to your bag to check the quantities.",
   CHECKOUT_RATE_LIMITED: "Too many tries in a short time. Wait a minute, then try again.",
   CHECKOUT_DELIVERY_COUNTRY_INVALID: "This shop only delivers within its own country. Check the delivery address.",

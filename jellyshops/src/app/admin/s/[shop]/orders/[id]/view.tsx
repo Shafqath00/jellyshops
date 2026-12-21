@@ -1,5 +1,7 @@
 "use client";
 
+import { ShopStatus } from "@/components/admin/shop-status";
+import { OrderSkeleton } from "@/components/admin/loading";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { useParams } from "next/navigation";
@@ -271,13 +273,11 @@ export function OrderDetailView({ orderId }: { orderId: string; }) {
 
   // Loading / empty states
   if (loading)
-    return <p className={`${panel} p-12 text-center`} role="status">Loading order…</p>;
+    return <OrderSkeleton />;
   if (!detail)
-    return <div className={`${panel} p-8`}>
-      <h1 className="text-xl font-bold">Order unavailable</h1>
-      <p role="alert" className="mt-3 text-sm">{error || "Sign in as a merchant to manage orders."}</p>
-      <button className={`${button} mt-4`} onClick={() => void load()}>Try again</button>
-    </div>;
+    return <ShopStatus title="Order unavailable"
+      description={!error ? "Sign in as a merchant to manage orders." : "Check your connection and retry, or return to your orders to choose another order."}
+      onRetry={() => void load()} />;
   const { order, items, payment } = detail;
   const revision = order.revision ?? 1;
   const money = (minor: number) => orderMoney(minor, order.currency);

@@ -163,11 +163,22 @@ describe("creating a discount", () => {
     const user = userEvent.setup();
     page(<NewDiscount type="order_amount" method="code" template={null} />);
     await user.click(screen.getByRole("button", { name: "Change" }));
-    const dialog = await screen.findByRole("dialog", { name: "Create discount" });
-    expect(within(dialog).getByRole("radio", { name: /Amount off order/ })).toBeChecked();
-    await user.click(within(dialog).getByRole("radio", { name: /Free shipping/ }));
-    await user.click(within(dialog).getByRole("button", { name: "Continue" }));
+    const dialog = await screen.findByRole("dialog", { name: "What do you want to offer?" });
+    expect(within(dialog).getByRole("button", { name: /Amount off order/ })).toHaveAttribute("aria-current", "true");
+    await user.click(within(dialog).getByRole("button", { name: /Free shipping/ }));
     expect(push).toHaveBeenCalledWith("/admin/s/store-a/discounts/new?type=free_shipping&method=code");
+  });
+
+  it("switches between a code and an automatic discount in the form, and keeps the choice when the type changes", async () => {
+    const user = userEvent.setup();
+    page(<NewDiscount type="order_amount" method="code" template={null} />);
+    expect(await screen.findByLabelText(/Discount code/, { selector: "input.jk-discount-code" })).toBeInTheDocument();
+    await user.click(screen.getByRole("radio", { name: /Automatic/ }));
+    expect(screen.getByRole("textbox", { name: /^Title/ })).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Discount code/, { selector: "input.jk-discount-code" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Change" }));
+    await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: /Buy X get Y/ }));
+    expect(push).toHaveBeenCalledWith("/admin/s/store-a/discounts/new?type=buy_x_get_y&method=automatic");
   });
 
   it("passes the accessibility checks", async () => {

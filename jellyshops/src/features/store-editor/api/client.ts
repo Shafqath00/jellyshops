@@ -29,7 +29,18 @@ import {
   type WorkspaceRecord,
 } from "./types";
 
+export interface DesignList {
+  activeName: string;
+  designs: { id: string; name: string; themeId: string; templateCount: number; updatedAt: string }[];
+}
+
 export interface StoreEditorApi {
+  listDesigns?(storeId: string): Promise<DesignList>;
+  duplicateDesign?(storeId: string, name: string, generation: number): Promise<{ id: string }>;
+  openDesign?(storeId: string, id: string, generation: number): Promise<{ generation: number; previousId: string }>;
+  /** `id` "active" renames the design open in the editor. */
+  renameDesign?(storeId: string, id: string, name: string): Promise<{ name: string }>;
+  deleteDesign?(storeId: string, id: string): Promise<{ removed: boolean }>;
   installStarterPack(storeId: string, starterPackId: string, options?: { replaceDraft: true; expectedGeneration: number }): Promise<StarterInstallationResult>;
   listThemeCatalog(storeId: string): Promise<ThemeCatalogEntry[]>;
   loadWorkspace(storeId: string): Promise<WorkspaceRecord>;
@@ -82,7 +93,7 @@ export interface StoreEditorApi {
   saveDraft(storeId: string, expectedRevision: number, document: StorefrontDocument): Promise<DraftRecord>;
   getPublic(storeId: string): Promise<PublicationRecord>;
 
-  listCatalog(storeId: string): Promise<DemoCatalog>;
+  listCatalog(storeId: string, currency?: DemoCatalog["currency"]): Promise<DemoCatalog>;
   listPages(storeId: string): Promise<PageResource[]>;
   listBlogs(storeId: string): Promise<BlogResource[]>;
   listArticles(storeId: string): Promise<ArticleResource[]>;
@@ -160,6 +171,11 @@ export function createStoreEditorApi({ baseUrl, token, fetch: fetcher = fetch }:
     updateTemplate: (storeId, templateId, expectedRevision, patch) => request(storefrontPath(storeId, `/templates/${encodeURIComponent(templateId)}`), { method: "PATCH", body: JSON.stringify({ expectedRevision, ...patch }) }),
     cloneTemplate: (storeId, templateId, input) => request(storefrontPath(storeId, `/templates/${encodeURIComponent(templateId)}/clone`), { method: "POST", body: JSON.stringify(input) }),
     deleteTemplate: (storeId, templateId, expectedRevision) => request(storefrontPath(storeId, `/templates/${encodeURIComponent(templateId)}`), { method: "DELETE", body: JSON.stringify({ expectedRevision }) }),
+    listDesigns: storeId => request(storefrontPath(storeId, "/designs")),
+    duplicateDesign: (storeId, name, generation) => request(storefrontPath(storeId, "/designs"), { method: "POST", body: JSON.stringify({ name, generation }) }),
+    renameDesign: (storeId, id, name) => request(storefrontPath(storeId, `/designs/${encodeURIComponent(id)}`), { method: "PATCH", body: JSON.stringify({ name }) }),
+    deleteDesign: (storeId, id) => request(storefrontPath(storeId, `/designs/${encodeURIComponent(id)}`), { method: "DELETE" }),
+    openDesign: (storeId, id, generation) => request(storefrontPath(storeId, `/designs/${encodeURIComponent(id)}/open`), { method: "POST", body: JSON.stringify({ generation }) }),
     listThemeLooks: (storeId) => request(storefrontPath(storeId, "/theme-library")),
     saveThemeLook: (storeId, input) => request(storefrontPath(storeId, "/theme-library"), { method: "POST", body: JSON.stringify(input) }),
     renameThemeLook: (storeId, lookId, name) => request(storefrontPath(storeId, `/theme-library/${encodeURIComponent(lookId)}`), { method: "PATCH", body: JSON.stringify({ name }) }),
@@ -213,7 +229,7 @@ export function createStoreEditorApi({ baseUrl, token, fetch: fetcher = fetch }:
     saveDraft: (storeId, expectedRevision, document) => request(storefrontPath(storeId, "/draft"), { method: "PUT", body: JSON.stringify({ expectedRevision, document }) }),
     getPublic: (storeId) => request(storefrontPath(storeId, "/public"), {}, false),
 
-    listCatalog: async (storeId) => {
+    listCatalog: async (storeId, currency = "USD") => {
       const catalogPath = `/api/stores/${encodeURIComponent(storeId)}/catalog`;
       const [products, collections] = await Promise.all([
         request<{ nodes: CatalogAdminProduct[] }>(`${catalogPath}/products?limit=100`),
@@ -226,8 +242,9 @@ export function createStoreEditorApi({ baseUrl, token, fetch: fetcher = fetch }:
           name: product.title,
           imageUrl: product.media[0]?.url ?? "",
           priceMinor: product.variants[0]?.priceMinor ?? 0,
-          currency: "USD" as const,
+          currency,
         })),
+        currency,
         collections: collections.nodes.map((collection) => ({
           id: collection.id,
           slug: collection.handle,

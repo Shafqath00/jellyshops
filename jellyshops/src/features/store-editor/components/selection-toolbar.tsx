@@ -54,7 +54,7 @@ function usePreviewDocument(frameTitle: string): Document | null {
 }
 
 /** Outlines the selected element even in sections that cannot mark their own selected block. */
-const currentStyle = ".theme-preview-viewport [data-editor-current] { outline: 2px solid var(--primary, #2563eb) !important; outline-offset: -2px; }";
+const currentStyle = ".theme-preview-viewport [data-editor-current] { outline: 2px solid var(--te-select, #2f5bff) !important; outline-offset: -2px; }";
 
 const actionButtons: Array<{ action: SelectionAction; label: (hidden: boolean) => string; icon: (hidden: boolean) => typeof ArrowUp; onlyWhenAvailable?: boolean }> = [
   { action: "move-up", label: () => "Move up", icon: () => ArrowUp },
@@ -220,6 +220,9 @@ export function SelectionToolbar({
   }, [doc, target, elementTarget]);
 
   if (!doc || !target || !position) return null;
+  // The desktop preview is drawn wide and shrunk to fit; keep the toolbar at its real size there, as in Shopify.
+  const previewScale = Number((doc.defaultView?.frameElement as HTMLElement | null)?.closest("[data-preview-scale]")?.getAttribute("data-preview-scale") ?? 1);
+  const unscale = previewScale > 0 && previewScale < 1 ? 1 / previewScale : 1;
   return createPortal(
     <>
     {dropLine !== null && <div aria-hidden="true" data-editor-drop-line="" style={{ position: "absolute", left: dropLine.left, top: dropLine.top, width: dropLine.width, height: dropLine.height, borderRadius: 2, background: "var(--primary, #2563eb)", pointerEvents: "none", zIndex: 2147482999 }} />}
@@ -228,18 +231,18 @@ export function SelectionToolbar({
       aria-label={`${label} actions`}
       data-editor-toolbar=""
       onClick={(event) => event.stopPropagation()}
-      style={{ position: "absolute", top: position.top, left: position.left, transform: position.docked ? "translateX(-50%)" : "translateX(-100%)", zIndex: 2147483000 }}
-      className="flex w-max max-w-[calc(100vw-12px)] items-center gap-0.5 whitespace-nowrap rounded-lg border border-black/10 bg-white p-1 font-sans text-[#1c1b19] shadow-[0_4px_16px_rgba(0,0,0,0.16)]"
+      style={{ position: "absolute", top: position.top, left: position.left, transform: `${position.docked ? "translateX(-50%)" : "translateX(-100%)"} scale(${unscale})`, transformOrigin: position.docked ? "top center" : "top right", zIndex: 2147483000 }}
+      className="flex w-max max-w-[calc(100vw-12px)] items-center gap-0.5 whitespace-nowrap rounded-full border border-black/10 bg-white px-1.5 py-1 font-sans text-[#1c1b19] shadow-[0_6px_24px_rgba(16,24,40,0.18)]"
     >
       <style>{currentStyle}</style>
       {canDrag && !hidden && !position.docked && (
-        <button type="button" aria-label="Drag to move" title="Drag to move" onPointerDown={startDrag} style={{ touchAction: "none", cursor: "grab" }} className="grid size-7 place-items-center rounded-md hover:bg-black/[0.06]">
+        <button type="button" aria-label="Drag to move" title="Drag to move" onPointerDown={startDrag} style={{ touchAction: "none", cursor: "grab" }} className="grid size-8 place-items-center rounded-full hover:bg-black/[0.06]">
           <GripVertical size={14} strokeWidth={1.9} />
         </button>
       )}
-      <span className="max-w-[220px] truncate px-1.5 text-[11px] font-semibold">{hidden ? `${label} (hidden)` : position.docked ? `${label} (not shown at this width)` : label}</span>
+      <span className="max-w-[220px] truncate px-2 text-[12px] font-semibold">{hidden ? `${label} (hidden)` : position.docked ? `${label} (not shown at this width)` : label}</span>
       {element && onSelectParent && (
-        <button type="button" onClick={onSelectParent} className="h-7 rounded-md px-2 text-[11px] font-medium text-[#55524c] hover:bg-black/[0.06]">
+        <button type="button" onClick={onSelectParent} className="h-8 rounded-full px-2.5 text-[12px] font-medium text-[#55524c] hover:bg-black/[0.06]">
           {parentLabel}
         </button>
       )}
@@ -254,7 +257,7 @@ export function SelectionToolbar({
             title={text}
             disabled={!actions[action]}
             onClick={() => onAction(action)}
-            className={`grid size-7 place-items-center rounded-md transition hover:bg-black/[0.06] disabled:cursor-not-allowed disabled:opacity-30 ${action === "remove" ? "text-[#b42318]" : ""}`}
+            className={`grid size-8 place-items-center rounded-full transition hover:bg-black/[0.06] disabled:cursor-not-allowed disabled:opacity-30 ${action === "remove" ? "text-[#b42318]" : ""}`}
           >
             <Icon size={14} strokeWidth={1.9} />
           </button>

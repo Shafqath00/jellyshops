@@ -18,8 +18,8 @@ const productList: ElementDefinition[] = [
 ];
 
 export const SECTION_ELEMENTS: Record<string, ElementDefinition[]> = {
-  hero: [eyebrow, image(["image", "overlay", "layout"]), { id: "callouts", label: "Callouts", kind: "text", controls: ["callouts"] }],
-  "image-with-text": [eyebrow, image(["image", "imagePosition"])],
+  hero: [eyebrow, image(["image", "mobileImage", "overlay", "layout"]), { id: "secondImage", label: "Second image", kind: "image", controls: ["secondImage", "stackImages"] }, { id: "callouts", label: "Callouts", kind: "text", controls: ["callouts"] }],
+  "image-with-text": [eyebrow, image(["image", "mobileImage", "imagePosition"])],
   "image-banner": [image(["image", "overlay", "height"])],
   "category-grid": [heading(), intro()],
   "product-grid": productList,

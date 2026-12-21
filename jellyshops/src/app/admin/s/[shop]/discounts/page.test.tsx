@@ -102,7 +102,7 @@ describe("discounts list", () => {
     await waitFor(() => expect(push).toHaveBeenCalledWith("/admin/s/store-a/discounts/d9"));
   });
 
-  it("starts with one clear Create button, the type picker and templates", async () => {
+  it("starts with one clear Create button and a one-question picker", async () => {
     api.list.mockResolvedValue(listing([]));
     const user = userEvent.setup();
     page(<DiscountsPage />);
@@ -110,25 +110,24 @@ describe("discounts list", () => {
     expect(screen.getAllByRole("button", { name: "Create discount" })).toHaveLength(1);
     expect(screen.getByRole("link", { name: "10% off a first order" })).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Create discount" }));
-    const dialog = await screen.findByRole("dialog", { name: "Create discount" });
-    expect(within(dialog).getByRole("radio", { name: /Amount off products/ })).toBeChecked();
+    const dialog = await screen.findByRole("dialog", { name: "What do you want to offer?" });
+    expect(within(dialog).getAllByRole("button", { name: /Amount off|Buy X get Y|Free shipping/ })).toHaveLength(4);
     expect(within(dialog).getByText(/e\.g\. £10 off orders over £50/)).toBeInTheDocument();
     const results = await axe.run(document.body, { rules: { "color-contrast": { enabled: false }, region: { enabled: false } } });
     expect(results.violations.map((violation) => violation.id)).toEqual([]);
-    await user.click(within(dialog).getByRole("radio", { name: /Buy X get Y/ }));
-    await user.click(within(dialog).getByRole("radio", { name: /Automatic/ }));
-    await user.click(within(dialog).getByRole("button", { name: "Continue" }));
-    expect(push).toHaveBeenCalledWith("/admin/s/store-a/discounts/new?type=buy_x_get_y&method=automatic");
+    await user.click(within(dialog).getByRole("button", { name: /Buy X get Y/ }));
+    expect(push).toHaveBeenCalledWith("/admin/s/store-a/discounts/new?type=buy_x_get_y&method=code");
   });
 
-  it("opens a template straight from the picker", async () => {
+  it("keeps the picker to one question: no code choice and no templates", async () => {
     api.list.mockResolvedValue(listing([base]));
     const user = userEvent.setup();
     page(<DiscountsPage />);
     await screen.findByRole("table");
     await user.click(screen.getByRole("button", { name: "Create discount" }));
-    await user.click(await screen.findByRole("button", { name: "Free shipping over £50" }));
-    expect(push).toHaveBeenCalledWith("/admin/s/store-a/discounts/new?template=free-shipping-50");
+    const dialog = await screen.findByRole("dialog", { name: "What do you want to offer?" });
+    expect(within(dialog).queryByRole("radio")).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole("button", { name: "Free shipping over £50" })).not.toBeInTheDocument();
   });
 
   it("passes the accessibility checks with discounts listed", async () => {

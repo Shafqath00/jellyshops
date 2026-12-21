@@ -8,22 +8,22 @@ export const DISCOUNT_TYPE_INFO: Record<DiscountType, { label: string; icon: Luc
   product_amount: {
     label: "Amount off products", icon: Tag,
     explain: "Money off some or all of your products.",
-    example: "20% off everything in Summer Collection",
+    example: "e.g. 20% off a collection",
   },
   order_amount: {
     label: "Amount off order", icon: ShoppingBag,
     explain: "Money off the whole order.",
-    example: "£10 off orders over £50",
+    example: "e.g. £10 off orders over £50",
   },
   buy_x_get_y: {
     label: "Buy X get Y", icon: Gift,
     explain: "Buy some items, get others free or cheaper.",
-    example: "Buy 2 candles, get 1 free",
+    example: "e.g. Buy 2, get 1 free",
   },
   free_shipping: {
     label: "Free shipping", icon: Truck,
     explain: "Delivery costs nothing.",
-    example: "Free delivery on orders over £30",
+    example: "e.g. Free delivery over £30",
   },
 };
 

@@ -3,7 +3,6 @@ import { isRichTextDocument, safeRichTextHref, type DynamicValueType, type RichT
 import type { SectionDefinition } from "../types.js";
 import { SECTION_SCHEMES } from "../section-style.js";
 
-const home = ["home"] as const;
 /** Every page drawn from sections (checkout, account and order pages are built in). Content sections may go on any of them. */
 export const anyTemplatePage = ["home", "product", "collection", "cart", "search", "page", "blog", "article", "not-found"] as const;
 const reusableContentPages = ["home", "product", "collection", "cart", "search", "page", "blog", "article", "not-found", "checkout", "wishlist", "customer-login", "customer-register", "customer-recovery", "customer-account", "customer-orders", "customer-order", "customer-addresses", "order-success"] as const;
@@ -17,6 +16,9 @@ const imageReference = z.object({
   fit: z.enum(["cover", "contain"]).optional(),
 }).passthrough();
 const imageWithTextSettings = z.object({
+  mobileImage: imageReference.optional(),
+  phoneOrder: z.enum(["photo", "copy"]).optional(),
+  splitGap: z.number().min(0).max(120).optional(),
   image: imageReference.optional(),
   contentAlignment: z.enum(["left", "center", "right"]).optional(),
   imagePosition: z.enum(["left", "right"]).optional(),
@@ -64,6 +66,13 @@ const alignmentSchema = z.enum(["left", "center", "right"]).optional();
 const heroControls = [
   eyebrowControl,
   imageControl,
+  { ...imageControl, key: "mobileImage", label: "Mobile image", description: "Optional alternate crop for phones. Uses the main image when empty." },
+  { ...imageControl, key: "secondImage", label: "Second image", description: "Shown beside the main image." },
+  { type: "checkbox" as const, key: "stackImages", label: "Stack images on mobile", group: "layout" as const },
+  { type: "range" as const, key: "contentGap", label: "Space between items", group: "layout" as const, min: 0, max: 64, step: 2, unit: "px" },
+  { type: "range" as const, key: "phoneGap", label: "Space between items on mobile", group: "layout" as const, min: 0, max: 64, step: 2, unit: "px" },
+  { type: "range" as const, key: "copyWidth", label: "Text width", group: "layout" as const, min: 240, max: 960, step: 10, unit: "px" },
+  { type: "segmented" as const, key: "verticalPosition", label: "Vertical position", group: "layout" as const, options: ["top", "middle", "bottom"].map(value => ({ label: value[0].toUpperCase() + value.slice(1), value })), showWhen: { key: "layout", equals: "overlay" } },
   { type: "select" as const, key: "layout", label: "Layout", group: "layout" as const, options: [
     { label: "Image beside text", value: "split" },
     { label: "Text over image", value: "overlay" },
@@ -77,11 +86,18 @@ const heroControls = [
   { type: "text" as const, key: "countdownEndText", label: "Text after the countdown", description: "Shown when the time has come, for example Out now.", group: "content" as const, maxLength: 60, showWhen: { key: "layout", equals: "countdown" }, visibleWhenSaved: true },
   { type: "textarea" as const, key: "promises", label: "Promises along the bottom", description: "Optional, one per line, up to four, for example: truck: Two-person delivery. Start a line with an icon name and a colon (truck, card, shield, star, clock, home, phone, return) to show that icon.", group: "content" as const, maxLength: 240 },
   heightControl,
-  leftOrCenter,
+  { ...leftOrCenter, options: [...leftOrCenter.options, { label: "Right", value: "right" }] },
   colorScheme,
   darknessControl("Image darkness (text over image)"),
 ];
 const heroSettings = z.object({
+  mobileImage: imageReference.optional(),
+  secondImage: imageReference.optional(),
+  stackImages: z.boolean().optional(),
+  contentGap: z.number().min(0).max(64).optional(),
+  phoneGap: z.number().min(0).max(64).optional(),
+  copyWidth: z.number().min(240).max(960).optional(),
+  verticalPosition: z.enum(["top", "middle", "bottom"]).optional(),
   contentAlignment: alignmentSchema,
   layout: z.enum(["split", "overlay", "text", "spotlight", "statement", "countdown"]).optional(),
   callouts: z.string().max(240).optional(),
@@ -159,11 +175,16 @@ export const contentSections: SectionDefinition[] = [
     controls: [{ type: "segmented", key: "textWidth", label: "Text width", group: "layout", options: [{ label: "Narrow", value: "narrow" }, { label: "Medium", value: "medium" }, { label: "Wide", value: "wide" }] }],
     allowedBlockTypes: [], defaultSettings: {}, defaultBlocks: [], responsiveFields: [],
   },
-  { type: "hero", category: "content", supportedPages: [...anyTemplatePage], settingsSchema: heroSettings, controls: heroControls, allowedBlockTypes: ["heading", "text", "button", "floating-card"], maxBlocks: 5, defaultSettings: { contentAlignment: "left" }, defaultBlocks: heroBlocks, responsiveFields: ["contentAlignment"], presets: [{ id: "hero", label: "Hero", category: "banners" }] },
+  { type: "hero", category: "content", supportedPages: [...anyTemplatePage], settingsSchema: heroSettings, controls: heroControls, allowedBlockTypes: ["heading", "text", "button", "floating-card", "group"], maxBlocks: 12, defaultSettings: { contentAlignment: "left" }, defaultBlocks: heroBlocks, responsiveFields: ["contentAlignment"], presets: [{ id: "hero", label: "Hero", category: "banners" }] },
   { type: "slideshow", category: "content", supportedPages: [...anyTemplatePage], settingsSchema: slideshowSettings, controls: slideshowControls, allowedBlockTypes: ["slide"], minBlocks: 1, maxBlocks: 6, defaultSettings: { height: "large", contentAlignment: "center", overlay: 30, autoplay: true, interval: 6 }, defaultBlocks: slideshowBlocks, responsiveFields: [], presets: [{ id: "slideshow", label: "Slideshow", category: "banners" }] },
   { type: "category-grid", category: "content", supportedPages: [...anyTemplatePage], settingsSchema: z.object({ heading: z.string().max(120).optional(), text: z.string().max(400).optional(), columns: z.number().int().min(2).max(4).optional(), imageRatio: z.enum(["portrait", "square"]).optional(), layout: z.enum(["grid", "bento", "carousel"]).optional(), colorScheme: schemeSchema }).passthrough(), controls: [sectionHeading, sectionText, { type: "segmented", key: "layout", label: "Layout", description: "Bento shows the first collection large; Carousel scrolls sideways.", group: "layout", options: [{ label: "Grid", value: "grid" }, { label: "Bento", value: "bento" }, { label: "Carousel", value: "carousel" }] }, columnsControl(4), { type: "segmented", key: "imageRatio", label: "Image shape", group: "style", options: [{ label: "Portrait", value: "portrait" }, { label: "Square", value: "square" }] }, colorScheme], allowedBlockTypes: ["collection-card"], maxBlocks: 8, defaultSettings: { heading: "Shop by collection", columns: 4 }, defaultBlocks: [], responsiveFields: [], presets: [{ id: "category-grid", label: "Collection list", category: "products" }] },
   { type: "image-text", category: "content", supportedPages: [...anyTemplatePage], settingsSchema: empty, controls: contentAlignment, allowedBlockTypes: ["heading", "text", "button"], defaultSettings: {}, defaultBlocks: [], responsiveFields: ["contentAlignment"] },
-  { type: "image-with-text", category: "content", supportedPages: [...anyTemplatePage], settingsSchema: imageWithTextSettings, controls: [eyebrowControl, imageControl, { type: "segmented", key: "imagePosition", label: "Image position", group: "layout", options: [{ label: "Left", value: "left" }, { label: "Right", value: "right" }] }, colorScheme], allowedBlockTypes: ["heading", "text", "button", "group"], defaultSettings: {}, defaultBlocks: [], responsiveFields: ["contentAlignment"], presets: [{ id: "image-with-text", label: "Image with text", category: "content" }] },
+  { type: "image-with-text", category: "content", supportedPages: [...anyTemplatePage], settingsSchema: imageWithTextSettings, controls: [
+    eyebrowControl, imageControl,
+    { ...imageControl, key: "mobileImage", label: "Mobile image", description: "Use a different crop of this photo on phones." },
+    { type: "segmented", key: "phoneOrder", label: "Show first on phones", group: "layout", options: [{ value: "photo", label: "Image" }, { value: "copy", label: "Text" }] },
+    { type: "range", key: "splitGap", label: "Space between image and text", group: "layout", min: 0, max: 120, step: 2, unit: "px", mobile: true },
+    { type: "segmented", key: "imagePosition", label: "Image position", group: "layout", options: [{ label: "Left", value: "left" }, { label: "Right", value: "right" }] }, colorScheme], allowedBlockTypes: ["heading", "text", "button", "group"], defaultSettings: {}, defaultBlocks: [], responsiveFields: ["contentAlignment"], presets: [{ id: "image-with-text", label: "Image with text", category: "content" }] },
   { type: "image-banner", category: "content", supportedPages: [...anyTemplatePage], settingsSchema: z.object({ image: imageReference.optional(), height: z.enum(["medium", "large"]).optional(), overlay: z.number().min(0).max(100).optional(), contentAlignment: alignmentSchema }).passthrough(), controls: [imageControl, heightControl, leftOrCenter, darknessControl("Image darkness")], allowedBlockTypes: ["heading", "text", "button", "group"], maxBlocks: 4, defaultSettings: { height: "medium", overlay: 30, contentAlignment: "center" }, defaultBlocks: heroBlocks, responsiveFields: [], presets: [{ id: "image-banner", label: "Image banner", category: "banners" }] },
   {
     // Shopify-style free section: any mix of heading, text, button, image and video blocks, in order.
@@ -360,7 +381,7 @@ export const contentSections: SectionDefinition[] = [
     // One product told as a story: its photo, price and rating beside the merchant's own words.
     type: "featured-product", category: "content", supportedPages: [...anyTemplatePage],
     settingsSchema: z.object({ productId: z.string().max(120).optional(), eyebrow: z.string().max(80).optional(), text: z.string().max(400).optional(), image: imageReference.optional(), buttonLabel: z.string().max(40).optional(), imagePosition: z.enum(["left", "right"]).optional() }).passthrough(),
-    controls: [{ type: "product", key: "productId", label: "Product", description: "Leave empty to show your first featured product.", group: "content" }, eyebrowControl, { type: "textarea", key: "text", label: "Why it is special", group: "content", maxLength: 400 }, { ...imageControl, label: "Photo", description: "Optional. The product's own photo is used when empty." }, { type: "text", key: "buttonLabel", label: "Button text", group: "content", maxLength: 40 }, { type: "segmented", key: "imagePosition", label: "Photo position", group: "layout", options: [{ label: "Left", value: "left" }, { label: "Right", value: "right" }] }],
+    controls: [{ type: "product", key: "productId", label: "Product", description: "Choose the item to feature. Resthaven’s starter spotlight stays hidden until you choose one.", group: "content" }, eyebrowControl, { type: "textarea", key: "text", label: "Why it is special", group: "content", maxLength: 400 }, { ...imageControl, label: "Photo", description: "Optional. The product's own photo is used when empty." }, { type: "text", key: "buttonLabel", label: "Button text", group: "content", maxLength: 40 }, { type: "segmented", key: "imagePosition", label: "Photo position", group: "layout", options: [{ label: "Left", value: "left" }, { label: "Right", value: "right" }] }],
     allowedBlockTypes: [], defaultSettings: { eyebrow: "Product spotlight", buttonLabel: "View details", imagePosition: "left" }, defaultBlocks: [], responsiveFields: [],
     presets: [{ id: "featured-product", label: "Featured product", category: "products" }],
   }

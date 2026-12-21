@@ -23,10 +23,11 @@ export function CustomerProvider({ children }: { children: React.ReactNode }) {
   const params = useParams<{ storeSlug?: string }>();
   const { repository } = useShop();
   const store = params.storeSlug ? repository.getStoreBySlug(params.storeSlug) : undefined;
+  const guestOnly = store?.accountMode === "guest";
   const lastMerged = useRef("");
   const [state, setState] = useState<{ session: Session | null; loading: boolean; error: string | null }>({ session: null, loading: supabaseConfigured, error: null });
   useEffect(() => {
-    if (!supabaseConfigured) return;
+    if (!supabaseConfigured || guestOnly) return;
     // Most visitors never signed in: with no saved customer session and no sign-in link to finish, nothing needs the
     // sign-in library, so store pages do not download it (it loads when someone signs in or returns from an email link).
     let saved = false;
@@ -48,10 +49,10 @@ export function CustomerProvider({ children }: { children: React.ReactNode }) {
       void client.auth.getSession().then(({ data: current, error }) => { if (active && !changed) setState({ session: current.session, loading: false, error: error?.message ?? null }); }).catch(() => { if (active && !changed) setState({ session: null, loading: false, error: "Unable to load your customer session. Reload to retry." }); });
     }).catch(() => { if (active) setState({ session: null, loading: false, error: "Unable to load your customer session. Reload to retry." }); });
     return () => { active = false; unsubscribe(); };
-  }, []);
+  }, [guestOnly]);
   useEffect(() => {
     const session = state.session;
-    if (!store || !session?.user.email_confirmed_at) { lastMerged.current = ""; return; }
+    if (!store || store.accountMode === "guest" || !session?.user.email_confirmed_at) { lastMerged.current = ""; return; }
     const guestIds = readGuestWishlist(store.id);
     if (!guestIds.length) return;
     const key = `${store.id}:${session.user.id}:${guestIds.join(",")}`;
@@ -61,7 +62,7 @@ export function CustomerProvider({ children }: { children: React.ReactNode }) {
       .then(() => writeGuestWishlist(store.id, []))
       .catch((error: unknown) => { lastMerged.current = ""; setState((value) => ({ ...value, error: error instanceof Error ? `Your saved items are still on this device. ${error.message}` : "Your saved items are still on this device." })); });
   }, [state.session, store]);
-  const value = useMemo(() => state, [state]);
+  const value = useMemo(() => guestOnly ? { session: null, loading: false, error: null } : state, [state, guestOnly]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 export const useCustomer = () => useContext(Context);
