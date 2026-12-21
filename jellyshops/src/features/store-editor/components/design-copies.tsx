@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Copy, Pencil, Trash2 } from "lucide-react";
 import type { DesignList, StoreEditorApi } from "../api/client";
+import { announceDesignName } from "../active-design-name";
 
 type DesignCopy = DesignList["designs"][number];
 type Action = { kind: "list" } | { kind: "duplicate" } | { kind: "open"; copy: DesignCopy } | { kind: "rename"; id: string; name: string } | { kind: "delete"; copy: DesignCopy };
@@ -54,7 +55,9 @@ export function DesignCopies({ api, storeId, generation, disabled, flush }: {
         await api.deleteDesign?.(storeId, action.copy.id);
         setNotice(`Deleted “${action.copy.name}”.`);
       }
-      setLibrary(await api.listDesigns(storeId));
+      const next = await api.listDesigns(storeId);
+      setLibrary(next);
+      announceDesignName(next);
     } catch (reason) {
       modal.current?.close();
       setError(reason instanceof Error ? reason.message : "Could not load designs. Try again.");

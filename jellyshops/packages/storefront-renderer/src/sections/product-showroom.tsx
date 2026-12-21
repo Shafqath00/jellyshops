@@ -116,7 +116,9 @@ export function FinanceLine({ pricing, settings, storeSlug }: { pricing: Pricing
   const months = typeof settings.financeMonths === "number" ? settings.financeMonths : 0;
   const amount = monthlyPayment(pricing, months);
   if (!amount) return null;
-  const template = typeof settings.financeText === "string" && settings.financeText.includes("{amount}") ? settings.financeText : "or {amount} a month for {months} months";
+  // The merchant's own words; without {amount} the amount follows them, so it is never lost.
+  const typed = typeof settings.financeText === "string" ? settings.financeText.trim() : "";
+  const template = !typed ? "or {amount} a month for {months} months" : typed.includes("{amount}") ? typed : `${typed} {amount}`;
   const [before, after] = template.replaceAll("{months}", String(months)).split("{amount}", 2);
   const href = resolveStorefrontHref(settings.financeLink, storeSlug);
   const label = typeof settings.financeLinkLabel === "string" && settings.financeLinkLabel.trim() ? settings.financeLinkLabel : "Learn more";

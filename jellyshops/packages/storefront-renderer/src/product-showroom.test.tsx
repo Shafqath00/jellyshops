@@ -58,6 +58,8 @@ describe("price extras", () => {
     rerender(<ProductInformationSection context={context(product())} section={{ settings: { discountChip: "amount", financeMonths: 10, financeText: "Pay {amount}/month, 0% APR" } }} />);
     expect(view.getByText("Save £500.00")).toBeInTheDocument();
     expect(container.querySelector(".jelly-finance-line")?.textContent).toBe("Pay £49.90/month, 0% APR");
+    rerender(<ProductInformationSection context={context(product())} section={{ settings: { financeMonths: 10, financeText: "Spread the cost from" } }} />);
+    expect(container.querySelector(".jelly-finance-line")?.textContent).toBe("Spread the cost from £49.90");
   });
 
   it("shows nothing extra by default or without a higher old price", () => {

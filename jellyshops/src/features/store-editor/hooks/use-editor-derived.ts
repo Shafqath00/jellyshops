@@ -20,6 +20,7 @@ import { createEditorPreviewPageContext, editorPreviewResourceOptions } from "@/
 import { catalogProductToProduct } from "@/features/storefront/product-presentation";
 import { exampleProduct } from "../example-product";
 import { fetchPublicMetaobjects } from "@/features/storefront/metaobjects-api";
+import { useReviewSummaries, useStorefrontReviewAccess } from "@/features/storefront/reviews-api";
 import { childBlockOptions, locateBlock } from "@/features/store-editor/block-editing";
 import { controlsForView, settingsForView } from "@/features/store-editor/mobile-settings";
 import { createLibrarySection, sectionLibraryOptions } from "@/features/store-editor/section-options";
@@ -216,7 +217,13 @@ export function useEditorDerived(ctx: ReturnType<typeof useEditorState>) {
     catch { return themeCatalog.find((theme) => theme.id === themeConfiguration.themeId && theme.version === themeConfiguration.themeVersion); }
   }, [themeCatalog, themeConfiguration]);
 
+  // The store's real published reviews, so rating lines, card stars and the Reviews section look as they will live.
+  const ratingProductIds = useMemo(() => catalog.products.map((product) => product.id), [catalog]);
+  const ratings = useReviewSummaries(backendStoreId, ratingProductIds);
+  const reviews = useStorefrontReviewAccess(backendStoreId);
   const commerce = useMemo<CommerceDataProvider>(() => ({
+    ratings,
+    reviews,
     getMetaobjects: backendStoreId ? (handle) => fetchPublicMetaobjects(backendStoreId, handle) : undefined,
     async getProducts() {
       return catalog.products.map((product) => ({
@@ -227,7 +234,7 @@ export function useEditorDerived(ctx: ReturnType<typeof useEditorState>) {
         price: new Intl.NumberFormat("en-US", { style: "currency", currency: product.currency }).format(product.priceMinor / 100),
       }));
     },
-  }), [catalog, backendStoreId]);
+  }), [catalog, backendStoreId, ratings, reviews]);
 
   useEffect(() => {
     if (previewResources.length === 0) {

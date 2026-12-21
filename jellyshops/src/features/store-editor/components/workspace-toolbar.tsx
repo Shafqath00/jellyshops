@@ -8,8 +8,8 @@ import type { EditorViewport } from "../state/types";
  * The editor's top bar, laid out like Shopify's: exit and the two panel tabs (Sections, Theme settings) on the left,
  * the theme and the page being edited in the middle, preview and history tools and Publish on the right.
  */
-export function WorkspaceToolbar({ themeName, pagePicker, languagePicker, actions, viewport, inspector, themeSelected, canUndo, canRedo, onBack, onSections, onTheme, onViewport, onInspector, onUndo, onRedo }: {
-  themeName: string; pagePicker: ReactNode; languagePicker?: ReactNode; actions: ReactNode; viewport: EditorViewport; inspector: boolean; themeSelected: boolean; canUndo: boolean; canRedo: boolean;
+export function WorkspaceToolbar({ themeName, designName, pagePicker, languagePicker, actions, viewport, inspector, themeSelected, canUndo, canRedo, onBack, onSections, onTheme, onViewport, onInspector, onUndo, onRedo }: {
+  themeName: string; /** The open design copy, shown instead of the theme name when known. */ designName?: string; pagePicker: ReactNode; languagePicker?: ReactNode; actions: ReactNode; viewport: EditorViewport; inspector: boolean; themeSelected: boolean; canUndo: boolean; canRedo: boolean;
   onBack(): void; onSections(): void; onTheme(): void; onViewport(value: EditorViewport): void; onInspector(): void; onUndo(): void; onRedo(): void;
 }) {
   const icon = "grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-35 disabled:hover:bg-transparent";
@@ -22,7 +22,7 @@ export function WorkspaceToolbar({ themeName, pagePicker, languagePicker, action
       <button type="button" aria-label="Theme settings" title="Theme settings: colours, fonts and buttons for the whole store" aria-pressed={themeSelected} onClick={onTheme} className={clsx(icon, "te-tab hidden sm:grid")}><Settings2 size={18} /></button>
     </div>
     <div className="flex min-w-0 flex-1 items-center justify-center gap-1">
-      <span className="hidden max-w-[160px] truncate rounded-md px-2 text-[13px] font-medium text-muted-foreground xl:inline" title="Theme">{themeName}</span>
+      <span className="hidden max-w-[160px] truncate rounded-md px-2 text-[13px] font-medium text-muted-foreground xl:inline" title={designName ? `Design: ${designName} (theme: ${themeName})` : "Theme"}>{designName ?? themeName}</span>
       {pagePicker}
     </div>
     <div className="flex shrink-0 items-center gap-1">

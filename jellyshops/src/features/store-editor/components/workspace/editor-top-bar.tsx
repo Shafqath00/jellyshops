@@ -9,6 +9,7 @@ import { ShopStatePill } from "@/components/layout/shop-state-pill";
 import { PublishControls } from "@/features/store-editor/components/publish-controls";
 import { PublishHistory } from "@/features/store-editor/components/publish-history";
 import { useLaunchCheck } from "@/features/store-editor/components/launch-checklist-dialog";
+import { useActiveDesignName } from "@/features/store-editor/active-design-name";
 import { TemplateActions } from "@/features/store-editor/components/template-actions";
 import { EditorPagePicker } from "@/features/store-editor/components/editor-page-picker";
 import { WorkspaceToolbar } from "@/features/store-editor/components/workspace-toolbar";
@@ -23,11 +24,13 @@ export function EditorTopBar({ ctx }: { ctx: EditorViewContext }) {
   const createTemplate = useRef<() => void>(null);
   const { editorNotice, setEditorNotice, router, backendStoreId, api, workspace, setWorkspace, templates, templateDrafts, globalDrafts, setTemplates, themeConfiguration, themeDraft, setActiveTemplateId, previewResourceId, setPreviewResourceId, previewQuery, setPreviewQuery, selection, setSelection, setActiveGlobalId, viewport, setViewport, setEditLanguage, setMobilePanel, setDesktopSidebarOpen, previewInspectorEnabled, setPreviewInspectorEnabled, diagnostics, setDiagnostics, setPreviewSnapshot, previewVersion, invalidatePreview, setLibraryRegion, setBlockPickerSectionId, saveState, setSaveState, saveError, setSaveError, isConverting, isPublishing, setIsPublishing, setLoadAttempt, history, refreshHistory, historyScope, saveQueueRef, restorable, activeTemplate, previewResources, languages, activeLanguage, selectedTheme, restoreLastSession, discardLastSession, playHistory } = ctx;
   const launch = useLaunchCheck();
+  const designName = useActiveDesignName(api, backendStoreId, workspace?.generation);
   return (
 <>
       {launch.dialog}
       <WorkspaceToolbar
         themeName={selectedTheme?.name ?? "Theme"}
+        designName={designName}
         viewport={viewport}
         inspector={previewInspectorEnabled}
         themeSelected={selection?.kind === "theme"}

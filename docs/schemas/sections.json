@@ -1581,7 +1581,8 @@
       ],
       "allowedBlockTypes": [
         "text",
-        "announcement-message"
+        "announcement-message",
+        "group"
       ],
       "maxBlocks": 6,
       "defaultSettings": {},
@@ -1628,6 +1629,23 @@
           "min": 3,
           "max": 12,
           "step": 1
+        },
+        {
+          "type": "segmented",
+          "key": "groupPosition",
+          "label": "Content groups",
+          "group": "layout",
+          "description": "Place additional groups above or below this section’s main content.",
+          "options": [
+            {
+              "value": "before",
+              "label": "Above"
+            },
+            {
+              "value": "after",
+              "label": "Below"
+            }
+          ]
         },
         {
           "group": "style",
@@ -1864,6 +1882,13 @@
               "marquee"
             ]
           },
+          "groupPosition": {
+            "type": "string",
+            "enum": [
+              "before",
+              "after"
+            ]
+          },
           "el_message_color": {
             "anyOf": [
               {
@@ -1992,7 +2017,8 @@
       ],
       "allowedBlockTypes": [
         "menu",
-        "trust-point"
+        "trust-point",
+        "group"
       ],
       "defaultSettings": {
         "storeName": "Storefront"
@@ -2264,6 +2290,23 @@
             {
               "label": "Clock",
               "value": "clock"
+            }
+          ]
+        },
+        {
+          "type": "segmented",
+          "key": "groupPosition",
+          "label": "Content groups",
+          "group": "layout",
+          "description": "Place additional groups above or below this section’s main content.",
+          "options": [
+            {
+              "value": "before",
+              "label": "Above"
+            },
+            {
+              "value": "after",
+              "label": "Below"
             }
           ]
         },
@@ -2721,6 +2764,13 @@
               "clock"
             ]
           },
+          "groupPosition": {
+            "type": "string",
+            "enum": [
+              "before",
+              "after"
+            ]
+          },
           "el_extraLink_color": {
             "anyOf": [
               {
@@ -3066,7 +3116,8 @@
         "link-heading",
         "link",
         "social-link",
-        "contact-item"
+        "contact-item",
+        "group"
       ],
       "defaultSettings": {
         "text": "Made with Jellyshop"
@@ -3114,14 +3165,22 @@
           "key": "newsletterHeading",
           "label": "Newsletter heading",
           "group": "content",
-          "maxLength": 120
+          "maxLength": 120,
+          "visibleIf": {
+            "key": "showNewsletter",
+            "equals": true
+          }
         },
         {
           "type": "rich-text",
           "key": "newsletterText",
           "label": "Newsletter text",
           "group": "content",
-          "maxLength": 240
+          "maxLength": 240,
+          "visibleIf": {
+            "key": "showNewsletter",
+            "equals": true
+          }
         },
         {
           "type": "checkbox",
@@ -3136,6 +3195,23 @@
           "description": "Shown at the foot of the page, separated by commas, for example: Visa, Mastercard, PayPal.",
           "group": "content",
           "maxLength": 200
+        },
+        {
+          "type": "segmented",
+          "key": "groupPosition",
+          "label": "Content groups",
+          "group": "layout",
+          "description": "Place additional groups above or below this section’s main content.",
+          "options": [
+            {
+              "value": "before",
+              "label": "Above"
+            },
+            {
+              "value": "after",
+              "label": "Below"
+            }
+          ]
         },
         {
           "group": "style",
@@ -4285,6 +4361,13 @@
           "wordmark": {
             "type": "boolean"
           },
+          "groupPosition": {
+            "type": "string",
+            "enum": [
+              "before",
+              "after"
+            ]
+          },
           "el_newsletterHeading_color": {
             "anyOf": [
               {
@@ -4800,15 +4883,43 @@
       "groups": [
         "template"
       ],
-      "allowedBlockTypes": [],
+      "allowedBlockTypes": [
+        "group"
+      ],
       "defaultSettings": {},
       "defaultBlocks": [],
       "responsiveFields": [],
       "presets": [],
-      "controls": [],
+      "controls": [
+        {
+          "type": "segmented",
+          "key": "groupPosition",
+          "label": "Content groups",
+          "group": "layout",
+          "description": "Place additional groups above or below this section’s main content.",
+          "options": [
+            {
+              "value": "before",
+              "label": "Above"
+            },
+            {
+              "value": "after",
+              "label": "Below"
+            }
+          ]
+        }
+      ],
       "settingsSchema": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "groupPosition": {
+            "type": "string",
+            "enum": [
+              "before",
+              "after"
+            ]
+          }
+        }
       }
     },
     {
@@ -5448,9 +5559,10 @@
         "heading",
         "text",
         "button",
-        "floating-card"
+        "floating-card",
+        "group"
       ],
-      "maxBlocks": 5,
+      "maxBlocks": 12,
       "defaultSettings": {
         "contentAlignment": "left"
       },
@@ -5589,6 +5701,86 @@
           ]
         },
         {
+          "type": "image",
+          "key": "mobileImage",
+          "label": "Mobile image",
+          "group": "content",
+          "dynamicTypes": [
+            "image"
+          ],
+          "description": "Optional alternate crop for phones. Uses the main image when empty."
+        },
+        {
+          "type": "image",
+          "key": "secondImage",
+          "label": "Second image",
+          "group": "content",
+          "dynamicTypes": [
+            "image"
+          ],
+          "description": "Shown beside the main image."
+        },
+        {
+          "type": "checkbox",
+          "key": "stackImages",
+          "label": "Stack images on mobile",
+          "group": "layout"
+        },
+        {
+          "type": "range",
+          "key": "contentGap",
+          "label": "Space between items",
+          "group": "layout",
+          "min": 0,
+          "max": 64,
+          "step": 2,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "key": "phoneGap",
+          "label": "Space between items on mobile",
+          "group": "layout",
+          "min": 0,
+          "max": 64,
+          "step": 2,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "key": "copyWidth",
+          "label": "Text width",
+          "group": "layout",
+          "min": 240,
+          "max": 960,
+          "step": 10,
+          "unit": "px"
+        },
+        {
+          "type": "segmented",
+          "key": "verticalPosition",
+          "label": "Vertical position",
+          "group": "layout",
+          "options": [
+            {
+              "label": "Top",
+              "value": "top"
+            },
+            {
+              "label": "Middle",
+              "value": "middle"
+            },
+            {
+              "label": "Bottom",
+              "value": "bottom"
+            }
+          ],
+          "showWhen": {
+            "key": "layout",
+            "equals": "overlay"
+          }
+        },
+        {
           "type": "select",
           "key": "layout",
           "label": "Layout",
@@ -5697,6 +5889,10 @@
             {
               "label": "Center",
               "value": "center"
+            },
+            {
+              "label": "Right",
+              "value": "right"
             }
           ]
         },
@@ -5958,6 +6154,18 @@
         {
           "group": "style",
           "heading": "Style",
+          "element": "secondImage",
+          "type": "range",
+          "key": "el_secondImage_radius",
+          "label": "Corner radius",
+          "min": 0,
+          "max": 60,
+          "step": 1,
+          "unit": "px"
+        },
+        {
+          "group": "style",
+          "heading": "Style",
           "element": "callouts",
           "type": "color",
           "key": "el_callouts_color",
@@ -6170,6 +6378,120 @@
       "settingsSchema": {
         "type": "object",
         "properties": {
+          "mobileImage": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "alt": {
+                "type": "string"
+              },
+              "focalPoint": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ]
+              },
+              "fit": {
+                "type": "string",
+                "enum": [
+                  "cover",
+                  "contain"
+                ]
+              }
+            },
+            "required": [
+              "url"
+            ],
+            "additionalProperties": {}
+          },
+          "secondImage": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "alt": {
+                "type": "string"
+              },
+              "focalPoint": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ]
+              },
+              "fit": {
+                "type": "string",
+                "enum": [
+                  "cover",
+                  "contain"
+                ]
+              }
+            },
+            "required": [
+              "url"
+            ],
+            "additionalProperties": {}
+          },
+          "stackImages": {
+            "type": "boolean"
+          },
+          "contentGap": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 64
+          },
+          "phoneGap": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 64
+          },
+          "copyWidth": {
+            "type": "number",
+            "minimum": 240,
+            "maximum": 960
+          },
+          "verticalPosition": {
+            "type": "string",
+            "enum": [
+              "top",
+              "middle",
+              "bottom"
+            ]
+          },
           "contentAlignment": {
             "type": "string",
             "enum": [
@@ -6327,6 +6649,11 @@
             ]
           },
           "el_image_radius": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60
+          },
+          "el_secondImage_radius": {
             "type": "integer",
             "minimum": 0,
             "maximum": 60
@@ -6603,7 +6930,8 @@
         "footer"
       ],
       "allowedBlockTypes": [
-        "collection-card"
+        "collection-card",
+        "group"
       ],
       "maxBlocks": 8,
       "defaultSettings": {
@@ -6879,6 +7207,23 @@
             {
               "label": "Dark",
               "value": "dark"
+            }
+          ]
+        },
+        {
+          "type": "segmented",
+          "key": "groupPosition",
+          "label": "Content groups",
+          "group": "layout",
+          "description": "Place additional groups above or below this section’s main content.",
+          "options": [
+            {
+              "value": "before",
+              "label": "Above"
+            },
+            {
+              "value": "after",
+              "label": "Below"
             }
           ]
         },
@@ -7344,6 +7689,13 @@
               "dark"
             ]
           },
+          "groupPosition": {
+            "type": "string",
+            "enum": [
+              "before",
+              "after"
+            ]
+          },
           "el_heading_color": {
             "anyOf": [
               {
@@ -7738,6 +8090,43 @@
           ]
         },
         {
+          "type": "image",
+          "key": "mobileImage",
+          "label": "Mobile image",
+          "group": "content",
+          "dynamicTypes": [
+            "image"
+          ],
+          "description": "Use a different crop of this photo on phones."
+        },
+        {
+          "type": "segmented",
+          "key": "phoneOrder",
+          "label": "Show first on phones",
+          "group": "layout",
+          "options": [
+            {
+              "value": "photo",
+              "label": "Image"
+            },
+            {
+              "value": "copy",
+              "label": "Text"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "key": "splitGap",
+          "label": "Space between image and text",
+          "group": "layout",
+          "min": 0,
+          "max": 120,
+          "step": 2,
+          "unit": "px",
+          "mobile": true
+        },
+        {
           "type": "segmented",
           "key": "imagePosition",
           "label": "Image position",
@@ -8002,6 +8391,62 @@
       "settingsSchema": {
         "type": "object",
         "properties": {
+          "mobileImage": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "alt": {
+                "type": "string"
+              },
+              "focalPoint": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ]
+              },
+              "fit": {
+                "type": "string",
+                "enum": [
+                  "cover",
+                  "contain"
+                ]
+              }
+            },
+            "required": [
+              "url"
+            ],
+            "additionalProperties": {}
+          },
+          "phoneOrder": {
+            "type": "string",
+            "enum": [
+              "photo",
+              "copy"
+            ]
+          },
+          "splitGap": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 120
+          },
           "image": {
             "type": "object",
             "properties": {
@@ -10344,7 +10789,8 @@
         "footer"
       ],
       "allowedBlockTypes": [
-        "testimonial"
+        "testimonial",
+        "group"
       ],
       "maxBlocks": 6,
       "defaultSettings": {
@@ -10424,6 +10870,23 @@
             {
               "label": "Dark",
               "value": "dark"
+            }
+          ]
+        },
+        {
+          "type": "segmented",
+          "key": "groupPosition",
+          "label": "Content groups",
+          "group": "layout",
+          "description": "Place additional groups above or below this section’s main content.",
+          "options": [
+            {
+              "value": "before",
+              "label": "Above"
+            },
+            {
+              "value": "after",
+              "label": "Below"
             }
           ]
         },
@@ -10666,6 +11129,13 @@
               "page",
               "soft",
               "dark"
+            ]
+          },
+          "groupPosition": {
+            "type": "string",
+            "enum": [
+              "before",
+              "after"
             ]
           },
           "el_heading_color": {
@@ -11530,7 +12000,8 @@
       ],
       "allowedBlockTypes": [
         "heading",
-        "text"
+        "text",
+        "group"
       ],
       "defaultSettings": {},
       "defaultBlocks": [],
@@ -11587,6 +12058,23 @@
               "value": "dark"
             }
           ]
+        },
+        {
+          "type": "segmented",
+          "key": "groupPosition",
+          "label": "Content groups",
+          "group": "layout",
+          "description": "Place additional groups above or below this section’s main content.",
+          "options": [
+            {
+              "value": "before",
+              "label": "Above"
+            },
+            {
+              "value": "after",
+              "label": "Below"
+            }
+          ]
         }
       ],
       "settingsSchema": {
@@ -11610,6 +12098,13 @@
               "page",
               "soft",
               "dark"
+            ]
+          },
+          "groupPosition": {
+            "type": "string",
+            "enum": [
+              "before",
+              "after"
             ]
           }
         }
@@ -14234,7 +14729,8 @@
       "allowedBlockTypes": [
         "trust-point",
         "heading",
-        "text"
+        "text",
+        "group"
       ],
       "maxBlocks": 10,
       "defaultSettings": {
@@ -14323,6 +14819,23 @@
               "value": "dark"
             }
           ]
+        },
+        {
+          "type": "segmented",
+          "key": "groupPosition",
+          "label": "Content groups",
+          "group": "layout",
+          "description": "Place additional groups above or below this section’s main content.",
+          "options": [
+            {
+              "value": "before",
+              "label": "Above"
+            },
+            {
+              "value": "after",
+              "label": "Below"
+            }
+          ]
         }
       ],
       "settingsSchema": {
@@ -14353,6 +14866,13 @@
           },
           "showIcons": {
             "type": "boolean"
+          },
+          "groupPosition": {
+            "type": "string",
+            "enum": [
+              "before",
+              "after"
+            ]
           }
         }
       }
@@ -14897,7 +15417,8 @@
         "template"
       ],
       "allowedBlockTypes": [
-        "gallery-image"
+        "gallery-image",
+        "group"
       ],
       "maxBlocks": 24,
       "defaultSettings": {
@@ -14999,6 +15520,23 @@
             {
               "label": "Dark",
               "value": "dark"
+            }
+          ]
+        },
+        {
+          "type": "segmented",
+          "key": "groupPosition",
+          "label": "Content groups",
+          "group": "layout",
+          "description": "Place additional groups above or below this section’s main content.",
+          "options": [
+            {
+              "value": "before",
+              "label": "Above"
+            },
+            {
+              "value": "after",
+              "label": "Below"
             }
           ]
         },
@@ -15464,6 +16002,13 @@
               "dark"
             ]
           },
+          "groupPosition": {
+            "type": "string",
+            "enum": [
+              "before",
+              "after"
+            ]
+          },
           "el_heading_color": {
             "anyOf": [
               {
@@ -15674,7 +16219,8 @@
         "template"
       ],
       "allowedBlockTypes": [
-        "hotspot"
+        "hotspot",
+        "group"
       ],
       "maxBlocks": 6,
       "defaultSettings": {
@@ -15760,6 +16306,23 @@
               "value": "right"
             }
           ]
+        },
+        {
+          "type": "segmented",
+          "key": "groupPosition",
+          "label": "Content groups",
+          "group": "layout",
+          "description": "Place additional groups above or below this section’s main content.",
+          "options": [
+            {
+              "value": "before",
+              "label": "Above"
+            },
+            {
+              "value": "after",
+              "label": "Below"
+            }
+          ]
         }
       ],
       "settingsSchema": {
@@ -15827,6 +16390,13 @@
               "left",
               "right"
             ]
+          },
+          "groupPosition": {
+            "type": "string",
+            "enum": [
+              "before",
+              "after"
+            ]
           }
         }
       }
@@ -15851,7 +16421,9 @@
       "groups": [
         "template"
       ],
-      "allowedBlockTypes": [],
+      "allowedBlockTypes": [
+        "group"
+      ],
       "defaultSettings": {
         "eyebrow": "Product spotlight",
         "buttonLabel": "View details",
@@ -15871,7 +16443,7 @@
           "type": "product",
           "key": "productId",
           "label": "Product",
-          "description": "Leave empty to show your first featured product.",
+          "description": "Choose the item to feature. Resthaven’s starter spotlight stays hidden until you choose one.",
           "group": "content"
         },
         {
@@ -15922,6 +16494,23 @@
             {
               "label": "Right",
               "value": "right"
+            }
+          ]
+        },
+        {
+          "type": "segmented",
+          "key": "groupPosition",
+          "label": "Content groups",
+          "group": "layout",
+          "description": "Place additional groups above or below this section’s main content.",
+          "options": [
+            {
+              "value": "before",
+              "label": "Above"
+            },
+            {
+              "value": "after",
+              "label": "Below"
             }
           ]
         }
@@ -15994,6 +16583,13 @@
             "enum": [
               "left",
               "right"
+            ]
+          },
+          "groupPosition": {
+            "type": "string",
+            "enum": [
+              "before",
+              "after"
             ]
           }
         }
@@ -16202,7 +16798,8 @@
       "allowedBlockTypes": [
         "heading",
         "text",
-        "button"
+        "button",
+        "group"
       ],
       "defaultSettings": {},
       "defaultBlocks": [],
@@ -16360,11 +16957,36 @@
           "dynamicTypes": [
             "collection_reference"
           ]
+        },
+        {
+          "type": "segmented",
+          "key": "groupPosition",
+          "label": "Content groups",
+          "group": "layout",
+          "description": "Place additional groups above or below this section’s main content.",
+          "options": [
+            {
+              "value": "before",
+              "label": "Above"
+            },
+            {
+              "value": "after",
+              "label": "Below"
+            }
+          ]
         }
       ],
       "settingsSchema": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "groupPosition": {
+            "type": "string",
+            "enum": [
+              "before",
+              "after"
+            ]
+          }
+        }
       }
     },
     {
@@ -17291,7 +17913,8 @@
         "footer"
       ],
       "allowedBlockTypes": [
-        "product-tab"
+        "product-tab",
+        "group"
       ],
       "maxBlocks": 4,
       "defaultSettings": {
@@ -17486,6 +18109,23 @@
           "label": "Message when empty",
           "group": "content",
           "maxLength": 160
+        },
+        {
+          "type": "segmented",
+          "key": "groupPosition",
+          "label": "Content groups",
+          "group": "layout",
+          "description": "Place additional groups above or below this section’s main content.",
+          "options": [
+            {
+              "value": "before",
+              "label": "Above"
+            },
+            {
+              "value": "after",
+              "label": "Below"
+            }
+          ]
         },
         {
           "group": "style",
@@ -18015,6 +18655,13 @@
             "type": "string",
             "maxLength": 160
           },
+          "groupPosition": {
+            "type": "string",
+            "enum": [
+              "before",
+              "after"
+            ]
+          },
           "el_heading_color": {
             "anyOf": [
               {
@@ -18540,7 +19187,7 @@
           "type": "range",
           "key": "financeMonths",
           "label": "Monthly payments over (months)",
-          "description": "Shows the price split into monthly payments. Leave at 0 unless you offer finance.",
+          "description": "Shows the price split into monthly payments (2 months or more). Leave at 0 unless you offer finance.",
           "group": "content",
           "min": 0,
           "max": 60,
@@ -18552,7 +19199,11 @@
           "label": "Monthly payment text",
           "description": "{amount} is the monthly payment, {months} the number of months.",
           "group": "content",
-          "maxLength": 120
+          "maxLength": 120,
+          "visibleIf": {
+            "key": "financeMonths",
+            "notEquals": 0
+          }
         },
         {
           "type": "link",
@@ -18561,14 +19212,22 @@
           "group": "content",
           "dynamicTypes": [
             "url"
-          ]
+          ],
+          "visibleIf": {
+            "key": "financeMonths",
+            "notEquals": 0
+          }
         },
         {
           "type": "text",
           "key": "financeLinkLabel",
           "label": "Finance link text",
           "group": "content",
-          "maxLength": 40
+          "maxLength": 40,
+          "visibleIf": {
+            "key": "financeMonths",
+            "notEquals": 0
+          }
         },
         {
           "group": "style",
@@ -20177,7 +20836,9 @@
         "template",
         "footer"
       ],
-      "allowedBlockTypes": [],
+      "allowedBlockTypes": [
+        "group"
+      ],
       "defaultSettings": {
         "limit": 4,
         "columns": 4,
@@ -20212,6 +20873,23 @@
           "min": 2,
           "max": 4,
           "step": 1
+        },
+        {
+          "type": "segmented",
+          "key": "groupPosition",
+          "label": "Content groups",
+          "group": "layout",
+          "description": "Place additional groups above or below this section’s main content.",
+          "options": [
+            {
+              "value": "before",
+              "label": "Above"
+            },
+            {
+              "value": "after",
+              "label": "Below"
+            }
+          ]
         },
         {
           "group": "style",
@@ -20443,6 +21121,13 @@
             "type": "string",
             "maxLength": 120
           },
+          "groupPosition": {
+            "type": "string",
+            "enum": [
+              "before",
+              "after"
+            ]
+          },
           "el_heading_color": {
             "anyOf": [
               {
@@ -20551,7 +21236,9 @@
       "groups": [
         "template"
       ],
-      "allowedBlockTypes": [],
+      "allowedBlockTypes": [
+        "group"
+      ],
       "defaultSettings": {
         "limit": 4,
         "heading": "You may also like"
@@ -20575,6 +21262,23 @@
           "min": 1,
           "max": 12,
           "step": 1
+        },
+        {
+          "type": "segmented",
+          "key": "groupPosition",
+          "label": "Content groups",
+          "group": "layout",
+          "description": "Place additional groups above or below this section’s main content.",
+          "options": [
+            {
+              "value": "before",
+              "label": "Above"
+            },
+            {
+              "value": "after",
+              "label": "Below"
+            }
+          ]
         },
         {
           "group": "style",
@@ -20801,6 +21505,13 @@
             "type": "string",
             "maxLength": 120
           },
+          "groupPosition": {
+            "type": "string",
+            "enum": [
+              "before",
+              "after"
+            ]
+          },
           "el_heading_color": {
             "anyOf": [
               {
@@ -20909,7 +21620,9 @@
       "groups": [
         "template"
       ],
-      "allowedBlockTypes": [],
+      "allowedBlockTypes": [
+        "group"
+      ],
       "defaultSettings": {
         "showTitle": true,
         "showDescription": true,
@@ -21012,6 +21725,23 @@
           "description": "Optional, one per line as Text | link, for example: Ottoman beds | /collections/beds?f.type=Ottoman%20bed. Shown as small buttons under the title.",
           "group": "content",
           "maxLength": 600
+        },
+        {
+          "type": "segmented",
+          "key": "groupPosition",
+          "label": "Content groups",
+          "group": "layout",
+          "description": "Place additional groups above or below this section’s main content.",
+          "options": [
+            {
+              "value": "before",
+              "label": "Above"
+            },
+            {
+              "value": "after",
+              "label": "Below"
+            }
+          ]
         },
         {
           "group": "style",
@@ -21282,6 +22012,13 @@
             "type": "string",
             "maxLength": 600
           },
+          "groupPosition": {
+            "type": "string",
+            "enum": [
+              "before",
+              "after"
+            ]
+          },
           "el_title_color": {
             "anyOf": [
               {
@@ -21396,7 +22133,8 @@
         "template"
       ],
       "allowedBlockTypes": [
-        "story-tile"
+        "story-tile",
+        "group"
       ],
       "maxBlocks": 3,
       "defaultSettings": {
@@ -21480,6 +22218,23 @@
             }
           ],
           "description": "Sidebar and chips always show filters. Editorial places your Story tile blocks between the products."
+        },
+        {
+          "type": "segmented",
+          "key": "groupPosition",
+          "label": "Content groups",
+          "group": "layout",
+          "description": "Place additional groups above or below this section’s main content.",
+          "options": [
+            {
+              "value": "before",
+              "label": "Above"
+            },
+            {
+              "value": "after",
+              "label": "Below"
+            }
+          ]
         }
       ],
       "settingsSchema": {
@@ -21519,6 +22274,13 @@
               "sidebar",
               "chips",
               "editorial"
+            ]
+          },
+          "groupPosition": {
+            "type": "string",
+            "enum": [
+              "before",
+              "after"
             ]
           }
         }
@@ -21592,15 +22354,43 @@
       "groups": [
         "template"
       ],
-      "allowedBlockTypes": [],
+      "allowedBlockTypes": [
+        "group"
+      ],
       "defaultSettings": {},
       "defaultBlocks": [],
       "responsiveFields": [],
       "presets": [],
-      "controls": [],
+      "controls": [
+        {
+          "type": "segmented",
+          "key": "groupPosition",
+          "label": "Content groups",
+          "group": "layout",
+          "description": "Place additional groups above or below this section’s main content.",
+          "options": [
+            {
+              "value": "before",
+              "label": "Above"
+            },
+            {
+              "value": "after",
+              "label": "Below"
+            }
+          ]
+        }
+      ],
       "settingsSchema": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "groupPosition": {
+            "type": "string",
+            "enum": [
+              "before",
+              "after"
+            ]
+          }
+        }
       }
     },
     {
@@ -21615,7 +22405,9 @@
       "groups": [
         "template"
       ],
-      "allowedBlockTypes": [],
+      "allowedBlockTypes": [
+        "group"
+      ],
       "defaultSettings": {},
       "defaultBlocks": [],
       "responsiveFields": [],
@@ -21651,6 +22443,23 @@
           "min": 2,
           "max": 4,
           "step": 1
+        },
+        {
+          "type": "segmented",
+          "key": "groupPosition",
+          "label": "Content groups",
+          "group": "layout",
+          "description": "Place additional groups above or below this section’s main content.",
+          "options": [
+            {
+              "value": "before",
+              "label": "Above"
+            },
+            {
+              "value": "after",
+              "label": "Below"
+            }
+          ]
         }
       ],
       "settingsSchema": {
@@ -21670,6 +22479,13 @@
             "type": "integer",
             "minimum": 2,
             "maximum": 4
+          },
+          "groupPosition": {
+            "type": "string",
+            "enum": [
+              "before",
+              "after"
+            ]
           }
         }
       }
@@ -21764,7 +22580,9 @@
       "groups": [
         "template"
       ],
-      "allowedBlockTypes": [],
+      "allowedBlockTypes": [
+        "group"
+      ],
       "defaultSettings": {
         "heading": "Customer reviews",
         "allowWriting": true,
@@ -21803,6 +22621,23 @@
           "min": 3,
           "max": 20,
           "step": 1
+        },
+        {
+          "type": "segmented",
+          "key": "groupPosition",
+          "label": "Content groups",
+          "group": "layout",
+          "description": "Place additional groups above or below this section’s main content.",
+          "options": [
+            {
+              "value": "before",
+              "label": "Above"
+            },
+            {
+              "value": "after",
+              "label": "Below"
+            }
+          ]
         }
       ],
       "settingsSchema": {
@@ -21823,6 +22658,13 @@
             "type": "integer",
             "minimum": 3,
             "maximum": 20
+          },
+          "groupPosition": {
+            "type": "string",
+            "enum": [
+              "before",
+              "after"
+            ]
           }
         }
       }
@@ -22228,7 +23070,9 @@
       "groups": [
         "template"
       ],
-      "allowedBlockTypes": [],
+      "allowedBlockTypes": [
+        "group"
+      ],
       "defaultSettings": {
         "heading": "Dimensions",
         "unit": "cm",
@@ -22282,6 +23126,23 @@
           "key": "showUnitSwitch",
           "label": "Let shoppers switch between cm and inches",
           "group": "layout"
+        },
+        {
+          "type": "segmented",
+          "key": "groupPosition",
+          "label": "Content groups",
+          "group": "layout",
+          "description": "Place additional groups above or below this section’s main content.",
+          "options": [
+            {
+              "value": "before",
+              "label": "Above"
+            },
+            {
+              "value": "after",
+              "label": "Below"
+            }
+          ]
         },
         {
           "group": "style",
@@ -22530,6 +23391,13 @@
               "url"
             ],
             "additionalProperties": {}
+          },
+          "groupPosition": {
+            "type": "string",
+            "enum": [
+              "before",
+              "after"
+            ]
           },
           "el_heading_color": {
             "anyOf": [
@@ -23930,6 +24798,44 @@
           ]
         },
         {
+          "type": "range",
+          "key": "purchaseGap",
+          "label": "Space between buying details",
+          "group": "layout",
+          "min": 0,
+          "max": 80,
+          "step": 2,
+          "unit": "px",
+          "mobile": true
+        },
+        {
+          "type": "range",
+          "key": "galleryGap",
+          "label": "Space between photos and details",
+          "group": "layout",
+          "min": 0,
+          "max": 120,
+          "step": 2,
+          "unit": "px",
+          "mobile": true
+        },
+        {
+          "type": "segmented",
+          "key": "mobileFirst",
+          "label": "Show first on phones",
+          "group": "layout",
+          "options": [
+            {
+              "value": "media",
+              "label": "Photos"
+            },
+            {
+              "value": "details",
+              "label": "Buying details"
+            }
+          ]
+        },
+        {
           "type": "segmented",
           "key": "layout",
           "label": "Gallery layout",
@@ -24084,6 +24990,23 @@
               "centred",
               "compact",
               "details-below"
+            ]
+          },
+          "purchaseGap": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 80
+          },
+          "galleryGap": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 120
+          },
+          "mobileFirst": {
+            "type": "string",
+            "enum": [
+              "media",
+              "details"
             ]
           },
           "mediaPosition": {
@@ -37134,7 +38057,7 @@
           "type": "range",
           "key": "financeMonths",
           "label": "Monthly payments over (months)",
-          "description": "Shows the price split into monthly payments. Leave at 0 unless you offer finance.",
+          "description": "Shows the price split into monthly payments (2 months or more). Leave at 0 unless you offer finance.",
           "group": "content",
           "min": 0,
           "max": 60,
@@ -37146,7 +38069,11 @@
           "label": "Monthly payment text",
           "description": "{amount} is the monthly payment, {months} the number of months.",
           "group": "content",
-          "maxLength": 120
+          "maxLength": 120,
+          "visibleIf": {
+            "key": "financeMonths",
+            "notEquals": 0
+          }
         },
         {
           "type": "link",
@@ -37155,14 +38082,22 @@
           "group": "content",
           "dynamicTypes": [
             "url"
-          ]
+          ],
+          "visibleIf": {
+            "key": "financeMonths",
+            "notEquals": 0
+          }
         },
         {
           "type": "text",
           "key": "financeLinkLabel",
           "label": "Finance link text",
           "group": "content",
-          "maxLength": 40
+          "maxLength": 40,
+          "visibleIf": {
+            "key": "financeMonths",
+            "notEquals": 0
+          }
         }
       ],
       "settingsSchema": {
