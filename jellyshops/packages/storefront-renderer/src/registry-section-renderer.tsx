@@ -65,7 +65,7 @@ export function RegistrySectionRenderer({
   const section = translateSection(sourceSection, language);
 
   const RenderComponent = sectionComponent(themeId ?? DEFAULT_THEME_ID, section.type, registry, themeVersion);
-  const context = createStorefrontRuntimeContext({ mode, region, themeVersion, commerce, page, menus, storeSlug, collectionLinks, resourceLinks });
+  const context = createStorefrontRuntimeContext({ mode, region, themeId, themeVersion, commerce, page, menus, storeSlug, collectionLinks, resourceLinks });
   const groups = supportsFramedGroups(section.type) ? section.blocks.filter(block => block.type === "group") : [];
   const native = groups.length ? { ...section, blocks: section.blocks.filter(block => block.type !== "group") } : section;
   const additional = groups.some(block => block.enabled) && <StorefrontContainer className="jelly-framed-groups">

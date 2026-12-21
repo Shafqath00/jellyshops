@@ -37,3 +37,30 @@ it("selects the deepest child and does not pass it to the specialised section", 
   view.rerender(<RegistrySectionRenderer section={{ ...section, blocks: [{ ...grouped, enabled: false }] }} commerce={commerce} mode="published" region="template" />);
   expect(screen.queryByText("Delivery in three days")).toBeNull();
 });
+
+const placements = [
+  ...Object.values(starter.globalSections),
+  ...Object.values(starter.templates).flatMap(page => page.sections.flatMap(item =>
+    "section" in item && item.section ? [item.section] : [])),
+];
+
+it.each(placements.map((item, index) => ({ type: item.type, index, item })))(
+  "keeps desktop and mobile padding and nested selection on copied $type ($index)",
+  ({ item, index }) => {
+    const source = item as SectionNode;
+    const section: SectionNode = {
+      ...source, id: `copy-${index}`, enabled: true,
+      settings: { ...source.settings, stylePaddingTop: 48 },
+      responsive: { mobile: { stylePaddingTop: 0 } },
+      blocks: [...(source.blocks ?? []), grouped],
+    };
+    const onSelect = vi.fn();
+    const view = render(<RegistrySectionRenderer section={section} commerce={commerce}
+      themeId="jelly-resthaven" mode="editor" region="template" onSelect={onSelect} />);
+    const frame = view.getByTestId(`section-${section.type}`);
+    expect(frame.style.getPropertyValue("--section-pad-top")).toBe("48px");
+    expect(frame.style.getPropertyValue("--section-pad-top-m")).toBe("0px");
+    fireEvent.click(view.getByText("Delivery in three days"));
+    expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ sectionId: section.id, blockId: "child" }));
+  },
+);

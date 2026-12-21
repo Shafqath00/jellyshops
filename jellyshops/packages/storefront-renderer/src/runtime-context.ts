@@ -7,6 +7,7 @@ export type RuntimeRegion = "header" | "template" | "footer";
 export interface StorefrontRuntimeContext {
   mode: RendererMode;
   region?: RuntimeRegion;
+  themeId?: string;
   themeVersion?: string;
   commerce: CommerceDataProvider;
   page?: StorefrontPageContext;

@@ -14,7 +14,7 @@ import { parseEditorNavigationTarget } from "@/features/store-editor/editor-navi
 import type { ConfiguredOptionSelection, Product } from "@/lib/domain";
 import type { EditorSelection } from "@/features/store-editor/model/types";
 import { type UnsavedWork } from "@/features/store-editor/state/unsaved-work";
-import type { EditorViewport } from "@/features/store-editor/state/types";
+import { useEditorViewport } from "./use-editor-viewport";
 
 function subscribeNoop() { return () => {}; }
 
@@ -73,7 +73,7 @@ export function useEditorState() {
   const [previewProductQuantity, setPreviewProductQuantity] = useState(1);
   const [selection, setSelection] = useState<EditorSelection>(null);
   const [activeGlobalId, setActiveGlobalId] = useState<string>();
-  const [viewport, setViewport] = useState<EditorViewport>("desktop");
+  const [viewport, setViewport] = useEditorViewport();
   // The language being edited: null = the main language; others come from theme settings > Languages.
   const [editLanguage, setEditLanguage] = useState<string | null>(null);
   const [mobilePanel, setMobilePanel] = useState<EditorPanel>("sections");

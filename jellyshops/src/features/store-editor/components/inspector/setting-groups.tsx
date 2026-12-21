@@ -78,7 +78,13 @@ export function SettingGroups({
 }) {
   // A control with `showWhen` appears only while the other setting has that value (e.g. border colour once "Solid" is
   // picked), or, with `visibleWhenSaved`, while it still holds a saved value (exact spacing saved before "Custom" existed).
-  const shown = (control: ControlDefinition) => controlConditionMet(control, (key) => displayValue(settings[key]))
+  // Installments start at two months. Older drafts may have saved one, which renders as off.
+  const financeMonths = typeof settings.financeMonths === "number" && settings.financeMonths >= 2 ? settings.financeMonths : 0;
+  const valueFor = (key: string, fallback?: unknown) =>
+    key === "financeMonths" ? financeMonths : displayValue(settings[key] ?? fallback);
+  const change = (key: string, value: unknown) =>
+    onChange(key, key === "financeMonths" && value === 1 ? (financeMonths ? 0 : 2) : value);
+  const shown = (control: ControlDefinition) => controlConditionMet(control, (key) => valueFor(key))
     || (control.visibleWhenSaved === true && settings[control.key] !== undefined && settings[control.key] !== null && settings[control.key] !== "");
   const visible = controls.filter((control) => shown(control) && (!control.legacy || legacyInUse(control, settings[control.key])));
   return (
@@ -91,7 +97,7 @@ export function SettingGroups({
           <div key={control.key} data-editor-control-key={control.key}>
             {control.type === "rich-text" && onPatch && (settings[control.key] === undefined || typeof settings[control.key] === "string")
               ? <RichTextSetting id={`setting-${control.key}`} settingKey={control.key} label={control.label} maxLength={control.maxLength} settings={settings} inline={control.inline} onPatch={onPatch} />
-              : <ControlRenderer definition={control} value={displayValue(settings[control.key] ?? control.defaultValue)} catalog={catalog} upload={upload} linkPalette onChange={(value) => onChange(control.key, value)} />}
+              : <ControlRenderer definition={control} value={valueFor(control.key, control.defaultValue)} catalog={catalog} upload={upload} linkPalette onChange={(value) => change(control.key, value)} />}
             {control.description && <SettingHint text={control.description} />}
             <DynamicSourcePicker acceptedTypes={control.dynamicTypes ?? []} sources={dynamicSources} onSelect={(binding) => onChange(control.key, { kind: "dynamic", binding })} />
           </div>

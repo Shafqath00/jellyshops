@@ -18,6 +18,10 @@ it("flushes edits before copying, lists the new draft and leaves it inactive", a
   await waitFor(() => expect(api.duplicateDesign).toHaveBeenCalledWith("a", "Summer", 8));
   expect(flush.mock.invocationCallOrder[0]).toBeLessThan(api.duplicateDesign.mock.invocationCallOrder[0]);
   expect(await screen.findByRole("button", { name: "Open Summer" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Open Summer" }));
+  expect(screen.getByRole("group", { name: "Confirm design switch" }).textContent).toContain("Original");
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(screen.queryByRole("button", { name: "Open for editing" })).toBeNull();
   expect(api.openDesign).not.toHaveBeenCalled();
 });
 

@@ -74,7 +74,7 @@ export function ShopTheLookSection({ section, commerce, context }: { section: Se
   // Pins without a chosen product take the store's other products in order, never one another pin already shows.
   const chosen = new Set(hotspots.map((block) => block.settings.productId).filter((id): id is string => typeof id === "string" && products.some((product) => product.id === id)));
   // A styled room should never point to arbitrary inventory in a merchant's store.
-  const manualPins = !commerce.sampleCatalog && (section.id.endsWith("resthaven-shop-look") || section.settings.requireSelection === true);
+  const manualPins = !commerce.sampleCatalog && (context.themeId === "jelly-resthaven" || section.id.endsWith("resthaven-shop-look") || section.settings.requireSelection === true);
   const spare = manualPins ? [] : products.filter((product) => !chosen.has(product.id));
   let nextSpare = 0;
   const placed = hotspots.map((block) => {
@@ -146,7 +146,7 @@ export function FeaturedProductSection({ section, commerce, context }: { section
   const editor = context.mode === "editor";
   const list = useStoreProductList(commerce, true);
   const productId = stringValue(section.settings, "productId");
-  const needsSelection = !commerce.sampleCatalog && (section.id.endsWith("resthaven-spotlight") || section.settings.requireSelection === true);
+  const needsSelection = !commerce.sampleCatalog && (context.themeId === "jelly-resthaven" || section.id.endsWith("resthaven-spotlight") || section.settings.requireSelection === true);
   const chosen = productId ? list.products.find(item => item.id === productId)
     : needsSelection ? undefined : pickProduct(list.products, undefined, 0)
       ?? (list.loaded && commerce.sampleCatalog ? placeholderProducts(1, context.storeSlug ? storePath(context.storeSlug, "/shop") : "#")[0] : undefined);

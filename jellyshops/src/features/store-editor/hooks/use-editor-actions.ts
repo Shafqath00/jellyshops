@@ -25,8 +25,9 @@ export function useEditorActions(ctx: ReturnType<typeof useEditorState> & Return
     if (!activeTemplate) return;
     const createId = () => crypto.randomUUID();
     const copy = { ...structuredClone(section), id: createId(), blocks: section.blocks.map((block) => copyBlockWithNewIds(block, createId)) };
-    if (!await persistLayout(appendInlineSection(activeTemplate.layout, copy))) return;
-    setSelection({ kind: "section", region: "template", sectionId: copy.id });
+    await persistLayout(appendInlineSection(activeTemplate.layout, copy), true, () => {
+      setSelection({ kind: "section", region: "template", sectionId: copy.id });
+    });
   };
 
   const saveToLibrary = async (section: SectionNode, name: string) => {
@@ -110,10 +111,11 @@ export function useEditorActions(ctx: ReturnType<typeof useEditorState> & Return
     if (ctx.activeGroups && libraryRegion !== "template") { await insertIntoGroup(libraryRegion, sectionType); return; }
     // A designed preset ("Collection list: Bento") brings its own settings and blocks; a plain section its defaults.
     const section = createLibrarySection(sectionType, () => crypto.randomUUID(), ctx.themeConfiguration?.themeVersion);
-    await persistLayout(appendInlineSection(activeTemplate.layout, section));
-    setSelection({ kind: "section", region: libraryRegion === "overlay" ? "footer" : libraryRegion, sectionId: section.id });
-    setLibraryRegion(undefined);
-    ctx.setLibraryPreviewId(undefined);
+    await persistLayout(appendInlineSection(activeTemplate.layout, section), true, () => {
+      setSelection({ kind: "section", region: libraryRegion === "overlay" ? "footer" : libraryRegion, sectionId: section.id });
+      setLibraryRegion(undefined);
+      ctx.setLibraryPreviewId(undefined);
+    });
   };
 
   const addBlock = async (blockType: string) => {
@@ -121,17 +123,19 @@ export function useEditorActions(ctx: ReturnType<typeof useEditorState> & Return
     const block: BlockNode | null = createBlock(blockType);
     if (!block) return;
     if (blockPickerParentId && !ctx.blockPickerTypes.includes(blockType)) return;
+    const selectNewBlock = () => {
+      setSelection({ kind: "block", region: "template", sectionId: blockPickerSection.id, blockId: block.id });
+      setBlockPickerSectionId(undefined);
+      setBlockPickerParentId(undefined);
+    };
     if (selectedGlobal && blockPickerSection.id === selectedGlobal.section.id) {
-      if (!await persistGlobalSection(addBlockTo(blockPickerSection, blockPickerParentId, block))) return;
+      await persistGlobalSection(addBlockTo(blockPickerSection, blockPickerParentId, block), true, selectedGlobal.id, selectNewBlock);
     } else {
       const layout = blockPickerParentId
         ? updateInlineSection(activeTemplate.layout, blockPickerSection.id, (current) => addBlockTo(current, blockPickerParentId, block))
         : appendBlock(activeTemplate.layout, blockPickerSection.id, block);
-      if (!await persistLayout(layout)) return;
+      await persistLayout(layout, true, selectNewBlock);
     }
-    setSelection({ kind: "block", region: "template", sectionId: blockPickerSection.id, blockId: block.id });
-    setBlockPickerSectionId(undefined);
-    setBlockPickerParentId(undefined);
   };
 
   const removeSelectedSection = async () => {
@@ -153,9 +157,10 @@ export function useEditorActions(ctx: ReturnType<typeof useEditorState> & Return
 
   const insertGlobal = async (globalSectionId: string) => {
     if (!activeTemplate) return;
-    if (!await persistLayout(appendGlobalPlacement(activeTemplate.layout, globalSectionId))) return;
-    setActiveGlobalId(globalSectionId);
-    setSelection(null);
+    await persistLayout(appendGlobalPlacement(activeTemplate.layout, globalSectionId), true, () => {
+      setActiveGlobalId(globalSectionId);
+      setSelection(null);
+    });
   };
 
   const makeGlobal = async (section: SectionNode) => {
@@ -196,9 +201,10 @@ export function useEditorActions(ctx: ReturnType<typeof useEditorState> & Return
 
   const detachGlobal = async (section: SectionNode) => {
     if (!activeTemplate || !activeGlobalId) return;
-    if (!await persistLayout(detachGlobalPlacement(activeTemplate.layout, activeGlobalId, section))) return;
-    setActiveGlobalId(undefined);
-    setSelection({ kind: "section", region: "template", sectionId: section.id });
+    await persistLayout(detachGlobalPlacement(activeTemplate.layout, activeGlobalId, section), true, () => {
+      setActiveGlobalId(undefined);
+      setSelection({ kind: "section", region: "template", sectionId: section.id });
+    });
   };
 
   const updateSelectedSetting = (key: string, value: unknown) => updateSelectedSettings({ [key]: value });
@@ -271,10 +277,12 @@ export function useEditorActions(ctx: ReturnType<typeof useEditorState> & Return
   const runSelectionAction = async (action: SelectionAction) => {
     if (!activeTemplate || !toolbarTarget || !toolbarFound) return;
     const result = applySelectionAction(activeTemplate.layout, toolbarTarget, action);
-    if (!result || !await persistLayout(result.layout)) return;
-    const region = selection && selection.kind !== "theme" ? selection.region : "template";
-    setSelection(result.select ? (result.select.blockId ? { kind: "block", region, sectionId: result.select.sectionId, blockId: result.select.blockId } : { kind: "section", region, sectionId: result.select.sectionId }) : null);
-    if (!result.select) setMobilePanel("sections");
+    if (!result) return;
+    await persistLayout(result.layout, true, () => {
+      const region = selection && selection.kind !== "theme" ? selection.region : "template";
+      setSelection(result.select ? (result.select.blockId ? { kind: "block", region, sectionId: result.select.sectionId, blockId: result.select.blockId } : { kind: "section", region, sectionId: result.select.sectionId }) : null);
+      if (!result.select) setMobilePanel("sections");
+    });
   };
   // The same actions from the page tree's hover buttons (hide/show or delete a section or block); the selection stays unless it was deleted.
   const runActionOn = async (target: SelectionTarget, action: "toggle" | "remove" | "duplicate" | "move-up" | "move-down") => {
@@ -285,26 +293,30 @@ export function useEditorActions(ctx: ReturnType<typeof useEditorState> & Return
       if (!section) return;
       const change = applySelectionAction({ sections: [{ kind: "inline", section }] }, { ...target, sectionId: section.id }, action);
       const next = (change?.layout.sections as { section: SectionNode }[] | undefined)?.[0]?.section;
-      if (!next || !await persistGlobalSection(next, true, owner.id)) return;
-      if (action === "remove" && activeGlobalId === owner.id) setSelection(null);
-      if (action === "duplicate" && change?.select?.blockId) {
-        setActiveGlobalId(owner.id);
-        setSelection({ kind: "block", sectionId: section.id, blockId: change.select.blockId, region: "template" });
-      }
+      if (!next) return;
+      await persistGlobalSection(next, true, owner.id, () => {
+        if (action === "remove" && activeGlobalId === owner.id) setSelection(null);
+        if (action === "duplicate" && change?.select?.blockId) {
+          setActiveGlobalId(owner.id);
+          setSelection({ kind: "block", sectionId: section.id, blockId: change.select.blockId, region: "template" });
+        }
+      });
       return;
     }
     const result = applySelectionAction(activeTemplate.layout, target, action);
-    if (!result || !await persistLayout(result.layout)) return;
-    if (action === "duplicate" && result.select) {
-      setActiveGlobalId(undefined);
-      setSelection(result.select.blockId ? { kind: "block", region: "template", sectionId: result.select.sectionId, blockId: result.select.blockId } : { kind: "section", region: "template", sectionId: result.select.sectionId });
-      return;
-    }
-    const removedSelected = action === "remove" && selection && selection.kind !== "theme" && selection.sectionId === target.sectionId && (!target.blockId || (selection.kind === "block" && selection.blockId === target.blockId));
-    if (removedSelected) {
-      const region = selection.region ?? "template";
-      setSelection(result.select ? (result.select.blockId ? { kind: "block", region, sectionId: result.select.sectionId, blockId: result.select.blockId } : { kind: "section", region, sectionId: result.select.sectionId }) : null);
-    }
+    if (!result) return;
+    await persistLayout(result.layout, true, () => {
+      if (action === "duplicate" && result.select) {
+        setActiveGlobalId(undefined);
+        setSelection(result.select.blockId ? { kind: "block", region: "template", sectionId: result.select.sectionId, blockId: result.select.blockId } : { kind: "section", region: "template", sectionId: result.select.sectionId });
+        return;
+      }
+      const removedSelected = action === "remove" && selection && selection.kind !== "theme" && selection.sectionId === target.sectionId && (!target.blockId || (selection.kind === "block" && selection.blockId === target.blockId));
+      if (removedSelected) {
+        const region = selection.region ?? "template";
+        setSelection(result.select ? (result.select.blockId ? { kind: "block", region, sectionId: result.select.sectionId, blockId: result.select.blockId } : { kind: "section", region, sectionId: result.select.sectionId }) : null);
+      }
+    });
   };
   // Dragging the toolbar's grip over the preview drops the selection before a sibling (or at the end).
   const runMove = async (beforeId: string | null) => {

@@ -15,6 +15,7 @@ export function DesignCopies({ api, storeId, generation, disabled, flush }: {
   const [library, setLibrary] = useState<DesignList>();
   const [name, setName] = useState("");
   const [renaming, setRenaming] = useState<{ id: string; name: string }>();
+  const [opening, setOpening] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -26,7 +27,7 @@ export function DesignCopies({ api, storeId, generation, disabled, flush }: {
   async function run(action: Action) {
     if (lock.current || !api.listDesigns || !api.duplicateDesign || !api.openDesign) return;
     if (action.kind !== "list" && disabled) return;
-    if (action.kind === "open" && !window.confirm(`Open “${action.copy.name}” for editing? Your current draft will be kept as “${library?.activeName}”. Your published store stays unchanged.`)) return;
+    setOpening(undefined);
     if (action.kind === "delete" && !window.confirm(`Delete “${action.copy.name}”? This copy can't be brought back. Your published store stays unchanged.`)) return;
     lock.current = true;
     setBusy(true);
@@ -97,9 +98,15 @@ export function DesignCopies({ api, storeId, generation, disabled, flush }: {
           <button className={button} disabled={disabled || busy || !name.trim()}><Copy size={14} />Duplicate design</button>
         </form>
         {library.designs.map(copy => <div key={copy.id} className="flex items-center gap-2 border-t border-border pt-3">
-          {renameForm(copy.id, copy.name) ?? <>
+          {opening === copy.id ? <div role="group" aria-label="Confirm design switch" className="min-w-0 space-y-2">
+            <p className="break-words">Open “{copy.name}” for editing? Your draft will be kept as “{library.activeName}”. Your published store stays unchanged.</p>
+            <div className="flex flex-wrap gap-2">
+              <button autoFocus type="button" className={button} onClick={() => setOpening(undefined)}>Cancel</button>
+              <button type="button" className={button} disabled={disabled || busy} onClick={() => void run({ kind: "open", copy })}>Open for editing</button>
+            </div>
+          </div> : renameForm(copy.id, copy.name) ?? <>
             <div className="min-w-0 flex-1"><p className="break-words font-medium">{copy.name}</p><p className="text-muted-foreground">{copy.templateCount} templates</p></div>
-            <button type="button" className={button} aria-label={`Open ${copy.name}`} disabled={disabled || busy} onClick={() => void run({ kind: "open", copy })}>Open</button>
+            <button type="button" className={button} aria-label={`Open ${copy.name}`} disabled={disabled || busy} onClick={() => setOpening(copy.id)}>Open</button>
             {renameButton(copy.id, copy.name)}
             {api.deleteDesign && <button type="button" className={iconButton} aria-label={`Delete ${copy.name}`} title="Delete" disabled={disabled || busy} onClick={() => void run({ kind: "delete", copy })}><Trash2 size={14} /></button>}
           </>}

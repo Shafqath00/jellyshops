@@ -20,10 +20,10 @@ function layoutSections(layout: Record<string, unknown>): SectionNode[] {
 /** Saving templates, shared sections and the theme through the save queue, plus undo, redo and restoring the last session. */
 export function useEditorPersistence(ctx: ReturnType<typeof useEditorState> & ReturnType<typeof useEditorDerived>) {
   const { backendStoreId, api, setWorkspace, templateDrafts, globalDrafts, setTemplates, setGlobals, themeDraft, setThemeConfiguration, setDiagnostics, invalidatePreview, convertingRef, history, refreshHistory, historyScope, recordHistory, saveQueueRef, restorable, setRestorable, unsavedDecided, activeTemplate, selectedGlobal, setEditorNotice } = ctx;
-  const persistLayout = (layout: Record<string, unknown>, record = true) =>
-    activeTemplate ? persistTemplateLayout(activeTemplate.id, layout, record) : Promise.resolve(false);
+  const persistLayout = (layout: Record<string, unknown>, record = true, onApplied?: () => void) =>
+    activeTemplate ? persistTemplateLayout(activeTemplate.id, layout, record, onApplied) : Promise.resolve(false);
 
-  const persistTemplateLayout = async (templateId: string, layout: Record<string, unknown>, record = true) => {
+  const persistTemplateLayout = async (templateId: string, layout: Record<string, unknown>, record = true, onApplied?: () => void) => {
     if (convertingRef.current) return false;
     const previous = templateDrafts.current.find((template) => template.id === templateId);
     if (!api || !previous) return false;
@@ -38,6 +38,7 @@ export function useEditorPersistence(ctx: ReturnType<typeof useEditorState> & Re
     const draft = { ...previous, layout };
     rememberUnsaved(backendStoreId, { kind: "template", id: draft.id, baseRevision: draft.revision, value: layout });
     setTemplates((current) => current.map((template) => template.id === draft.id ? draft : template));
+    onApplied?.();
     invalidatePreview();
     setDiagnostics([]);
     return saveQueueRef.current?.save(`template:${draft.id}`, draft, {
@@ -74,7 +75,7 @@ export function useEditorPersistence(ctx: ReturnType<typeof useEditorState> & Re
     });
   };
 
-  const persistGlobalSection = async (section: SectionNode, record = true, targetId = selectedGlobal?.id) => {
+  const persistGlobalSection = async (section: SectionNode, record = true, targetId = selectedGlobal?.id, onApplied?: () => void) => {
     if (convertingRef.current) return false;
     if (!api || !targetId) return false;
     const previous = globalDrafts.current.find((global) => global.id === targetId);
@@ -84,6 +85,7 @@ export function useEditorPersistence(ctx: ReturnType<typeof useEditorState> & Re
     const draft = { ...previous, section: nextSection };
     rememberUnsaved(backendStoreId, { kind: "global", id: draft.id, baseRevision: draft.revision, value: nextSection });
     setGlobals((current) => current.map((global) => global.id === draft.id ? draft : global));
+    onApplied?.();
     invalidatePreview();
     setDiagnostics([]);
     return saveQueueRef.current?.save(`global:${draft.id}`, draft, {

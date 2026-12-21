@@ -44,12 +44,12 @@ function hasRoom(rules: { max?: number }, count: number): boolean {
   return rules.max === undefined || count < rules.max;
 }
 
-/** The group just above a top-level block, when the block (and any blocks inside it) fits there. */
+/** The group just above a sibling block, when the block (and any blocks inside it) fits there. */
 function groupAbove(location: BlockLocation): BlockNode | null {
-  if (location.parent || location.index === 0) return null;
+  if (location.index === 0) return null;
   const above = location.siblings[location.index - 1];
   const definition = getBlockDefinition(above.type);
-  if (!allowedChildBlockTypes(above.type, 1).includes(location.block.type) || 1 + blockTreeHeight(location.block) > MAX_BLOCK_DEPTH) return null;
+  if (!allowedChildBlockTypes(above.type, location.depth).includes(location.block.type) || location.depth + blockTreeHeight(location.block) > MAX_BLOCK_DEPTH) return null;
   return hasRoom({ max: definition?.maxBlocks }, childBlocks(above).length) ? above : null;
 }
 
@@ -171,7 +171,7 @@ export function applySelectionAction(
     select = parent ? { sectionId: section.id, blockId: parent.id } : { sectionId: section.id };
   } else if (action === "group-in") {
     const group = groupAbove(location)!;
-    blocks = blocks.filter((item) => item.id !== block.id);
+    blocks = updateBlockList(blocks, parentId, (list) => list.filter((item) => item.id !== block.id));
     blocks = updateBlock(blocks, group.id, (current) => ({ ...current, blocks: [...childBlocks(current), block] }));
   } else {
     // Out of the group: placed straight after it, in the list that holds the group.

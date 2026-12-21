@@ -101,3 +101,29 @@ it("opens the section library from the tree and lists the sections that can be a
   expect(await screen.findByRole("button", { name: "Back to sections" })).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "Add section" })).toBeInTheDocument();
 });
+
+it("selects a duplicate before autosave and does not steal focus when the save finishes", async () => {
+  const user = userEvent.setup();
+  const tree = within(await loaded());
+  await user.click(tree.getByRole("button", { name: "Custom section" }));
+  await user.click(tree.getByLabelText(/^Actions for Button: Shop now/));
+  let release!: () => void;
+  const pending = new Promise<void>(resolve => { release = resolve; });
+  api.updateTemplate.mockImplementationOnce(async (_, id, revision, patch) => {
+    await pending;
+    return { template: { ...template, id, revision: revision + 1, layout: patch.layout }, generation: 6 };
+  });
+  try {
+    await user.click(tree.getByRole("button", { name: /^Duplicate Button: Shop now/ }));
+    await waitFor(() => expect(api.updateTemplate).toHaveBeenCalled(), { timeout: 5000 });
+    const layout = api.updateTemplate.mock.calls[0][3].layout as typeof template.layout;
+    const copy = layout.sections[0].section.blocks[2];
+    expect(copy.id).not.toBe("cta");
+    expect(new URLSearchParams(window.location.search).get("block")).toBe(copy.id);
+    await user.click(tree.getByRole("button", { name: /^Heading: Our story/ }));
+  } finally {
+    release();
+  }
+  await screen.findByText("All changes saved");
+  expect(new URLSearchParams(window.location.search).get("block")).toBe("title");
+});

@@ -41,6 +41,20 @@ describe("Shop the look", () => {
     expect(screen.getByRole("list").textContent).toContain("Harbour bed");
   });
 
+  it("keeps copied Resthaven sections empty until a product is chosen", () => {
+    const copy = { ...context, themeId: "jelly-resthaven" };
+    const room = { ...look, id: "copy-room", blocks: [block("new-pin", "hotspot", {})] };
+    const spotlight = { ...section("featured-product", {}), id: "copy-product" };
+    const view = render(<>
+      <ShopTheLookSection section={room} commerce={commerce} context={copy} />
+      <FeaturedProductSection section={spotlight} commerce={commerce} context={copy} />
+    </>);
+    expect(view.container.textContent).not.toContain("Harbour bed");
+    expect(screen.queryByRole("button", { name: /^Show / })).toBeNull();
+    view.rerender(<FeaturedProductSection section={{ ...spotlight, settings: { productId: "p2" } }} commerce={commerce} context={copy} />);
+    expect(view.container.textContent).toContain("Linen duvet cover");
+  });
+
   it("keeps unassigned room pins out of a real store and accepts explicit products", () => {
     const room = { ...look, id: "store:resthaven-shop-look", blocks: [block("pin", "hotspot", {})] };
     const view = render(<ShopTheLookSection section={room} commerce={commerce} context={context} />);

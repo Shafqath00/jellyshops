@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { ControlDefinition } from "@jelly/storefront-registry";
+import { getSectionDefinition, type ControlDefinition } from "@jelly/storefront-registry";
 import { legacyInUse, SettingGroups } from "./setting-groups";
 
 const controls: ControlDefinition[] = [
@@ -89,4 +89,20 @@ it("shows exact spacing for Custom or while an older value is saved, and keeps A
   const advanced = screen.getByText("Advanced").closest("details");
   expect(advanced).not.toHaveAttribute("open");
   expect(advanced).toContainElement(screen.getByRole("heading", { name: "Colours", hidden: true }));
+});
+
+it("skips one-month installments in either direction and hides inactive payment fields", () => {
+  const onChange = vi.fn();
+  const fields = getSectionDefinition("product-information")!.controls.filter(control => control.key.startsWith("finance"));
+  const form = (settings: Record<string, unknown>) => <SettingGroups controls={fields} settings={settings} catalog={{ products: [], collections: [] }} onChange={onChange} />;
+  const view = render(form({}));
+  expect(screen.queryByLabelText("Monthly payment text")).toBeNull();
+  view.rerender(form({ financeMonths: 1 }));
+  expect(screen.queryByLabelText("Monthly payment text")).toBeNull();
+  fireEvent.change(screen.getByRole("slider"), { target: { value: "1" } });
+  expect(onChange).toHaveBeenLastCalledWith("financeMonths", 2);
+  view.rerender(form({ financeMonths: 2 }));
+  expect(screen.getByLabelText("Monthly payment text")).toBeTruthy();
+  fireEvent.change(screen.getByRole("slider"), { target: { value: "1" } });
+  expect(onChange).toHaveBeenLastCalledWith("financeMonths", 0);
 });

@@ -98,6 +98,8 @@ it("moves a group into the group above (three levels) and a block back out one l
   expect(tree(applySelectionAction(nested(), { sectionId: "a", blockId: "h" }, "group-in"))).toBe("g[g1 inner[i1 i2] h[h1]] deep[deep-inner[d1]]");
   expect(availableActions(nested(), { sectionId: "a", blockId: "deep" })["group-in"]).toBe(false);
   // Out of the inner group: straight after it, still inside the outer group.
+  const movedOut = applySelectionAction(nested(), { sectionId: "a", blockId: "i2" }, "group-out")!;
+  expect(tree(applySelectionAction(movedOut.layout, { sectionId: "a", blockId: "i2" }, "group-in"))).toBe("g[g1 inner[i1 i2]] h[h1] deep[deep-inner[d1]]");
   expect(tree(applySelectionAction(nested(), { sectionId: "a", blockId: "i1" }, "group-out"))).toBe("g[g1 inner[i2] i1] h[h1] deep[deep-inner[d1]]");
 });
 
