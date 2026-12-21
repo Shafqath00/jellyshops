@@ -679,7 +679,6 @@
             "type": "shop-the-look",
             "enabled": true,
             "settings": {
-              "requireSelection": true,
               "eyebrow": "Shop by room",
               "heading": "The sunny main bedroom",
               "text": "A calm room built around one beautiful bed. Tap a pin to see each piece.",
@@ -910,7 +909,6 @@
             "type": "featured-product",
             "enabled": true,
             "settings": {
-              "requireSelection": true,
               "eyebrow": "Product spotlight",
               "text": "Our most-loved bed: a deep, padded headboard, a solid base and a choice of twelve fabrics. Made to order and delivered to the room of your choice.",
               "buttonLabel": "View the bed",
