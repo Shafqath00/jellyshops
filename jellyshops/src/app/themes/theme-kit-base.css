@@ -1,0 +1,32 @@
+/* theme-kit: the rules that share the platform's layer (jelly.components) and compete with the platform by weight and order:
+   plain elements (headings, paragraphs, fields), section and header frames, card grids and the separate product sections of
+   earlier page layouts. A merchant's choice or a heavier platform rule may win over these. Everything else is in
+   theme-kit.css, in the theme layer above. Written by hand. */
+
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) :where(h1, h2, h3, h4) { margin: 0; color: var(--tk-text); font-family: var(--tk-font-heading); font-weight: var(--tk-heading-weight); line-height: var(--tk-page-line-height); letter-spacing: var(--tk-page-letter-spacing); text-wrap: balance; }
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) :where(h1) { font-size: var(--tk-h1); }
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) :where(h2) { font-size: var(--tk-h2); }
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) :where(h3) { font-size: var(--tk-h3); }
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) :where(p) { margin: 0; text-wrap: pretty; }
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) :where(img) { display: block; max-width: 100%; }
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) :where(a) { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) :focus-visible { outline: 2px solid var(--tk-ink); outline-offset: 3px; }
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) .jelly-header-tool-label {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) .jelly-eyebrow { margin: 0; color: var(--tk-muted); font: 500 var(--tk-text-xs) / 1.4 var(--tk-font-body); letter-spacing: var(--tk-eyebrow-letter-spacing); text-transform: uppercase; }
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) :where(label) { font-size: var(--tk-text-sm); font-weight: 500; }
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) .jelly-product-card :is(h3, p) { margin: 0; }
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) .jelly-image-text-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: var(--tk-image-text-layout-align-items); gap: var(--tk-image-text-layout-gap); }
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) .jelly-image-text:not(.has-image) .jelly-image-text-layout { grid-template-columns: minmax(0, 1fr); }
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) .jelly-multicolumn-grid { display: grid; grid-template-columns: repeat(var(--jelly-columns, 3), minmax(0, 1fr)); gap: var(--tk-multicolumn-grid-gap); }
+@media (max-width: 767px) {
+  :is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) .jelly-image-text-layout { grid-template-columns: minmax(0, 1fr); }
+}
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) :is(.jelly-page-content, .jelly-article-content) article { max-width: 720px; margin-inline: auto; }
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) .jelly-header-brand { min-height: 44px; }
+@media (prefers-reduced-motion: reduce) {
+  :is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) *,
+    :is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) *::before,
+    :is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+}

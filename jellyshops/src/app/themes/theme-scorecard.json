@@ -29,7 +29,7 @@
     "kit": true,
     "conformance": true,
     "lintFindings": 6,
-    "cssGzipKb": 18
+    "cssGzipKb": 18.6
   },
   "jelly-diode": {
     "theme": "jelly-diode",
@@ -157,7 +157,7 @@
     "kit": true,
     "conformance": true,
     "lintFindings": 0,
-    "cssGzipKb": 14.2
+    "cssGzipKb": 14.8
   },
   "jelly-resthaven": {
     "theme": "jelly-resthaven",
@@ -221,6 +221,6 @@
     "kit": true,
     "conformance": true,
     "lintFindings": 2,
-    "cssGzipKb": 14.2
+    "cssGzipKb": 14.8
   }
 }

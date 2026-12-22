@@ -17,7 +17,7 @@ function stylesheets(): Record<string, string> {
       try { if (statSync(file).isFile()) files[`themes/${id}/${name}`] = readFileSync(file, "utf8"); } catch { /* no such file */ }
     }
   }
-  for (const name of ["jelly-minimal.css", "jelly-avenue.css", "theme-kit.css", "theme-kit-late.css"]) files[`app/${name}`] = readFileSync(path.join(__dirname, name), "utf8");
+  for (const name of ["jelly-minimal", "jelly-avenue", "theme-kit", "theme-kit-late"].flatMap((file) => [`${file}-base.css`, `${file}.css`])) files[`app/${name}`] = readFileSync(path.join(__dirname, name), "utf8");
   return files;
 }
 

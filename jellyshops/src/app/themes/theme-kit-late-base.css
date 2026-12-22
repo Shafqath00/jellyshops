@@ -1,0 +1,36 @@
+/* theme-kit-late: the rules that share the platform's layer (jelly.components) and compete with the platform by weight and order:
+   plain elements (headings, paragraphs, fields), section and header frames, card grids and the separate product sections of
+   earlier page layouts. A merchant's choice or a heavier platform rule may win over these. Everything else is in
+   theme-kit-late.css, in the theme layer above. Written by hand. */
+
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) :where(textarea) { min-height: 144px; resize: vertical; }
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) :where(input, textarea)::placeholder { color: color-mix(in srgb, var(--tk-text) 45%, transparent); }
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) :where(input[type="checkbox"], input[type="radio"]) { width: 18px; height: 18px; accent-color: var(--tk-ink); }
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) .jelly-header[data-logo-position="center"] > nav:not(.jelly-header-tools) { grid-column: 1; grid-row: 1; }
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) .jelly-header[data-logo-position="center"] .jelly-header-brand { grid-column: 2; grid-row: 1; justify-content: center; }
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) .jelly-header[data-logo-position="center"] .jelly-header-tools { grid-column: 3; grid-row: 1; justify-self: end; }
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) .jelly-mobile-navigation-panel ul { flex-direction: column; gap: 0; }
+@media (max-width: 899px) {
+  :is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) .jelly-header .jelly-header-brand,
+    :is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) .jelly-header[data-logo-position="center"] .jelly-header-brand { grid-column: 2; grid-row: 1; justify-self: center; justify-content: center; font-size: var(--tk-header-brand-font-size); }
+  :is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) .jelly-header-tools,
+    :is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) .jelly-header[data-logo-position="center"] .jelly-header-tools { grid-column: 3; grid-row: 1; gap: 0; }
+  :is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) .jelly-header-tools a:is([data-tool="account"], [data-tool="wishlist"]) { display: none; }
+}
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) .jelly-category-grid[data-image-ratio="square"] .jelly-category-card-media { aspect-ratio: 1 / 1; }
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) .jelly-trust-strip li { display: inline-flex; align-items: center; gap: var(--tk-1); font-size: var(--tk-text-sm); }
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) .jelly-collection-header[data-layout="banner"] > .jelly-container { position: relative; z-index: 1; }
+@media (max-width: 899px) {
+  :is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) .jelly-product-gallery[data-count="1"] > .jelly-container { grid-auto-columns: 100%; }
+}
+@media (max-width: 767px) {
+  :is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) .jelly-multicolumn-grid { grid-template-columns: minmax(0, 1fr); }
+  :is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) .jelly-collection-header > .jelly-container { grid-template-columns: minmax(0, 1fr); }
+}
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) :is(.jelly-header nav, .jelly-footer, .jelly-mobile-navigation-panel) a { display: inline-flex; align-items: center; min-height: 24px; }
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) :where(input[type="checkbox"], input[type="radio"]) { width: 20px; height: 20px; }
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select) { min-height: var(--tk-page-min-height); }
+:is([data-jelly-theme="jelly-signature"], [data-jelly-theme="jelly-avenue"]) :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea) {
+  border-width: var(--jelly-field-border-width, 1px);
+  border-radius: var(--jelly-field-radius, var(--jelly-radius-input, var(--tk-radius-button)));
+}

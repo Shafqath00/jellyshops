@@ -1,4 +1,5 @@
 {
+  "themes/jelly-diode/components.css": [],
   "themes/jelly-diode/theme.css": [
     "jelly-back-in-stock",
     "jelly-button-secondary",
@@ -24,6 +25,7 @@
     "jelly-testimonials"
   ],
   "themes/jelly-diode/legacy.css": [],
+  "themes/jelly-forma/components.css": [],
   "themes/jelly-forma/theme.css": [
     "jelly-button-secondary",
     "jelly-list-clear",
@@ -34,6 +36,7 @@
     "jelly-sticky-purchase-image"
   ],
   "themes/jelly-forma/legacy.css": [],
+  "themes/jelly-halo/components.css": [],
   "themes/jelly-halo/theme.css": [
     "jelly-back-in-stock",
     "jelly-button-secondary",
@@ -70,14 +73,20 @@
     "jelly-trust-marquee",
     "jelly-trust-track"
   ],
+  "app/jelly-minimal-base.css": [
+    "jelly-menu-disclosure"
+  ],
   "app/jelly-minimal.css": [
     "jelly-collection-description",
     "jelly-editor-hint",
     "jelly-image-banner-content",
-    "jelly-menu-disclosure",
     "jelly-newsletter-text",
     "jelly-product-card-placeholder",
     "jelly-rich-text",
+    "jelly-stock-counter"
+  ],
+  "app/jelly-avenue-base.css": [
+    "jelly-menu-disclosure",
     "jelly-stock-counter"
   ],
   "app/jelly-avenue.css": [
@@ -89,7 +98,6 @@
     "jelly-image-banner-content",
     "jelly-list-chips",
     "jelly-list-more",
-    "jelly-menu-disclosure",
     "jelly-newsletter-text",
     "jelly-product-card-placeholder",
     "jelly-product-tabs",
@@ -105,8 +113,10 @@
     "jelly-slideshow-track",
     "jelly-stock-counter"
   ],
+  "app/theme-kit-base.css": [
+    "jelly-article-content"
+  ],
   "app/theme-kit.css": [
-    "jelly-article-content",
     "jelly-cart-empty",
     "jelly-collection-header-media",
     "jelly-custom-content",
@@ -128,6 +138,7 @@
     "jelly-video-block",
     "jelly-visually-hidden"
   ],
+  "app/theme-kit-late-base.css": [],
   "app/theme-kit-late.css": [
     "jelly-cart-empty",
     "jelly-cart-lines",

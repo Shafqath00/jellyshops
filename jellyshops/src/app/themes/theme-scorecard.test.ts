@@ -38,8 +38,8 @@ function stylesheetsOf(id: string, styleId: string): Record<string, string> {
   }
   const builtIn = { "jelly-signature": "jelly-minimal.css", "jelly-avenue": "jelly-avenue.css" }[styleId];
   if (builtIn) {
-    files[`app/${builtIn}`] = readFileSync(path.join(__dirname, builtIn), "utf8");
-    for (const kit of ["theme-kit.css", "theme-kit-late.css"]) files[`app/${kit}`] = readFileSync(path.join(__dirname, kit), "utf8");
+    // Each file and its -base.css half (jelly.components) count as one stylesheet.
+    for (const name of [builtIn, "theme-kit.css", "theme-kit-late.css"]) files[`app/${name}`] = [name.replace(".css", "-base.css"), name].map((file) => readFileSync(path.join(__dirname, file), "utf8")).join("\n");
   }
   return files;
 }

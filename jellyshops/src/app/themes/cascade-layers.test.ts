@@ -59,13 +59,16 @@ describe("storefront cascade layers", () => {
   });
 
   it("keeps a theme's plain element rules out of the theme layer", () => {
-    // In jelly.theme, `p { margin }` would beat every component's own spacing. The generator writes those rules to <theme>-base.css.
+    // In jelly.theme, `p { margin }` would beat every component's own spacing. Those rules are in <theme>-base.css (generated for folder themes).
     const themes = imports("themes/themes.css");
     const moved = themes.filter((entry) => entry.layer === "jelly.theme").map((entry) => entry.name);
-    expect(moved).toEqual(["jelly-resthaven.css", "jelly-forma.css", "jelly-halo.css", "jelly-diode.css"]);
+    expect(moved).toEqual(["theme-kit.css", "jelly-minimal.css", "jelly-avenue.css", "jelly-resthaven.css", "jelly-forma.css", "jelly-halo.css", "jelly-diode.css", "theme-kit-late.css"]);
+    // Nothing else shares the list: a new theme joins the theme layer, with its -base.css before it.
+    expect(themes.filter((entry) => entry.layer !== "jelly.theme" && !entry.name.endsWith("-base.css")).map((entry) => entry.name)).toEqual(["app-storefront-late.css"]);
     for (const name of moved) {
       expect(themes).toContainEqual({ name: name.replace(".css", "-base.css"), layer: "jelly.components" });
-      const plain = rulesOf(read(`themes/${name}`)).flatMap((rule) => rule.selectors).filter((selector) => !/[.[]/.test(selector.replace(/^\[data-jelly-theme="[^"]+"\]/, "").replace(/:where\([^()]*\)/g, "")) && /\s/.test(selector));
+      const inTheme = (selector: string) => selector.replace(/^(:is\((\[data-jelly-theme="[^"]+"\](, )?)+\)|\[data-jelly-theme="[^"]+"\])/, "");
+      const plain = rulesOf(read(`themes/${name}`)).flatMap((rule) => rule.selectors).filter((selector) => /\s/.test(inTheme(selector)) && !/[.[]/.test(inTheme(selector).replace(/:where\([^()]*\)/g, "")));
       expect(plain, name).toEqual([]);
     }
   });

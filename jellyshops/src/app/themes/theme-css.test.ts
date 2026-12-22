@@ -43,7 +43,7 @@ const kitScope = ':is([data-jelly-theme="jelly-signature"], [data-jelly-theme="j
 const kitFiles = ["theme-kit.css", "theme-kit-late.css"];
 
 describe.each([...themes, { file: "jelly-forma.css", scope: '[data-jelly-theme="jelly-forma"]' }, ...kitFiles.map((file) => ({ file, scope: kitScope }))])("$file", ({ file, scope }) => {
-  const css = readFileSync(path.join(__dirname, file), "utf8");
+  const css = [file, file.replace(".css", "-base.css")].map((name) => readFileSync(path.join(__dirname, name), "utf8")).join("\n");
 
   it("scopes every selector to its theme", () => {
     const all = selectors(css);
@@ -60,7 +60,7 @@ describe.each([...themes, { file: "jelly-forma.css", scope: '[data-jelly-theme="
 
 describe("theme kit", () => {
   it("is read through the shared --tk-* token names, which both kit themes set", () => {
-    const kit = kitFiles.map((file) => readFileSync(path.join(__dirname, file), "utf8")).join(" ");
+    const kit = kitFiles.flatMap((file) => [file, file.replace(".css", "-base.css")]).map((file) => readFileSync(path.join(__dirname, file), "utf8")).join(" ");
     const used = new Set(kit.match(/--tk-[a-z0-9-]+/g));
     expect(used.size).toBeGreaterThan(10);
     for (const { file } of themes) {
