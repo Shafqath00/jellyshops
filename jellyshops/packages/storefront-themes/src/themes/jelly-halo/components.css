@@ -1,0 +1,13 @@
+/*
+ * Halo's rules that share the platform's layer: they compete with its component rules by weight, so more exact platform
+ * rules (dropdown and large menus, the line beside payment methods, a chosen product page layout) still win.
+ * Read before theme.css. Keep it short: anything that is Halo's own look belongs in theme.css.
+ */
+.jelly-section { padding-block: var(--section-pad-top, var(--section-space, var(--j-section-md))) var(--section-pad-bottom, var(--section-space, var(--j-section-md))); background: var(--j-color-bg); color: var(--j-color-text); }
+.jelly-menu a { display: inline-flex; align-items: center; min-height: var(--j-touch-target); text-decoration: none; font-weight: 600; }
+.jelly-footer-credit { margin: var(--j-space-xl) 0 0; padding-top: var(--j-space-lg); border-top: 1px solid var(--j-color-border); }
+/* Buying sections used on their own (Main product removes this space itself). */
+:is(.jelly-product-information, .jelly-product-options, .jelly-product-purchase) { padding-block: 0; }
+:is(.jelly-product-description, .jelly-specifications, .jelly-product-tabs-section):has(details) { padding-block: 0; }
+/* The chapter band spans the whole product grid, unless a chosen page layout gives it a column. */
+:is(main, [data-storefront-template]) > [data-section-type="product-tabs"]:has([data-layout="chapters"]) { grid-column: 1 / -1; }
