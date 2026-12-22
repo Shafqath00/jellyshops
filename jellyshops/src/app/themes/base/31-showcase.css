@@ -69,9 +69,6 @@
 [data-jelly-theme] .jelly-testimonial-card small { color: var(--j-color-muted); font-size: 14px; }
 [data-jelly-theme] .jelly-testimonial-track { display: grid; grid-auto-flow: column; grid-auto-columns: min(380px, 84%); gap: 24px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
 [data-jelly-theme] .jelly-testimonial-track > * { scroll-snap-align: start; }
-[data-jelly-theme] .jelly-testimonial-controls { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
-[data-jelly-theme] .jelly-testimonial-controls button { width: 44px; height: 44px; border: 1px solid currentColor; border-radius: 50%; background: transparent; color: inherit; font: inherit; font-size: 18px; cursor: pointer; }
-[data-jelly-theme] .jelly-testimonial-controls button:hover { background: var(--j-color-text); color: var(--j-color-bg); }
 
 [data-jelly-theme] .jelly-footer-base { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
 [data-jelly-theme] .jelly-footer-base { padding-top: 24px; border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); }

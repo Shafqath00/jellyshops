@@ -37,7 +37,6 @@
 :where(.jelly-section-groups) { display: grid; gap: 16px; margin-top: 24px; }
 :where(.jelly-image-banner[data-align="center"] .jelly-section-groups .jelly-block-group[data-direction="horizontal"]) { justify-content: center; }
 @media (max-width: 640px) {
-  :where(.jelly-block-group[data-direction="horizontal"][data-wrap]) { flex-wrap: wrap; }
   :where(.jelly-block-group[data-direction="horizontal"][data-wrap] > :is(.jelly-image-block, .jelly-video-block, .jelly-setting-text, p)) { flex-basis: 100%; }
 }
 :where(.jelly-image-block) { position: relative; display: block; margin: 0; overflow: hidden; }

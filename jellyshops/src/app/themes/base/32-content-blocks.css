@@ -29,7 +29,6 @@
 :where(.jelly-tabs[data-align="center"] .jelly-tabs-list) { justify-content: center; }
 :where(.jelly-tabs-tab) { flex: none; min-height: var(--j-touch-target, 44px); padding: 8px 14px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--j-color-muted, inherit); font: inherit; font-weight: 600; cursor: pointer; }
 :where(.jelly-tabs-tab[aria-selected="true"]) { color: var(--j-color-text, inherit); border-bottom-color: currentColor; }
-:where(.jelly-tabs-tab:focus-visible, .jelly-tabs-panel:focus-visible) { outline: 2px solid currentColor; outline-offset: 2px; }
 
 :where(.jelly-block-divider) { width: 100%; margin: 0; border: 0; border-top: var(--divider-thickness, 1px) solid var(--j-color-divider, color-mix(in srgb, currentColor 20%, transparent)); }
 :where(.jelly-block-divider[data-line="dashed"]) { border-top-style: dashed; }

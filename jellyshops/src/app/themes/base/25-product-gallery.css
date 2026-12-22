@@ -37,7 +37,6 @@
   .jelly-gallery[data-thumbs="left"] .jelly-gallery-thumbs button { flex-basis: 72px; }
 }
 @media (hover: none) and (max-width: 767px) { .jelly-gallery-arrow { display: none; } }
-@media (prefers-reduced-motion: reduce) { .jelly-gallery-track { scroll-behavior: auto; } }
 
 .jelly-photo-grid { display: contents; }
 .jelly-photo-grid[style*="--jelly-gallery-ratio"] .jelly-product-gallery-item { aspect-ratio: var(--jelly-gallery-ratio) !important; overflow: hidden; }

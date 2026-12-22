@@ -10,7 +10,6 @@
 :where(.jelly-list-filters legend) { margin-bottom: 8px; font-weight: 600; }
 :where(.jelly-list-check) { display: flex; align-items: center; gap: 8px; min-height: 32px; cursor: pointer; }
 :where(.jelly-list-price) { display: flex; gap: 8px; } :where(.jelly-list-price label) { display: grid; gap: 4px; font-size: .875em; } :where(.jelly-list-price input) { width: 7rem; }
-:where(.jelly-list-colours) { display: grid; gap: 4px; }
 :where(.jelly-list-clear) { justify-self: start; min-height: 32px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 :where(.jelly-breadcrumb ol) { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; font-size: .875em; color: var(--j-color-muted); }
 :where(.jelly-breadcrumb li + li)::before { content: "/"; margin-right: 8px; }

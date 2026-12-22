@@ -63,7 +63,7 @@ describe("section defaults stylesheet", () => {
 
   it("reads colours from tokens, apart from white text over photos", () => {
     const colours = css.replace(/\/\*[\s\S]*?\*\//g, "").match(/#[0-9a-f]{3,8}\b/gi) ?? [];
-    expect([...new Set(colours.map((value) => value.toLowerCase()))].sort()).toEqual(["#1c1b19", "#fff"]);
+    expect([...new Set(colours.map((value) => value.toLowerCase()))].sort()).toEqual(["#fff"]);
   });
 
   it("loads before the platform rules and the themes", () => {

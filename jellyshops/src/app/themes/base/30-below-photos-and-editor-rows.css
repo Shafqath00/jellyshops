@@ -6,7 +6,7 @@
 :where([data-jelly-theme]) .jelly-main-product-below > .jelly-product-part > .jelly-section.jelly-section { margin: 0; padding-block: 0; }
 :where([data-jelly-theme]) [data-section-frame] .jelly-main-product .jelly-main-product-below .jelly-container.jelly-container { width: auto; max-width: none; margin: 0; padding: 0; }
 @media (min-width: 900px) {
-  :where([data-jelly-theme]) .jelly-main-product[data-has-below] .jelly-main-product-grid { grid-template-areas: "media details" "below details"; grid-template-rows: auto 1fr; row-gap: var(--mp-below-gap, clamp(32px, 4vw, 48px)); }
+  :where([data-jelly-theme]) .jelly-main-product[data-has-below] .jelly-main-product-grid { grid-template-areas: "media details" "below details"; grid-template-rows: auto 1fr; }
   :where([data-jelly-theme]) .jelly-main-product[data-has-below][data-media-position="right"] .jelly-main-product-grid { grid-template-areas: "details media" "details below"; }
   :where([data-jelly-theme]) .jelly-main-product[data-has-below] .jelly-main-product-media { grid-area: media; order: 0; position: static; }
   :where([data-jelly-theme]) .jelly-main-product[data-has-below] .jelly-main-product-details { grid-area: details; align-self: start; }
