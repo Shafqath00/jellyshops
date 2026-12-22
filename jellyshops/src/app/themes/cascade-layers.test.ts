@@ -62,7 +62,7 @@ describe("storefront cascade layers", () => {
     // In jelly.theme, `p { margin }` would beat every component's own spacing. The generator writes those rules to <theme>-base.css.
     const themes = imports("themes/themes.css");
     const moved = themes.filter((entry) => entry.layer === "jelly.theme").map((entry) => entry.name);
-    expect(moved).toEqual(["jelly-resthaven.css", "jelly-forma.css", "jelly-halo.css"]);
+    expect(moved).toEqual(["jelly-resthaven.css", "jelly-forma.css", "jelly-halo.css", "jelly-diode.css"]);
     for (const name of moved) {
       expect(themes).toContainEqual({ name: name.replace(".css", "-base.css"), layer: "jelly.components" });
       const plain = rulesOf(read(`themes/${name}`)).flatMap((rule) => rule.selectors).filter((selector) => !/[.[]/.test(selector.replace(/^\[data-jelly-theme="[^"]+"\]/, "").replace(/:where\([^()]*\)/g, "")) && /\s/.test(selector));
