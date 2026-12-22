@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "@/features/admin/admin-routing";
 import { useAdminRouter as useRouter } from "@/features/admin/admin-routing";
 import { ArrowRight, Check, ExternalLink, Eye, Loader2, Palette, Pencil, RefreshCw } from "lucide-react";
-import { listStarterPacks } from "@jelly/storefront-themes";
+import { listOfferedStarterPacks } from "@jelly/storefront-themes";
 import { AdminPage, Banner, buttonClass } from "@/components/admin";
 import { StoreDesignDialogs } from "@/features/store-editor/components/store-design-dialogs";
 import { galleryTemplate, templateDisplayName, type GalleryTemplate } from "@/features/store-editor/template-gallery";
@@ -18,7 +18,7 @@ import { EDITOR_HREF, templatePreviewHref, useStoreDesigns } from "@/features/st
 import { storeUrl } from "@jelly/storefront-schema";
 import { storeAddressLabel } from "@/lib/store-address-label";
 
-const gallery = listStarterPacks().map(galleryTemplate);
+const gallery = listOfferedStarterPacks().map(galleryTemplate);
 const editorHref = EDITOR_HREF;
 const surface = "rounded-2xl bg-[var(--jk-surface)] shadow-[var(--jk-shadow)]";
 const subdued = "text-[var(--jk-text-subdued)]";

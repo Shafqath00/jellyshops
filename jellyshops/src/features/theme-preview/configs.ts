@@ -284,8 +284,41 @@ export const jellyDiodePreview: ThemePreviewConfig = {
   ratings: { d1: { average: 4.7, count: 382 }, d2: { average: 4.5, count: 241 }, d3: { average: 4.8, count: 129 }, d4: { average: 4.4, count: 87 }, d5: { average: 4.9, count: 64 } },
 };
 
+const originAsset = (file: string) => `/themes/jelly-origin/${file}.webp`;
+const originProducts: PublicProduct[] = [
+  { id: "o1", name: "Cotton work jacket", price: "£98.00", href: "#", imageUrl: originAsset("jacket"), hoverImageUrl: originAsset("jacket-back"), available: true, swatches: [{ label: "Fern", color: "#3f6350" }, { label: "Ink", color: "#2a2f32" }] },
+  { id: "o4", name: "Wide-leg trousers", price: "£72.00", href: "#", imageUrl: originAsset("trousers"), available: true },
+  { id: "o3", name: "Ribbed wool jumper", price: "£86.00", compareAtPrice: "£110.00", badge: "Sale", href: "#", imageUrl: originAsset("knit"), available: true },
+  { id: "o2", name: "Linen shirt", price: "£64.00", href: "#", imageUrl: originAsset("shirt"), available: true, swatches: [{ label: "Chalk", color: "#fbfbf9" }, { label: "Oat", color: "#d6c8ae" }, { label: "Fern", color: "#3f6350" }] },
+  { id: "o5", name: "Leather trainers", price: "£115.00", href: "#", imageUrl: originAsset("shoes"), available: true },
+  { id: "o6", name: "Canvas tote bag", price: "£28.00", href: "#", imageUrl: originAsset("tote"), available: true },
+  { id: "o7", name: "Wool beanie", price: "£22.00", href: "#", imageUrl: originAsset("beanie"), available: false },
+  { id: "o8", name: "Steel water bottle", price: "£24.00", href: "#", imageUrl: originAsset("bottle"), available: true },
+];
+
+export const jellyOriginPreview: ThemePreviewConfig = {
+  themeId: "jelly-origin", packId: "jelly-origin", name: "Jelly Origin", stageColor: "#dfe4e0",
+  guide: {
+    heading: "Clothes you reach for first", subheading: "New in",
+    body: "Jost headings and Inter text on white paper, with near-black buttons and one deep green. The product photo is the loudest thing on every page.",
+    announcement: "The new season is here", footerText: "Everyday clothes and useful things, chosen to be worn and used for years.",
+  },
+  products: originProducts,
+  product: {
+    id: "o1", title: "Cotton work jacket",
+    description: "A straight, boxy jacket in heavy cotton twill with three patch pockets. It softens with every wash and layers easily over a knit.\n\nMade to be worn hard: the seams are stitched twice and the buttons are easy to replace.",
+    media: [{ url: originAsset("jacket"), alt: "Green cotton work jacket, front" }, { url: originAsset("jacket-back"), alt: "Green cotton work jacket, back" }, { url: originAsset("fabric"), alt: "Close-up of green cotton twill" }],
+    specifications: { Material: "100% cotton twill", Fit: "Relaxed, choose your usual size", Care: "Wash at 30°, hang to dry" },
+    shippingCopy: "Delivery options are shown at checkout.", price: "£98.00", galleryEnabled: true, showBuyNow: false,
+    option: { id: "size", name: "Size", values: [{ id: "s", label: "S" }, { id: "m", label: "M" }, { id: "l", label: "L" }, { id: "xl", label: "XL", soldOut: true }] },
+  },
+  collection: { title: "New in", description: "The latest arrivals, a few at a time: jackets, knitwear and the things that go with them.", imageUrl: originAsset("hero") },
+  page: { title: "Our story", intro: "We make a small range of clothes and useful things, and we keep the good ones in the shop year after year.", heading: "How we choose", body: "Each piece has to work with the rest and stand up to daily wear. If it does not, we leave it out.", bullets: ["Simple shapes that are easy to pair", "Measurements on every product"] },
+  searchQuery: "jacket", cart: { o1: 1, o2: 2 }, useStarterMenu: true,
+};
+
 /** Previews of the built-in themes, by the path under /theme-preview/. */
-const builtInPreviews: Record<string, ThemePreviewConfig> = { "jelly-minimal": jellyMinimalPreview, "jelly-avenue": jellyAvenuePreview, "jelly-resthaven": jellyResthavenPreview, "jelly-forma": jellyFormaPreview, "jelly-halo": jellyHaloPreview, "jelly-diode": jellyDiodePreview };
+const builtInPreviews: Record<string, ThemePreviewConfig> = { "jelly-minimal": jellyMinimalPreview, "jelly-avenue": jellyAvenuePreview, "jelly-resthaven": jellyResthavenPreview, "jelly-forma": jellyFormaPreview, "jelly-halo": jellyHaloPreview, "jelly-diode": jellyDiodePreview, "jelly-origin": jellyOriginPreview };
 const previewOfBase: Record<string, ThemePreviewConfig> = { "jelly-signature": jellyMinimalPreview, "jelly-avenue": jellyAvenuePreview };
 
 /**

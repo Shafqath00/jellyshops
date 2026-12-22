@@ -251,6 +251,15 @@ The shape is `V4StarterPack` (`globalSections`, `menus`, `templates`). Templates
 
 > **Data-driven alternative (2026-11-03).** Put `theme.json` and `starter.json` (the format of `docs/examples/jelly-studio`) in `storefront-themes/src/themes/<id>/`, run `node scripts/generate-theme-index.mjs`, rebuild the packages. `createStarterPack` turns the folder into a pack (shared sections get their ids, a plain Blog and Article template are added if you do not design them, and the store's main menu comes from `menus` in `starter.json` or is Home and Search when you leave it out). A starter menu item's target is `home`, `search`, an `anchor`, or `external` with a full https address or a path in the store such as `"/search?q=Beds"` or `"/pages/faq"` (store paths are put under the store's address; merchants can type them in Navigation too); children make dropdowns. See `jelly-resthaven/starter.json` and the install route accepts its id. The four built-in packs stay in code, locked by `v4-starter-packs-locked.test.ts`. Custom sections from outside the core set are added with `registerSection({ type: "vendor/name", ... })`, which gives them the shared style controls; add `themes: ["your-theme-id"]` to offer the section only on your theme (the editor hides it elsewhere and the validator refuses it in another theme's starter). `docs/schemas/starter.schema.json` describes the `starter.json` shape for editor autocompletion.
 
+**Header, footer and overlay groups (use these for every new theme).** Instead of placing the announcement, header and footer in each template, list them once:
+
+```json
+"globalSections": { "announcement": {}, "header": {}, "newsletter": {}, "footer": {}, "bag": {} },
+"groups": { "header": ["announcement", "header"], "footer": ["newsletter", "footer"], "overlay": ["bag"] }
+```
+
+The lists hold keys of `globalSections` (any key; every shared section sits in exactly one group), and the platform draws them around every page. The templates then hold page sections only. The header and footer groups need exactly one `header` and one `footer` section; which other sections a group takes is in `storefront-registry/src/group-sections.ts`, and overlays are `popup` and `cart-drawer`. Installing the design saves the groups on the store. Working example: `themes/jelly-origin/starter.json`. While a theme is being made, `"draft": true` in `theme.json` keeps it out of Store designs; previews and tests still see it.
+
 ### Step 7: Override markup only when you must
 
 The rule is: **change shared markup, not per-theme copies.** If you need a new option (for example a centred logo), add the setting to the section's registry schema and controls, render it in the shared section, and style it in each theme's CSS. A theme replaces a component only when the markup has to differ:

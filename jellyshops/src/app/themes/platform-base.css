@@ -12,9 +12,14 @@
 
 /* ── Text helpers, buttons, fields, badges ── */
 [data-jelly-legacy-styles="off"] .jelly-eyebrow, [data-jelly-legacy-styles="off"] .jelly-section-header .jelly-eyebrow { display: inline-block; margin: 0 0 12px; color: var(--j-color-accent); font-family: var(--theme-font-body); font-size: 12px; font-weight: 700; letter-spacing: .16em; line-height: 1.4; text-transform: uppercase; }
+/* Over a photo the small heading is white like the rest of the words, not the highlight colour. */
+[data-jelly-legacy-styles="off"] .jelly-hero[data-layout="overlay"] .jelly-eyebrow { color: #fff; }
 [data-jelly-legacy-styles="off"] .jelly-section-intro, [data-jelly-legacy-styles="off"] .jelly-section-header { margin-bottom: clamp(28px, 3.4vw, 44px); }
 [data-jelly-legacy-styles="off"] .jelly-section-intro > p:not(.jelly-eyebrow), [data-jelly-legacy-styles="off"] .jelly-section-header > p:not(.jelly-eyebrow) { max-width: min(60ch, 100%); color: var(--j-color-muted); font-size: 17px; }
 [data-jelly-legacy-styles="off"] .jelly-section-intro h2, [data-jelly-legacy-styles="off"] .jelly-section-header h2 { margin-bottom: 12px; }
+/* Section titles share the Heading 2 size (the older per-section sizes ignored the merchant's setting); a theme's own h2 rule still wins. */
+[data-jelly-legacy-styles="off"] :where(.jelly-section-intro) h2, [data-jelly-legacy-styles="off"] :where(.jelly-image-text-content) h2, [data-jelly-legacy-styles="off"] :where(.jelly-newsletter) h2 { font-family: var(--j-type-h2-font); font-size: var(--j-type-h2-size); line-height: var(--j-type-h2-line); }
+[data-jelly-legacy-styles="off"] .jelly-blog-header h1 { font-size: var(--j-page-title-size); }
 [data-jelly-legacy-styles="off"] .jelly-prose { max-width: min(68ch, 100%); font-size: 17px; line-height: 1.75; }
 [data-jelly-legacy-styles="off"] .jelly-prose h2 { margin-top: 1.6em; font-size: 32px; }
 [data-jelly-legacy-styles="off"] .jelly-prose h3 { margin-top: 1.4em; font-size: 24px; }

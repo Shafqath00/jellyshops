@@ -5,7 +5,8 @@ import manifest2 from "./jelly-diode/theme.json" with { type: "json" };
 import manifest3 from "./jelly-forma/theme.json" with { type: "json" };
 import manifest4 from "./jelly-halo/theme.json" with { type: "json" };
 import manifest5 from "./jelly-harbour/theme.json" with { type: "json" };
-import manifest6 from "./jelly-resthaven/theme.json" with { type: "json" };
+import manifest6 from "./jelly-origin/theme.json" with { type: "json" };
+import manifest7 from "./jelly-resthaven/theme.json" with { type: "json" };
 import type { DiscoveredTheme } from "../types.js";
 
 export const discoveredThemes: DiscoveredTheme[] = [
@@ -16,4 +17,5 @@ export const discoveredThemes: DiscoveredTheme[] = [
   { manifest: manifest4, ownChrome: true },
   { manifest: manifest5, ownChrome: true },
   { manifest: manifest6, ownChrome: true },
+  { manifest: manifest7, ownChrome: true },
 ] as DiscoveredTheme[];

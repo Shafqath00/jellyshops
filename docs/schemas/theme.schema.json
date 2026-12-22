@@ -522,6 +522,9 @@
     "enabled": {
       "type": "boolean"
     },
+    "draft": {
+      "type": "boolean"
+    },
     "settingsDefaults": {
       "type": "object",
       "propertyNames": {

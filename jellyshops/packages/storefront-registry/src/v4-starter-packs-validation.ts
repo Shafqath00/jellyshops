@@ -1,4 +1,4 @@
-import { themeVersionSchema, type PageType, type SectionNode } from "@jelly/storefront-schema";
+import { groupedSectionIds, readSectionGroups, SECTION_GROUP_KEYS, themeVersionSchema, type PageType, type SectionNode } from "@jelly/storefront-schema";
 import { getBlockDefinition, getSectionDefinition, validateSectionAgainstRegistry } from "./registry.js";
 import { V4_STARTER_PACK_IDS, type V4StarterPack } from "./v4-starter-packs.js";
 
@@ -155,11 +155,25 @@ export function validateV4StarterPack(value: unknown, supportedPackIds: readonly
     footer: { type: "footer", region: "footer" },
   };
   const knownGlobalIds = new Set<string>();
+  const groups = readSectionGroups(pack.sectionGroups);
+  if (pack.sectionGroups !== undefined && !groups) issues.push({ code: "INVALID_SECTION_GROUPS", path: "sectionGroups", message: "Section groups must be lists of shared section ids" });
+  const groupedIds = groupedSectionIds(groups);
   for (const [index, entry] of globals.entries()) {
     const path = `globalSections[${index}]`;
     addKey(entry?.key, `${path}.key`);
     globalCounts.set(entry?.key, (globalCounts.get(entry?.key) ?? 0) + 1);
-    if (!globalKeys.includes(entry?.key)) {
+    if (groups) {
+      // Grouped sections: any key; the group decides what may go in it.
+      if (!isSectionNode(entry?.section)) { issues.push({ code: "INVALID_GLOBAL_SECTION", path: `${path}.section`, message: "A shared section is required" }); continue; }
+      knownGlobalIds.add(entry.section.id);
+      globalById.set(entry.section.id, { key: entry.key, section: entry.section });
+      collectNodes(entry.section, path, nodeIds, issues);
+      const group = SECTION_GROUP_KEYS.find((name) => groups[name].includes(entry.section.id));
+      if (!group) issues.push({ code: "UNUSED_GLOBAL_SECTION", path, message: `Global section ${entry.section.id} is in no group` });
+      else for (const issue of validateSectionAgainstRegistry(entry.section, { group }, pack.theme?.themeId, pack.version)) issues.push({ code: "INVALID_GLOBAL_SECTION", path: `${path}.section`, message: issue.message });
+      continue;
+    }
+    if (!(globalKeys as readonly string[]).includes(entry?.key)) {
       issues.push({ code: "INVALID_GLOBAL_SECTION", path, message: "Unsupported global section key" });
       continue;
     }
@@ -182,13 +196,18 @@ export function validateV4StarterPack(value: unknown, supportedPackIds: readonly
       }
     }
   }
-  for (const key of globalKeys) {
+  if (groups) {
+    for (const id of groupedIds) if (!knownGlobalIds.has(id)) issues.push({ code: "MISSING_GLOBAL_REFERENCE", path: "sectionGroups", message: `Groups reference missing global section ${id}` });
+    const count = (group: "header" | "footer") => groups[group].filter((id) => globalById.get(id)?.section.type === group).length;
+    for (const group of ["header", "footer"] as const) if (count(group) !== 1) issues.push({ code: "MISSING_GLOBAL_SECTION", path: `sectionGroups.${group}`, message: `The ${group} group needs exactly one ${group} section` });
+    if (referencedGlobals.size) issues.push({ code: "INVALID_SECTION_GROUPS", path: "templates", message: "Templates of a pack with section groups hold page sections only" });
+  } else for (const key of globalKeys) {
     if (globalCounts.get(key) !== 1) issues.push({ code: "MISSING_GLOBAL_SECTION", path: "globalSections", message: `Exactly one ${key} global section is required` });
   }
   for (const globalId of referencedGlobals) {
     if (!knownGlobalIds.has(globalId)) issues.push({ code: "MISSING_GLOBAL_REFERENCE", path: "templates", message: `Template references missing global section ${globalId}` });
   }
-  for (const template of templates) {
+  if (!groups) for (const template of templates) {
     if (!Array.isArray(template.layout?.sections)) continue;
     const placements = template.layout.sections;
     const placedGlobalKeys = new Set(placements.flatMap((placement) => {
@@ -203,11 +222,11 @@ export function validateV4StarterPack(value: unknown, supportedPackIds: readonly
       issues.push({ code: "MISSING_GLOBAL_PLACEMENT", path: `templates.${template.key}`, message: "Every template must place the shared header and footer" });
     }
   }
-  for (const entry of globals) {
+  if (!groups) for (const entry of globals) {
     if (entry?.section && !referencedGlobals.has(entry.section.id)) issues.push({ code: "UNUSED_GLOBAL_SECTION", path: "globalSections", message: `Global section ${entry.section.id} is never placed` });
   }
   const placedKeys = new Set(globals.map(({ key }) => key));
-  if (!placedKeys.has("header") || !placedKeys.has("footer")) {
+  if (!groups && !placedKeys.has("header") || !placedKeys.has("footer")) {
     issues.push({ code: "MISSING_GLOBAL_SECTION", path: "globalSections", message: "Header and footer must be installed" });
   }
 

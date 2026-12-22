@@ -5,7 +5,7 @@ import { RegistrySectionRenderer, type CommerceDataProvider } from "@jelly/store
 import { samplePageContext as pageContext } from "./sample-data";
 import { listSectionDefinitionsForPage } from "@jelly/storefront-registry";
 import type { PageType, RuntimeMenuV4, SectionNode } from "@jelly/storefront-schema";
-import { getStarterPack, getThemeDefinition, resolveStorefrontThemeTokens, resolveTheme, validateStarterPack, validateThemeManifest, validateThemeProject, validateThemeSettings, type ThemeManifest } from "@jelly/storefront-themes";
+import { getStarterPack, getThemeDefinition, resolveStorefrontThemeTokens, resolveTheme, validateStarterPack, validateThemeManifest, validateThemeProject, validateThemeSettings, withGroupsInTemplates, type ThemeManifest } from "@jelly/storefront-themes";
 
 type Region = "header" | "template" | "footer";
 type Entry = { region: Region; section: SectionNode };
@@ -15,13 +15,14 @@ const AXE_OPTIONS = { runOnly: { type: "tag" as const, values: ["wcag2a", "wcag2
 
 /** A theme's starter templates with their shared sections resolved, ready to draw. */
 function entriesFor(packId: string, type: PageType): Entry[] {
-  const pack = getStarterPack(packId);
+  const pack = withGroupsInTemplates(getStarterPack(packId));
+  const footers = new Set(getStarterPack(packId).sectionGroups?.footer ?? []);
   const layout = pack.templates.find((template) => template.type === type)?.layout.sections ?? [];
   return layout.flatMap((placement): Entry[] => {
     if (placement.kind === "inline") return [{ region: "template", section: placement.section }];
     const global = pack.globalSections.find((entry) => entry.section.id === placement.globalSectionId);
     if (!global) return [];
-    return [{ region: global.key === "footer" ? "footer" : "header", section: { ...global.section, settings: { storeName: "Conformance Store", ...global.section.settings } } as SectionNode }];
+    return [{ region: global.key === "footer" || footers.has(global.section.id) ? "footer" : "header", section: { ...global.section, settings: { storeName: "Conformance Store", ...global.section.settings } } as SectionNode }];
   });
 }
 

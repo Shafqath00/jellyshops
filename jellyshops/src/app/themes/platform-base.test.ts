@@ -42,7 +42,7 @@ describe("Platform base design (platform-base.css)", () => {
     expect(imports(path.join(app, "..", "..", "packages/theme-cli/preview/frame.tsx"))).toEqual(["globals.css", "platform.css", "frame.css"]);
   });
 
-  it("reads tokens for colours (only two fallback shades are written out)", () => {
-    expect(css.match(/#[0-9a-f]{3,6}\b/gi)?.sort()).toEqual(["#10131c", "#10131c", "#fff", "#fff"]);
+  it("reads tokens for colours (only two fallback shades and white over a photo are written out)", () => {
+    expect(css.match(/#[0-9a-f]{3,6}\b/gi)?.sort()).toEqual(["#10131c", "#10131c", "#fff", "#fff", "#fff"]);
   });
 });

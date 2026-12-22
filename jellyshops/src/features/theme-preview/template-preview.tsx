@@ -17,6 +17,7 @@ import { MAX_COMPARE, useCompareList } from "@/features/storefront/compare-list"
 import type { CompareItem } from "@/features/storefront/compare-table";
 import { ComparePageView, CompareTrayView } from "@/features/storefront/components/compare-view";
 import type { ThemePreviewConfig } from "./configs";
+import { SAMPLE_ARTICLES, sampleArticle } from "./sample-articles";
 import { cardSignals, productSignals, recommendProducts } from "@/features/storefront/recommendations";
 import { merchantEditedSnapshot } from "@/lib/settings-fuzz/merchant-edits";
 
@@ -27,7 +28,7 @@ import { merchantEditedSnapshot } from "@/lib/settings-fuzz/merchant-edits";
  * template and lays it out, the product page uses the live product logic, and
  * `RuntimeStorefrontView` draws the page. Only the data source differs.
  */
-export type PreviewTemplate = "home" | "product" | "collection" | "cart" | "search" | "page" | "not-found" | "compare";
+export type PreviewTemplate = "home" | "product" | "collection" | "cart" | "search" | "page" | "blog" | "article" | "not-found" | "compare";
 
 const menus: Record<string, RuntimeMenuV4> = {
   main: { id: "preview-main", handle: "main", items: [
@@ -125,6 +126,8 @@ export function previewPages(config: ThemePreviewConfig, productPage: Storefront
         { type: "bulletList", content: config.page.bullets.map((text) => ({ type: "listItem", content: [{ type: "paragraph", content: [{ type: "text", text }] }] })) },
       ] } } },
     } as unknown as StorefrontPageContext,
+    blog: { pageType: "blog", resource: { id: "journal", handle: "journal", data: { storeSlug: "preview", blog: { title: "Journal", handle: "journal" }, articles: SAMPLE_ARTICLES } } } as unknown as StorefrontPageContext,
+    article: { pageType: "article", resource: { id: SAMPLE_ARTICLES[0].id, handle: SAMPLE_ARTICLES[0].handle, data: { storeSlug: "preview", blog: { title: "Journal", handle: "journal" }, article: sampleArticle } } } as unknown as StorefrontPageContext,
     "not-found": { pageType: "not-found", resource: null },
     compare: { pageType: "page", resource: null } as unknown as StorefrontPageContext,
   };
@@ -135,6 +138,7 @@ function routeRequest(template: PreviewTemplate, page: StorefrontPageContext): S
   if (template === "compare" || template === "home") return { type: "home" };
   if (template === "cart" || template === "not-found") return { type: template };
   if (template === "search") return { type: "search", context: { type: "search", ...(page as Extract<StorefrontPageContext, { pageType: "search" }>).data } } as StorefrontRouteRequest;
+  if (template === "article") return { type: "article", handle: SAMPLE_ARTICLES[0].handle, blogHandle: "journal" } as StorefrontRouteRequest;
   return { type: template, handle: (page.resource as { handle: string }).handle };
 }
 

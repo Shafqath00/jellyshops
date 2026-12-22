@@ -218,10 +218,16 @@ Each phase ends with tests, screenshots at 1280/820/390, a commit and a report, 
 | --- | --- | --- |
 | **F1. Clean platform layers** | Put the platform CSS into the five cascade layers; split `storefront-base.css` by component; remove rules that later rules override. Old templates keep exactly how they look. | Every existing theme preview page pixel-identical before/after (apart from photo loading); file sizes reported |
 | **F2. Editability** | "Shop words" (owner-editable built-in words per store, falls back to the dictionary); the editability check; fix every gap it finds (header icons, footer bottom line, empty states, bag and search words...) | Editability check passes on the platform baseline page |
-| **F3. Flagship skeleton** | Brief, tokens, style guide, `theme.json`, starter with groups and main sections on every page type, no identity CSS yet; real scorecard groups check | `/theme-preview/jelly-origin` draws every page; scorecard 10/10 |
+| **F3. Flagship skeleton** (built 2026-12-22, brief `docs/theme-briefs/jelly-origin.md`) | Brief, tokens, style guide, `theme.json`, starter with groups and main sections on every page type, no identity CSS yet; real scorecard groups check | `/theme-preview/jelly-origin` draws every page; scorecard 10/10 |
 | **F4. Page design** | Home, collection, product, bag, search, content pages, 404, checkout/account look; identity CSS on named parts; trim each used section's settings to content / purpose / Advanced | Design lint, fuzzes and axe pass; you approve the screenshots |
 | **F5. Presets and content** | 3 looks, demo packs, photos made with ChatGPT (as for Resthaven), kit slots | Each preset installs on a staging demo store and passes Lighthouse |
 | **F6. Make it the base** | Generator extends it; developer guide rewritten for this model; all gates blocking in CI; plan for moving the 7 existing templates onto the clean layers | A test template generated from a brief passes every gate with no hand-written CSS beyond named parts |
+
+**Seen in F3, for F4** (all platform base design, so every platform-styled theme gains): the photo hero ignores "full bleed" and sits in a rounded box; the article page's title is small and does not line up with its text; the email sign-up ignores its Left alignment; on phones the shop name sits against the icons; menu arrows stand far from their words; three category tiles leave a gap on phones, and their names touch the photo; blog cards have no photo; blog dates are written the American way.
+
+**For F7:** the design lint now checks Blog and Article pages; the older themes' blog titles are too large there (13 known findings, in `e2e/design-lint.baseline.json`).
+
+**For F6/F7:** moving an existing theme onto groups needs the layout upgrade to move a store's template header and footer into groups; today it only matches shared sections by id.
 
 Sizes: F1 and F4 are about a week each; the others a few days.
 

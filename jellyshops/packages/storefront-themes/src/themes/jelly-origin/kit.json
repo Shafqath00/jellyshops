@@ -1,0 +1,54 @@
+{
+  "category": "fashion-and-lifestyle",
+  "slots": [
+    {
+      "id": "tagline",
+      "kind": "text",
+      "label": "Your shop in one line",
+      "help": "Shown big at the top of your home page.",
+      "example": "Clothes you reach for first",
+      "max": 60,
+      "required": true
+    },
+    {
+      "id": "intro",
+      "kind": "text",
+      "label": "A few words about what you sell",
+      "help": "Shown under the main line.",
+      "example": "Plain, well-cut pieces that go with what you already own.",
+      "max": 200,
+      "multiline": true
+    },
+    {
+      "id": "heroPhoto",
+      "kind": "photo",
+      "label": "Main photo",
+      "help": "A wide photo of your best products. It fills the top of your home page.",
+      "shape": "landscape",
+      "required": true
+    },
+    {
+      "id": "storyTitle",
+      "kind": "text",
+      "label": "Your story, in a headline",
+      "example": "Cut well, then left alone",
+      "max": 80
+    },
+    {
+      "id": "story",
+      "kind": "text",
+      "label": "Why you started",
+      "help": "Two or three sentences. Shoppers like knowing who is behind the shop.",
+      "example": "We start with a good cloth and a pattern that fits, and we stop there.",
+      "max": 400,
+      "multiline": true
+    },
+    {
+      "id": "storyPhoto",
+      "kind": "photo",
+      "label": "Photo for your story",
+      "help": "Your workshop, your team or a detail of your work.",
+      "shape": "landscape"
+    }
+  ]
+}

@@ -6,8 +6,9 @@ import kit3 from "./jelly-diode/kit.json" with { type: "json" };
 import kit4 from "./jelly-forma/kit.json" with { type: "json" };
 import kit5 from "./jelly-halo/kit.json" with { type: "json" };
 import kit6 from "./jelly-harbour/kit.json" with { type: "json" };
-import kit7 from "./jelly-resthaven/kit.json" with { type: "json" };
-import kit8 from "./jelly-signature/kit.json" with { type: "json" };
+import kit7 from "./jelly-origin/kit.json" with { type: "json" };
+import kit8 from "./jelly-resthaven/kit.json" with { type: "json" };
+import kit9 from "./jelly-signature/kit.json" with { type: "json" };
 
 export const discoveredKits: Record<string, unknown> = {
   "artisan-boutique": kit0,
@@ -17,6 +18,7 @@ export const discoveredKits: Record<string, unknown> = {
   "jelly-forma": kit4,
   "jelly-halo": kit5,
   "jelly-harbour": kit6,
-  "jelly-resthaven": kit7,
-  "jelly-signature": kit8,
+  "jelly-origin": kit7,
+  "jelly-resthaven": kit8,
+  "jelly-signature": kit9,
 };

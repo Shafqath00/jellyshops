@@ -1,4 +1,4 @@
-import { storefrontPageTypes, type PageType, type SectionNode } from "@jelly/storefront-schema";
+import { SECTION_GROUP_KEYS, storefrontPageTypes, type PageType, type SectionNode } from "@jelly/storefront-schema";
 import { PLATFORM_SETTING_IDS, platformSettingsSchema, type PlatformSetting } from "./platform-settings.js";
 import { recipesOf, registerRecipes } from "./recipes.js";
 import { validateSectionAgainstRegistry } from "@jelly/storefront-registry";
@@ -103,6 +103,21 @@ function checkStarter(starterInput: unknown, themeId: string | undefined, issues
   };
   for (const [key, section] of Object.entries(globals)) claim(section?.id, `globalSections.${key}`);
   const used = new Set<string>();
+  const groups = starter.groups === undefined ? undefined : record(starter.groups);
+  if (groups) {
+    for (const group of SECTION_GROUP_KEYS) {
+      const keys = Array.isArray(groups[group]) ? groups[group] as string[] : [];
+      keys.forEach((key, index) => {
+        const path = `groups.${group}[${index}]`;
+        const section = globals[key];
+        if (!section) { issues.push({ level: "error", code: "MISSING_GLOBAL_SECTION", path, message: `Refers to the shared section "${key}", which is not in globalSections.` }); return; }
+        if (used.has(key)) issues.push({ level: "error", code: "BAD_GROUP", path, message: `The shared section "${key}" is in the groups twice.` });
+        used.add(key);
+        for (const issue of validateSectionAgainstRegistry(section, { group }, themeId, version)) issues.push({ level: "error", code: issue.code, path: `${path}${issue.blockId ? ` block ${issue.blockId}` : ""}`, message: `${section.type} (${section.id}): ${issue.message}` });
+      });
+      if (group !== "overlay" && keys.filter((key) => globals[key]?.type === group).length !== 1) issues.push({ level: "error", code: "BAD_GROUP", path: `groups.${group}`, message: `The ${group} group needs exactly one ${group} section.` });
+    }
+  }
   for (const [key, template] of Object.entries(templates)) {
     const type = template?.type as PageType;
     if (!storefrontPageTypes.includes(type)) { issues.push({ level: "error", code: "UNKNOWN_PAGE_TYPE", path: `templates.${key}.type`, message: `"${String(template?.type)}" is not a page type. Use one of: ${storefrontPageTypes.join(", ")}.` }); continue; }
@@ -112,6 +127,7 @@ function checkStarter(starterInput: unknown, themeId: string | undefined, issues
       const path = `templates.${key}.sections[${index}]`;
       let section: SectionNode | undefined;
       if (placement.kind === "global") {
+        if (groups) { issues.push({ level: "error", code: "BAD_PLACEMENT", path, message: "This theme uses header and footer groups, so its templates hold page sections only. Remove this shared section from the template." }); return; }
         section = globals[placement.globalSectionId];
         if (!section) { issues.push({ level: "error", code: "MISSING_GLOBAL_SECTION", path, message: `Refers to the shared section "${placement.globalSectionId}", which is not in globalSections.` }); return; }
         used.add(placement.globalSectionId);
@@ -128,7 +144,7 @@ function checkStarter(starterInput: unknown, themeId: string | undefined, issues
       }
     });
   }
-  for (const key of Object.keys(globals)) if (!used.has(key)) issues.push({ level: "warning", code: "UNUSED_GLOBAL_SECTION", path: `globalSections.${key}`, message: `The shared section "${key}" is not used by any template.` });
+  for (const key of Object.keys(globals)) if (!used.has(key)) issues.push({ level: "warning", code: "UNUSED_GLOBAL_SECTION", path: `globalSections.${key}`, message: `The shared section "${key}" is not used by any ${groups ? "group" : "template"}.` });
   const present = new Set(Object.values(templates).map((template) => template?.type));
   for (const type of RECOMMENDED_TEMPLATES) if (!present.has(type)) issues.push({ level: "warning", code: "MISSING_TEMPLATE", path: "templates", message: `No ${type === "page" ? "information page (page)" : type} template. Stores that choose this theme would start without a layout for it.` });
 }

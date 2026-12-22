@@ -7,7 +7,7 @@ import { createRoot } from "react-dom/client";
 import { RegistrySectionRenderer, inStorefrontLayer, type CommerceDataProvider } from "@jelly/storefront-renderer";
 import type { RuntimeMenuV4, SectionNode } from "@jelly/storefront-schema";
 import { scopeCustomCss } from "@jelly/storefront-schema";
-import { getStarterPack, registerThemeProject, resolveStorefrontThemeTokens, resolveTheme, legacyStylesAttribute, themeStyleId, themeRootAttributes } from "@jelly/storefront-themes";
+import { getStarterPack, registerThemeProject, resolveStorefrontThemeTokens, resolveTheme, legacyStylesAttribute, themeStyleId, themeRootAttributes, withGroupsInTemplates } from "@jelly/storefront-themes";
 import { samplePageContext, sampleProducts } from "@jelly/theme-sdk/sample-data";
 import { fetchProject, onProjectChanged, placeholderImage, toTheme, type Project } from "./project";
 
@@ -44,7 +44,8 @@ function Frame() {
       registerThemeProject(toTheme(project));
       const id = project.manifest.id as string;
       const version = project.manifest.version as string;
-      const pack = getStarterPack(id, version);
+      const footers = new Set(getStarterPack(id, version).sectionGroups?.footer ?? []);
+      const pack = withGroupsInTemplates(getStarterPack(id, version));
       const theme = resolveTheme(id, {}, version);
       const menus = Object.fromEntries(pack.menus.map((menu) => [menu.handle, { id: menu.key, handle: menu.handle, items: menu.items }])) as Record<string, RuntimeMenuV4>;
       const layout = pack.templates.find((template) => template.key === templateType)?.layout.sections ?? [];
@@ -53,7 +54,7 @@ function Frame() {
         const global = pack.globalSections.find((candidate) => candidate.section.id === placement.globalSectionId);
         if (!global) return [];
         const section = global.key === "header" || global.key === "footer" ? { ...global.section, settings: { storeName: project.manifest.name, ...global.section.settings } } as SectionNode : global.section;
-        return [{ region: global.key === "footer" ? "footer" : "header", section }];
+        return [{ region: global.key === "footer" || footers.has(global.section.id) ? "footer" : "header", section }];
       });
       const type = pack.templates.find((template) => template.key === templateType)?.type ?? "home";
       return { id, version, menus, entries, type, style: resolveStorefrontThemeTokens(id, theme.settings, {}, version) };

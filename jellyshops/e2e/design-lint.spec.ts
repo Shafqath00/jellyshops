@@ -15,7 +15,7 @@ import { BASELINE_GROUPS } from "../src/features/theme-preview/section-baseline"
  */
 // Every theme preview: the built-in themes and every generated theme (built on a base design with `extends`).
 const themes = themePreviewEntries().map(({ path, config, base }) => ({ path, frame: `${config.name} style guide`, ready: config.name, base }));
-const pages = ["Home", "Collection", "Product", "Cart", "Search", "Page", "404"] as const;
+const pages = ["Home", "Collection", "Product", "Cart", "Search", "Page", "Blog", "Article", "404"] as const;
 const devices = [["Desktop", "desktop"], ["Tablet", "tablet"], ["Mobile", "mobile"]] as const;
 
 const here = dirname(fileURLToPath(import.meta.url));

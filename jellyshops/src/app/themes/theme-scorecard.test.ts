@@ -88,8 +88,7 @@ function score(id: string): Score {
     settingsCopy: settingsCopies(id, styleId),
     mainSections,
     pageTypes,
-    // Header and footer as section groups (announcement + header, newsletter + footer): not built yet (phase 2).
-    sectionGroups: false,
+    sectionGroups: usesGroups(id),
     demoContent: existsSync(path.join(themesSource, id, "demo-content.json")),
     // A kit.json (content slots for Make it yours): the folder of a built-in design may hold only that file.
     kit: existsSync(path.join(themesSource, id, "kit.json")),
@@ -98,6 +97,14 @@ function score(id: string): Score {
     fixedTexts: Object.values(css).reduce((sum, text) => sum + [...text.matchAll(/content:\s*"[^"]*\p{L}{2}[^"]*"/gu)].length, 0),
     cssGzipKb: Math.round(gzipSync(Object.values(css).join("\n")).length / 102.4) / 10,
   };
+}
+
+/** The starter draws its header and footer as section groups, and no page template holds a header, footer or announcement of its own. */
+function usesGroups(id: string): boolean {
+  const pack = getStarterPack(id);
+  const chrome = ["header", "footer", "announcement-bar"];
+  return Boolean(pack.sectionGroups?.header.length && pack.sectionGroups.footer.length)
+    && pack.templates.every((template) => template.layout.sections.every((placement) => placement.kind === "inline" && !chrome.includes(placement.section.type)));
 }
 
 /**
@@ -154,7 +161,7 @@ function report(): string {
 
 describe("Theme foundation scorecard", () => {
   it("lists every complete theme", () => {
-    expect(themes).toEqual(expect.arrayContaining(["jelly-signature", "jelly-avenue", "jelly-resthaven", "jelly-forma", "jelly-halo", "jelly-diode", "jelly-harbour"]));
+    expect(themes).toEqual(expect.arrayContaining(["jelly-signature", "jelly-avenue", "jelly-resthaven", "jelly-forma", "jelly-halo", "jelly-diode", "jelly-harbour", "jelly-origin"]));
   });
 
   it("never gets worse for any theme (JELLY_SCORECARD_UPDATE=1 records an improvement)", () => {

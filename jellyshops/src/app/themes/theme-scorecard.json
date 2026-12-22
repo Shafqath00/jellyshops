@@ -28,7 +28,7 @@
     "demoContent": true,
     "kit": true,
     "conformance": true,
-    "lintFindings": 6,
+    "lintFindings": 9,
     "fixedTexts": 0,
     "cssGzipKb": 18.6
   },
@@ -61,7 +61,7 @@
     "demoContent": true,
     "kit": true,
     "conformance": true,
-    "lintFindings": 0,
+    "lintFindings": 2,
     "fixedTexts": 0,
     "cssGzipKb": 8.8
   },
@@ -94,7 +94,7 @@
     "demoContent": true,
     "kit": true,
     "conformance": false,
-    "lintFindings": 0,
+    "lintFindings": 2,
     "fixedTexts": 0,
     "cssGzipKb": 6.2
   },
@@ -127,7 +127,7 @@
     "demoContent": true,
     "kit": true,
     "conformance": true,
-    "lintFindings": 0,
+    "lintFindings": 2,
     "fixedTexts": 0,
     "cssGzipKb": 8.4
   },
@@ -160,9 +160,42 @@
     "demoContent": false,
     "kit": true,
     "conformance": true,
-    "lintFindings": 0,
+    "lintFindings": 2,
     "fixedTexts": 0,
     "cssGzipKb": 14.8
+  },
+  "jelly-origin": {
+    "theme": "jelly-origin",
+    "styling": "platform",
+    "internals": 0,
+    "settingsCopy": 0,
+    "mainSections": [
+      "article",
+      "blog",
+      "cart",
+      "collection",
+      "not-found",
+      "page",
+      "product",
+      "search"
+    ],
+    "pageTypes": [
+      "article",
+      "blog",
+      "cart",
+      "collection",
+      "not-found",
+      "page",
+      "product",
+      "search"
+    ],
+    "sectionGroups": true,
+    "demoContent": true,
+    "kit": true,
+    "conformance": true,
+    "lintFindings": 0,
+    "fixedTexts": 0,
+    "cssGzipKb": 0.6
   },
   "jelly-resthaven": {
     "theme": "jelly-resthaven",
@@ -226,7 +259,7 @@
     "demoContent": true,
     "kit": true,
     "conformance": true,
-    "lintFindings": 2,
+    "lintFindings": 4,
     "fixedTexts": 0,
     "cssGzipKb": 14.8
   }

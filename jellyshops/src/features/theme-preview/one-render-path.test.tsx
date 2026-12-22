@@ -51,7 +51,7 @@ describe.each(themePreviewEntries().map(({ path, config }) => [path, config] as 
       const template = snapshot.templates[snapshot.templateDefaults[type]!];
       const editorTemplate = { id: template.id, storeId: "s", revision: 1, type: template.type, handle: template.handle, name: template.handle, layout: template.layout } as StorefrontTemplateRecord;
       // Settings that point at a store slot show their fallback in the editor until the editor looks the value up, as the live store does when it has none.
-      expect(applyBindingValues(draftPreviewLayout(editorTemplate, globals), new Map()), type).toEqual(live.layout);
+      expect(applyBindingValues(draftPreviewLayout(editorTemplate, globals, snapshot.sectionGroups), new Map()), type).toEqual(live.layout);
     }
   });
 
