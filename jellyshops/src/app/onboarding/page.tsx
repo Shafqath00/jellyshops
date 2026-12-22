@@ -12,6 +12,7 @@ import { geist, geistMono } from "@/features/brand/fonts";
 import { JellyShopLogo } from "@/features/brand/logo";
 import { forgetChosenTemplate, readChosenTemplate } from "@/features/brand/chosen-template";
 import { useReducedMotion } from "@/features/brand/motion";
+import { JugglingMascot } from "@/features/mascot/juggling-mascot";
 import { FlatMascot } from "@/features/mascot/flat-mascot";
 import { Mascot3D, type MascotHandle } from "@/features/mascot/mascot-3d";
 import { WIDE_SHOW } from "@/features/mascot/mascot-moves";
@@ -316,7 +317,7 @@ export default function OnboardingPage() {
     contents = error
       ? <div className={styles.state}><h1>We couldn’t open store setup</h1><p role="alert" className={styles.alert}>{error}</p><button type="button" className={styles.primary} onClick={reloadSavedVersion}>Try again</button></div>
       : <div className={styles.state} role="status" aria-live="polite">
-          <div className={styles.phoneMascot}><FlatMascot state="busy" size={112} /></div>
+          <div className={styles.phoneMascot}><JugglingMascot size={132} /></div>
           <h1>Getting your setup ready</h1>
           <p>Loading your progress…</p>
           <div className={styles.skeleton} aria-hidden="true"><span /><span /><span /></div>

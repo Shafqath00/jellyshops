@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingMascot } from "@/features/mascot/mascot-loader";
 import { ChartSkeleton, SetupSkeleton } from "@/components/admin/loading";
 import Link from "@/features/admin/admin-routing";
 import { Boxes, Inbox, PackageCheck, Banknote, Receipt, ShoppingBag } from "lucide-react";
@@ -118,7 +119,7 @@ export default function DashboardPage() {
 
     {(!noSalesYet || (data?.lowStock.length ?? 0) > 0) && <div className="jk-home-grid">
       <Card title="Orders that need you" description="Paid or in progress, newest first." actions={<Link href="/admin/orders" className="jk-link">All orders</Link>} flush>
-        {!data ? <div className="jk-stack-sm" role="status" aria-label="Loading orders"><SkeletonBlock height={44} /><SkeletonBlock height={44} /></div> : data.actionableOrders.length ? <ul className="jk-list">{data.actionableOrders.map((order) => <li key={order.id}>
+        {!data ? <div className="jk-stack-sm jelly-loading" role="status" aria-label="Loading orders"><LoadingMascot label="Loading orders" size="small" /><SkeletonBlock height={44} /><SkeletonBlock height={44} /></div> : data.actionableOrders.length ? <ul className="jk-list">{data.actionableOrders.map((order) => <li key={order.id}>
           <Link href={`/admin/orders/${order.id}`} className="jk-list-row">
             <span className="min-w-0"><span className="jk-strong">{order.number}</span><span className="jk-cell-sub truncate">{customerName(order.customerSnapshot)}</span></span>
             <StatusBadge kind="order" value={order.status} />
@@ -127,7 +128,7 @@ export default function DashboardPage() {
         </li>)}</ul> : <EmptyState icon={PackageCheck} title="Nothing waiting" description="New paid orders show up here until they are delivered." />}
       </Card>
       <Card title="Running low" description="Active products at or below their low-stock warning." actions={<Link href="/admin/products/inventory?stock=low" className="jk-link">Update stock</Link>} flush>
-        {!data ? <div className="jk-stack-sm" role="status" aria-label="Loading stock"><SkeletonBlock height={44} /><SkeletonBlock height={44} /></div> : data.lowStock.length ? <ul className="jk-list">{data.lowStock.map((item) => {
+        {!data ? <div className="jk-stack-sm jelly-loading" role="status" aria-label="Loading stock"><LoadingMascot label="Loading stock" size="small" /><SkeletonBlock height={44} /><SkeletonBlock height={44} /></div> : data.lowStock.length ? <ul className="jk-list">{data.lowStock.map((item) => {
           const left = item.available ?? item.quantity;
           return <li key={item.variantId}><Link href={`/admin/products/${item.productId}`} className="jk-list-row">
             <span className="min-w-0"><span className="jk-strong">{item.title}</span>{(item.variantTitle || item.sku) && <span className="jk-cell-sub truncate">{[item.variantTitle, item.sku && `SKU ${item.sku}`].filter(Boolean).join(" · ")}</span>}</span>

@@ -1,4 +1,5 @@
 "use client";
+import { LoadingMascot } from "@/features/mascot/mascot-loader";
 import { useEffect, useState } from "react";
 import { Banner, Button, Card, Field, SkeletonBlock, useToast } from "@/components/admin";
 import { authApiOrigin, useAuth } from "@/features/auth/providers/auth-provider";
@@ -65,7 +66,7 @@ export function OwnerAlertSettings() {
         <Field id="owner-alert-email" label="Send to" help={`Leave empty to use ${fallback}.`}>
           <input id="owner-alert-email" type="email" value={emailTo} placeholder={settings.ownerEmail ?? ""} disabled={!enabled} maxLength={254} onChange={(event) => setEmailTo(event.target.value)} />
         </Field>
-      </div> : <div className="jk-stack-sm" role="status" aria-label="Loading new-order email settings"><SkeletonBlock width="40%" height={14} /><SkeletonBlock height={34} /></div>}
+      </div> : <div className="jk-stack-sm jelly-loading" role="status" aria-label="Loading new-order email settings"><LoadingMascot label="Loading new-order email settings" size="small" /><SkeletonBlock width="40%" height={14} /><SkeletonBlock height={34} /></div>}
     </Card>
   </form>;
 }

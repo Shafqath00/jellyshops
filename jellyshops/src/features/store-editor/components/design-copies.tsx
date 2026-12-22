@@ -1,5 +1,6 @@
 "use client";
 
+import { MascotLoader } from "@/features/mascot/mascot-loader";
 import { useRef, useState } from "react";
 import { Copy, Pencil, Trash2 } from "lucide-react";
 import type { DesignList, StoreEditorApi } from "../api/client";
@@ -113,9 +114,9 @@ export function DesignCopies({ api, storeId, generation, disabled, flush }: {
         </div>)}
       </>}
       {notice && <p role="status">{notice}</p>}
-      {busy && <p role="status">Loading designs…</p>}
+      {busy && <MascotLoader label="Loading designs" size={72} />}
       {error && <div role="alert">{error} <button type="button" className="underline" onClick={() => void run({ kind: "list" })}>Refresh list</button></div>}
-      <dialog ref={modal} aria-label="Opening design" onCancel={event => event.preventDefault()} className="m-auto rounded-xl bg-card p-5 text-foreground backdrop:bg-black/30">Opening design…</dialog>
+      <dialog ref={modal} aria-label="Opening design" onCancel={event => event.preventDefault()} className="m-auto rounded-xl bg-card p-5 text-foreground backdrop:bg-black/30"><MascotLoader label="Opening design" className="px-8 pt-8" /></dialog>
     </div>
   </details>;
 }

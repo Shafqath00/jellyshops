@@ -1,4 +1,5 @@
 "use client";
+import { LoadingMascot } from "@/features/mascot/mascot-loader";
 import { useEffect, useState } from "react";
 import { AdminPage, Banner, Button, Card, Field, SkeletonBlock, useToast } from "@/components/admin";
 import { authApiOrigin, useAuth } from "@/features/auth/providers/auth-provider";
@@ -41,7 +42,7 @@ export default function NotificationSettingsPage() {
      <Field id="email-message" label="Message"><textarea id="email-message" value={wording.message} maxLength={2000} rows={4} onChange={e=>change("message",e.target.value)}/></Field>
      <Field id="email-closing" label="Closing"><textarea id="email-closing" value={wording.closing} maxLength={1000} rows={2} onChange={e=>change("closing",e.target.value)}/></Field>
      <div className="jk-row"><Button variant="primary" disabled={busy} onClick={()=>void saveWording()}>Save wording</Button><Button disabled={busy} onClick={()=>void submit(true)}>Preview email</Button></div>
-    </>:<div className="jk-stack-sm" role="status" aria-label="Loading email wording"><SkeletonBlock width="30%" height={14}/><SkeletonBlock height={34}/><SkeletonBlock height={34}/></div>}
+    </>:<div className="jk-stack-sm jelly-loading" role="status" aria-label="Loading email wording"><LoadingMascot label="Loading email wording" size="small" /><SkeletonBlock width="30%" height={14}/><SkeletonBlock height={34}/><SkeletonBlock height={34}/></div>}
    </div>
   </Card>
   {preview&&<Card title="Preview" description="Sample order details. Nothing is sent."><iframe title="Order email preview" sandbox="" srcDoc={preview} className="jk-email-preview"/></Card>}

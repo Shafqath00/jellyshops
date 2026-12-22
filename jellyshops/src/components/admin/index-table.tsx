@@ -1,4 +1,5 @@
 "use client";
+import { LoadingMascot } from "@/features/mascot/mascot-loader";
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown, Search } from "lucide-react";
 import { Banner, SkeletonBlock } from "./feedback";
@@ -148,8 +149,9 @@ export function IndexTable<T>({ label, rows, rowKey, rowLabel, columns: allColum
     {error && <div className="jk-pad"><Banner tone="critical" title={`Could not load ${label.toLowerCase()}`} action={onRetry && <button type="button" className="jk-button" onClick={onRetry}>Try again</button>}>{error}</Banner></div>}
     {bulkError && <div className="jk-pad"><Banner tone="critical" onDismiss={() => setBulkError("")}>{bulkError}</Banner></div>}
     {!showSkeleton && !rows.length ? (!error && emptyState) :
-      <div className="jk-table-scroll">
+      <div className={showSkeleton ? "jk-table-scroll jelly-loading" : "jk-table-scroll"}>
         {showSkeleton && <span className="sr-only" role="status" aria-label={`Loading ${label.toLowerCase()}`}>Loading {label.toLowerCase()}</span>}
+        {showSkeleton && <LoadingMascot label={`Loading ${label.toLowerCase()}`} />}
         <table className="jk-table" aria-busy={loading}>
         <thead><tr>
           {selectable && <th className="jk-check-cell"><input disabled={showSkeleton} ref={selectAll} type="checkbox" aria-label={`Select all ${label.toLowerCase()} on this page`} checked={allSelected} onChange={() => setSelected(allSelected ? new Set() : new Set(keys))} /></th>}

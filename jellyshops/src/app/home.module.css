@@ -925,10 +925,8 @@
 .previewStage:not([data-device="desktop"]) .previewDevice { border: 1px solid var(--line-strong); border-radius: 20px; box-shadow: 0 30px 80px -30px rgb(0 0 0 / 50%); }
 .previewDevice iframe { display: block; border: 0; transform-origin: top left; background: #fff; }
 
-.previewSkeleton { position: absolute; inset: 0; display: grid; grid-template-rows: 48px 40% 24px 1fr; gap: 16px; padding: 16px; background: #f4f4f5; }
-.previewSkeleton span { border-radius: 10px; background: linear-gradient(90deg, #e4e4e7 0%, #f4f4f5 50%, #e4e4e7 100%) 0 0 / 200% 100%; animation: shimmer 1.4s linear infinite; }
-.previewSkeleton span:nth-child(3) { width: 40%; }
-@keyframes shimmer { to { background-position: -200% 0; } }
+/* Always a light card: the sample stores inside are light. */
+.previewLoading { position: absolute; inset: 0; background: #f4f4f5; color: #0a0a0a; }
 
 @media (min-width: 400px) {
   .previewCount { display: inline-block; }
@@ -955,5 +953,4 @@
 @media (prefers-reduced-motion: reduce) {
   .preview { transform: none; transition: opacity .01ms, overlay .01ms allow-discrete, display .01ms allow-discrete; }
   @starting-style { .preview[open] { transform: none; } }
-  .previewSkeleton span { animation: none; }
 }

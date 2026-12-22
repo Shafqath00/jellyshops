@@ -1,5 +1,6 @@
 "use client";
 
+import { MascotLoader } from "@/features/mascot/mascot-loader";
 import { useEffect, useState } from "react";
 import type { RuntimeStorefrontSnapshotV4 } from "@jelly/storefront-schema";
 import type { Currency, Product } from "@/lib/domain";
@@ -65,7 +66,7 @@ export function ContentPreview({ snapshot, storeSlug, currency, products }: { sn
     <>
       <div className="jelly-preview-badge" role="status">Preview · not live</div>
       {problem ? <p className="jelly-preview-problem">{problem}</p> : null}
-      {route ? <PublishedRuntimeStorefront snapshot={shown} route={route} storeSlug={storeSlug} currency={currency} products={products} /> : !problem ? <p className="jelly-preview-problem" aria-busy="true">Loading the preview…</p> : null}
+      {route ? <PublishedRuntimeStorefront snapshot={shown} route={route} storeSlug={storeSlug} currency={currency} products={products} /> : !problem ? <MascotLoader label="Loading the preview" className="min-h-[70dvh]" /> : null}
     </>
   );
 }

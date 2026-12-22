@@ -1,5 +1,6 @@
 "use client";
 
+import { MascotLoader } from "@/features/mascot/mascot-loader";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { MerchantAuthShell } from "./components/auth-shell";
@@ -44,6 +45,7 @@ export function ContinueSignIn({ go = (url: string) => window.location.replace(u
 
   return (
     <MerchantAuthShell title={failed ? "Sign in to your dashboard" : "Opening your dashboard"} subtitle={failed ? expired : "Signing you in…"}>
+      {!failed && <MascotLoader label="Opening your dashboard" />}
       {failed && <p className={styles.switch}><Link className={styles.textLink} href={`/login?next=${encodeURIComponent(failed.next)}`}>Sign in</Link></p>}
     </MerchantAuthShell>
   );

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { LoadingMascot } from "@/features/mascot/mascot-loader";
 import { cn } from "@/lib/utils";
 
 /* ──────────────────────────────────────────────────────────────────────
@@ -62,8 +63,9 @@ export function SkeletonRows({
   className?: string;
 }) {
   return (
-    <div role="status" className={cn("space-y-3 p-5", className)}>
+    <div role="status" className={cn("jelly-loading space-y-3 p-5", className)}>
       <span className="sr-only">{label}</span>
+      <LoadingMascot label={label} size={rows > 4 ? "page" : "small"} />
       {Array.from({ length: rows }).map((_, i) => (
         <div key={i} className="flex items-center gap-4">
           <Skeleton className="size-9 shrink-0 rounded-lg" />

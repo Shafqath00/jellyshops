@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingMascot } from "@/features/mascot/mascot-loader";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Copy, KeyRound } from "lucide-react";
 import { Banner, Button, Card, ConfirmDialog, EmptyState, Field, SkeletonBlock, StatusBadge, useToast } from "@/components/admin";
@@ -93,7 +94,7 @@ export function DeveloperTokensSettings({ storeId, token, fetcher = fetch }: { s
   if (!tokens) return <Card title="Developer tokens">
     {error
       ? <Banner tone="critical" title="Could not load the tokens" action={<Button size="small" onClick={() => { setError(""); setAttempt((count) => count + 1); }}>Try again</Button>}>{error}</Banner>
-      : <div className="jk-stack-sm" role="status" aria-label="Loading developer tokens"><SkeletonBlock width="40%" height={14} /><SkeletonBlock height={34} /><SkeletonBlock height={34} /></div>}
+      : <div className="jk-stack-sm jelly-loading" role="status" aria-label="Loading developer tokens"><LoadingMascot label="Loading developer tokens" size="small" /><SkeletonBlock width="40%" height={14} /><SkeletonBlock height={34} /><SkeletonBlock height={34} /></div>}
   </Card>;
 
   return <>

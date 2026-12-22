@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingMascot } from "@/features/mascot/mascot-loader";
 import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { cardPhotoSrcSet } from "@jelly/storefront-ui";
@@ -92,8 +93,9 @@ export function OrderConfirmationSkeleton({ message = "Loading your order…" }:
             <div className="jelly-checkout__skeleton jelly-checkout__skeleton--summary"><span /><span /><span /><span /></div>
           </div>
         </aside>
-        <div className="jelly-checkout__main">
+        <div className="jelly-checkout__main jelly-loading">
           <p className="jelly-checkout__sr" role="status">{message}</p>
+          <LoadingMascot label={message} />
           <div className="jelly-checkout__skeleton jelly-checkout__skeleton--head" aria-hidden="true"><span /><span /></div>
           <div className="jelly-checkout__skeleton jelly-checkout__skeleton--card" aria-hidden="true"><span /><span /><span /></div>
           <div className="jelly-checkout__skeleton jelly-checkout__skeleton--card" aria-hidden="true"><span /><span /><span /><span /></div>

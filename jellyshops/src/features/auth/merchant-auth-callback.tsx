@@ -1,5 +1,6 @@
 "use client";
 
+import { MascotLoader } from "@/features/mascot/mascot-loader";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -82,6 +83,7 @@ export function MerchantAuthCallback({ code, nextPath, recovery, providerError }
       title={confirmationError ? "Check your sign-in link" : recovery ? "Opening password reset" : "Confirming your account"}
       subtitle={confirmationError || "Please wait while we verify your sign-in."}
     >
+      {!confirmationError && <MascotLoader label={recovery ? "Opening password reset" : "Confirming your account"} />}
       {confirmationError && (
         <>
           {supabaseConfigured && !cancelled && !recovery && nextPath === "/onboarding" && (

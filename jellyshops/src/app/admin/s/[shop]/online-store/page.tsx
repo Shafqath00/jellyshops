@@ -9,6 +9,7 @@ import { listStarterPacks } from "@jelly/storefront-themes";
 import { AdminPage, Banner, buttonClass } from "@/components/admin";
 import { StoreDesignDialogs } from "@/features/store-editor/components/store-design-dialogs";
 import { galleryTemplate, templateDisplayName, type GalleryTemplate } from "@/features/store-editor/template-gallery";
+import { LoadingMascot } from "@/features/mascot/mascot-loader";
 import { useAuth } from "@/features/auth/providers/auth-provider";
 import { ThemeUpgradePanel } from "@/features/theme-upgrade/theme-upgrade-panel";
 import { ShopVisibilityCard } from "@/features/launch/shop-visibility-card";
@@ -66,8 +67,9 @@ function StoreDesignLibrary() {
         >
           {error && <Banner tone="critical" action={<button type="button" onClick={reload} className="jk-button"><RefreshCw size={14} aria-hidden="true" />Try again</button>}>{error}</Banner>}
 
-          {loading ? <div role="status" aria-label="Loading store designs" className="flex flex-col gap-10 pt-2">
+          {loading ? <div role="status" aria-label="Loading store designs" className="jelly-loading flex flex-col gap-10 pt-2">
             <span className="sr-only">Loading your storefront designs…</span>
+            <LoadingMascot label="Loading store designs" />
             <div className={`${surface} overflow-hidden`}>
               <div className="jk-skeleton aspect-[3/2] sm:aspect-[2/1] lg:aspect-[12/5]" />
             </div>

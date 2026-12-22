@@ -1,12 +1,13 @@
 import { readFileSync } from "node:fs";
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import axe from "axe-core";
 import Link from "next/link";
 import { beforeEach, expect, it, vi } from "vitest";
 import { LiveLogo } from "@/components/layout/live-logo";
 import { JellyShopLogo } from "@/features/brand/logo";
 import { iconMarkup } from "./flat-art";
-import { FlatMascot, MascotLoader } from "./flat-mascot";
+import { FlatMascot } from "./flat-mascot";
+import { LoadingMascot, MascotLoader, MascotOutline } from "./mascot-loader";
 import { Mascot3D } from "./mascot-3d";
 import { EMERGE, GESTURES, SCENES, SMALL_SHOW, WIDE_SHOW } from "./mascot-moves";
 import { LOGO_WIDTH } from "./wordmark.generated";
@@ -44,6 +45,34 @@ it("names the logo and the loader, and hides the drawings from screen readers", 
   expect(screen.getByRole("status")).toHaveTextContent("Opening your shop…");
   const result = await axe.run(container, { rules: { "color-contrast": { enabled: false }, region: { enabled: false }, "page-has-heading-one": { enabled: false } } });
   expect(result.violations.map((item) => item.id)).toEqual([]);
+});
+
+it("plays along when tapped, and says it is still working after a while", () => {
+  vi.useFakeTimers();
+  try {
+    const { container } = render(<MascotLoader label="Loading your bag…" />);
+    const mascot = container.querySelector(".jelly-juggler")!;
+    fireEvent.pointerDown(mascot);
+    expect(mascot).toHaveTextContent("Boop!");
+    act(() => { vi.advanceTimersByTime(1400); });
+    expect(mascot).not.toHaveTextContent("Boop!");
+    fireEvent.pointerDown(mascot);
+    expect(mascot).toHaveTextContent("Hehe, that tickles!");
+    expect(container).not.toHaveTextContent("Still working on it…");
+    act(() => { vi.advanceTimersByTime(6000); });
+    expect(container).toHaveTextContent("Still working on it…");
+  } finally { vi.useRealTimers(); }
+});
+
+it("shows one mascot at a time: the page's own before a card's, and the next one when it goes", () => {
+  const mascots = () => document.querySelectorAll(".jelly-loading-mascot");
+  const cards = <><LoadingMascot label="Loading a card" size="small" /><MascotOutline><LoadingMascot label="Inside" /></MascotOutline></>;
+  const { rerender } = render(<>{cards}<LoadingMascot label="Loading orders" /></>);
+  expect(mascots()).toHaveLength(1);
+  expect(mascots()[0]).toHaveTextContent("Loading orders…");
+  rerender(cards);
+  expect(mascots()).toHaveLength(1);
+  expect(mascots()[0]).toHaveAttribute("data-size", "small");
 });
 
 it("keeps every scene's moves inside its length", () => {

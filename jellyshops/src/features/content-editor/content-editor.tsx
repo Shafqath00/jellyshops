@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingMascot } from "@/features/mascot/mascot-loader";
 import "./content-editor.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
@@ -225,7 +226,7 @@ export function ContentEditor({ initialValue, onChange, label, media, importHtml
     }
   }
 
-  if (!editor) return <div className="jce-shell jce-shell--loading" aria-busy="true"><div className="jk-skeleton jce-skeleton" /></div>;
+  if (!editor) return <div className="jce-shell jce-shell--loading jelly-loading" aria-busy="true"><LoadingMascot label="Loading the text editor" size="small" /><div className="jk-skeleton jce-skeleton" /></div>;
 
   const slashItems = slash ? filterCommands(slash.query) : [];
 

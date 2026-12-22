@@ -1,5 +1,6 @@
 "use client";
 
+import { MascotLoader } from "@/features/mascot/mascot-loader";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { planText } from "./plan-text";
 import { LaunchFunnel, type LaunchFunnelResult } from "./launch-funnel";
@@ -73,7 +74,7 @@ export function PlatformConsole() {
     return () => { active = false; };
   }, [refresh]);
 
-  if (stage.kind === "loading" || !client) return <MerchantAuthShell title="Platform" subtitle="Loading…"><span /></MerchantAuthShell>;
+  if (stage.kind === "loading" || !client) return <MerchantAuthShell title="Platform" subtitle="Checking your sign-in"><MascotLoader label="Loading" /></MerchantAuthShell>;
   if (stage.kind === "sign-in") return <SignIn client={client} message={stage.message} onDone={() => void refresh(client)} />;
   if (stage.kind === "enrol" || stage.kind === "verify") return <SecondStep client={client} stage={stage} onDone={() => void refresh(client)} />;
   const signOut = async () => { await client.auth.signOut(); setStage({ kind: "sign-in" }); };
@@ -167,7 +168,7 @@ function ShopList({ client, email, role, onSignOut }: { client: SupabaseClient; 
       <button className={styles.secondary}>Search</button>
     </form>
     {error && <p role="alert" className={styles.alert}>{error}</p>}
-    {!shops ? <p role="status">Loading shops…</p> : shops.length === 0 ? <p>No shops match.</p> :
+    {!shops ? <MascotLoader label="Loading shops" className="py-16" /> : shops.length === 0 ? <p>No shops match.</p> :
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <caption className="sr-only">Shops, newest first (up to 200)</caption>

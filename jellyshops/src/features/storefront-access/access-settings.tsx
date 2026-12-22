@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingMascot } from "@/features/mascot/mascot-loader";
 import { useEffect, useState, type FormEvent } from "react";
 import { Banner, Button, Field, SkeletonBlock, useToast } from "@/components/admin";
 import { authApiOrigin } from "@/features/auth/providers/auth-provider";
@@ -56,7 +57,7 @@ export function StorefrontAccessSettings({ storeId, token, fetcher = fetch }: { 
 
   if (!settings) return error
     ? <Banner tone="critical" title="Could not load the password settings" action={<Button size="small" onClick={() => { setError(""); setAttempt((count) => count + 1); }}>Try again</Button>}>{error}</Banner>
-    : <div className="jk-stack-sm" role="status" aria-label="Loading password settings"><SkeletonBlock width="50%" height={14} /><SkeletonBlock height={34} /><SkeletonBlock height={64} /></div>;
+    : <div className="jk-stack-sm jelly-loading" role="status" aria-label="Loading password settings"><LoadingMascot label="Loading password settings" size="small" /><SkeletonBlock width="50%" height={14} /><SkeletonBlock height={34} /><SkeletonBlock height={64} /></div>;
   return <form className="jk-stack-sm" onSubmit={(event) => void save(event)}>
     {error && <Banner tone="critical" title="Not saved">{error}</Banner>}
     <label className="jk-check"><input type="checkbox" name="enabled" defaultChecked={settings.enabled} /><span>Ask shoppers for a password<span className="jk-cell-sub">While this is on, shoppers see a password page instead of your store. Your own editor preview is not affected.</span></span></label>

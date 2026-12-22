@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingMascot } from "@/features/mascot/mascot-loader";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Monitor, Smartphone, Tablet, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -169,7 +170,7 @@ export function TemplatePreviewDialog({ templates, index, onIndexChange, onClose
                 // The store reports itself ready; this only lifts the skeleton if that message never comes.
                 onLoad={() => { const slug = template.slug; window.setTimeout(() => setLoaded((current) => current ?? slug), 4000); }}
               />
-              {!ready ? <div className={styles.previewSkeleton} aria-hidden="true"><span /><span /><span /><span /></div> : null}
+              {!ready ? <div className={styles.previewLoading} aria-hidden="true"><LoadingMascot label={`Opening ${template.name}`} /></div> : null}
             </div>
           ) : null}
           {!ready ? <p className={styles.srOnly} role="status">Loading the {template.name} sample store</p> : null}

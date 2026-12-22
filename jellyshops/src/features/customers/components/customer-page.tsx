@@ -1,4 +1,5 @@
 "use client";
+import { MascotLoader } from "@/features/mascot/mascot-loader";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
@@ -104,7 +105,7 @@ export function CustomerPage({ kind }: { kind: PageType }) {
   return <ProtectedStorefrontPage type={kind} storeSlug={store.slug}>
     <header className={`signature-page-heading${authPage ? " signature-page-heading--auth" : ""}`}><p className="signature-eyebrow">{store.name}</p><h1>{titles[kind] ?? "Your account"}</h1><p>{subtitles[kind] ?? subtitles["customer-account"]}</p></header>
     {message && <p className="signature-notice" role="status">{message}</p>}{(error || authError) && <p className="signature-notice" role="alert">{error ?? authError}</p>}
-    {authLoading ? <p role="status">Loading your account…</p> : authPage ? <section className="signature-panel signature-auth">
+    {authLoading ? <MascotLoader label="Loading your account" className="py-16" /> : authPage ? <section className="signature-panel signature-auth">
       {session && kind !== "customer-recovery" ? <><p>{verified ? `Signed in as ${session.user.email}.` : "Check your email and verify your account before continuing."}</p><Link className="signature-primary" href={resume ? checkoutHref : accountHref}>{resume ? "Return to checkout" : "Continue to your account"}</Link><button className="signature-secondary" onClick={() => void act(async () => { const response = await (await customerAuth())?.auth.signOut(); if (response?.error) throw response.error; })}>Sign out</button></> : <form onSubmit={(event) => void authenticate(event)}>
         {!(kind === "customer-recovery" && session) && <label>Email<input type="email" name="email" autoComplete="email" required maxLength={254} /></label>}
         {!(kind === "customer-recovery" && !session) && <label>Password<input type="password" name="password" minLength={8} required autoComplete={kind === "customer-login" ? "current-password" : "new-password"} /></label>}

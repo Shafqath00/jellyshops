@@ -1,5 +1,6 @@
 "use client";
 
+import { StorefrontPageLoading } from "@/features/storefront/components/storefront-page-loading";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMemo } from "react";
@@ -27,7 +28,7 @@ export default function CollectionPage({ routeValues, listSearch }: { routeValue
     ? buildStorefrontRoute(publication.snapshot, { type: "collection", handle: pageContext.collection.slug }, collectionResource(pageContext.collection, pageContext.products, store.slug), values)
     : null;
 
-  if (catalogStatus === "loading") return <main className="flex min-h-[75vh] items-center justify-center" role="status">Loading collection…</main>;
+  if (catalogStatus === "loading") return <StorefrontPageLoading label="Loading collection…" />;
   if (store && publication?.kind === "v4" && resolvedRoute?.status === "ready") {
     return <PublishedRuntimeStorefront
       snapshot={publication.snapshot}

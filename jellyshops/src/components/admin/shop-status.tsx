@@ -1,3 +1,4 @@
+import { JugglingMascot } from "@/features/mascot/juggling-mascot";
 import { RotateCw } from "lucide-react";
 import type { ReactNode } from "react";
 import { FlatMascot } from "@/features/mascot/flat-mascot";
@@ -12,7 +13,7 @@ export function ShopStatus({ title, description, fullPage, busy = false, onRetry
 }) {
   return <div className={fullPage ? "jk-opening jk-shop-status is-full" : "jk-shop-status"}>
     <section className="jk-shop-message">
-      <FlatMascot state={busy ? "busy" : "oops"} size={132} />
+      {busy ? <JugglingMascot size={132} /> : <FlatMascot state="oops" size={132} />}
       <div role={busy ? "status" : "alert"}>
         <h1>{title}</h1>
         <p>{description}</p>

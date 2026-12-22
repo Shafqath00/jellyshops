@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import Link from "@/features/admin/admin-routing";
 import { AlertTriangle, CheckCircle2, Info, Inbox, X, XCircle, type LucideIcon } from "lucide-react";
+import { LoadingMascot } from "@/features/mascot/mascot-loader";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import type { StatusTone } from "./status";
 
@@ -36,15 +37,16 @@ export function SkeletonBlock({ width = "100%", height = 12 }: { width?: number 
 }
 
 export function TableSkeleton({ rows = 6, columns = 5, label = "Loading" }: { rows?: number; columns?: number; label?: string }) {
-  return <div className="jk-table-skeleton" role="status" aria-label={label}>
+  return <div className="jk-table-skeleton jelly-loading" role="status" aria-label={label}>
     {Array.from({ length: rows }, (_, row) => <div key={row} className="jk-table-skeleton-row">
       {Array.from({ length: columns }, (_, column) => <SkeletonBlock key={column} width={column === 0 ? "70%" : `${40 + ((row + column) % 3) * 15}%`} />)}
     </div>)}
+    <LoadingMascot label={label} size={rows > 5 ? "page" : "small"} />
   </div>;
 }
 
 export function CardSkeleton({ lines = 3, label = "Loading" }: { lines?: number; label?: string }) {
-  return <div className="jk-card" role="status" aria-label={label}><div className="jk-stack-sm"><SkeletonBlock width="35%" height={14} />{Array.from({ length: lines }, (_, index) => <SkeletonBlock key={index} width={`${90 - index * 15}%`} />)}</div></div>;
+  return <div className="jk-card jelly-loading" role="status" aria-label={label}><div className="jk-stack-sm"><SkeletonBlock width="35%" height={14} />{Array.from({ length: lines }, (_, index) => <SkeletonBlock key={index} width={`${90 - index * 15}%`} />)}</div><LoadingMascot label={label} size="small" /></div>;
 }
 
 /** An (i) button next to a label that explains it in one line. */

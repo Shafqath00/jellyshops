@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingMascot } from "@/features/mascot/mascot-loader";
 import { useEffect, useState } from "react";
 import { Banner, Button, SkeletonBlock } from "@/components/admin";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -74,7 +75,7 @@ export function StockHistory({ variantId, title, request, onClose }: Props) {
             ))}
           </ol>
         )}
-        {loading && <div className="jk-stack-sm" role="status" aria-label="Loading stock history"><SkeletonBlock height={14} width="60%" /><SkeletonBlock height={14} width="40%" /></div>}
+        {loading && <div className="jk-stack-sm jelly-loading" role="status" aria-label="Loading stock history"><LoadingMascot label="Loading stock history" size="small" /><SkeletonBlock height={14} width="60%" /><SkeletonBlock height={14} width="40%" /></div>}
         {next && !loading && <div><Button onClick={() => void loadOlder(next)}>Show older changes</Button></div>}
       </SheetContent>
     </Sheet>

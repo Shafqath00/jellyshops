@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingMascot } from "@/features/mascot/mascot-loader";
 import "./content-admin.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAdminRouter, useShopAdminHref } from "@/features/admin/admin-routing";
@@ -58,7 +59,8 @@ export function ContentItemEditor({ kind, id }: { kind: ContentKind; id: string 
   if (!loaded) {
     return (
       <AdminPage width="detail" title={id ? `Edit ${words.singular}` : words.add} back={{ href: words.listPath, label: words.title }}>
-        <div role="status" aria-label="Loading editor" className="jk-detail">
+        <div role="status" aria-label="Loading editor" className="jk-detail jelly-loading">
+          <LoadingMascot label="Loading the editor" />
           <div className="jk-detail-main">
             <div className="jk-card grid gap-2">
               <span className="jk-skeleton h-5 w-20" />

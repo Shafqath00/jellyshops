@@ -1,5 +1,6 @@
 "use client";
 
+import { MascotLoader } from "@/features/mascot/mascot-loader";
 import { useEffect, useMemo, useState } from "react";
 import { ExternalLink, Loader2 } from "lucide-react";
 import { Banner, Card, StatusBadge } from "@/components/admin";
@@ -144,13 +145,7 @@ export function MerchantPaymentsPanel({
 
   if (loading) {
     return <Card>
-      <div className="jk-empty" role="status" aria-label="Loading payment status">
-        <span className="jk-skeleton size-14" />
-        <span className="jk-skeleton h-5 w-40" />
-        <span className="jk-skeleton h-3 w-full max-w-sm" />
-        <span className="jk-skeleton h-3 w-2/3 max-w-xs" />
-        <span className="jk-skeleton mt-3 h-10 w-40" />
-      </div>
+      <MascotLoader label="Loading payment status" className="py-10" />
     </Card>;
   }
 

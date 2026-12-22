@@ -1,4 +1,5 @@
 "use client";
+import { MascotLoader } from "@/features/mascot/mascot-loader";
 import { useEffect, useState } from "react";
 import { AdminPage, Banner } from "@/components/admin";
 import { authApiOrigin, useAuth } from "@/features/auth/providers/auth-provider";
@@ -28,6 +29,6 @@ export default function ViewShopPage() {
     return () => { cancelled = true; };
   }, [storeId, slug, token, router]);
   return <AdminPage width="narrow" title="Opening your shop" back={{ href: "/admin", label: "Home" }}>
-    {failed ? <Banner tone="critical">Couldn&apos;t open your shop. Check your connection and try again.</Banner> : <p role="status">Opening your shop…</p>}
+    {failed ? <Banner tone="critical">Couldn&apos;t open your shop. Check your connection and try again.</Banner> : <MascotLoader label="Opening your shop" className="py-16" />}
   </AdminPage>;
 }

@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
-import { FlatMascot } from "@/features/mascot/flat-mascot";
+import { LoadingMascot, MascotOutline } from "@/features/mascot/mascot-loader";
 
-function Status({ label, children }: { label: string; children: ReactNode }) {
-  return <div role="status" aria-label={label}>
+/** A grey outline of what is coming, with the busy mascot over it. `shown` is the wording under the mascot. */
+function Status({ label, shown = label, size, children }: { label: string; shown?: string; size?: "small" | "page" | "screen"; children: ReactNode }) {
+  return <div role="status" aria-label={label} className="jelly-loading">
     <span className="sr-only">{label}</span>
-    <div aria-hidden="true">{children}</div>
+    <div aria-hidden="true"><MascotOutline>{children}</MascotOutline></div>
+    <LoadingMascot label={shown} size={size} />
   </div>;
 }
 
@@ -18,10 +20,12 @@ function Lines({ count = 3 }: { count?: number }) {
 }
 
 export function ChartSkeleton() {
-  return <div role="status" aria-label="Loading chart" className="jk-chart-skeleton flex items-end gap-2 py-4 sm:gap-4">
-    {[35, 52, 43, 69, 55, 76, 46, 60, 81, 58, 72, 90].map(height =>
-      <span key={height} aria-hidden="true" className="jk-skeleton flex-1" style={{ height: height + "%" }} />)}
-  </div>;
+  return <Status label="Loading chart" size="small">
+    <div className="jk-chart-skeleton flex items-end gap-2 py-4 sm:gap-4">
+      {[35, 52, 43, 69, 55, 76, 46, 60, 81, 58, 72, 90].map(height =>
+        <span key={height} className="jk-skeleton flex-1" style={{ height: height + "%" }} />)}
+    </div>
+  </Status>;
 }
 
 function Overview() {
@@ -77,9 +81,8 @@ export function DashboardSkeleton({ shell = false, path = "/admin" }: { shell?: 
   if (path === "/admin/online-store/editor") {
     return <div className="jk-opening"><EditorSkeleton label="Loading Online Store editor…" /></div>;
   }
-  return <Status label="Opening your merchant studio">
+  return <Status label="Opening your merchant studio" shown="Opening your shop" size={shell ? "screen" : "page"}>
     {shell ? <div className="jk-opening admin-shell">
-      <div className="jk-opening-mascot"><FlatMascot state="busy" size={104} /><strong>Opening your shop…</strong></div>
       <div className="admin-sidebar"><div className="grid gap-6 p-2">
         <span className="jk-skeleton h-9 w-32" /><span className="jk-skeleton h-12" /><Lines count={9} />
       </div></div>
@@ -100,7 +103,7 @@ function Fields({ count }: { count: number }) {
 }
 
 export function FieldsSkeleton({ label, count = 1 }: { label: string; count?: number }) {
-  return <Status label={label}><Fields count={count} /></Status>;
+  return <Status label={label} size="small"><Fields count={count} /></Status>;
 }
 
 export function SettingsSkeleton({ label, groups }: { label: string; groups: number[] }) {
@@ -165,7 +168,7 @@ export function PhotoTiles() {
 }
 
 export function PhotoSkeleton() {
-  return <Status label="Loading photos…"><div className="mt-4 grid grid-cols-3 gap-3">
+  return <Status label="Loading photos…" size="small"><div className="mt-4 grid grid-cols-3 gap-3">
     {Array.from({ length: 6 }, (_, i) => <div key={i} className="grid gap-2 p-2">
       <span className="jk-skeleton aspect-square" /><span className="jk-skeleton h-3" /><span className="jk-skeleton h-3 w-2/3" />
     </div>)}
@@ -173,7 +176,7 @@ export function PhotoSkeleton() {
 }
 
 export function HistorySkeleton() {
-  return <Status label="Loading publish history"><div className="grid gap-1">
+  return <Status label="Loading publish history" size="small"><div className="grid gap-1">
     {[0, 1, 2].map(i => <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2" key={i}>
       <span className="jk-skeleton h-3 w-1/2" /><span className="jk-skeleton h-6 w-16" />
     </div>)}
@@ -181,7 +184,7 @@ export function HistorySkeleton() {
 }
 
 export function EditorSkeleton({ label }: { label: string }) {
-  return <Status label={label}>
+  return <Status label={label} size="screen">
     <div className="admin-store-editor fixed inset-0 z-[61] flex h-dvh flex-col overflow-hidden bg-card">
       <div className="flex h-14 shrink-0 items-center justify-between border-b border-border px-3">
         <span className="jk-skeleton h-8 w-1/5" /><span className="jk-skeleton h-8 w-1/4" /><span className="jk-skeleton h-8 w-1/6" />

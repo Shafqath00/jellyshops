@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingMascot } from "@/features/mascot/mascot-loader";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Check, CheckCircle2, Loader2, X, XCircle } from "lucide-react";
@@ -205,6 +206,7 @@ export function NewStoreForm() {
         <p className="nsf-keys" aria-hidden="true"><kbd>Enter</kbd> to continue · <kbd>Esc</kbd> to go back</p>
       </form>
       {busy && <p className="sr-only" role="status">Creating your store. This takes a few seconds.</p>}
+      {busy && <LoadingMascot label={"Creating " + (name.trim() || "your store")} size="screen" />}
     </main>
   </div>;
 }

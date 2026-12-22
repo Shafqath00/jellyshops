@@ -1,5 +1,6 @@
 "use client";
 
+import { MascotLoader } from "@/features/mascot/mascot-loader";
 import { useCallback, useRef, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Images, Loader2, Search } from "lucide-react";
@@ -94,7 +95,7 @@ export function StockPhotoPicker({ onChosen, disabled }: { onChosen(photo: Chose
                 </button>
               </li>)}
             </ul>
-            {loading && <p className="jk-muted" role="status">Loading photos…</p>}
+            {loading && <MascotLoader label="Loading photos" size={84} />}
             {!loading && available && photos.length === 0 && !error && <p className="jk-muted">No photos found. Try another word.</p>}
             {hasMore && !loading && <Button onClick={() => void load(query, page + 1, true)}>Show more</Button>}
             <p className="jk-hint">Photos from <a href="https://www.pexels.com" target="_blank" rel="noreferrer">Pexels</a>, free to use in your shop. The photo is copied to your files.</p>

@@ -1,5 +1,6 @@
 "use client";
 
+import { MascotLoader } from "@/features/mascot/mascot-loader";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LoaderCircle } from "lucide-react";
@@ -80,7 +81,7 @@ export function MerchantResetPasswordForm() {
 
   return (
     <MerchantAuthShell title="Choose a new password" subtitle="Use this password the next time you sign in.">
-      {valid === null && <p className={styles.hint} role="status">Checking your reset link…</p>}
+      {valid === null && <MascotLoader label="Checking your reset link" />}
       {valid === false && (
         <>
           <p className={styles.alert} role="alert">Your password reset link is invalid or expired.</p>

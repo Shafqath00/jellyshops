@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingMascot } from "@/features/mascot/mascot-loader";
 import { useEffect, useState } from "react";
 import { Banner, Button, Card, SkeletonBlock, StatusBadge } from "@/components/admin";
 import { billingNotices, formatDay, loadBillingSummary, openBillingPage, PLAN_PRICES, trialDaysLeft, usageLabel, usageText, type BillingInterval, type BillingSummary } from "./billing-summary";
@@ -69,7 +70,7 @@ export function BillingSettings({ storeId, token, fetcher = fetch, now = new Dat
   }, [storeId, token, fetcher, attempt]);
 
   if (summary === undefined) {
-    return <Card title="Your plan"><div className="jk-stack-sm" aria-busy="true"><SkeletonBlock width="40%" height={16} /><SkeletonBlock width="70%" /></div></Card>;
+    return <Card title="Your plan"><div className="jk-stack-sm jelly-loading" aria-busy="true"><LoadingMascot label="Loading your plan" size="small" /><SkeletonBlock width="40%" height={16} /><SkeletonBlock width="70%" /></div></Card>;
   }
   if (summary === null) {
     return <Banner tone="warning" title="Billing details aren't available" action={<Button variant="secondary" onClick={() => setAttempt((value) => value + 1)}>Try again</Button>}>
