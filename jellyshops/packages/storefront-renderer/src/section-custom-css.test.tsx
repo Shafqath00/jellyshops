@@ -11,7 +11,7 @@ it("adds the section's custom CSS, limited to that section, in the preview and o
     const { container, unmount } = render(<RegistrySectionRenderer section={section("h2 { letter-spacing: 0.1em } & { border: 1px solid }")} mode={mode} commerce={commerce} />);
     const wrapper = container.querySelector("[data-section-css='story-1']");
     expect(wrapper).not.toBeNull();
-    expect(wrapper!.querySelector("style")!.innerHTML).toBe('[data-section-css="story-1"] h2{letter-spacing: 0.1em}\n[data-section-css="story-1"]{border: 1px solid}');
+    expect(wrapper!.querySelector("style")!.innerHTML).toBe('@layer jelly.components {\n[data-section-css="story-1"] h2{letter-spacing: 0.1em}\n[data-section-css="story-1"]{border: 1px solid}\n}');
     unmount();
   }
 });
@@ -29,7 +29,7 @@ it("adds the theme's custom CSS, and the footer falls back to the theme's social
   const { ThemeCustomCss } = await import("./section-custom-css");
   const { withStoreIdentity } = await import("./store-identity");
   const css = render(<ThemeCustomCss settings={{ advanced: { customCss: "body { margin: 0 }" } }} />);
-  expect(css.container.querySelector("style[data-theme-css]")!.innerHTML).toBe("[data-jelly-theme] body{margin: 0}");
+  expect(css.container.querySelector("style[data-theme-css]")!.innerHTML).toBe("@layer jelly.components {\n[data-jelly-theme] body{margin: 0}\n}");
   css.unmount();
   const socialLinks = [{ id: "instagram", label: "Instagram", href: "https://instagram.com/shop" }];
   const footer: SectionNode = { id: "f", type: "footer", enabled: true, settings: {}, blocks: [] };

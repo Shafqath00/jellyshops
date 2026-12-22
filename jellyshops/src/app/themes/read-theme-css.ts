@@ -7,7 +7,7 @@ import path from "node:path";
  */
 export function readThemeCss(file: string): string {
   const directory = path.dirname(file);
-  return readFileSync(file, "utf8").replace(/^@import "(\.[^"]+)";\r?$/gm, (_line, relative: string) => readThemeCss(path.join(directory, relative)));
+  return readFileSync(file, "utf8").replace(/^@import "(\.[^"]+)"(?: layer\([\w.]+\))?;\r?$/gm, (_line, relative: string) => readThemeCss(path.join(directory, relative)));
 }
 
 /** storefront-base.css with all of its parts. */

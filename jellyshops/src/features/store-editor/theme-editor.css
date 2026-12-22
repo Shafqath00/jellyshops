@@ -155,7 +155,9 @@
   .admin-store-editor aside[aria-label="Section settings"] details[open] > :not(summary) { animation: none; }
 }
 
-/* Inside the preview frame (these styles are copied into it): selection outline and name tag in Jellyshop blue. */
+/* Inside the preview frame (these styles are copied into it): selection outline and name tag in Jellyshop blue.
+   In the storefront's cascade layer, like the outlines they recolour (themes/app-storefront.css). */
+@layer jelly.components {
 .theme-preview-viewport {
   --te-select: #2f5bff;
 }
@@ -179,6 +181,7 @@
   border-radius: 0 0 8px 0;
   background: var(--te-select);
   font-size: 12px;
+}
 }
 
 /* A panel folded into a row (Ready-made styles, Saved looks) does not repeat its own title. */

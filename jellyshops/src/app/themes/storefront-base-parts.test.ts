@@ -7,11 +7,11 @@ import { readStorefrontBase } from "./read-theme-css";
 describe("storefront-base.css parts", () => {
   const index = readFileSync(path.join(__dirname, "storefront-base.css"), "utf8");
   const withoutComments = index.replace(/\/\*[\s\S]*?\*\//g, "");
-  const imports = [...withoutComments.matchAll(/^@import "\.\/base\/([^"]+)";\r?$/gm)].map(([, file]) => file);
+  const imports = [...withoutComments.matchAll(/^@import "\.\/base\/([^"]+)" layer\(jelly\.[a-z]+\);\r?$/gm)].map(([, file]) => file);
   const parts = readdirSync(path.join(__dirname, "base")).filter((file) => file.endsWith(".css")).sort();
 
   it("holds nothing but imports", () => {
-    expect(withoutComments.replace(/^@import "[^"]+";\r?$/gm, "").trim()).toBe("");
+    expect(withoutComments.replace(/^@import "[^"]+" layer\(jelly\.[a-z]+\);\r?$/gm, "").trim()).toBe("");
   });
 
   it("imports every part once, in the order of their numbers", () => {

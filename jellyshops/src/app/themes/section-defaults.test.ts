@@ -67,8 +67,8 @@ describe("section defaults stylesheet", () => {
   });
 
   it("loads before the platform rules and the themes", () => {
-    const layout = readFileSync(path.join(__dirname, "..", "layout.tsx"), "utf8");
-    const order = ["./themes/section-defaults.css", "./themes/storefront-base.css", "./themes/jelly-minimal.css"].map((file) => layout.indexOf(file));
+    const lists = ["platform.css", "themes.css"].map((file) => readFileSync(path.join(__dirname, file), "utf8")).join("\n");
+    const order = ["./section-defaults.css", "./storefront-base.css", "./jelly-minimal.css"].map((file) => lists.indexOf(file));
     expect(order.every((position) => position > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });

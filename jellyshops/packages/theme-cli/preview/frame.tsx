@@ -1,12 +1,10 @@
 // The live store loads these same files in this order, so spacing and sizes match.
 import "@app-styles/globals.css";
-import "@theme-styles/section-defaults.css";
-import "@theme-styles/storefront-base.css";
-import "@theme-styles/platform-base.css";
+import "@theme-styles/platform.css";
 import "./frame.css";
 import { StrictMode, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { RegistrySectionRenderer, type CommerceDataProvider } from "@jelly/storefront-renderer";
+import { RegistrySectionRenderer, inStorefrontLayer, type CommerceDataProvider } from "@jelly/storefront-renderer";
 import type { RuntimeMenuV4, SectionNode } from "@jelly/storefront-schema";
 import { scopeCustomCss } from "@jelly/storefront-schema";
 import { getStarterPack, registerThemeProject, resolveStorefrontThemeTokens, resolveTheme, legacyStylesAttribute, themeStyleId, themeRootAttributes } from "@jelly/storefront-themes";
@@ -78,7 +76,7 @@ function Frame() {
     />
   );
   return <div className="theme-preview-viewport" data-jelly-theme={themeStyleId(view.id, view.version)} data-jelly-legacy-styles={legacyStylesAttribute(view.id, view.version)} data-jelly-theme-version={view.version} {...themeRootAttributes(view.style)} style={view.style}>
-    <style>{scopeCustomCss(project.css, `[data-jelly-theme="${view.id}"]`, 150_000) ?? ""}</style>
+    <style>{inStorefrontLayer(scopeCustomCss(project.css, `[data-jelly-theme="${view.id}"]`, 150_000) ?? "")}</style>
     <div className="jelly-storefront">
       {view.entries.filter((entry) => entry.region === "header").map(draw)}
       <main>{view.entries.filter((entry) => entry.region === "template").map(draw)}</main>

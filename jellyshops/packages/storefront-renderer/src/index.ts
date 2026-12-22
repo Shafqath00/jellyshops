@@ -11,6 +11,7 @@ export { readListAddress, writeListAddress } from "./sections/list-address";
 export { listQuery } from "./sections/list-address";
 export { withStoreIdentity } from "./store-identity";
 export { ThemeCustomCss } from "./section-custom-css";
+export { inStorefrontLayer } from "./style-layer";
 export { MetaobjectEntryContent, metaobjectEntryHref } from "./sections/metaobject-list";
 export type { PublicMetaobjectList } from "./types";
 export type { StoreIdentity } from "./store-identity";

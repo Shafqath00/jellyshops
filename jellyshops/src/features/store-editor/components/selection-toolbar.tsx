@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, GripVertical, ListIndentDecrease, ListIndentIncrease, Trash2 } from "lucide-react";
+import { inStorefrontLayer } from "@jelly/storefront-renderer";
 import { dropPosition, nestedDropPosition, type DropLine, type NestedDragRect } from "../drag-position";
 import type { BlockDropList, SelectionAction, SelectionTarget } from "../selection-actions";
 
@@ -54,7 +55,7 @@ function usePreviewDocument(frameTitle: string): Document | null {
 }
 
 /** Outlines the selected element even in sections that cannot mark their own selected block. */
-const currentStyle = ".theme-preview-viewport [data-editor-current] { outline: 2px solid var(--te-select, #2f5bff) !important; outline-offset: -2px; }";
+const currentStyle = inStorefrontLayer(".theme-preview-viewport [data-editor-current] { outline: 2px solid var(--te-select, #2f5bff) !important; outline-offset: -2px; }");
 
 const actionButtons: Array<{ action: SelectionAction; label: (hidden: boolean) => string; icon: (hidden: boolean) => typeof ArrowUp; onlyWhenAvailable?: boolean }> = [
   { action: "move-up", label: () => "Move up", icon: () => ArrowUp },

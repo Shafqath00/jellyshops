@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { inStorefrontLayer } from "@jelly/storefront-renderer";
 import { installedThemeCss, registerInstalledTheme, type InstalledTheme } from "./installed-theme";
 
 /**
@@ -10,7 +11,7 @@ import { installedThemeCss, registerInstalledTheme, type InstalledTheme } from "
 export function InstalledThemeProvider({ theme, children }: { theme: InstalledTheme | null; children: ReactNode }) {
   if (theme) registerInstalledTheme(theme);
   return <>
-    {theme && theme.css ? <style data-installed-theme={theme.versionId}>{installedThemeCss(theme.versionId)}</style> : null}
+    {theme && theme.css ? <style data-installed-theme={theme.versionId}>{inStorefrontLayer(installedThemeCss(theme.versionId))}</style> : null}
     {children}
   </>;
 }

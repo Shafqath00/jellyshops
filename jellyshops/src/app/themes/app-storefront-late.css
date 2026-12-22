@@ -1,0 +1,41 @@
+/*
+ * The storefront's share of shadcn-theme.css: these rules win ties with the themes today, so they stay last in the layer
+ * (themes/themes.css). The rest of the app has its own copies in shadcn-theme.css, which leave storefronts out.
+ */
+::selection {
+  background: var(--foreground);
+  color: var(--background);
+}
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.button {
+  min-height: 36px;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+  box-shadow: none;
+  font-weight: 600;
+  transform: none;
+}
+.button:hover { transform: none; }
+.button-primary {
+  color: var(--primary-foreground);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.button-secondary {
+  color: var(--foreground);
+  background: var(--background);
+}
+.button-secondary:hover,
+.button-primary:hover { opacity: .92; }
+.status-badge {
+  border-radius: 9999px;
+  box-shadow: none;
+}
+.quantity-control,
+.icon-button {
+  border-color: var(--border);
+  border-radius: calc(var(--radius) - 2px);
+}

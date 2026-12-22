@@ -31,12 +31,15 @@ describe("Platform base design (platform-base.css)", () => {
   });
 
   it("loads after the shared base and before every theme file, on the live store and in the CLI preview", () => {
-    const layout = readFileSync(path.join(__dirname, "..", "layout.tsx"), "utf8");
-    const order = ["./themes/storefront-base.css", "./themes/platform-base.css", "./themes/jelly-minimal.css", "./themes/jelly-resthaven.css"].map((file) => layout.indexOf(file));
+    // globals.css, platform.css, themes.css; the CLI preview loads the first two.
+    const lists = ["platform.css", "themes.css"].map((file) => readFileSync(path.join(__dirname, file), "utf8")).join("\n");
+    const order = ["./storefront-base.css", "./platform-base.css", "./jelly-minimal.css", "./jelly-resthaven.css"].map((file) => lists.indexOf(file));
     expect(order.every((index) => index >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
-    const frame = readFileSync(path.join(__dirname, "..", "..", "..", "packages/theme-cli/preview/frame.tsx"), "utf8");
-    expect(frame.indexOf("storefront-base.css")).toBeLessThan(frame.indexOf("platform-base.css"));
+    const app = path.join(__dirname, "..");
+    const imports = (file: string) => [...readFileSync(file, "utf8").matchAll(/^import "[^"]*?([\w-]+\.css)";/gm)].map(([, name]) => name);
+    expect(imports(path.join(app, "layout.tsx"))).toEqual(["globals.css", "platform.css", "themes.css", "shadcn-theme.css"]);
+    expect(imports(path.join(app, "..", "..", "packages/theme-cli/preview/frame.tsx"))).toEqual(["globals.css", "platform.css", "frame.css"]);
   });
 
   it("reads tokens for colours (only two fallback shades are written out)", () => {

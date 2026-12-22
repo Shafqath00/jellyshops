@@ -12,6 +12,8 @@
  * plain elements (h1, button, input) don't reach inside.
  */
 
+/* In the storefront's cascade layer (order: src/app/globals.css), loaded after the themes. */
+@layer jelly.components {
 /* 1 ── Tokens ─────────────────────────────────────────────── */
 .jelly-checkout {
   --checkout-bg: var(--j-color-bg, #faf9f7);
@@ -543,3 +545,4 @@
 .jelly-checkout .jelly-checkout__choice-item small { display: block; color: var(--checkout-muted); }
 .jelly-checkout .jelly-checkout__choice-item:has(input:checked) { border-color: var(--checkout-primary, currentColor); box-shadow: 0 0 0 1px var(--checkout-primary, currentColor); }
 .jelly-checkout .jelly-checkout__choice-item:has(input:focus-visible) { outline: 2px solid var(--checkout-primary, currentColor); outline-offset: 2px; }
+}

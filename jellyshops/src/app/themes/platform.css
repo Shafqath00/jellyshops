@@ -1,0 +1,7 @@
+/* The platform's storefront CSS for every theme, in loading order, each file in its cascade layer (order: globals.css).
+   Also the whole of what the theme CLI preview loads. Within one layer weight and order decide, as usual. */
+
+@import "./section-defaults.css" layer(jelly.defaults);
+@import "./app-storefront.css" layer(jelly.components);
+@import "./storefront-base.css";
+@import "./platform-base.css" layer(jelly.components);

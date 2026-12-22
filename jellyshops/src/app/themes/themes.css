@@ -1,0 +1,12 @@
+/* The built-in themes, loaded after platform.css. They still share the platform's layer, so weight and order decide between
+   a theme and the platform; they move to jelly.theme one at a time (docs/plans/2026-12-21-template-architecture.md, F1). */
+
+@import "./theme-kit.css" layer(jelly.components);
+@import "./jelly-minimal.css" layer(jelly.components);
+@import "./jelly-avenue.css" layer(jelly.components);
+@import "./jelly-resthaven.css" layer(jelly.components);
+@import "./jelly-forma.css" layer(jelly.components);
+@import "./jelly-halo.css" layer(jelly.components);
+@import "./jelly-diode.css" layer(jelly.components);
+@import "./theme-kit-late.css" layer(jelly.components);
+@import "./app-storefront-late.css" layer(jelly.components);

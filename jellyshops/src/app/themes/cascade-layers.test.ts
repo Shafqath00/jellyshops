@@ -1,36 +1,58 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import postcss, { type AtRule, type Container, type Rule } from "postcss";
 import { describe, expect, it } from "vitest";
 
 /**
- * Platform cascade layers (docs/plans/2026-12-21-template-architecture.md, F1). CSS outside a layer beats every layer
- * whatever its weight, so while the themes and globals.css are unlayered only files that already lose to all of them
- * may be layered. Moving another file in changes which rules win: check it with e2e/style-snapshot.spec.ts, and by hand
- * for what no preview draws (theme options, text roles, showroom, pop-ups, checkout).
+ * Storefront cascade layers (docs/plans/2026-12-21-template-architecture.md, F1). CSS outside a layer beats every layer
+ * whatever its weight, so every rule that can reach a storefront must be in one: one unlayered rule in an app-wide sheet
+ * would override the themes and the merchant's own choices. platform.css, storefront-base.css and themes.css say which
+ * file is in which layer; moving one changes which rules win (check with e2e/style-snapshot.spec.ts).
  */
-const LAYERED: Record<string, string> = {
-  "section-defaults.css": "jelly.defaults",
-  "base/01-contract-tokens.css": "jelly.tokens",
-  "base/03-section-defaults.css": "jelly.defaults",
-};
-const read = (file: string) => readFileSync(path.join(__dirname, file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").trim();
-const files = [...readdirSync(__dirname), ...readdirSync(path.join(__dirname, "base")).map((file) => `base/${file}`)].filter((file) => file.endsWith(".css"));
+const app = path.join(__dirname, "..");
+const read = (file: string) => readFileSync(path.join(app, file), "utf8");
+const imports = (file: string) => [...read(file).matchAll(/^@import "([^"]+)"(?: layer\(([\w.]+)\))?;/gm)].map(([, name, layer]) => ({ name: path.basename(name), layer }));
+const listed = ["themes/platform.css", "themes/storefront-base.css", "themes/themes.css"].flatMap(imports);
 
-describe("platform cascade layers", () => {
-  it("sets the order once, before any layered rule", () => {
-    const order = "@layer jelly.tokens, jelly.defaults, jelly.components, jelly.theme, jelly.owner;";
-    expect(read("section-defaults.css").startsWith(order)).toBe(true);
-    expect(files.filter((file) => read(file).includes(order))).toEqual(["section-defaults.css"]);
+function unlayered(css: string): Rule[] {
+  const rules: Rule[] = [];
+  postcss.parse(css).walkRules((rule) => {
+    for (let parent = rule.parent as Container | undefined; parent; parent = parent.parent as Container | undefined) {
+      if (parent.type === "atrule" && ["layer", "keyframes", "theme"].includes((parent as AtRule).name)) return;
+    }
+    rules.push(rule);
+  });
+  return rules;
+}
+
+describe("storefront cascade layers", () => {
+  it("sets the order once, in the first stylesheet, before any layered rule", () => {
+    const css = read("globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(css).toMatch(/^@import "tailwindcss";\s*@layer jelly\.tokens, jelly\.defaults, jelly\.components, jelly\.theme, jelly\.owner;/);
+    expect(read("layout.tsx").match(/^import ".*\.css";/m)?.[0]).toBe('import "./globals.css";');
   });
 
-  it("layers exactly the files that are safe to layer, each as a whole", () => {
-    expect(files.filter((file) => /@layer jelly\.[a-z]+ \{/.test(read(file))).sort()).toEqual(Object.keys(LAYERED).sort());
-    for (const [file, layer] of Object.entries(LAYERED)) {
-      const css = read(file).replace(/^@layer [^{;]+;\s*/, "");
-      expect(css.startsWith(`@layer ${layer} {`), file).toBe(true);
-      let depth = 0;
-      const closes = [...css].findIndex((char) => { if (char === "{") depth += 1; if (char === "}") depth -= 1; return char === "}" && depth === 0; });
-      expect(closes, `${file} has rules outside its layer`).toBe(css.length - 1);
+  it("gives every storefront file a layer", () => {
+    for (const { name, layer } of listed) if (name !== "storefront-base.css") expect(layer, name).toMatch(/^jelly\.(tokens|defaults|components|theme|owner)$/);
+    const files = [...readdirSync(__dirname), ...readdirSync(path.join(__dirname, "base"))].filter((file) => file.endsWith(".css") && !["platform.css", "themes.css"].includes(file));
+    expect(listed.map((entry) => entry.name).sort()).toEqual(files.sort());
+    const weak = (layer: string) => listed.filter((entry) => entry.layer === layer).map((entry) => entry.name);
+    expect(weak("jelly.tokens")).toEqual(["01-contract-tokens.css"]);
+    expect(weak("jelly.defaults")).toEqual(["section-defaults.css", "03-section-defaults.css"]);
+    expect(unlayered(read("../features/checkout/checkout.css")).map((rule) => rule.selector)).toEqual([]);
+  });
+
+  it("keeps the app-wide sheets away from storefronts", () => {
+    const leaks: string[] = [];
+    for (const file of ["globals.css", "shadcn-theme.css"]) {
+      for (const rule of unlayered(read(file))) for (const selector of rule.selectors) {
+        if (selector.includes(":where(:not([data-jelly-theme], [data-jelly-theme] *))")) continue;
+        // The password page has no theme; .jelly-window and .jelly-sticker belong to the old marketing page.
+        const storefront = /\[data-jelly-|\.theme-preview-viewport|\.signature-|\.jelly-(?!password|window|sticker)/.test(selector);
+        const generic = !/[.#]/.test(selector) && !/^(:root|html|body)\b/.test(selector);
+        if (storefront || generic) leaks.push(`${file}: ${selector}`);
+      }
     }
+    expect(leaks).toEqual([]);
   });
 });

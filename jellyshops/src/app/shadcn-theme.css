@@ -16,19 +16,19 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-::selection {
+:where(:not([data-jelly-theme], [data-jelly-theme] *))::selection {
   background: var(--foreground);
   color: var(--background);
 }
 
-:focus-visible {
+:focus-visible:where(:not([data-jelly-theme], [data-jelly-theme] *)) {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
 /* ── Legacy .button surface ────────────────────────────────────────── */
 /* These classes are used by storefront CSS — keep consistent with tokens */
-.button {
+.button:where(:not([data-jelly-theme], [data-jelly-theme] *)) {
   min-height: 36px;
   border: 1px solid var(--border);
   border-radius: calc(var(--radius) - 2px);
@@ -36,18 +36,14 @@ body {
   font-weight: 600;
   transform: none;
 }
-.button:hover { transform: none; }
-.button-primary {
+.button:hover:where(:not([data-jelly-theme], [data-jelly-theme] *)) { transform: none; }
+.button-primary:where(:not([data-jelly-theme], [data-jelly-theme] *)) {
   color: var(--primary-foreground);
   background: var(--primary);
   border-color: var(--primary);
 }
-.button-secondary {
-  color: var(--foreground);
-  background: var(--background);
-}
-.button-secondary:hover,
-.button-primary:hover { opacity: .92; }
+.button-secondary:hover:where(:not([data-jelly-theme], [data-jelly-theme] *)),
+.button-primary:hover:where(:not([data-jelly-theme], [data-jelly-theme] *)) { opacity: .92; }
 
 /* ── Cards, panels and contained surfaces ──────────────────────────── */
 .form-card,
@@ -96,7 +92,7 @@ body {
 .data-row:hover { background: color-mix(in srgb, var(--muted) 45%, transparent); }
 
 /* ── Status & badge surfaces ───────────────────────────────────────── */
-.status-badge,
+.status-badge:where(:not([data-jelly-theme], [data-jelly-theme] *)),
 .availability-live,
 .availability-draft {
   border-radius: 9999px;
@@ -120,11 +116,6 @@ body {
 /* ── Cart overlay & panel ──────────────────────────────────────────── */
 .cart-overlay { background: rgb(0 0 0 / .35); }
 .cart-panel { background: var(--background); }
-.quantity-control,
-.icon-button {
-  border-color: var(--border);
-  border-radius: calc(var(--radius) - 2px);
-}
 
 /* Legacy StoreHeader retains its selector-based logo styles until that unused component is migrated. */
 .store-logo { font-family: inherit; font-weight: 700; }
