@@ -31,3 +31,8 @@
 /* Article text width; beats each theme's 720px default for the article body. */
 .jelly-section.jelly-article-content[data-width="narrow"] article.jelly-prose { max-width: 600px; }
 .jelly-section.jelly-article-content[data-width="wide"] article.jelly-prose { max-width: 960px; }
+/* The post's featured image, on the blog page and above the post. */
+:where(.jelly-article-list-photo) { display: block; }
+:where(.jelly-article-list-photo, .jelly-article-header-photo) :where(img) { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+:where(.jelly-article-header-photo) { margin-top: 24px; }
+:where(.jelly-article-header-photo) :where(img) { aspect-ratio: 16 / 9; }

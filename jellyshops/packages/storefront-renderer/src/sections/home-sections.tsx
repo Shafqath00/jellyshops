@@ -191,7 +191,7 @@ export function NewsletterForm({ source, buttonLabel, subscribe, mode = "preview
 export function NewsletterSection({ section, subscribe, mode = "preview" }: { section: SectionNode; subscribe?: (email: string, source: string) => Promise<void>; mode?: RendererMode }) {
   const content = blockCopy(section, "Join our newsletter", mode === "editor");
   const buttonLabel = stringValue(section.settings, "buttonLabel", "Subscribe");
-  return <section className="jelly-section jelly-newsletter" {...sectionData(section, { "data-align": choice(section.settings, "contentAlignment", ["left", "center", "right"] as const, "left") })}><StorefrontContainer>
+  return <section className="jelly-section jelly-newsletter" {...sectionData(section, { "data-align": choice(section.settings, "contentAlignment", ["left", "center", "right"] as const, "left"), "data-placement": section.settings.contentAlignment === "left" ? "start" : undefined })}><StorefrontContainer>
     <h2 {...content.headingProps}>{content.headingContent}</h2>
     <SettingText {...content.bodyProps} className="jelly-newsletter-text" text={content.body} document={content.bodyDocument} />
     <NewsletterForm source={section.id} buttonLabel={buttonLabel} subscribe={subscribe} mode={mode} />

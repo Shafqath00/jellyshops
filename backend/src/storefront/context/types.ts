@@ -32,6 +32,8 @@ export interface PublicArticleSummary {
   title: string;
   excerpt: string;
   publishedAt: Date | null;
+  /** The post's featured image, shown in lists and above the post; null when it has none. */
+  imageUrl?: string | null;
 }
 
 export interface PublicArticleRecord extends PublicArticleSummary {

@@ -78,10 +78,10 @@ const heroControls = [
   imageControl,
   { ...imageControl, key: "mobileImage", label: "Mobile image", description: "Optional alternate crop for phones. Uses the main image when empty." },
   { ...imageControl, key: "secondImage", label: "Second image", description: "Shown beside the main image." },
-  { type: "checkbox" as const, key: "stackImages", label: "Stack images on mobile", group: "layout" as const },
-  { type: "range" as const, key: "contentGap", label: "Space between items", group: "layout" as const, min: 0, max: 64, step: 2, unit: "px" },
-  { type: "range" as const, key: "phoneGap", label: "Space between items on mobile", group: "layout" as const, min: 0, max: 64, step: 2, unit: "px" },
-  { type: "range" as const, key: "copyWidth", label: "Text width", group: "layout" as const, min: 240, max: 960, step: 10, unit: "px" },
+  { type: "checkbox" as const, key: "stackImages", label: "Stack images on mobile", group: "advanced" as const, heading: "Fine-tuning" },
+  { type: "range" as const, key: "contentGap", label: "Space between items", group: "advanced" as const, heading: "Fine-tuning", min: 0, max: 64, step: 2, unit: "px" },
+  { type: "range" as const, key: "phoneGap", label: "Space between items on mobile", group: "advanced" as const, heading: "Fine-tuning", min: 0, max: 64, step: 2, unit: "px" },
+  { type: "range" as const, key: "copyWidth", label: "Text width", group: "advanced" as const, heading: "Fine-tuning", min: 240, max: 960, step: 10, unit: "px" },
   { type: "segmented" as const, key: "verticalPosition", label: "Vertical position", group: "layout" as const, options: ["top", "middle", "bottom"].map(value => ({ label: value[0].toUpperCase() + value.slice(1), value })), showWhen: { key: "layout", equals: "overlay" } },
   { type: "select" as const, key: "layout", label: "Layout", group: "layout" as const, options: [
     { label: "Image beside text", value: "split" },
@@ -98,7 +98,7 @@ const heroControls = [
   heightControl,
   { ...leftOrCenter, options: [...leftOrCenter.options, { label: "Right", value: "right" }] },
   colorScheme,
-  darknessControl("Image darkness (text over image)"),
+  { ...darknessControl("Image darkness (text over image)"), visibleIf: { key: "layout", oneOf: ["overlay", "countdown"] }, visibleWhenSaved: true },
 ];
 const heroSettings = z.object({
   mobileImage: imageReference.optional(),
@@ -155,12 +155,13 @@ export const contentSections: SectionDefinition[] = [
     type: "article-list", category: "content", supportedPages: ["blog"],
     settingsSchema: z.object({
       layout: z.enum(["list", "grid"]).optional(), columns: z.number().int().min(2).max(3).optional(),
-      showExcerpt: z.boolean().optional(), showDate: z.boolean().optional(),
+      showExcerpt: z.boolean().optional(), showDate: z.boolean().optional(), showImage: z.boolean().optional(),
       readMoreLabel: z.string().max(40).optional(), emptyMessage: z.string().max(200).optional(),
     }).passthrough(),
     controls: [
       { type: "segmented", key: "layout", label: "Layout", group: "layout", options: [{ label: "List", value: "list" }, { label: "Grid", value: "grid" }] },
       { ...columnsControl(3), showWhen: { key: "layout", equals: "grid" } },
+      { type: "checkbox", key: "showImage", label: "Show each article's photo", description: "The featured image of the post.", group: "content", defaultValue: true },
       { type: "checkbox", key: "showExcerpt", label: "Show each article's summary", group: "content" },
       { type: "checkbox", key: "showDate", label: "Show the publish date", group: "content" },
       { type: "text", key: "readMoreLabel", label: "Read more link", description: "Leave empty to hide it.", group: "content", maxLength: 40 },
@@ -170,8 +171,9 @@ export const contentSections: SectionDefinition[] = [
   },
   {
     type: "article-header", category: "content", supportedPages: ["article"],
-    settingsSchema: z.object({ showDate: z.boolean().optional(), showAuthor: z.boolean().optional(), showExcerpt: z.boolean().optional(), contentAlignment: alignmentSchema }).passthrough(),
+    settingsSchema: z.object({ showImage: z.boolean().optional(), showDate: z.boolean().optional(), showAuthor: z.boolean().optional(), showExcerpt: z.boolean().optional(), contentAlignment: alignmentSchema }).passthrough(),
     controls: [
+      { type: "checkbox", key: "showImage", label: "Show the photo", description: "The featured image of the post.", group: "content", defaultValue: true },
       { type: "checkbox", key: "showDate", label: "Show the publish date", group: "content" },
       { type: "checkbox", key: "showAuthor", label: "Show who wrote it", group: "content", defaultValue: true },
       { type: "checkbox", key: "showExcerpt", label: "Show the summary under the title", group: "content" },
@@ -192,8 +194,8 @@ export const contentSections: SectionDefinition[] = [
   { type: "image-with-text", category: "content", supportedPages: [...anyTemplatePage], settingsSchema: imageWithTextSettings, controls: [
     eyebrowControl, imageControl,
     { ...imageControl, key: "mobileImage", label: "Mobile image", description: "Use a different crop of this photo on phones." },
-    { type: "segmented", key: "phoneOrder", label: "Show first on phones", group: "layout", options: [{ value: "photo", label: "Image" }, { value: "copy", label: "Text" }] },
-    { type: "range", key: "splitGap", label: "Space between image and text", group: "layout", min: 0, max: 120, step: 2, unit: "px", mobile: true },
+    { type: "segmented", key: "phoneOrder", label: "Show first on phones", group: "advanced", heading: "Fine-tuning", options: [{ value: "photo", label: "Image" }, { value: "copy", label: "Text" }] },
+    { type: "range", key: "splitGap", label: "Space between image and text", group: "advanced", heading: "Fine-tuning", min: 0, max: 120, step: 2, unit: "px", mobile: true },
     { type: "segmented", key: "imagePosition", label: "Image position", group: "layout", options: [{ label: "Left", value: "left" }, { label: "Right", value: "right" }] }, colorScheme], allowedBlockTypes: ["heading", "text", "button", "group"], defaultSettings: {}, defaultBlocks: [], responsiveFields: ["contentAlignment"], presets: [{ id: "image-with-text", label: "Image with text", category: "content" }] },
   { type: "image-banner", category: "content", supportedPages: [...anyTemplatePage], settingsSchema: z.object({ image: imageReference.optional(), height: z.enum(["medium", "large"]).optional(), overlay: z.number().min(0).max(100).optional(), contentAlignment: alignmentSchema }).passthrough(), controls: [imageControl, heightControl, leftOrCenter, darknessControl("Image darkness")], allowedBlockTypes: ["heading", "text", "button", "group"], maxBlocks: 4, defaultSettings: { height: "medium", overlay: 30, contentAlignment: "center" }, defaultBlocks: heroBlocks, responsiveFields: [], presets: [{ id: "image-banner", label: "Image banner", category: "banners" }] },
   {
@@ -396,5 +398,5 @@ export const contentSections: SectionDefinition[] = [
     presets: [{ id: "featured-product", label: "Featured product", category: "products" }],
   }
   ,{ type: "image-mosaic", category: "content", supportedPages: [...anyTemplatePage], settingsSchema: empty, controls: [...comprehensiveControls, ...mosaicTextControls], allowedBlockTypes: ["heading", "text", "button"], defaultSettings: {}, defaultBlocks: [], responsiveFields: ["contentAlignment"] }
-  ,{ type: "not-found-message", category: "content", supportedPages: ["not-found"], settingsSchema: empty, controls: comprehensiveControls, allowedBlockTypes: ["heading", "text", "button"], defaultSettings: {}, defaultBlocks: [], responsiveFields: ["contentAlignment"] }
+  ,{ type: "not-found-message", category: "content", supportedPages: ["not-found"], settingsSchema: empty, controls: [{ type: "text", key: "eyebrow", label: "Small heading above the title", description: "Leave empty to hide it.", group: "content", maxLength: 80, dynamicTypes: stringTypes, defaultValue: "404" }], allowedBlockTypes: ["heading", "text", "button"], defaultSettings: {}, defaultBlocks: [], responsiveFields: ["contentAlignment"] }
 ];

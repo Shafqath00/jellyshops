@@ -13,15 +13,16 @@ import type {
 type Row = QueryResultRow & Record<string, unknown>;
 const date = (value: unknown): Date | null => value == null ? null : value instanceof Date ? value : new Date(String(value));
 const text = (value: unknown): string | null => typeof value === "string" && value.trim() ? value.trim() : null;
+const mediaUrl = (storeId: string, id: unknown) => text(id) ? `/api/public/media/${encodeURIComponent(storeId)}/${encodeURIComponent(String(id))}` : null;
 const seo = (row: Row, storeId: string): PublicSeoFields => ({
   title: text(row.seoTitle), description: text(row.seoDescription), noindex: row.noindex === true,
-  canonical: text(row.canonicalOverride), imageUrl: text(row.socialMediaId) ? `/api/public/media/${encodeURIComponent(storeId)}/${encodeURIComponent(String(row.socialMediaId))}` : null,
+  canonical: text(row.canonicalOverride), imageUrl: mediaUrl(storeId, row.socialMediaId),
 });
 const page = (row: Row, storeId?: string): PublicPageRecord => ({ id: String(row.id), handle: String(row.handle), title: String(row.title), content: structuredClone(row.content as Record<string, unknown>), publishedAt: date(row.publishedAt), ...(storeId ? { seo: seo(row, storeId) } : {}) });
 const blog = (row: Row): PublicBlogRecord => ({ id: String(row.id), handle: String(row.handle), title: String(row.title) });
-const summary = (row: Row): PublicArticleSummary => ({ id: String(row.id), handle: String(row.handle), title: String(row.title), excerpt: String(row.excerpt), publishedAt: date(row.publishedAt) });
+const summary = (row: Row, storeId?: string): PublicArticleSummary => ({ id: String(row.id), handle: String(row.handle), title: String(row.title), excerpt: String(row.excerpt), publishedAt: date(row.publishedAt), ...(storeId ? { imageUrl: mediaUrl(storeId, row.featuredMediaId) } : {}) });
 const article = (row: Row, storeId?: string): PublicArticleRecord => ({
-  ...summary(row),
+  ...summary(row, storeId),
   ...(storeId ? { seo: seo(row, storeId) } : {}),
   content: structuredClone(row.content as Record<string, unknown>),
   authorName: row.authorName == null ? null : String(row.authorName),
@@ -54,13 +55,13 @@ export class SqlPublicStorefrontContextRepository implements PublicStorefrontCon
   }
 
   async listPublishedArticles(storeId: string, blogId: string): Promise<PublicArticleSummary[]> {
-    const result = await this.sql.query<Row>(`SELECT "id", "handle", "title", "excerpt", "publishedAt" FROM "Article" WHERE "storeId" = $1 AND "blogId" = $2 AND "status" = 'PUBLISHED' ORDER BY "publishedAt" DESC NULLS LAST, "id" ASC`, [storeId, blogId]);
-    return result.rows.map(summary);
+    const result = await this.sql.query<Row>(`SELECT "id", "handle", "title", "excerpt", "publishedAt", "featuredMediaId" FROM "Article" WHERE "storeId" = $1 AND "blogId" = $2 AND "status" = 'PUBLISHED' ORDER BY "publishedAt" DESC NULLS LAST, "id" ASC`, [storeId, blogId]);
+    return result.rows.map((row) => summary(row, storeId));
   }
 
   async findPublishedArticleByHandles(storeId: string, blogHandle: string, articleHandle: string): Promise<ArticlePageContext | null> {
     const result = await this.sql.query<Row>(
-      `SELECT blog."id" AS "blogId", blog."handle" AS "blogHandle", blog."title" AS "blogTitle", article."id", article."handle", article."title", article."excerpt", article."content", article."publishedAt", article."authorName", article."tags", article."seoTitle", article."seoDescription", article."noindex", article."canonicalOverride", article."socialMediaId"
+      `SELECT blog."id" AS "blogId", blog."handle" AS "blogHandle", blog."title" AS "blogTitle", article."id", article."handle", article."title", article."excerpt", article."content", article."publishedAt", article."authorName", article."tags", article."seoTitle", article."seoDescription", article."noindex", article."canonicalOverride", article."socialMediaId", article."featuredMediaId"
        FROM "Article" article JOIN "Blog" blog ON blog."storeId" = article."storeId" AND blog."id" = article."blogId"
        WHERE article."storeId" = $1 AND blog."handle" = $2 AND article."handle" = $3 AND article."status" = 'PUBLISHED'`,
       [storeId, blogHandle, articleHandle],

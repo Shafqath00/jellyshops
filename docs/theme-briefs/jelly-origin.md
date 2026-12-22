@@ -32,11 +32,11 @@ Nothing decorative that would look wrong next to a different product.
 ## Type
 
 Jost for headings (medium weight, sentence case, slightly tight) and Inter for text. No other font: labels, prices and buttons are
-Inter. Page title 60px on desktop, 36px on phones; body 16px.
+Inter. The header photo's title is 64px on desktop and 38px on phones, page titles 46px and 30px, section titles 33px and 26px; body 16px.
 
 ## Shape
 
-Buttons and fields 6px corners, photos 4px. Hairlines instead of shadows. Product photos 4:5 in one fixed frame, so mixed photos line up.
+Buttons, fields and panels 8px corners, photos 4px. Hairlines instead of shadows. Product photos 4:5 in one fixed frame, so mixed photos line up.
 
 ## Home page story
 
@@ -59,7 +59,8 @@ The email sign-up and the footer are the footer group, so they are on every page
 ## How it is built
 
 Only shared parts: header, footer and overlay groups; one main section per page type; settings; tokens. `theme.css` sets token
-values only. No layout rule, no renderer class, no text.
+values, then about twenty short rules on named parts (header photo, category tiles, product cards, price, bag lines). No
+renderer class, no text.
 
 | Phase | What it adds |
 | --- | --- |

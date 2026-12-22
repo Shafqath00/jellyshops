@@ -5,6 +5,9 @@ export const SAMPLE_ARTICLES = [
   { id: "a3", title: "Choosing a size without trying it on", handle: "size-help", excerpt: "All you need is a tape measure and something that already fits.", publishedAt: "2026-10-09T09:00:00Z" },
 ];
 
+/** The sample posts with a theme's own photos as their featured images (none: posts without a photo). */
+export const sampleArticles = (images: readonly string[] = []) => SAMPLE_ARTICLES.map((article, index) => ({ ...article, ...(images[index] ? { imageUrl: images[index] } : {}) }));
+
 const paragraph = (text: string) => ({ type: "paragraph", content: [{ type: "text", text }] });
 
 export const sampleArticle = {

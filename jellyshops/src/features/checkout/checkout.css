@@ -17,7 +17,7 @@
 /* 1 ── Tokens ─────────────────────────────────────────────── */
 .jelly-checkout {
   --checkout-bg: var(--j-color-bg, #faf9f7);
-  --checkout-surface: var(--j-color-surface, #ffffff);
+  --checkout-surface: var(--j-panel-bg, var(--j-color-surface, #ffffff));
   --checkout-wash: var(--j-color-wash, color-mix(in srgb, var(--checkout-text) 4%, var(--checkout-bg)));
   --checkout-text: var(--j-color-text, #1f2328);
   --checkout-muted: var(--j-color-muted, #5f6670);
@@ -82,6 +82,8 @@
 .jelly-checkout .jelly-checkout__panel-title:focus-visible { outline: 2px solid var(--checkout-focus); outline-offset: 4px; }
 .jelly-checkout .jelly-checkout__count { color: var(--checkout-muted); font-family: var(--checkout-font-body); font-size: 14px; font-weight: 400; }
 .jelly-checkout .jelly-checkout__note { display: flex; align-items: center; gap: var(--checkout-space); margin: 0; color: var(--checkout-muted); font-size: 14px; }
+.jelly-checkout .jelly-checkout__note--line { display: block; line-height: 1.6; }
+.jelly-checkout.jelly-checkout .jelly-checkout__note--line .jelly-checkout__link { display: inline-block; min-height: 24px; padding: 0 2px; line-height: inherit; }
 .jelly-checkout .jelly-checkout__note--panel { padding: calc(var(--checkout-space) * 2); border-radius: var(--checkout-radius); background: var(--checkout-wash); color: var(--checkout-text); }
 
 .jelly-checkout .jelly-checkout__fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--checkout-space) * 2); }
@@ -258,8 +260,8 @@
 .jelly-checkout .jelly-checkout__panel-title { font-size: var(--checkout-text-lg); font-weight: var(--checkout-weight-bold); }
 .jelly-checkout .jelly-checkout__badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: var(--checkout-text-sm); font-weight: var(--checkout-weight-bold); line-height: 1.6; }
 .jelly-checkout .jelly-checkout__badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.jelly-checkout .jelly-checkout__badge[data-tone="success"] { background: color-mix(in srgb, var(--checkout-success) 12%, #ffffff); color: var(--checkout-success); }
-.jelly-checkout .jelly-checkout__badge[data-tone="pending"] { background: color-mix(in srgb, var(--checkout-pending) 12%, #ffffff); color: var(--checkout-pending); }
+.jelly-checkout .jelly-checkout__badge[data-tone="success"] { background: color-mix(in srgb, var(--checkout-success) 8%, #ffffff); color: var(--checkout-success); }
+.jelly-checkout .jelly-checkout__badge[data-tone="pending"] { background: color-mix(in srgb, var(--checkout-pending) 8%, #ffffff); color: var(--checkout-pending); }
 .jelly-checkout .jelly-checkout__badge[data-tone="danger"] { background: color-mix(in srgb, var(--checkout-danger) 10%, #ffffff); color: var(--checkout-danger); }
 .jelly-checkout .jelly-checkout__badge[data-tone="neutral"] { background: var(--checkout-wash); color: var(--checkout-text); }
 .jelly-checkout .jelly-checkout__progress-bar { position: relative; display: block; height: 4px; margin-top: 4px; overflow: hidden; border-radius: 999px; background: var(--checkout-wash); }
@@ -280,7 +282,7 @@
  * numbered step cards. Scoped to [data-flow="cards"] so the order confirmation keeps its own layout. Tokens only. */
 .jelly-checkout[data-flow="cards"] {
   --checkout-column: 640px;
-  --checkout-card-radius: max(var(--checkout-radius), 14px);
+  --checkout-card-radius: var(--j-checkout-radius, max(var(--checkout-radius), 14px));
   --checkout-shadow: 0 1px 2px color-mix(in srgb, var(--checkout-text) 6%, transparent), 0 12px 32px -20px color-mix(in srgb, var(--checkout-text) 28%, transparent);
   max-width: calc(var(--checkout-column) + 2 * var(--checkout-edge));
   min-height: auto;
@@ -312,6 +314,8 @@
 .jelly-checkout[data-flow="cards"] .jelly-checkout__summary { position: sticky; top: 8px; z-index: 5; display: grid; gap: 0; padding: 0; border: 1px solid var(--checkout-divider); border-radius: var(--checkout-card-radius); background: var(--checkout-surface); box-shadow: var(--checkout-shadow); clip-path: none; }
 .jelly-checkout[data-flow="cards"].jelly-checkout .jelly-checkout__summary-toggle { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 16px; border: 0; background: none; color: var(--checkout-text); font: inherit; text-align: left; cursor: pointer; }
 .jelly-checkout[data-flow="cards"] .jelly-checkout__summary-toggle > .jelly-checkout__summary-label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; text-decoration: none; font-weight: var(--checkout-weight-medium); }
+.jelly-checkout[data-flow="cards"] .jelly-checkout__summary-label small { white-space: nowrap; }
+@media (max-width: 420px) { .jelly-checkout[data-flow="cards"] .jelly-checkout__summary-toggle > .jelly-checkout__summary-label { column-gap: 6px; font-size: 15px; } }
 .jelly-checkout[data-flow="cards"] .jelly-checkout__summary-label small { color: var(--checkout-muted); font-size: var(--checkout-text-sm); font-weight: var(--checkout-weight-regular); }
 .jelly-checkout[data-flow="cards"] .jelly-checkout__summary-toggle b { font-size: var(--checkout-text-lg); font-variant-numeric: tabular-nums; }
 .jelly-checkout[data-flow="cards"] .jelly-checkout__summary-thumbs { display: inline-flex; padding-left: 10px; }

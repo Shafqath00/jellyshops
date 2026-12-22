@@ -73,6 +73,7 @@
 [data-jelly-theme] .jelly-footer-base { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
 [data-jelly-theme] .jelly-footer-base { padding-top: 24px; border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
 [data-jelly-theme] .jelly-footer-base > .jelly-footer-credit { margin: 0; padding: 0; border: 0; }
+:where(.jelly-footer-payments, .jelly-footer-payments > li) { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 [data-jelly-theme] .jelly-footer-payments { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 [data-jelly-theme] .jelly-footer-payments li { padding: 4px 10px; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 6px; font-size: 12px; font-weight: 600; letter-spacing: .02em; }
 

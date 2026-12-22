@@ -246,7 +246,7 @@
               "layout": "overlay",
               "height": "large",
               "fullBleed": true,
-              "overlay": 40,
+              "overlay": 30,
               "contentAlignment": "left",
               "eyebrow": "New season",
               "image": {
@@ -264,7 +264,9 @@
                     "y": 50
                   }
                 }
-              }
+              },
+              "styleScheme": "scheme4",
+              "verticalPosition": "bottom"
             },
             "blocks": [
               {
@@ -613,7 +615,7 @@
               "imageFit": "cover",
               "enableZoom": true,
               "mediaPosition": "left",
-              "mediaWidth": "medium",
+              "mediaWidth": "wide",
               "stickyColumn": "media"
             },
             "blocks": [
@@ -634,7 +636,7 @@
                   "showVendor": false,
                   "showSku": false,
                   "showCompareAtPrice": true,
-                  "showAvailability": true,
+                  "showAvailability": false,
                   "showSpecifications": false
                 },
                 "blocks": []
@@ -656,7 +658,8 @@
                 "settings": {
                   "showQuantity": true,
                   "label": "Add to bag",
-                  "stickyBar": true
+                  "stickyBar": true,
+                  "showPrice": true
                 },
                 "blocks": []
               },
@@ -841,7 +844,8 @@
               "showDate": true,
               "showExcerpt": true,
               "readMoreLabel": "Read more",
-              "emptyMessage": "Our first story is on its way."
+              "emptyMessage": "Our first story is on its way.",
+              "showImage": true
             },
             "blocks": []
           }
@@ -861,7 +865,8 @@
               "contentAlignment": "left",
               "showDate": true,
               "showAuthor": true,
-              "showExcerpt": true
+              "showExcerpt": true,
+              "showImage": true
             },
             "blocks": []
           }
@@ -920,6 +925,24 @@
                 "blocks": []
               }
             ]
+          }
+        },
+        {
+          "kind": "inline",
+          "section": {
+            "id": "origin-not-found-products-65",
+            "type": "product-grid",
+            "enabled": true,
+            "settings": {
+              "heading": "New in",
+              "contentAlignment": "left",
+              "limit": 4,
+              "columns": 4,
+              "viewAllLabel": "View all",
+              "viewAllLink": "/shop",
+              "emptyMessage": "Your newest products will appear here."
+            },
+            "blocks": []
           }
         },
         {

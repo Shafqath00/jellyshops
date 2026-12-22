@@ -9,6 +9,8 @@ import { getThemeDefinition, isStarterPackId, listThemes } from "@jelly/storefro
  * `src/app/theme-preview/<slug>/page.tsx`.
  */
 export interface ThemePreviewConfig {
+  /** Photos for the sample blog posts, in order; without them the posts have none. */
+  articleImages?: string[];
   themeId: string;
   packId: string;
   name: string;
@@ -297,7 +299,8 @@ const originProducts: PublicProduct[] = [
 ];
 
 export const jellyOriginPreview: ThemePreviewConfig = {
-  themeId: "jelly-origin", packId: "jelly-origin", name: "Jelly Origin", stageColor: "#dfe4e0",
+  themeId: "jelly-origin", articleImages: ["fabric", "story", "look"].map((name) => `/themes/jelly-origin/${name}.webp`),
+  packId: "jelly-origin", name: "Jelly Origin", stageColor: "#dfe4e0",
   guide: {
     heading: "Clothes you reach for first", subheading: "New in",
     body: "Jost headings and Inter text on white paper, with near-black buttons and one deep green. The product photo is the loudest thing on every page.",

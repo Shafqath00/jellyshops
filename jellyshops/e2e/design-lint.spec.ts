@@ -34,6 +34,12 @@ async function show(page: Page, frameTitle: string, tab: string, device: string)
   return frame;
 }
 
+/** Fills the preview with messy data once the first page has settled: switching while its photos still load can leave the browser never reporting a quiet network. */
+async function useMessyData(page: Page) {
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("group", { name: "Sample data" }).getByRole("button", { name: "Messy data" }).click();
+}
+
 test.describe.configure({ mode: "serial" });
 const findings: DesignFinding[] = [];
 
@@ -66,7 +72,7 @@ for (const theme of themes) {
     await page.setViewportSize({ width: 1400, height: 900 });
     await page.goto(`/theme-preview/${theme.path}`);
     await expect(page.frameLocator("iframe").getByRole("heading", { name: theme.ready, level: 1 })).toBeVisible();
-    await page.getByRole("group", { name: "Sample data" }).getByRole("button", { name: "Messy data" }).click();
+    await useMessyData(page);
     for (const tab of messyPages) {
       for (const [button, device] of [["Desktop", "desktop"], ["Mobile", "mobile"]] as const) {
         const frame = await show(page, theme.frame, tab, button);
@@ -87,7 +93,7 @@ for (const data of ["tidy", "messy"] as const) {
     await page.setViewportSize({ width: 1400, height: 900 });
     await page.goto("/theme-preview/platform-baseline");
     await expect(page.frameLocator("iframe[title='Section baseline']").locator("[data-baseline-section]").first()).toBeVisible();
-    if (data === "messy") await page.getByRole("group", { name: "Sample data" }).getByRole("button", { name: "Messy data" }).click();
+    if (data === "messy") await useMessyData(page);
     for (const [tab] of BASELINE_GROUPS.map(([key, label]) => [label, key] as const)) {
       for (const [button, device] of devices) {
         const frame = await show(page, "Section baseline", tab, button);

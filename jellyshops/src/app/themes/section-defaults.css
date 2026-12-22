@@ -30,18 +30,18 @@
 /* ── Section spacing and headings ────────────────────────────────────── */
 :where([data-jelly-legacy-styles="off"] main .jelly-section) { padding-block: var(--j-section-md, 64px); }
 :where([data-jelly-legacy-styles="off"] main [data-section-frame] h1) {
-  margin: 0; font-family: var(--j-type-h1-font); font-size: var(--j-type-h1-size); line-height: var(--j-type-h1-line);
+  margin: 0; font-family: var(--j-type-h1-font); font-weight: var(--jelly-heading-weight, 500); font-size: var(--j-type-h1-size); line-height: var(--j-type-h1-line);
   letter-spacing: var(--j-type-h1-track); text-transform: var(--j-type-h1-case); text-wrap: balance;
 }
 :where([data-jelly-legacy-styles="off"] main [data-section-frame] h2) {
-  margin: 0; font-family: var(--j-type-h2-font); font-size: var(--j-type-h2-size); line-height: var(--j-type-h2-line);
+  margin: 0; font-family: var(--j-type-h2-font); font-weight: var(--jelly-heading-weight, 500); font-size: var(--j-type-h2-size); line-height: var(--j-type-h2-line);
   letter-spacing: var(--j-type-h2-track); text-transform: var(--j-type-h2-case); text-wrap: balance;
 }
 /* Headings inside the product page's buying column, cards and lists are small. */
 :where([data-jelly-legacy-styles="off"] main :is(.jelly-product-description, .jelly-specifications, .jelly-product-tabs-section, .jelly-product-information) h2) {
   font-size: var(--j-type-h4-size, 1.25rem); line-height: var(--j-type-h4-line, 1.3);
 }
-:where([data-jelly-legacy-styles="off"] main [data-section-frame] h3) { margin: 0; font-family: var(--j-type-h3-font); line-height: var(--j-type-h3-line, 1.25); }
+:where([data-jelly-legacy-styles="off"] main [data-section-frame] h3) { margin: 0; font-family: var(--j-type-h3-font); font-weight: var(--jelly-heading-weight, 500); line-height: var(--j-type-h3-line, 1.25); }
 :where([data-jelly-legacy-styles="off"] .jelly-section-intro, [data-jelly-legacy-styles="off"] .jelly-section-header) { display: grid; gap: var(--j-space-sm, 12px); }
 :where([data-jelly-legacy-styles="off"] .jelly-section-header) { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
 :where([data-jelly-legacy-styles="off"] [data-align="center"] .jelly-section-intro) { justify-items: center; margin-inline: auto; text-align: center; }

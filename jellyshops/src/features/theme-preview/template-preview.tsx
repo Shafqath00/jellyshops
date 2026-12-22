@@ -17,7 +17,7 @@ import { MAX_COMPARE, useCompareList } from "@/features/storefront/compare-list"
 import type { CompareItem } from "@/features/storefront/compare-table";
 import { ComparePageView, CompareTrayView } from "@/features/storefront/components/compare-view";
 import type { ThemePreviewConfig } from "./configs";
-import { SAMPLE_ARTICLES, sampleArticle } from "./sample-articles";
+import { SAMPLE_ARTICLES, sampleArticle, sampleArticles } from "./sample-articles";
 import { cardSignals, productSignals, recommendProducts } from "@/features/storefront/recommendations";
 import { merchantEditedSnapshot } from "@/lib/settings-fuzz/merchant-edits";
 
@@ -126,8 +126,8 @@ export function previewPages(config: ThemePreviewConfig, productPage: Storefront
         { type: "bulletList", content: config.page.bullets.map((text) => ({ type: "listItem", content: [{ type: "paragraph", content: [{ type: "text", text }] }] })) },
       ] } } },
     } as unknown as StorefrontPageContext,
-    blog: { pageType: "blog", resource: { id: "journal", handle: "journal", data: { storeSlug: "preview", blog: { title: "Journal", handle: "journal" }, articles: SAMPLE_ARTICLES } } } as unknown as StorefrontPageContext,
-    article: { pageType: "article", resource: { id: SAMPLE_ARTICLES[0].id, handle: SAMPLE_ARTICLES[0].handle, data: { storeSlug: "preview", blog: { title: "Journal", handle: "journal" }, article: sampleArticle } } } as unknown as StorefrontPageContext,
+    blog: { pageType: "blog", resource: { id: "journal", handle: "journal", data: { storeSlug: "preview", blog: { title: "Journal", handle: "journal" }, articles: sampleArticles(config.articleImages) } } } as unknown as StorefrontPageContext,
+    article: { pageType: "article", resource: { id: SAMPLE_ARTICLES[0].id, handle: SAMPLE_ARTICLES[0].handle, data: { storeSlug: "preview", blog: { title: "Journal", handle: "journal" }, article: { ...sampleArticle, ...sampleArticles(config.articleImages)[0] } } } } as unknown as StorefrontPageContext,
     "not-found": { pageType: "not-found", resource: null },
     compare: { pageType: "page", resource: null } as unknown as StorefrontPageContext,
   };

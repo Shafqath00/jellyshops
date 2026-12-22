@@ -105,7 +105,7 @@
       "headingWeight": 500,
       "bodyWeight": 400,
       "bodySize": 16,
-      "headingSize": 60
+      "headingSize": 64
     },
     "buttons": {
       "style": "solid",
@@ -165,14 +165,14 @@
         "textCase": "theme"
       },
       "h2": {
-        "size": 44,
+        "size": 34,
         "font": "heading",
         "lineHeight": "theme",
         "letterSpacing": "theme",
         "textCase": "theme"
       },
       "h3": {
-        "size": 28,
+        "size": 24,
         "font": "heading",
         "lineHeight": "theme",
         "letterSpacing": "theme",
@@ -231,7 +231,7 @@
       }
     },
     "fields": {
-      "radius": "soft",
+      "radius": "theme",
       "borderWidth": "theme",
       "height": "theme"
     },
@@ -266,6 +266,16 @@
     "animations": {
       "reveal": false,
       "smoothScroll": false
+    },
+    "textRoles": {
+      "cardTitle": {
+        "weight": "500",
+        "size": "16"
+      },
+      "cardPrice": {
+        "weight": "400",
+        "size": "15"
+      }
     }
   },
   "sections": []
