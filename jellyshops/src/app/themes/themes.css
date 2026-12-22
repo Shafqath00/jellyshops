@@ -1,15 +1,16 @@
 /* The built-in themes, loaded after platform.css. Themes move to jelly.theme one at a time (docs/plans/
    2026-12-21-template-architecture.md, F1); there their rules beat the platform's whatever their weight, and lose only to the
    merchant's choices (jelly.owner). Until then a theme shares the platform's layer, where weight and order decide.
-   <theme>-base.css: a moved theme's plain element rules and its rules for earlier page layouts, which still compete with the
-   platform components (written by scripts/generate-theme-assets.mjs). */
+   <theme>-base.css: a moved theme's plain element rules, its components.css and its rules for earlier page layouts, which still
+   compete with the platform components (written by scripts/generate-theme-assets.mjs). */
 
 @import "./theme-kit.css" layer(jelly.components);
 @import "./jelly-minimal.css" layer(jelly.components);
 @import "./jelly-avenue.css" layer(jelly.components);
 @import "./jelly-resthaven-base.css" layer(jelly.components);
 @import "./jelly-resthaven.css" layer(jelly.theme);
-@import "./jelly-forma.css" layer(jelly.components);
+@import "./jelly-forma-base.css" layer(jelly.components);
+@import "./jelly-forma.css" layer(jelly.theme);
 @import "./jelly-halo.css" layer(jelly.components);
 @import "./jelly-diode.css" layer(jelly.components);
 @import "./theme-kit-late.css" layer(jelly.components);

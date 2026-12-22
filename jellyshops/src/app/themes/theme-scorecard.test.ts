@@ -32,8 +32,10 @@ export const MAIN_SECTIONS: Record<string, string> = {
 /** Stylesheets that draw a theme: its own file(s), plus the shared kits for the two themes still built on them. */
 function stylesheetsOf(id: string, styleId: string): Record<string, string> {
   const files: Record<string, string> = {};
-  const folder = path.join(themesSource, id, "theme.css");
-  if (existsSync(folder)) files[`themes/${id}/theme.css`] = readFileSync(folder, "utf8");
+  for (const name of ["components.css", "theme.css"]) {
+    const file = path.join(themesSource, id, name);
+    if (existsSync(file)) files[`themes/${id}/${name}`] = readFileSync(file, "utf8");
+  }
   const builtIn = { "jelly-signature": "jelly-minimal.css", "jelly-avenue": "jelly-avenue.css" }[styleId];
   if (builtIn) {
     files[`app/${builtIn}`] = readFileSync(path.join(__dirname, builtIn), "utf8");

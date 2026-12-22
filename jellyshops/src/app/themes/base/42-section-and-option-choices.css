@@ -1,0 +1,62 @@
+/*
+ * Choices the merchant makes for one section, hero, product or option. In jelly.owner, so they beat every theme's own
+ * component rules: how an option is drawn (colour or photo swatches), gaps set in the editor, the order on phones, and
+ * "Text alignment".
+ */
+
+/* Product options shown as colour or photo swatches. */
+[data-jelly-theme] .jelly-product-option-values[data-display] button { display: inline-grid; place-items: center; width: 44px; height: 44px; min-width: 44px; padding: 0; border-radius: 50%; background: transparent; }
+[data-jelly-theme] .jelly-product-option-values[data-display="image"] button { width: 56px; height: 56px; border-radius: var(--jelly-card-radius, 4px); overflow: hidden; }
+[data-jelly-theme] .jelly-product-option-values[data-display] button .jelly-swatch { display: block; width: 28px; height: 28px; border-radius: 50%; background: var(--swatch); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.18); }
+[data-jelly-theme] .jelly-product-option-values[data-display="image"] button .jelly-swatch { width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
+[data-jelly-theme] .jelly-product-option-values[data-display] button[aria-pressed="true"] { background: transparent; color: inherit; border-color: var(--theme-text, currentColor); box-shadow: 0 0 0 2px var(--theme-background, #fff), 0 0 0 4px var(--theme-text, currentColor); }
+[data-jelly-theme] .jelly-product-option-values[data-display] button:disabled { text-decoration: none; opacity: 0.4; position: relative; }
+[data-jelly-theme] .jelly-product-option-values[data-display] button:disabled::after { content: ""; position: absolute; inset: 50% 6px auto; height: 1px; background: currentColor; transform: rotate(-45deg); }
+
+/* Where the hero's words sit. */
+[data-jelly-theme] .jelly-hero[data-align="right"] .jelly-hero-content { align-items: flex-end; margin-inline-start: auto; }
+[data-jelly-theme] .jelly-hero[data-align="center"] .jelly-hero-content { align-items: center; margin-inline: auto; }
+[data-jelly-theme] .jelly-hero[data-align="right"] .jelly-hero-actions { justify-content: flex-end; }
+[data-jelly-theme] .jelly-hero[data-align="center"] .jelly-hero-actions { justify-content: center; }
+
+/* Gaps and phone order set in the editor (hero, image with text, main product). */
+[data-jelly-theme] .jelly-hero .jelly-hero-content[data-custom-gap] { display: flex; flex-direction: column; }
+[data-jelly-theme] .jelly-hero .jelly-hero-content[data-custom-gap] > * { margin-block: 0; }
+[data-jelly-theme] .jelly-image-text .jelly-image-text-layout[style*="--split-gap-base"] { gap: var(--split-gap-base); }
+@media (min-width: 768px) and (max-width: 1023px) {
+  [data-jelly-theme] .jelly-image-text .jelly-image-text-layout[style*="--split-gap-tablet"] { gap: var(--split-gap-tablet); }
+}
+@media (max-width: 767px) {
+  [data-jelly-theme] .jelly-image-text .jelly-image-text-layout[style*="--split-gap-mobile"] { gap: var(--split-gap-mobile); }
+  [data-jelly-theme] .jelly-image-text .jelly-image-text-layout[data-phone-order="copy"] .jelly-image-text-content { order: -1; }
+  [data-jelly-theme] .jelly-main-product[data-phone-first="details"] .jelly-main-product-details { order: -1; }
+  [data-jelly-theme] .jelly-hero .jelly-hero-content[data-phone-gap] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--hero-phone-gap) !important;
+  }
+  [data-jelly-theme] .jelly-hero .jelly-hero-content[data-phone-gap] > * { margin-block: 0; }
+}
+
+/*
+ * Section "Text alignment" (desktop, tablet, phone) for themes on the platform defaults and themes with their own
+ * CSS (Resthaven, Forma, Halo, Diode, generated and uploaded themes). Jelly Minimal and Avenue have the same rules in
+ * theme-kit.css. Only sections whose merchant (or starter) chose an alignment carry data-section-style~="align".
+ */
+:is([data-jelly-legacy-styles="off"], [data-jelly-legacy-styles="own"]) [data-section-style~="align"] :is(h1, h2, h3, h4, p, [class*="-intro"], [class*="-header"], [class*="-content"], [class*="-copy"]) { text-align: var(--section-align); }
+:is([data-jelly-legacy-styles="off"], [data-jelly-legacy-styles="own"]) [data-section-style~="align"] :is([class*="-actions"], .jelly-eyebrow) { justify-content: var(--section-justify); }
+:is([data-jelly-legacy-styles="off"], [data-jelly-legacy-styles="own"]) [data-section-style~="align"] :is([class*="-content"], [class*="-copy"], .jelly-section-intro) { justify-items: var(--section-justify); align-items: var(--section-justify); }
+@media (min-width: 768px) and (max-width: 1023px) {
+  :is([data-jelly-legacy-styles="off"], [data-jelly-legacy-styles="own"]) [data-section-tablet~="align"] :is(h1, h2, h3, h4, p, [class*="-intro"], [class*="-header"], [class*="-content"], [class*="-copy"]) { text-align: var(--section-align-t); }
+  :is([data-jelly-legacy-styles="off"], [data-jelly-legacy-styles="own"]) [data-section-tablet~="align"] :is([class*="-actions"], .jelly-eyebrow) { justify-content: var(--section-justify-t); }
+  :is([data-jelly-legacy-styles="off"], [data-jelly-legacy-styles="own"]) [data-section-tablet~="align"] :is([class*="-content"], [class*="-copy"], .jelly-section-intro) { justify-items: var(--section-justify-t); align-items: var(--section-justify-t); }
+}
+@media (max-width: 767px) {
+  :is([data-jelly-legacy-styles="off"], [data-jelly-legacy-styles="own"]) [data-section-mobile~="align"] :is(h1, h2, h3, h4, p, [class*="-intro"], [class*="-header"], [class*="-content"], [class*="-copy"]) { text-align: var(--section-align-m); }
+  :is([data-jelly-legacy-styles="off"], [data-jelly-legacy-styles="own"]) [data-section-mobile~="align"] :is([class*="-actions"], .jelly-eyebrow) { justify-content: var(--section-justify-m); }
+  :is([data-jelly-legacy-styles="off"], [data-jelly-legacy-styles="own"]) [data-section-mobile~="align"] :is([class*="-content"], [class*="-copy"], .jelly-section-intro) { justify-items: var(--section-justify-m); align-items: var(--section-justify-m); }
+}
+/* Below 900px these header layouts keep the store name centred between the menu button and the icons. */
+@media (max-width: 899px) {
+  [data-jelly-legacy-styles="off"] .jelly-header:is(:not([data-header-layout]), [data-header-layout="search-bar"]) > .jelly-header-brand { text-align: center; }
+}

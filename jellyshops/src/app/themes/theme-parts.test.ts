@@ -7,12 +7,12 @@ const root = path.join(__dirname, "..", "..", "..");
 const baselinePath = path.join(__dirname, "theme-css-internals.baseline.json");
 const baseline = JSON.parse(readFileSync(baselinePath, "utf8")) as Record<string, string[]>;
 
-/** Theme stylesheets checked: every folder theme's source CSS (and legacy.css), the built-in themes and the shared kits. */
+/** Theme stylesheets checked: every folder theme's source CSS (with components.css and legacy.css), the built-in themes and the shared kits. */
 function stylesheets(): Record<string, string> {
   const themes = path.join(root, "packages/storefront-themes/src/themes");
   const files: Record<string, string> = {};
   for (const id of readdirSync(themes)) {
-    for (const name of ["theme.css", "legacy.css"]) {
+    for (const name of ["components.css", "theme.css", "legacy.css"]) {
       const file = path.join(themes, id, name);
       try { if (statSync(file).isFile()) files[`themes/${id}/${name}`] = readFileSync(file, "utf8"); } catch { /* no such file */ }
     }
