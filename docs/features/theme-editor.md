@@ -33,3 +33,21 @@ Plain-language names for pages, sections and settings come from `jellyshops/pack
 
 - The full-screen editor is portalled to `<body>`; the admin shell's fade-in creates a stacking context that would otherwise trap it under the admin header.
 - Editor permissions: `storefront:view` to open, `storefront:edit` to change, `storefront:publish` to publish (`developer:*` for developer-only tools).
+
+## Shop words (F2, 2026-12-22)
+
+Every text the storefront draws by itself ("Add to cart", "Sort by", error messages, labels for screen readers) is a word in `packages/storefront-schema/src/storefront-words.ts`. A merchant can change any of them, per language:
+
+- **Click it** in the preview: the settings panel shows "Text you clicked" with a box for that word, above the section's own settings.
+- **Theme settings > Shop words**: all words by part of the shop, with a search.
+
+Saved in the theme settings under `words` (`{ main: { key: text }, fr: { … } }`), so they follow draft, publish and undo. An empty box means the usual text. The order is: the shop's word for the language, the built-in translation, the shop's main-language word, English. Words stay when the design is switched or a saved look is applied.
+
+**Writing storefront code:** never write a text a shopper reads into a component. Add a key to `STOREFRONT_WORDS` (full sentence, `{name}` for values; a singular and a plural key where needed) and use `useWords()`, or `<Word k="…"/>` outside a component, or `<WordAround>` when a value inside the sentence is bold. Helpers that build texts outside React take a `word` argument.
+
+**The editability check** fails when a text can't be changed:
+
+- `src/features/theme-preview/editability.test.tsx` draws every platform section and every design's pages with marked words, and reports any text that is not a word, the merchant's content or sample data. It also checks that a click on a word finds it.
+- `src/features/theme-preview/fixed-text.test.ts` reads the source and stylesheets for text that only shows after a click (dialogs, errors).
+
+Not covered yet: checkout, account and order pages, and the older built-in pages used by stores without a published design. Words added in F2 are in English until translated (fr/es/de/hi have the first 62).

@@ -224,6 +224,7 @@ Rules that matter (learned the hard way):
 - Every section the editor styles per section (colours, fonts, padding, show on, shadows) is controlled by variables on the section wrapper (`--section-*`, `data-section-style`). Read the existing numbered sections 12 to 19 in `jelly-avenue.css` to see how a theme lets those win; copy them.
 - Phones are up to 767 px, tablets 768 to 1023 px, desktop 1024 px and up. Per-device values the merchant sets are written as `-m` (phone) and `-t` (tablet) variables and `data-*-mobile/tablet` attributes; section 17 and 18 of each theme file turn them into rules. Start from the closest theme's file so you inherit them.
 
+**No words in CSS.** `content: "New"` can't be changed or translated by the merchant; the theme scorecard's Editable column fails. Every text comes from a setting, a block or a shop word (`docs/features/theme-editor.md`).
 ### Step 5: Add the preview image
 
 Put `preview.svg` (and any icons or images) in `jellyshops/public/themes/jelly-studio/`. Manifest asset paths are validated: they must be `/themes/<id>/<file>`, with no `..` and no external URLs.

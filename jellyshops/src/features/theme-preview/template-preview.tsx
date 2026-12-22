@@ -4,7 +4,8 @@ import { rankSuggestions } from "@/features/storefront/product-suggestions";
 import { useEffect, useMemo, useState } from "react";
 import type { CommerceDataProvider, PublicProduct, StorefrontCartAccess, StorefrontPageContext } from "@jelly/storefront-renderer";
 import { getStarterPack, resolveTheme, usesProductCompare } from "@jelly/storefront-themes";
-import type { RuntimeMenuV4, SectionNode } from "@jelly/storefront-schema";
+import { StoreWordsContext, useWords } from "@jelly/storefront-renderer";
+import { readStoreWords, type RuntimeMenuV4, type SectionNode } from "@jelly/storefront-schema";
 import type { ConfiguredOptionSelection } from "@/lib/domain";
 import { createProductPresentationContext } from "@/features/storefront/product-presentation";
 import { bindingKey } from "@/features/storefront/dynamic-settings";
@@ -50,9 +51,10 @@ const pounds = (value: number) => `£${value.toLocaleString("en-GB", { minimumFr
 export function useProductContext(config: ThemePreviewConfig): StorefrontPageContext {
   const [selections, setSelections] = useState<ConfiguredOptionSelection[]>([]);
   const [quantity, setQuantity] = useState(1);
+  const word = useWords();
   const product = previewCatalogProduct(config);
   const presentation = createProductPresentationContext({
-    product, currency: "GBP", shippingCopy: config.product.shippingCopy, selections, quantity,
+    product, word, currency: "GBP", shippingCopy: config.product.shippingCopy, selections, quantity,
     onSelectionsChange: setSelections, onQuantityChange: setQuantity, onAddToCart: async () => ({ ok: true }),
     relatedProducts: recommendProducts(productSignals(product), config.products, cardSignals, 12),
   });
@@ -165,7 +167,16 @@ function brandValueLoader(values: BrandPreviewValues) {
   };
 }
 
-export function TemplatePreview({ template, config, productLayout, collectionLayout, onOpenCompare, edits = 0, brandValues }: { brandValues?: BrandPreviewValues; /** Merchant-edit fuzz seed (0 = the starter as shipped). */ edits?: number; template: PreviewTemplate; config: ThemePreviewConfig; productLayout?: string; collectionLayout?: string; onOpenCompare?: () => void }) {
+interface TemplatePreviewProps { brandValues?: BrandPreviewValues; /** Merchant-edit fuzz seed (0 = the starter as shipped). */ edits?: number; template: PreviewTemplate; config: ThemePreviewConfig; productLayout?: string; collectionLayout?: string; onOpenCompare?: () => void }
+
+/** The previewed page, with the design's own shop words when it has any. */
+export function TemplatePreview(props: TemplatePreviewProps) {
+  const { themeSettings } = props.config;
+  const words = useMemo(() => readStoreWords(themeSettings), [themeSettings]);
+  return <StoreWordsContext.Provider value={words}><PreviewedPage {...props} /></StoreWordsContext.Provider>;
+}
+
+function PreviewedPage({ template, config, productLayout, collectionLayout, onOpenCompare, edits = 0, brandValues }: TemplatePreviewProps) {
   const productPage = useProductContext(config);
   const cartPage = useCartContext(config);
   // Built once per theme: getStarterPack returns a fresh copy each call, which would re-run the loader every render.

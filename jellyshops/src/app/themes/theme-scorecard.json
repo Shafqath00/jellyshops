@@ -29,6 +29,7 @@
     "kit": true,
     "conformance": true,
     "lintFindings": 6,
+    "fixedTexts": 0,
     "cssGzipKb": 18.6
   },
   "jelly-diode": {
@@ -61,6 +62,7 @@
     "kit": true,
     "conformance": true,
     "lintFindings": 0,
+    "fixedTexts": 0,
     "cssGzipKb": 8.8
   },
   "jelly-forma": {
@@ -93,6 +95,7 @@
     "kit": true,
     "conformance": false,
     "lintFindings": 0,
+    "fixedTexts": 0,
     "cssGzipKb": 6.2
   },
   "jelly-halo": {
@@ -125,6 +128,7 @@
     "kit": true,
     "conformance": true,
     "lintFindings": 0,
+    "fixedTexts": 0,
     "cssGzipKb": 8.4
   },
   "jelly-harbour": {
@@ -157,6 +161,7 @@
     "kit": true,
     "conformance": true,
     "lintFindings": 0,
+    "fixedTexts": 0,
     "cssGzipKb": 14.8
   },
   "jelly-resthaven": {
@@ -189,6 +194,7 @@
     "kit": true,
     "conformance": true,
     "lintFindings": 0,
+    "fixedTexts": 0,
     "cssGzipKb": 4.4
   },
   "jelly-signature": {
@@ -221,6 +227,7 @@
     "kit": true,
     "conformance": true,
     "lintFindings": 2,
+    "fixedTexts": 0,
     "cssGzipKb": 14.8
   }
 }

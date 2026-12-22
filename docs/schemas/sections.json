@@ -14697,6 +14697,57 @@
           "dynamicTypes": [
             "collection_reference"
           ]
+        },
+        {
+          "type": "text",
+          "key": "story1Title",
+          "label": "Post 1 title",
+          "group": "content",
+          "maxLength": 120,
+          "defaultValue": "The ritual of everyday objects"
+        },
+        {
+          "type": "link",
+          "key": "story1Link",
+          "label": "Post 1 link",
+          "group": "content",
+          "dynamicTypes": [
+            "url"
+          ]
+        },
+        {
+          "type": "text",
+          "key": "story2Title",
+          "label": "Post 2 title",
+          "group": "content",
+          "maxLength": 120,
+          "defaultValue": "A guide to thoughtful gifting"
+        },
+        {
+          "type": "link",
+          "key": "story2Link",
+          "label": "Post 2 link",
+          "group": "content",
+          "dynamicTypes": [
+            "url"
+          ]
+        },
+        {
+          "type": "text",
+          "key": "story3Title",
+          "label": "Post 3 title",
+          "group": "content",
+          "maxLength": 120,
+          "defaultValue": "Notes from our makers"
+        },
+        {
+          "type": "link",
+          "key": "story3Link",
+          "label": "Post 3 link",
+          "group": "content",
+          "dynamicTypes": [
+            "url"
+          ]
         }
       ],
       "settingsSchema": {
@@ -16776,6 +16827,22 @@
           "dynamicTypes": [
             "collection_reference"
           ]
+        },
+        {
+          "type": "text",
+          "key": "note",
+          "label": "Short note",
+          "group": "content",
+          "maxLength": 80,
+          "defaultValue": "Made for slow moments"
+        },
+        {
+          "type": "text",
+          "key": "photoNote",
+          "label": "Text while there is no photo",
+          "group": "content",
+          "maxLength": 80,
+          "defaultValue": "Our process, in detail"
         }
       ],
       "settingsSchema": {

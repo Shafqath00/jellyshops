@@ -94,7 +94,7 @@ class SectionGuard extends Component<{ label: string; children: ReactNode }, { f
   }
 }
 
-const menus: Record<string, RuntimeMenuV4> = {
+export const baselineMenus: Record<string, RuntimeMenuV4> = {
   main: { id: "baseline-main", handle: "main", items: [
     { id: "home", label: "Home", target: { kind: "home" }, children: [] },
     { id: "shop", label: "Shop all", target: { kind: "search" }, children: [{ id: "new", label: "New arrivals", target: { kind: "search" }, children: [] }] },
@@ -102,7 +102,9 @@ const menus: Record<string, RuntimeMenuV4> = {
   ] },
 };
 
-export function BaselineSections({ group, config, seed, themeId, legacyOff = true }: { group: BaselineGroup; config: ThemePreviewConfig; seed?: number; themeId?: string; legacyOff?: boolean }) {
+export const baselinePhotos = (config: ThemePreviewConfig) => [config.product.media.map((item) => item.url), config.products.map((item) => item.imageUrl)].flat().filter(Boolean);
+
+export function BaselineSections({ group, config, seed, themeId, legacyOff = true, mode = "preview", sections }: { /** The editability check also draws the sections as the editor does. */ mode?: "preview" | "editor" | "published"; /** Draw these sections instead of building the set. */ sections?: BaselineEntry[]; group: BaselineGroup; config: ThemePreviewConfig; seed?: number; themeId?: string; legacyOff?: boolean }) {
   const productPage = useProductContext(config);
   const cartPage = useCartContext(config);
   const pages = previewPages(config, productPage, cartPage);
@@ -110,12 +112,12 @@ export function BaselineSections({ group, config, seed, themeId, legacyOff = tru
   const cart = usePreviewCart();
   const products = withPreviewQuickAdd(config.products);
   const commerce: CommerceDataProvider = { initialProducts: products, cart, ratings: config.ratings, reviews: sampleReviews, async getProducts(input) { return products.slice(0, input?.limit ?? products.length); } };
-  const photos = [config.product.media.map((item) => item.url), config.products.map((item) => item.imageUrl)].flat().filter(Boolean);
-  const [entries] = useState(() => seed ? fuzzedBaselineSections(baselineSections(photos), seed, photos) : baselineSections(photos));
+  const photos = baselinePhotos(config);
+  const [entries] = useState(() => sections ?? (seed ? fuzzedBaselineSections(baselineSections(photos), seed, photos) : baselineSections(photos)));
   const shown = entries.filter((entry) => entry.group === group);
   const render = (entry: BaselineEntry) => <div key={entry.section.id} data-baseline-section={entry.label}>
-    <p style={{ margin: 0, padding: "4px 8px", font: "12px/1.4 ui-monospace, monospace", background: "#eef0f3", color: "#3b4250" }}>{entry.label}</p>
-    <SectionGuard label={entry.label}><RegistrySectionRenderer section={entry.section} mode="preview" commerce={commerce} region={entry.region} page={page} menus={menus} storeSlug="baseline" themeId={themeId} /></SectionGuard>
+    <p data-baseline-label="" style={{ margin: 0, padding: "4px 8px", font: "12px/1.4 ui-monospace, monospace", background: "#eef0f3", color: "#3b4250" }}>{entry.label}</p>
+    <SectionGuard label={entry.label}><RegistrySectionRenderer section={entry.section} mode={mode} commerce={commerce} region={entry.region} page={page} menus={baselineMenus} storeSlug="baseline" themeId={themeId} /></SectionGuard>
   </div>;
   // Old default storefront rules (globals.css) are off, as for every new theme: only the platform layer applies.
   return <div className="jelly-storefront" data-jelly-legacy-styles={legacyOff ? "off" : undefined}>
