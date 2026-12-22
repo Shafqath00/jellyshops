@@ -4,6 +4,7 @@ import type { StorefrontTemplateType, ArticleResource, BlogResource, CatalogAdmi
 import { formatMoney, type ConfiguredOptionSelection, type Currency, type Product } from "@/lib/domain";
 import { createProductPresentationContext } from "@/features/storefront/product-presentation";
 import { pairProducts, recommendProducts } from "@/features/storefront/recommendations";
+import type { WordLookup } from "@jelly/storefront-schema";
 
 /** The live store's quick-add rule (one buyable variant, no options), from the editor's catalog data. */
 function previewQuickAdd(product: CatalogAdminCollectionDetail["products"][number]): Pick<PublicProduct, "quickAdd"> {
@@ -65,8 +66,9 @@ export interface EditorProductPreviewRuntime {
   onQuantityChange(quantity: number): void;
 }
 
-function previewProductPresentation(product: Product, currency: Currency, runtime: EditorProductPreviewRuntime, relatedProducts: PublicProduct[], pairedProducts: PublicProduct[]): ProductPresentationContext {
+function previewProductPresentation(product: Product, currency: Currency, runtime: EditorProductPreviewRuntime, relatedProducts: PublicProduct[], pairedProducts: PublicProduct[], word?: WordLookup): ProductPresentationContext {
   return createProductPresentationContext({
+    ...(word ? { word } : {}),
     product, currency, selections: runtime.selections, quantity: runtime.quantity,
     onSelectionsChange: runtime.onSelectionsChange, onQuantityChange: runtime.onQuantityChange,
     // Editor preview deliberately exercises the same delegated contract without mutating a shopper cart.
@@ -109,6 +111,7 @@ export function createEditorPreviewPageContext({
   productDetail,
   productRuntime,
   collectionDetail,
+  word,
 }: {
   type: StorefrontTemplateType;
   resourceId?: string;
@@ -119,6 +122,8 @@ export function createEditorPreviewPageContext({
   productDetail?: Product | null;
   productRuntime?: EditorProductPreviewRuntime;
   collectionDetail?: CatalogAdminCollectionDetail | null;
+  /** The shop's words for the product page's messages ("Out of stock"). */
+  word?: WordLookup;
 }): StorefrontPageContext | null {
   if (type === "home") return { pageType: "home", resource: null };
   if (type === "cart") return { pageType: "cart", resource: null };
@@ -135,7 +140,7 @@ export function createEditorPreviewPageContext({
   if (type === "product") {
     if (!productDetail || !productRuntime) return null;
     if (productDetail.id !== resourceId && !(resourceId === undefined && productDetail.id === EXAMPLE_PRODUCT_ID)) return null;
-    return { pageType: "product", resource: { id: productDetail.id, handle: productDetail.slug, data: { title: productDetail.name, product: productDetail, productPresentation: previewProductPresentation(productDetail, catalog.currency ?? "USD", productRuntime, editorRecommendations(catalog, productDetail.id), editorPairings(catalog, productDetail.id)) } } };
+    return { pageType: "product", resource: { id: productDetail.id, handle: productDetail.slug, data: { title: productDetail.name, product: productDetail, productPresentation: previewProductPresentation(productDetail, catalog.currency ?? "USD", productRuntime, editorRecommendations(catalog, productDetail.id), editorPairings(catalog, productDetail.id), word) } } };
   }
   if (type === "collection") {
     if (!collectionDetail || collectionDetail.id !== resourceId || collectionDetail.storeId !== storeId) return null;

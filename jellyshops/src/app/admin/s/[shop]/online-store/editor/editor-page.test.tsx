@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 
@@ -27,6 +27,7 @@ const api = {
   listDynamicSources: vi.fn(async () => []),
   listThemeLooks: vi.fn(async () => ({ looks: [{ id: "look-1", name: "Winter", themeId: "jelly-signature", themeVersion: "1.0.0", settings: {}, createdAt: "", updatedAt: "" }] })),
   updateTemplate: vi.fn(async (_store: string, id: string, revision: number, patch: { layout: Record<string, unknown> }) => ({ template: { ...template, id, revision: revision + 1, layout: patch.layout }, generation: 6 })),
+  saveThemeConfiguration: vi.fn(async (_store: string, revision: number, theme: Record<string, unknown>) => ({ theme: { storeId: "s1", ...theme, revision: revision + 1 }, generation: 7 })),
   uploadMedia: vi.fn(),
 };
 
@@ -126,4 +127,40 @@ it("selects a duplicate before autosave and does not steal focus when the save f
   }
   await screen.findByText("All changes saved");
   expect(new URLSearchParams(window.location.search).get("block")).toBe("title");
+});
+
+it("clicking a built-in text in the preview offers that shop word, and typing changes it everywhere", async () => {
+  const newsletter = { id: "news", type: "newsletter", enabled: true, settings: {}, blocks: [] };
+  api.listTemplates.mockResolvedValueOnce([{ ...structuredClone(template), layout: { sections: [{ kind: "inline", section: newsletter }] } }] as never);
+  const user = userEvent.setup();
+  await loaded();
+  const preview = await waitFor(() => {
+    const body = screen.getByTitle<HTMLIFrameElement>("Storefront preview").contentDocument!.body;
+    expect(within(body).getByText("I agree to receive updates from this store.")).toBeInTheDocument();
+    return within(body);
+  }, { timeout: 5000 });
+  fireEvent.click(preview.getByText("I agree to receive updates from this store."));
+  const card = await screen.findByRole("region", { name: "Text you clicked" });
+  fireEvent.change(within(card).getByRole("textbox", { name: "I agree to receive updates from this store." }), { target: { value: "Yes, send me news" } });
+  await waitFor(() => expect(api.saveThemeConfiguration).toHaveBeenCalled(), { timeout: 5000 });
+  expect(api.saveThemeConfiguration.mock.calls.at(-1)![2].settings).toEqual({ words: { main: { "form.consent": "Yes, send me news" } } });
+  expect(await preview.findByText("Yes, send me news")).toBeInTheDocument();
+  // The section's own settings stay below the card, and the whole list is one click away.
+  await user.click(within(card).getByRole("button", { name: "All shop words" }));
+  expect(await screen.findByRole("searchbox", { name: "Search shop words" })).toBeInTheDocument();
+  expect(screen.queryByRole("region", { name: "Text you clicked" })).not.toBeInTheDocument();
+});
+
+it("applying a saved look keeps the shop's own words", async () => {
+  api.getThemeConfiguration.mockResolvedValueOnce({ storeId: "s1", revision: 0, themeId: "jelly-signature", themeVersion: "1.0.0", settings: { words: { main: { "cart.title": "Basket" } } } } as never);
+  api.listThemeLooks.mockResolvedValueOnce({ looks: [{ id: "look-1", name: "Winter", themeId: "jelly-signature", themeVersion: "1.0.0", settings: { colors: { accent: "#112233" }, words: { main: { "cart.title": "Old words" } } }, createdAt: "", updatedAt: "" }] } as never);
+  const user = userEvent.setup();
+  await loaded();
+  await user.click(screen.getAllByRole("button", { name: "Theme settings" })[0]);
+  const looks = await screen.findByRole("region", { name: "Saved looks" });
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+  await user.click(within(looks).getByRole("button", { name: "Apply Winter" }));
+  confirm.mockRestore();
+  await waitFor(() => expect(api.saveThemeConfiguration).toHaveBeenCalled(), { timeout: 5000 });
+  expect(api.saveThemeConfiguration.mock.calls.at(-1)![2].settings).toEqual({ colors: { accent: "#112233" }, words: { main: { "cart.title": "Basket" } } });
 });

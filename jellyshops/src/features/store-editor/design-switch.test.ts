@@ -5,14 +5,15 @@ import { carriedThemeSettings, menusToRestore, withCarriedSettings } from "./des
 const menu = (id: string, handle: string, items: unknown[]): MenuRecord => ({ id, storeId: "s", revision: 1, name: handle, handle, items } as MenuRecord);
 
 describe("switching designs keeps the store's own content", () => {
-  it("carries the logo, social links and languages, but not colours or fonts", () => {
+  it("carries the logo, social links, languages and shop words, but not colours or fonts", () => {
     const carried = carriedThemeSettings({
       branding: { logoUrl: "/api/public/media/s/logo", faviconUrl: "" },
       social: { instagram: "https://instagram.com/shop", tiktok: "" },
       languages: { extra: "fr" },
+      words: { main: { "cart.title": "Basket" } },
       colors: { primary: "#000" },
     });
-    expect(carried).toEqual({ branding: { logoUrl: "/api/public/media/s/logo" }, social: { instagram: "https://instagram.com/shop" }, languages: { extra: "fr" } });
+    expect(carried).toEqual({ branding: { logoUrl: "/api/public/media/s/logo" }, social: { instagram: "https://instagram.com/shop" }, languages: { extra: "fr" }, words: { main: { "cart.title": "Basket" } } });
   });
 
   it("puts carried values over the new design's settings and keeps the rest", () => {

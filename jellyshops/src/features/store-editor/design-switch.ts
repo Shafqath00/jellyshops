@@ -6,7 +6,7 @@ import type { MenuRecord } from "./api/types";
  * settings and menus, so the store's own logo, social links, languages and menus are read before the
  * switch and put back afterwards.
  */
-export const CARRIED_SETTING_GROUPS = ["branding", "social", "languages"] as const;
+export const CARRIED_SETTING_GROUPS = ["branding", "social", "languages", "words"] as const;
 
 type Settings = Record<string, unknown>;
 const record = (value: unknown): Settings => value && typeof value === "object" && !Array.isArray(value) ? value as Settings : {};

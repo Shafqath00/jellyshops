@@ -6,8 +6,8 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { elementControls, getBlockDefinition, getSectionDefinition, listSectionDefinitionsForGroup, listSectionDefinitionsForPage, sectionFitsLimit } from "@jelly/storefront-registry";
-import { type CommerceDataProvider, type StorefrontPageContext } from "@jelly/storefront-renderer";
-import type { ThemeId } from "@jelly/storefront-schema";
+import { createWordLookup, type CommerceDataProvider, type StorefrontPageContext } from "@jelly/storefront-renderer";
+import { readStoreWords, type ThemeId } from "@jelly/storefront-schema";
 import { getThemeDefinition, validateThemeManifest, resolveStorefrontThemeTokens, resolveTheme, storeLanguages } from "@jelly/storefront-themes";
 import { expandRawRuntimeLayout } from "@/features/storefront/resource-loader";
 import { usePreviewBindingValues } from "@/features/store-editor/use-preview-binding-values";
@@ -30,7 +30,7 @@ import type { useEditorState } from "./use-editor-state";
 
 /** Everything worked out from the loaded data: the active template, the selected section and block, its controls and the preview layout. */
 export function useEditorDerived(ctx: ReturnType<typeof useEditorState>) {
-  const { sectionGroups, backendStoreId, token, api, handoff, templates, globals, presets, setDynamicSources, catalog, pages, blogs, articles, themeCatalog, themeConfiguration, activeTemplateId, previewResourceId, setPreviewResourceId, previewQuery, previewProduct, setPreviewProduct, previewCollection, setPreviewCollection, previewProductSelections, setPreviewProductSelections, previewProductQuantity, setPreviewProductQuantity, selection, setSelection, activeGlobalId, viewport, editLanguage, previewSnapshot, libraryRegion, libraryPreviewId, blockPickerSectionId, blockPickerParentId } = ctx;
+  const { drawnWords, sectionGroups, backendStoreId, token, api, handoff, templates, globals, presets, setDynamicSources, catalog, pages, blogs, articles, themeCatalog, themeConfiguration, activeTemplateId, previewResourceId, setPreviewResourceId, previewQuery, previewProduct, setPreviewProduct, previewCollection, setPreviewCollection, previewProductSelections, setPreviewProductSelections, previewProductQuantity, setPreviewProductQuantity, selection, setSelection, activeGlobalId, viewport, editLanguage, previewSnapshot, libraryRegion, libraryPreviewId, blockPickerSectionId, blockPickerParentId } = ctx;
   const activeTemplate = templates.find((template) => template.id === activeTemplateId);
   const previewThemeStyle = useMemo(() => {
     const resolved = resolveTheme(themeConfiguration?.themeId, themeConfiguration?.settings ?? {}, themeConfiguration?.themeVersion);
@@ -180,10 +180,14 @@ export function useEditorDerived(ctx: ReturnType<typeof useEditorState>) {
     themeVersion: themeConfiguration?.themeVersion,
     resource: activeTemplate && isAssignableTemplateType(activeTemplate.type) && previewResourceId ? { type: activeTemplate.type, id: previewResourceId } : undefined,
   });
+  // The shop's own words for built-in texts. Kept stable until a word changes, so other theme edits don't redraw every section.
+  const savedWords = JSON.stringify(themeConfiguration?.settings.words ?? null);
+  const ownWords = useMemo(() => readStoreWords({ words: JSON.parse(savedWords) as unknown }), [savedWords]);
+  const word = useMemo(() => createWordLookup(activeLanguage, ownWords, drawnWords), [activeLanguage, ownWords, drawnWords]);
   const previewPageContext: StorefrontPageContext | null = useMemo(() => activeTemplate
-    ? createEditorPreviewPageContext({ type: activeTemplate.type, resourceId: previewResourceId, storeId: backendStoreId, catalog, content: { pages, blogs, articles }, searchQuery: previewQuery, productDetail: previewProduct, productRuntime: { selections: previewProductSelections, quantity: previewProductQuantity, onSelectionsChange: setPreviewProductSelections, onQuantityChange: setPreviewProductQuantity }, collectionDetail: previewCollection })
+    ? createEditorPreviewPageContext({ type: activeTemplate.type, resourceId: previewResourceId, storeId: backendStoreId, catalog, content: { pages, blogs, articles }, searchQuery: previewQuery, productDetail: previewProduct, productRuntime: { selections: previewProductSelections, quantity: previewProductQuantity, onSelectionsChange: setPreviewProductSelections, onQuantityChange: setPreviewProductQuantity }, collectionDetail: previewCollection, word })
     : null,
-  [activeTemplate?.type, previewResourceId, backendStoreId, catalog, pages, blogs, articles, previewQuery, previewProduct, previewProductSelections, previewProductQuantity, previewCollection]);
+  [activeTemplate?.type, previewResourceId, backendStoreId, catalog, pages, blogs, articles, previewQuery, previewProduct, previewProductSelections, previewProductQuantity, previewCollection, word]);
   const builtInSections = useMemo(() => {
     if (!activeTemplate || !libraryRegion) return [];
     // With groups, the header and footer offer the sections allowed there (shared on every page); one header, one footer.
@@ -245,5 +249,5 @@ export function useEditorDerived(ctx: ReturnType<typeof useEditorState>) {
       setPreviewResourceId(previewResources[0]?.id);
     }
   }, [previewResourceId, previewResources]);
-  return { activeGroups, activeTemplate, previewThemeStyle, validGlobals, sections, previewResources, globalLabels, presetOptions, globalOptions, selectedGlobal, localSection, selectedLocation, selectedBlock, selectedElement, selectedChildOptions, sectionDefinition, baseControls, responsiveView, colorPalette, languages, activeLanguage, selectedControls, selectedSettings, previewLayout, previewPageContext, builtInSections, libraryPreviewSection, blockPickerSection, blockPickerDefinition, pickerFull, blockPickerTypes, selectedTheme, commerce };
+  return { ownWords, activeLanguageName, activeGroups, activeTemplate, previewThemeStyle, validGlobals, sections, previewResources, globalLabels, presetOptions, globalOptions, selectedGlobal, localSection, selectedLocation, selectedBlock, selectedElement, selectedChildOptions, sectionDefinition, baseControls, responsiveView, colorPalette, languages, activeLanguage, selectedControls, selectedSettings, previewLayout, previewPageContext, builtInSections, libraryPreviewSection, blockPickerSection, blockPickerDefinition, pickerFull, blockPickerTypes, selectedTheme, commerce };
 }

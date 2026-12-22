@@ -18,6 +18,7 @@ import { mobileKeys } from "@/features/store-editor/mobile-settings";
 import { MobileEditingNote } from "@/features/store-editor/components/mobile-editing-note";
 import type { EditorViewContext } from "../../hooks/use-editor-controller";
 import { ResetDesignButton } from "@/features/store-editor/components/inspector/reset-design-button";
+import { ClickedWordCard, ShopWordsPanel } from "@/features/store-editor/components/shop-words-panel";
 
 /** Add block choices grouped by kind (product blocks first), in their own order inside each group. */
 export function blockPickerGroups(types: string[]): Array<[string, string[]]> {
@@ -36,6 +37,11 @@ export function EditorInspectorPanel({ ctx }: { ctx: EditorViewContext }) {
   const { backendStoreId, api, looks, looksError, looksBusy, dynamicSources, catalog, themeCatalog, themeConfiguration, selection, setSelection, activeGlobalId, setMobilePanel, diagnostics, libraryRegion, setLibraryRegion, blockPickerSectionId, setBlockPickerSectionId, blockPickerParentId, setBlockPickerParentId, activeTemplate, presetOptions, globalOptions, selectedGlobal, localSection, selectedLocation, selectedBlock, selectedElement, selectedChildOptions, sectionDefinition, baseControls, responsiveView, selectedControls, selectedSettings, builtInSections, blockPickerSection, blockPickerDefinition, blockPickerTypes, selectedTheme, persistThemeSetting, saveThemeLook, renameThemeLook, deleteThemeLook, insertPreset, saveToLibrary, deletePreset, insertBuiltIn, addBlock, removeSelectedSection, insertGlobal, makeGlobal, detachGlobal, updateSelectedSetting, updateSelectedSettings, resetSelectedDesign, saveRichTextDocument, openDiagnostic } = ctx;
   return (
     <>
+      {ctx.clickedWords.length > 0 && selection?.kind !== "theme" && !libraryRegion && !blockPickerSection && (
+        <ClickedWordCard keys={ctx.clickedWords} words={themeConfiguration?.settings.words} language={ctx.activeLanguage}
+          onChange={(words) => { void persistThemeSetting("words", words); }}
+          onShowAll={() => { ctx.setShopWordsOpen(true); setSelection({ kind: "theme" }); setMobilePanel("settings"); }} />
+      )}
       {selection?.kind === "theme" && !libraryRegion && (
         <>
         <div className="sticky top-0 z-10 flex min-h-[52px] items-center gap-2 border-b border-[var(--line)] bg-card px-3 py-2">
@@ -66,6 +72,10 @@ export function EditorInspectorPanel({ ctx }: { ctx: EditorViewContext }) {
           onChange={(path, value) => { void persistThemeSetting(path, value); }}
           bare
         />
+        <details className="te-fold border-b border-[var(--line)]" open={ctx.shopWordsOpen} onToggle={(event) => ctx.setShopWordsOpen(event.currentTarget.open)}>
+          <summary className="cursor-pointer px-4 py-3 text-[13px] font-medium">Shop words</summary>
+          {ctx.shopWordsOpen && <ShopWordsPanel words={themeConfiguration?.settings.words} language={ctx.activeLanguage} languageName={ctx.activeLanguageName} onChange={(words) => { void persistThemeSetting("words", words); }} />}
+        </details>
         <details className="te-fold border-b border-[var(--line)]">
           <summary className="cursor-pointer px-4 py-3 text-[13px] font-medium">Saved looks</summary>
         <ThemeLibraryPanel

@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { ThemeCustomCss, createCollectionLinks, inStorefrontLayer, type RendererSelection } from "@jelly/storefront-renderer";
+import { DrawnWordsContext, StoreWordsContext, ThemeCustomCss, createCollectionLinks, inStorefrontLayer, wordsAt, type RendererSelection } from "@jelly/storefront-renderer";
 import { installedThemeCss } from "@/features/storefront/installed-theme";
 import type { RuntimeMenuV4, SectionNode } from "@jelly/storefront-schema";
 import { themeSocialLinks, legacyStylesAttribute, themeStyleId } from "@jelly/storefront-themes";
@@ -14,7 +14,7 @@ import type { EditorViewContext } from "../../hooks/use-editor-controller";
 
 /** The storefront preview in the middle of the editor. */
 export function EditorPreviewPane({ ctx }: { ctx: EditorViewContext }) {
-  const { activeStore, backendStoreId, menuRecords, catalog, pages, blogs, articles, themeConfiguration, selection, setSelection, setActiveGlobalId, viewport, mobilePanel, setMobilePanel, desktopSidebarOpen, setDesktopSidebarOpen, previewInspectorEnabled, previewSnapshot, invalidatePreview, previewThemeStyle, validGlobals, selectedGlobal, activeLanguage, previewLayout, previewPageContext, commerce } = ctx;
+  const { ownWords, drawnWords, setClickedWords, activeStore, backendStoreId, menuRecords, catalog, pages, blogs, articles, themeConfiguration, selection, setSelection, setActiveGlobalId, viewport, mobilePanel, setMobilePanel, desktopSidebarOpen, setDesktopSidebarOpen, previewInspectorEnabled, previewSnapshot, invalidatePreview, previewThemeStyle, validGlobals, selectedGlobal, activeLanguage, previewLayout, previewPageContext, commerce } = ctx;
   const storeSlug = activeStore?.slug ?? "";
   const storeName = activeStore?.name ?? "Your store";
   const settings = themeConfiguration?.settings;
@@ -122,12 +122,15 @@ export function EditorPreviewPane({ ctx }: { ctx: EditorViewContext }) {
                 viewport === "mobile" && "max-w-[390px]",
               )}
               data-testid="preview-viewport"
+              // Before the section handles the click: which built-in text ("Sort by") is it on? The settings panel offers to change it.
+              onClickCapture={previewInspectorEnabled ? (event) => setClickedWords(wordsAt(event.target as Element, drawnWords)) : undefined}
               data-jelly-theme={themeStyleId(themeConfiguration?.themeId ?? "minimal", themeConfiguration?.themeVersion)} data-jelly-legacy-styles={legacyStylesAttribute(themeConfiguration?.themeId ?? "minimal", themeConfiguration?.themeVersion)}
               data-jelly-theme-version={themeVersion}
               data-viewport={viewport}
               data-preview-width={viewport === "desktop" ? 1440 : viewport === "tablet" ? 820 : 390}
               style={previewThemeStyle}
             >
+              <StoreWordsContext.Provider value={ownWords}><DrawnWordsContext.Provider value={drawnWords}>
               <ScaledPreview minWidth={viewport === "desktop" ? 1280 : viewport === "tablet" ? 820 : 390}>
               <StorefrontPreviewFrame title="Storefront preview" themeId={themeConfiguration?.themeId ?? "minimal"} themeVersion={themeVersion} style={previewThemeStyle} className="h-full w-full border-0 bg-card">
                 <ThemeCustomCss settings={themeConfiguration?.settings} themeId={themeConfiguration?.themeId} themeVersion={themeVersion} />
@@ -153,6 +156,7 @@ export function EditorPreviewPane({ ctx }: { ctx: EditorViewContext }) {
                 {renderPreviewSections(previewLayout.overlay ?? [], "footer")}
               </StorefrontPreviewFrame>
               </ScaledPreview>
+              </DrawnWordsContext.Provider></StoreWordsContext.Provider>
             </div>
           </div>
         </main>

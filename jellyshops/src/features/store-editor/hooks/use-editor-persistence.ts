@@ -7,6 +7,13 @@ import { clearUnsaved, rememberUnsaved } from "@/features/store-editor/state/uns
 import type { useEditorState } from "./use-editor-state";
 import type { useEditorDerived } from "./use-editor-derived";
 
+/** A saved look changes how the shop looks, not what it says: the shop's current words stay. */
+function withOwnWords(look: Record<string, unknown>, current: Record<string, unknown>): Record<string, unknown> {
+  const next = { ...look };
+  delete next.words;
+  return current.words ? { ...next, words: current.words } : next;
+}
+
 /** The page's own sections (shared header/footer placements left out). */
 function layoutSections(layout: Record<string, unknown>): SectionNode[] {
   return Array.isArray(layout.sections)
@@ -57,7 +64,7 @@ export function useEditorPersistence(ctx: ReturnType<typeof useEditorState> & Re
     if (convertingRef.current) return;
     if (!api || !themeDraft.current) return;
     const previous = themeDraft.current;
-    const settings = look ? structuredClone(look.settings) : path ? setThemeSetting(previous.settings, path, value) : value as Record<string, unknown>;
+    const settings = look ? withOwnWords(structuredClone(look.settings), previous.settings) : path ? setThemeSetting(previous.settings, path, value) : value as Record<string, unknown>;
     // Applying a saved look also changes the theme itself, which undo does not bring back; save the current look first to keep it.
     if (record && !look) recordHistory({ kind: "theme", id: "theme", before: previous.settings, after: settings });
     const draft = { ...previous, settings, ...(look ? { themeId: look.themeId, themeVersion: look.themeVersion } : {}) };

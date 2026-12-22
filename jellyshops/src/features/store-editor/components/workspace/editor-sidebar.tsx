@@ -64,12 +64,14 @@ export function EditorSidebar({ ctx }: { ctx: EditorViewContext }) {
                 selection={selection}
                 activeGlobalId={activeGlobalId}
                 onSelect={(next) => {
+                  ctx.setClickedWords([]);
                   setSelection(next);
                   const owningGlobal = next && next.kind !== "theme" ? validGlobals.find((global) => global.section.id === next.sectionId) : undefined;
                   setActiveGlobalId(owningGlobal?.id);
                   setMobilePanel("settings");
                 }}
                 onGlobalSelect={(globalId) => {
+                  ctx.setClickedWords([]);
                   setActiveGlobalId(globalId);
                   setSelection(null);
                   setMobilePanel("settings");
