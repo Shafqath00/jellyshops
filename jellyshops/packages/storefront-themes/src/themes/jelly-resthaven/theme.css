@@ -6,7 +6,9 @@
  * design (src/app/themes/platform-base.css), which reads the --j-* tokens set below. This file holds only what makes
  * Resthaven Resthaven: its token values, type, the hero over a photo, category pills, the footer band and its
  * newsletter, the collection banner and the 404 number. Rules for stores on earlier layouts are in legacy.css.
- * Regenerate the app stylesheet with: node scripts/generate-theme-assets.mjs jelly-resthaven
+ * Cascade: rules with a class or attribute beat the platform components whatever their weight (jelly.theme), and lose only
+ * to the merchant's own choices. Plain element rules (h1, p, ul) and legacy.css compete with the components by weight.
+ * Regenerate the app stylesheets with: node scripts/generate-theme-assets.mjs jelly-resthaven
  */
 
 /* ── Tokens ───────────────────────────────────────────────────────── */
@@ -40,7 +42,8 @@
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 ul { list-style: none; margin: 0; padding: 0; }
-[data-section-frame] { background: var(--j-color-bg); color: var(--j-color-text); }
+/* --rh-frame-bg: set by legacy.css where an earlier layout wants no background. */
+[data-section-frame] { background: var(--rh-frame-bg, var(--j-color-bg)); color: var(--j-color-text); }
 
 /* ── Type ─────────────────────────────────────────────────────────── */
 h1, h2, h3, h4 { margin: 0 0 .45em; color: inherit; font-family: var(--theme-font-heading); font-weight: var(--jelly-heading-weight, 500); line-height: 1.08; letter-spacing: -.01em; text-wrap: balance; }
@@ -61,11 +64,13 @@ p { margin: 0 0 1em; }
 [data-section-type="announcement-bar"][data-scheme] .jelly-announcement { background: var(--j-color-bg); color: var(--j-color-text); }
 
 .jelly-header-brand {
-  min-width: 0; max-width: 100%; font-family: var(--theme-font-heading); font-size: clamp(28px, 2.6vw, 36px); font-weight: 600; letter-spacing: .04em; line-height: 1; white-space: nowrap;
+  min-width: 0; font-family: var(--theme-font-heading); font-size: clamp(28px, 2.6vw, 36px); font-weight: 600; letter-spacing: .04em; line-height: 1; white-space: nowrap;
 }
 /* A long store name never pushes the icons off the screen: one line with an ellipsis on desktop, two lines on phones. */
 .jelly-header-brand > span { display: block; overflow: hidden; text-overflow: ellipsis; }
 .jelly-header-brand img { max-height: 48px; width: auto; }
+@media (min-width: 900px) { .jelly-header-brand { max-width: 100%; } }
+@media (max-width: 899px) { .jelly-header:is(:not([data-header-layout]), [data-header-layout="search-bar"]) > .jelly-header-brand img { max-height: 40px; } }
 
 /* Hero over a photo: copy on a soft dark wash at the left, 640px tall on desktop. */
 .jelly-hero { position: relative; }
@@ -86,6 +91,14 @@ p { margin: 0 0 1em; }
 .jelly-hero[data-layout="overlay"] .jelly-hero-actions .jelly-button--secondary { border-color: currentColor; background: color-mix(in srgb, #fff 55%, transparent); color: inherit; }
 .jelly-hero[data-layout="overlay"] .jelly-hero-actions .jelly-button--secondary:hover { background: #fff; }
 .jelly-hero .jelly-eyebrow { color: var(--jelly-badge-bg, #b5452b); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; }
+
+/* Hero words and buttons wrap instead of running out of their column; the wash follows the side the words are on. */
+.jelly-hero .jelly-hero-content { min-width: 0; overflow-wrap: anywhere; }
+.jelly-hero .jelly-hero-actions .jelly-button { max-width: 100%; white-space: normal; text-align: center; }
+@media (min-width: 768px) {
+  .jelly-hero[data-layout="overlay"][data-align="right"] .jelly-hero-media::after { transform: scaleX(-1); }
+  .jelly-hero[data-layout="overlay"][data-align="center"] .jelly-hero-media::after { background: color-mix(in srgb, var(--jelly-scheme-1-bg, #fbf7f1) 78%, transparent); }
+}
 
 /* Category tiles (Collection list): photos with the name in a pill; Bento makes the first tile large. */
 .jelly-category-card > strong {
@@ -139,15 +152,16 @@ p { margin: 0 0 1em; }
 }
 .jelly-product-card:hover { transform: translateY(-3px); box-shadow: 0 2px 6px rgb(15 23 42 / 5%), 0 24px 44px -24px rgb(15 23 42 / 38%); }
 .jelly-product-card-body { padding: 14px 6px 0; }
-.jelly-product-card-media img { transition: transform .6s var(--j-ease, ease); }
+/* The second photo (shown on hover) keeps its own fade. */
+.jelly-product-card-media img:not([aria-hidden]) { transition: transform .6s var(--j-ease, ease); }
 /* Buttons: a soft coloured shadow and a small lift on hover. */
 .jelly-button { transition: transform .2s var(--j-ease, ease), box-shadow .2s var(--j-ease, ease), background-color .2s ease, color .2s ease; }
 .jelly-button:not(.jelly-button--secondary):hover { transform: translateY(-1px); box-shadow: 0 12px 22px -14px color-mix(in srgb, var(--j-color-primary) 75%, transparent); }
 /* Small headings above titles take the theme accent. */
-.jelly-eyebrow { color: var(--j-color-accent); font-weight: 600; letter-spacing: .1em; }
-/* Trust row: each icon in a tinted circle. */
-.jelly-trust-strip .jelly-icon { box-sizing: content-box; padding: 7px; border-radius: 999px; background: color-mix(in srgb, var(--j-color-primary) 10%, transparent); color: var(--j-color-primary); }
-[data-scheme] > .jelly-trust-strip .jelly-icon { background: color-mix(in srgb, currentColor 12%, transparent); color: inherit; }
+.jelly-eyebrow:where(:not(.jelly-section-header *)) { color: var(--j-color-accent); font-weight: 600; letter-spacing: .1em; }
+/* Trust row: each icon in a tinted circle (--rh-trust-icon: set by legacy.css for the promise box of earlier layouts). */
+.jelly-trust-strip .jelly-icon { box-sizing: content-box; padding: 7px; border-radius: 999px; background: color-mix(in srgb, var(--j-color-primary) 10%, transparent); color: var(--rh-trust-icon, var(--j-color-primary)); }
+[data-scheme] > .jelly-trust-strip .jelly-icon { background: color-mix(in srgb, currentColor 12%, transparent); color: var(--rh-trust-icon, inherit); }
 /* Category tiles: rounded, with a gentle zoom. */
 .jelly-category-card { border-radius: var(--j-radius-md); overflow: hidden; }
 .jelly-category-card img { transition: transform .6s var(--j-ease, ease); }

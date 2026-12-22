@@ -44,3 +44,4 @@
 @import "./base/38-minimal-product-card.css" layer(jelly.owner);
 @import "./base/39-late-additions.css" layer(jelly.components);
 @import "./base/40-hero-callouts-and-countdown.css" layer(jelly.components);
+@import "./base/41-announcement-styles.css" layer(jelly.owner);

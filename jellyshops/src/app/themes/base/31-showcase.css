@@ -49,9 +49,7 @@
 [data-jelly-theme] .jelly-featured-product-swatches li { width: 24px; height: 24px; border: 1px solid var(--j-color-divider, rgba(0, 0, 0, .15)); border-radius: 50%; background: var(--j-color-wash, #eee); }
 
 /* The arrows sit on the page edges (44px tap targets, their marks against the edge), the message centred between them. */
-/* Doubled class: wins over a theme's own .jelly-announcement layout. Arrows beside the message on wide screens. */
-[data-jelly-theme] .jelly-announcement.jelly-announcement--rotating { display: grid; grid-template-columns: 44px minmax(0, auto) 44px; justify-content: center; align-items: center; gap: 0 8px; padding-block: 0; padding-inline: var(--j-page-edge, 16px); }
-@media (max-width: 767px) { [data-jelly-theme] .jelly-announcement.jelly-announcement--rotating { grid-template-columns: 44px minmax(0, 1fr) 44px; justify-content: stretch; gap: 0; } }
+/* The bar's own layout with arrows beside the message is in 41-announcement-styles.css. */
 @media (max-width: 767px) {
   [data-jelly-theme] .jelly-announcement--rotating > .jelly-announcement-step:first-child { text-align: left; }
   [data-jelly-theme] .jelly-announcement--rotating > .jelly-announcement-step:last-child { text-align: right; }

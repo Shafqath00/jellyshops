@@ -1,0 +1,7 @@
+/*
+ * Announcement bar styles the merchant can choose: several messages in turn (arrows beside the message on wide screens)
+ * and a moving line. In jelly.owner, so they beat a theme's own .jelly-announcement layout.
+ */
+[data-jelly-theme] .jelly-announcement.jelly-announcement--rotating { display: grid; grid-template-columns: 44px minmax(0, auto) 44px; justify-content: center; align-items: center; gap: 0 8px; padding-block: 0; padding-inline: var(--j-page-edge, 16px); }
+@media (max-width: 767px) { [data-jelly-theme] .jelly-announcement.jelly-announcement--rotating { grid-template-columns: 44px minmax(0, 1fr) 44px; justify-content: stretch; gap: 0; } }
+[data-jelly-theme] .jelly-announcement.jelly-announcement--marquee { display: block; padding-inline: 0; overflow: hidden; }

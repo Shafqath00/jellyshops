@@ -50,12 +50,24 @@ describe("storefront cascade layers", () => {
 
   it("puts the merchant's choices, and only those, above the themes", () => {
     const owner = listed.filter((entry) => entry.layer === "jelly.owner").map((entry) => entry.name);
-    expect(owner).toEqual(["06-phone-and-tablet-values.css", "18-header-layouts.css", "19-product-card-styles.css", "20-hero-layouts.css", "22-collection-layouts.css", "34-theme-options.css", "35-text-roles.css", "38-minimal-product-card.css"]);
+    expect(owner).toEqual(["06-phone-and-tablet-values.css", "18-header-layouts.css", "19-product-card-styles.css", "20-hero-layouts.css", "22-collection-layouts.css", "34-theme-options.css", "35-text-roles.css", "38-minimal-product-card.css", "41-announcement-styles.css"]);
     // A rule here beats every theme, so it must depend on something the merchant chose; plain component looks belong in jelly.components.
-    const choice = /\[data-(theme-options|type-roles|secondary-button|card-layout|card-fit|card-style|header-layout|layout|show-on|section-style|(block|direction)-(mobile|tablet))|\[style\*="--(group|custom)-gap-/;
+    const choice = /\[data-(theme-options|type-roles|secondary-button|card-layout|card-fit|card-style|header-layout|layout|show-on|section-style|(block|direction)-(mobile|tablet))|\[style\*="--(group|custom)-gap-|\.jelly-announcement--(rotating|marquee)/;
     const plain: string[] = [];
     for (const name of owner) for (const rule of rulesOf(read(`themes/base/${name}`))) for (const selector of rule.selectors) if (!choice.test(selector)) plain.push(`${name}: ${selector}`);
     expect(plain).toEqual([]);
+  });
+
+  it("keeps a theme's plain element rules out of the theme layer", () => {
+    // In jelly.theme, `p { margin }` would beat every component's own spacing. The generator writes those rules to <theme>-base.css.
+    const themes = imports("themes/themes.css");
+    const moved = themes.filter((entry) => entry.layer === "jelly.theme").map((entry) => entry.name);
+    expect(moved).toEqual(["jelly-resthaven.css"]);
+    for (const name of moved) {
+      expect(themes).toContainEqual({ name: name.replace(".css", "-base.css"), layer: "jelly.components" });
+      const plain = rulesOf(read(`themes/${name}`)).flatMap((rule) => rule.selectors).filter((selector) => !/[.[]/.test(selector.replace(/^\[data-jelly-theme="[^"]+"\]/, "")) && /\s/.test(selector));
+      expect(plain, name).toEqual([]);
+    }
   });
 
   it("keeps the app-wide sheets away from storefronts", () => {

@@ -117,12 +117,6 @@ html[data-jelly-menu-open]:has([data-jelly-legacy-styles="off"] .jelly-mobile-na
 [data-jelly-theme] .jelly-hero[data-align="center"] .jelly-hero-content { align-items: center; margin-inline: auto; }
 [data-jelly-theme] .jelly-hero[data-align="right"] .jelly-hero-actions { justify-content: flex-end; }
 [data-jelly-theme] .jelly-hero[data-align="center"] .jelly-hero-actions { justify-content: center; }
-[data-jelly-theme="jelly-resthaven"] .jelly-hero .jelly-hero-content { min-width: 0; overflow-wrap: anywhere; }
-[data-jelly-theme="jelly-resthaven"] .jelly-hero .jelly-hero-actions .jelly-button { max-width: 100%; white-space: normal; text-align: center; }
-@media (min-width: 768px) {
-  [data-jelly-theme="jelly-resthaven"] .jelly-hero[data-layout="overlay"][data-align="right"] .jelly-hero-media::after { transform: scaleX(-1); }
-  [data-jelly-theme="jelly-resthaven"] .jelly-hero[data-layout="overlay"][data-align="center"] .jelly-hero-media::after { background: color-mix(in srgb, var(--jelly-scheme-1-bg, #fbf7f1) 78%, transparent); }
-}
 @media (max-width: 767px) {
   [data-jelly-theme] .jelly-hero-media[data-pair="stack"] > .jelly-hero-primary { inset: 0 0 50%; }
   [data-jelly-theme] .jelly-hero-media[data-pair="stack"] > .jelly-hero-secondary { inset: 50% 0 0; }

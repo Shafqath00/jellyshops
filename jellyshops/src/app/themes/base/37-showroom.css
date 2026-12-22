@@ -10,7 +10,6 @@
 [data-jelly-theme] .jelly-section-intro[data-align="center"] > p { margin-inline: auto; }
 
 /* Announcement: Scroll sideways. Two identical tracks move left together, so the loop is seamless. */
-[data-jelly-theme] .jelly-announcement.jelly-announcement--marquee { display: block; padding-inline: 0; overflow: hidden; }
 [data-jelly-theme] .jelly-marquee { display: flex; width: max-content; animation: jelly-marquee calc(var(--jelly-marquee-items, 3) * 11s) linear infinite; }
 [data-jelly-theme] .jelly-announcement--marquee:is(:hover, :focus-within) .jelly-marquee { animation-play-state: paused; }
 [data-jelly-theme] .jelly-marquee-track { display: flex; flex: none; margin: 0; padding: 0; list-style: none; white-space: nowrap; }
