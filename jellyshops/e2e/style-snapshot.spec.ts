@@ -42,8 +42,9 @@ type Capture = Record<string, string[]>;
 const here = dirname(fileURLToPath(import.meta.url));
 const recording = process.env.JELLY_STYLE_SNAPSHOT === "record";
 const snapshotDirectory = join(here, "..", ".style-snapshots", process.env.JELLY_STYLE_SNAPSHOT_NAME ?? "baseline");
-const reportPath = join(here, "..", "test-results", "style-snapshot-report.md");
 const only = process.env.JELLY_STYLE_SNAPSHOT_THEMES?.split(",").map((item) => item.trim()).filter(Boolean);
+// A limited run writes its own report, so several can run side by side.
+const reportPath = join(here, "..", "test-results", `style-snapshot-report${only ? `-${only.join("-")}` : ""}.md`);
 
 const themePages = ["Style guide", "Home", "Collection", "Product", "Cart", "Search", "Page", "404"] as const;
 const devices = [["Desktop", "desktop"], ["Tablet", "tablet"], ["Mobile", "mobile"]] as const;
