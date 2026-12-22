@@ -1,13 +1,11 @@
 /*
  * Header layouts (template programme archetypes H1, H4, H5, H8; docs/reports/2026-11-08-twenty-template-categories-research.md).
  * Each layout places the header parts itself, so it looks the same in every theme; themes style the type, colours and icons.
- * The doubled class and the attribute beat the header grid rules in each theme file.
+ * In jelly.owner: the merchant's layout beats the header grid rules in every theme file.
  */
 [data-jelly-theme] .jelly-header.jelly-header:is([data-header-layout="split"], [data-header-layout="minimal"], [data-header-layout="category-bar"], [data-header-layout="search-first"]) {
   display: grid; align-items: center; column-gap: 24px; row-gap: 12px;
 }
-.jelly-header-note { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 6px 12px; border-radius: var(--j-radius-pill, 999px); background: color-mix(in srgb, var(--j-color-primary, currentColor) 10%, transparent); font-size: 14px; font-weight: 600; white-space: nowrap; }
-.jelly-header-note svg { flex: none; width: 18px; height: 18px; }
 
 /* H1 split: the menu is split around a centred logo; the shopping icons sit at the right edge.
  * Wide screens only (from 1200px): below that the menu moves behind the menu button and the logo stays centred. */

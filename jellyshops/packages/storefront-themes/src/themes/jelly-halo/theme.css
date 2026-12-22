@@ -6,6 +6,8 @@
   --jelly-card-radius: .75rem; --jelly-card-shadow: none; --jelly-button-radius: 999rem;
   --halo-page-title: clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem);
   background: var(--j-color-bg); color: var(--j-color-text); font-family: var(--j-type-body-font); font-weight: var(--jelly-body-weight); letter-spacing: var(--j-type-body-track); text-transform: var(--j-type-body-case); font-size: var(--j-type-body-size); line-height: var(--j-type-body-line);
+  /* Collection layout Sidebar (22-collection-layouts.css): this theme's own measures. */
+  --jelly-list-sidebar-width: 14rem; --jelly-list-sidebar-gap: var(--j-space-2xl); --jelly-list-sidebar-top: var(--j-space-lg);
 }
 :where(.jelly-section, .jelly-header, .jelly-footer) h1, :where(.jelly-section, .jelly-header, .jelly-footer) h2, :where(.jelly-section, .jelly-header, .jelly-footer) h3, :where(.jelly-section, .jelly-header, .jelly-footer) h4 { font-family: var(--j-font-heading); font-weight: var(--jelly-heading-weight); letter-spacing: var(--j-track-tight); line-height: var(--j-line-tight); text-wrap: balance; margin: 0 0 .5em; }
 :where(.jelly-section, .jelly-header, .jelly-footer) h1 { font-size: var(--j-type-h1-size); font-family: var(--j-type-h1-font); line-height: var(--j-type-h1-line); letter-spacing: var(--j-type-h1-track); text-transform: var(--j-type-h1-case); }
@@ -254,7 +256,7 @@ main:has(.jelly-list-toolbar) .jelly-collection-count { display: none; } .jelly-
 .jelly-hero[data-layout="spotlight"] > .jelly-container { padding-block: clamp(2rem, 4vw, 3.5rem); }
 @media (min-width: 768px) { .jelly-hero[data-layout="spotlight"] .jelly-hero-media { aspect-ratio: 5 / 4; } }
 /* Product photos come on their own soft backgrounds, so they fill the tinted card instead of sitting inside it. */
-&[data-card-layout] .jelly-product-card { --jelly-card-style-media-pad: 0; --jelly-card-style-fit: cover; }
+& { --jelly-card-photo-pad: 0; --jelly-card-photo-fit: cover; }
 /* The hero button lines up with the left-aligned text. */
 .jelly-hero[data-layout="spotlight"][data-align="left"] .jelly-hero-actions { justify-content: flex-start; }
 
@@ -289,8 +291,8 @@ main:has(.jelly-list-toolbar) .jelly-collection-count { display: none; } .jelly-
 
 /* Spotlight hero: left-aligned copy keeps one edge on every screen; a photo set to fill has no inner frame. */
 .jelly-hero[data-layout="spotlight"][data-align="left"] .jelly-hero-content { justify-items: start; text-align: left; }
-.jelly-hero[data-layout="spotlight"] .jelly-hero-media[data-fit="cover"] { padding: 0; }
-@media (max-width: 767px) { .jelly-hero[data-layout="spotlight"] .jelly-hero-media[data-fit="cover"] { aspect-ratio: 4 / 5; } }
+.jelly-hero[data-layout="spotlight"] .jelly-hero-media[data-fit="cover"] { --jelly-spotlight-photo-pad: 0; }
+@media (max-width: 767px) { .jelly-hero[data-layout="spotlight"] .jelly-hero-media[data-fit="cover"] { --jelly-spotlight-photo-ratio: 4 / 5; } }
 @media (max-width: 767px) { .jelly-hero[data-layout="spotlight"] .jelly-hero-content { padding-inline: 0; } }
 @media (max-width: 767px) {
   :is(main, [data-storefront-template]) > [data-section-type="product-tabs"]:has(.jelly-product-chapters) { border-radius: 0; }

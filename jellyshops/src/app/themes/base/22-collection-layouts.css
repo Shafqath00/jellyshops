@@ -1,31 +1,17 @@
 /*
  * Collection layouts (collection product grid > Layout; template programme L1 editorial, L2 sidebar, L3 chips).
+ * In jelly.owner: the merchant's layout beats the theme. A theme adjusts the sidebar with --jelly-list-sidebar-width, -gap and -top.
  */
 /* L2 sidebar: from 1024px the filters stand in a column beside the products and stay open. */
 @media (min-width: 1024px) {
-  [data-jelly-theme] .jelly-list-browser[data-layout="sidebar"] { display: grid; grid-template-columns: minmax(200px, 240px) minmax(0, 1fr); column-gap: clamp(24px, 3vw, 48px); align-items: start; }
+  [data-jelly-theme] .jelly-list-browser[data-layout="sidebar"] { display: grid; grid-template-columns: var(--jelly-list-sidebar-width, minmax(200px, 240px)) minmax(0, 1fr); column-gap: var(--jelly-list-sidebar-gap, clamp(24px, 3vw, 48px)); align-items: start; }
   [data-jelly-theme] .jelly-list-browser[data-layout="sidebar"] > .jelly-list-toolbar { grid-column: 2; grid-row: 1; }
-  [data-jelly-theme] .jelly-list-browser[data-layout="sidebar"] > .jelly-list-filters { display: grid; grid-column: 1; grid-row: 1 / span 2; position: sticky; top: 24px; align-content: start; padding-right: 8px; }
+  [data-jelly-theme] .jelly-list-browser[data-layout="sidebar"] > .jelly-list-filters { display: grid; grid-column: 1; grid-row: 1 / span 2; position: sticky; top: var(--jelly-list-sidebar-top, 24px); align-content: start; padding-right: 8px; }
   [data-jelly-theme] .jelly-list-browser[data-layout="sidebar"] > .jelly-list-results { grid-column: 2; grid-row: 2; }
   [data-jelly-theme] .jelly-list-browser[data-layout="sidebar"] .jelly-list-filter-toggle { display: none; }
   [data-jelly-theme] .jelly-list-browser[data-layout="sidebar"] .jelly-list-filters fieldset { padding-bottom: 16px; border-bottom: 1px solid var(--j-color-border, color-mix(in srgb, currentColor 15%, transparent)); }
 }
 
-/* L3 chips: availability and colours as a row of on/off chips above the products. */
-.jelly-list-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -8px 0 24px; }
-[data-jelly-theme] .jelly-list-chip {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px;
-  border: 1px solid var(--j-color-border, color-mix(in srgb, currentColor 25%, transparent)); border-radius: var(--j-radius-pill, 999px);
-  background: transparent; color: var(--j-color-text, inherit); font: inherit; font-size: 14px; cursor: pointer;
-  transition: background-color var(--j-duration-fast, 150ms) var(--j-ease, ease), border-color var(--j-duration-fast, 150ms) var(--j-ease, ease);
-}
-[data-jelly-theme] .jelly-list-chip:hover { border-color: var(--j-color-text, currentColor); }
-[data-jelly-theme] .jelly-list-chip[aria-pressed="true"] { border-color: var(--j-color-primary, currentColor); background: var(--j-color-primary, #111); color: var(--j-color-on-primary, #fff); }
-[data-jelly-theme] .jelly-list-chip:focus-visible { outline: 2px solid var(--j-color-text, currentColor); outline-offset: 2px; }
-@media (max-width: 599px) {
-  .jelly-list-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
-  [data-jelly-theme] .jelly-list-chip { flex: none; }
-}
 
 /* L1 editorial: story tiles sit between the products, two columns wide (the full row on phones). */
 [data-jelly-theme] .jelly-list-browser[data-layout="editorial"] .jelly-story-tile { grid-column: span 2; display: grid; grid-template-rows: auto 1fr; overflow: hidden; border-radius: var(--jelly-card-radius, 0); background: var(--j-color-surface, color-mix(in srgb, currentColor 5%, transparent)); }

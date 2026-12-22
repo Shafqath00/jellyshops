@@ -13,24 +13,6 @@
 [data-jelly-theme][data-secondary-button="link"] .jelly-button.jelly-button--secondary:not(:is(.jelly-hero[data-layout="overlay"], .jelly-image-banner[data-has-image="true"]) *) { min-height: var(--j-touch-target, 44px); padding-inline: 0; background: transparent; border-color: transparent; box-shadow: none; text-decoration: underline; text-underline-offset: 0.25em; }
 
 /*
- * Text styles Heading 5 and Heading 6 (Theme settings > Text style; template plan T7 part 2) for blocks, in every theme.
- * Heading 1-4, Body and Small are drawn by each theme's own rules. The phone and tablet rules repeat their attribute
- * so they win over a theme's desktop text style rule, which loads later. The size reads the setting first: Minimal and
- * Avenue use their own --j-type-h5-size for large body text, which the Heading 5 setting leaves alone.
- */
-[data-jelly-theme] :is([data-type-preset="h5"], [data-type-preset="h6"]) { font-weight: var(--jelly-heading-weight, 600) !important; }
-[data-jelly-theme] [data-type-preset="h5"] { font-family: var(--j-type-h5-font) !important; font-size: var(--jelly-type-h5-size, var(--j-type-h5-size)) !important; line-height: var(--j-type-h5-line) !important; letter-spacing: var(--j-type-h5-track) !important; text-transform: var(--j-type-h5-case) !important; }
-[data-jelly-theme] [data-type-preset="h6"] { font-family: var(--j-type-h6-font) !important; font-size: var(--jelly-type-h6-size, var(--j-type-h6-size)) !important; line-height: var(--j-type-h6-line) !important; letter-spacing: var(--j-type-h6-track) !important; text-transform: var(--j-type-h6-case) !important; }
-@media (min-width: 768px) and (max-width: 1023px) {
-  [data-jelly-theme] [data-type-preset-tablet="h5"][data-type-preset-tablet="h5"] { font-family: var(--j-type-h5-font) !important; font-size: var(--jelly-type-h5-size, var(--j-type-h5-size)) !important; font-weight: var(--jelly-heading-weight, 600) !important; line-height: var(--j-type-h5-line) !important; letter-spacing: var(--j-type-h5-track) !important; text-transform: var(--j-type-h5-case) !important; }
-  [data-jelly-theme] [data-type-preset-tablet="h6"][data-type-preset-tablet="h6"] { font-family: var(--j-type-h6-font) !important; font-size: var(--jelly-type-h6-size, var(--j-type-h6-size)) !important; font-weight: var(--jelly-heading-weight, 600) !important; line-height: var(--j-type-h6-line) !important; letter-spacing: var(--j-type-h6-track) !important; text-transform: var(--j-type-h6-case) !important; }
-}
-@media (max-width: 767px) {
-  [data-jelly-theme] [data-type-preset-mobile="h5"][data-type-preset-mobile="h5"] { font-family: var(--j-type-h5-font) !important; font-size: var(--jelly-type-h5-size, var(--j-type-h5-size)) !important; font-weight: var(--jelly-heading-weight, 600) !important; line-height: var(--j-type-h5-line) !important; letter-spacing: var(--j-type-h5-track) !important; text-transform: var(--j-type-h5-case) !important; }
-  [data-jelly-theme] [data-type-preset-mobile="h6"][data-type-preset-mobile="h6"] { font-family: var(--j-type-h6-font) !important; font-size: var(--jelly-type-h6-size, var(--j-type-h6-size)) !important; font-weight: var(--jelly-heading-weight, 600) !important; line-height: var(--j-type-h6-line) !important; letter-spacing: var(--j-type-h6-track) !important; text-transform: var(--j-type-h6-case) !important; }
-}
-
-/*
  * Theme settings > Pop-ups and drawers, Icons, Collection cards, Blog post cards, Prices (template plan T7 part 3).
  * Each rule applies only while the theme root lists its choice in data-theme-options (see resolveThemeStyleTokens),
  * repeated so it outweighs the themes' own rules for those parts; untouched stores keep the theme's look.
@@ -100,3 +82,11 @@
   [data-jelly-theme][data-theme-options~="surfaces-raised"][data-theme-options~="surfaces-raised"][data-theme-options~="surfaces-raised"] .jelly-product-card, [data-jelly-theme][data-theme-options~="surfaces-raised"][data-theme-options~="surfaces-raised"][data-theme-options~="surfaces-raised"] .jelly-product-card:hover, [data-jelly-theme][data-theme-options~="surfaces-raised"][data-theme-options~="surfaces-raised"][data-theme-options~="surfaces-raised"] .jelly-product-card:hover img, [data-jelly-theme][data-theme-options~="surfaces-raised"][data-theme-options~="surfaces-raised"][data-theme-options~="surfaces-raised"] .jelly-category-card:hover img { transform: none; transition: none; }
 }
 
+/* Testimonials: tinted cards take colour schemes 2, 3, 6 and 1 in turn. A choice made for one section beats the site-wide
+   options above, so it comes after them (Raised surfaces has its own review cards). */
+[data-jelly-theme] .jelly-testimonials[data-card-style="tinted"] .jelly-testimonial-card { padding: clamp(22px, 2.4vw, 32px); border: 0; border-radius: 24px; box-shadow: none; }
+[data-jelly-theme] .jelly-testimonials[data-card-style="tinted"] .jelly-testimonial-card:nth-child(4n + 1) { background: var(--jelly-scheme-2-bg); color: var(--jelly-scheme-2-text); }
+[data-jelly-theme] .jelly-testimonials[data-card-style="tinted"] .jelly-testimonial-card:nth-child(4n + 2) { background: var(--jelly-scheme-3-bg); color: var(--jelly-scheme-3-text); }
+[data-jelly-theme] .jelly-testimonials[data-card-style="tinted"] .jelly-testimonial-card:nth-child(4n + 3) { background: var(--jelly-scheme-6-bg, var(--jelly-scheme-2-bg)); color: var(--jelly-scheme-6-text, var(--jelly-scheme-2-text)); }
+[data-jelly-theme] .jelly-testimonials[data-card-style="tinted"] .jelly-testimonial-card:nth-child(4n + 4) { background: var(--jelly-scheme-1-bg); color: var(--jelly-scheme-1-text); }
+[data-jelly-theme] .jelly-testimonials[data-card-style="tinted"] .jelly-testimonial-card :is(small, cite, .jelly-testimonial-verified) { color: inherit; }

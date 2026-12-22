@@ -33,3 +33,6 @@
   [data-jelly-theme] .jelly-header.jelly-header .jelly-header-tools a[data-tool="extra"] { width: 44px; padding-inline: 0; justify-content: center; }
 }
 
+/* Delivery note beside the logo (search-first header layout); its place is set in 18-header-layouts.css. */
+.jelly-header-note { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 6px 12px; border-radius: var(--j-radius-pill, 999px); background: color-mix(in srgb, var(--j-color-primary, currentColor) 10%, transparent); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.jelly-header-note svg { flex: none; width: 18px; height: 18px; }

@@ -3,6 +3,8 @@
  * The gallery section carries data-page-layout; the page arranges the photos and the buying sections around it.
  * Columns: [page margin] [photos or buying area] [gap] [the other one] [page margin]; anything else runs full width below.
  * Phones and small tablets (below 900px) always show one column, photos first.
+ * Only stores on the page layouts from before Main product use these. They stay in jelly.components: Halo and Resthaven
+ * refine them for full-width bands (their legacy.css).
  */
 @media (min-width: 900px) {
   [data-jelly-theme] :is(main, [data-storefront-template]):has(> [data-section-type="product-gallery"] [data-page-layout]) {

@@ -85,3 +85,21 @@
 :where([data-jelly-theme]) .jelly-popup-body > :is(p, .jelly-setting-text) { margin: 0; color: var(--j-color-muted, #555); }
 :where([data-jelly-theme]) .jelly-popup-body .jelly-newsletter-block { max-width: none; }
 
+/*
+ * Text styles Heading 5 and Heading 6 (Theme settings > Text style; template plan T7 part 2) for blocks, in every theme.
+ * Heading 1-4, Body and Small are drawn by each theme's own rules. The phone and tablet rules repeat their attribute
+ * so they win over a theme's desktop text style rule, which loads later. They stay with the components: for !important
+ * rules the earlier layer wins, so in jelly.owner they would lose to the theme. The size reads the setting first: Minimal and
+ * Avenue use their own --j-type-h5-size for large body text, which the Heading 5 setting leaves alone.
+ */
+[data-jelly-theme] :is([data-type-preset="h5"], [data-type-preset="h6"]) { font-weight: var(--jelly-heading-weight, 600) !important; }
+[data-jelly-theme] [data-type-preset="h5"] { font-family: var(--j-type-h5-font) !important; font-size: var(--jelly-type-h5-size, var(--j-type-h5-size)) !important; line-height: var(--j-type-h5-line) !important; letter-spacing: var(--j-type-h5-track) !important; text-transform: var(--j-type-h5-case) !important; }
+[data-jelly-theme] [data-type-preset="h6"] { font-family: var(--j-type-h6-font) !important; font-size: var(--jelly-type-h6-size, var(--j-type-h6-size)) !important; line-height: var(--j-type-h6-line) !important; letter-spacing: var(--j-type-h6-track) !important; text-transform: var(--j-type-h6-case) !important; }
+@media (min-width: 768px) and (max-width: 1023px) {
+  [data-jelly-theme] [data-type-preset-tablet="h5"][data-type-preset-tablet="h5"] { font-family: var(--j-type-h5-font) !important; font-size: var(--jelly-type-h5-size, var(--j-type-h5-size)) !important; font-weight: var(--jelly-heading-weight, 600) !important; line-height: var(--j-type-h5-line) !important; letter-spacing: var(--j-type-h5-track) !important; text-transform: var(--j-type-h5-case) !important; }
+  [data-jelly-theme] [data-type-preset-tablet="h6"][data-type-preset-tablet="h6"] { font-family: var(--j-type-h6-font) !important; font-size: var(--jelly-type-h6-size, var(--j-type-h6-size)) !important; font-weight: var(--jelly-heading-weight, 600) !important; line-height: var(--j-type-h6-line) !important; letter-spacing: var(--j-type-h6-track) !important; text-transform: var(--j-type-h6-case) !important; }
+}
+@media (max-width: 767px) {
+  [data-jelly-theme] [data-type-preset-mobile="h5"][data-type-preset-mobile="h5"] { font-family: var(--j-type-h5-font) !important; font-size: var(--jelly-type-h5-size, var(--j-type-h5-size)) !important; font-weight: var(--jelly-heading-weight, 600) !important; line-height: var(--j-type-h5-line) !important; letter-spacing: var(--j-type-h5-track) !important; text-transform: var(--j-type-h5-case) !important; }
+  [data-jelly-theme] [data-type-preset-mobile="h6"][data-type-preset-mobile="h6"] { font-family: var(--j-type-h6-font) !important; font-size: var(--jelly-type-h6-size, var(--j-type-h6-size)) !important; font-weight: var(--jelly-heading-weight, 600) !important; line-height: var(--j-type-h6-line) !important; letter-spacing: var(--j-type-h6-track) !important; text-transform: var(--j-type-h6-case) !important; }
+}

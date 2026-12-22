@@ -25,6 +25,12 @@ function unlayered(css: string): Rule[] {
   return rules;
 }
 
+function rulesOf(css: string): Rule[] {
+  const rules: Rule[] = [];
+  postcss.parse(css).walkRules((rule) => { if (!(rule.parent?.type === "atrule" && (rule.parent as AtRule).name === "keyframes")) rules.push(rule); });
+  return rules;
+}
+
 describe("storefront cascade layers", () => {
   it("sets the order once, in the first stylesheet, before any layered rule", () => {
     const css = read("globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
@@ -40,6 +46,16 @@ describe("storefront cascade layers", () => {
     expect(weak("jelly.tokens")).toEqual(["01-contract-tokens.css"]);
     expect(weak("jelly.defaults")).toEqual(["section-defaults.css", "03-section-defaults.css"]);
     expect(unlayered(read("../features/checkout/checkout.css")).map((rule) => rule.selector)).toEqual([]);
+  });
+
+  it("puts the merchant's choices, and only those, above the themes", () => {
+    const owner = listed.filter((entry) => entry.layer === "jelly.owner").map((entry) => entry.name);
+    expect(owner).toEqual(["06-phone-and-tablet-values.css", "18-header-layouts.css", "19-product-card-styles.css", "20-hero-layouts.css", "22-collection-layouts.css", "34-theme-options.css", "35-text-roles.css", "38-minimal-product-card.css"]);
+    // A rule here beats every theme, so it must depend on something the merchant chose; plain component looks belong in jelly.components.
+    const choice = /\[data-(theme-options|type-roles|secondary-button|card-layout|card-fit|card-style|header-layout|layout|show-on|section-style|(block|direction)-(mobile|tablet))|\[style\*="--(group|custom)-gap-/;
+    const plain: string[] = [];
+    for (const name of owner) for (const rule of rulesOf(read(`themes/base/${name}`))) for (const selector of rule.selectors) if (!choice.test(selector)) plain.push(`${name}: ${selector}`);
+    expect(plain).toEqual([]);
   });
 
   it("keeps the app-wide sheets away from storefronts", () => {

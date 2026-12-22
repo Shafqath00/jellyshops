@@ -5,7 +5,6 @@
  */
 .jelly-product-card-actions:has(.jelly-compare-toggle) { display: grid; gap: 8px; margin-top: 8px; }
 .jelly-product-card-actions .jelly-quick-add { display: none; }
-:is([data-jelly-theme][data-card-layout="quick-add"], [data-jelly-theme] [data-card-layout="quick-add"]) .jelly-product-card-actions .jelly-quick-add { display: block; }
 .jelly-compare-toggle label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; cursor: pointer; }
 .jelly-compare-toggle input { width: 24px; height: 24px; margin: 0; accent-color: var(--j-color-primary, currentColor); }
 .jelly-compare-toggle-message { margin: 0; font-size: 13px; color: var(--j-color-muted, inherit); }

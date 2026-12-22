@@ -1,0 +1,19 @@
+/* Parts drawn inside the spotlight and countdown heroes (layouts: 20-hero-layouts.css): callouts round the product and the count. */
+.jelly-hero-callouts { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; align-content: space-evenly; margin: 0; padding: 6%; list-style: none; pointer-events: none; white-space: nowrap; }
+.jelly-hero-callouts li { justify-self: start; max-width: min(calc(14ch + 28px), 100%); white-space: normal; overflow-wrap: break-word; padding: 8px 14px; border-radius: var(--j-radius-pill, 999px); background: var(--j-color-bg, #fff); color: var(--j-color-text, #111); font-size: 14px; font-weight: 600; line-height: 1.25; box-shadow: 0 6px 20px rgb(0 0 0 / 0.08); }
+.jelly-hero-callouts li[data-side="end"] { grid-column: 2; justify-self: end; }
+.jelly-hero-callouts li[data-side="start"] { grid-column: 1; }
+@media (max-width: 599px) {
+  .jelly-hero-callouts { position: static; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 16px 0 0; }
+}
+
+.jelly-hero-countdown { display: flex; flex-wrap: wrap; gap: clamp(12px, 2vw, 28px); margin: 16px 0 24px; min-height: 1em; }
+[data-align="center"] .jelly-hero-countdown { justify-content: center; }
+.jelly-hero-countdown-unit { display: grid; justify-items: center; min-width: 2.2ch; }
+.jelly-hero-countdown-unit strong { font-family: var(--j-font-heading, inherit); font-size: clamp(40px, 7vw, 96px); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.jelly-hero-countdown-unit small { margin-top: 6px; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.85; }
+.jelly-hero-countdown[data-state="waiting"] { min-height: clamp(64px, 9vw, 120px); }
+.jelly-hero-countdown-done { margin: 16px 0 24px; font-family: var(--j-font-heading, inherit); font-size: clamp(28px, 4vw, 48px); font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) {
+  .jelly-hero-countdown-unit strong { transition: opacity var(--j-duration-fast, 150ms) var(--j-ease, ease); }
+}

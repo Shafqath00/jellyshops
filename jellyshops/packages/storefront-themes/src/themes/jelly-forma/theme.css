@@ -6,6 +6,8 @@
   --jelly-card-radius: .75rem; --jelly-card-shadow: none; --jelly-button-radius: 999rem;
   --forma-page-title: clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem);
   background: var(--j-color-bg); color: var(--j-color-text); font-family: var(--j-type-body-font); font-weight: var(--jelly-body-weight); letter-spacing: var(--j-type-body-track); text-transform: var(--j-type-body-case); font-size: var(--j-type-body-size); line-height: var(--j-type-body-line);
+  /* Collection layout Sidebar (22-collection-layouts.css): this theme's own measures. */
+  --jelly-list-sidebar-width: 14rem; --jelly-list-sidebar-gap: var(--j-space-2xl); --jelly-list-sidebar-top: var(--j-space-lg);
 }
 :where(.jelly-section, .jelly-header, .jelly-footer) h1, :where(.jelly-section, .jelly-header, .jelly-footer) h2, :where(.jelly-section, .jelly-header, .jelly-footer) h3, :where(.jelly-section, .jelly-header, .jelly-footer) h4 { font-family: var(--j-font-heading); font-weight: var(--jelly-heading-weight); letter-spacing: var(--j-track-tight); line-height: var(--j-line-tight); text-wrap: balance; margin: 0 0 .5em; }
 :where(.jelly-section, .jelly-header, .jelly-footer) h1 { font-size: var(--j-type-h1-size); font-family: var(--j-type-h1-font); line-height: var(--j-type-h1-line); letter-spacing: var(--j-type-h1-track); text-transform: var(--j-type-h1-case); }

@@ -2,6 +2,8 @@
  * Product card styles (theme setting Product cards > Card style; template programme card archetypes C1, C2, C4, C5, C7).
  * The theme root carries data-card-layout (cardLayoutAttribute in storefront-themes). Each style sets the photo shape
  * and the card's look the same way in every theme; colours, fonts and corners still come from the theme's tokens.
+ * In jelly.owner: the merchant's style beats the theme's own card rules. A theme adjusts the styles with tokens:
+ * --jelly-card-photo-pad, -fit and -bg (photo), --jelly-card-panel-pad and -border (the technical card's outline).
  */
 :is([data-jelly-theme][data-card-layout], [data-jelly-theme] [data-card-layout]) .jelly-product-card .jelly-product-card-media {
   position: relative; display: block; overflow: hidden; height: auto; padding: 0; aspect-ratio: var(--jelly-card-style-ratio, 4 / 5);
@@ -40,10 +42,10 @@
 /* C4 tinted: the product sits on a soft colour, with rounded corners and pill chips. */
 :is([data-jelly-theme][data-card-layout="tinted"], [data-jelly-theme] [data-card-layout="tinted"]) .jelly-product-card {
   --jelly-card-style-ratio: 4 / 5;
-  --jelly-card-style-media-bg: color-mix(in srgb, var(--j-color-accent, var(--j-color-primary, #888)) 14%, var(--j-color-bg, #fff));
+  --jelly-card-style-media-bg: var(--jelly-card-photo-bg, color-mix(in srgb, var(--j-color-accent, var(--j-color-primary, #888)) 14%, var(--j-color-bg, #fff)));
   --jelly-card-style-media-radius: var(--jelly-card-radius, 20px);
-  --jelly-card-style-media-pad: 10%;
-  --jelly-card-style-fit: contain;
+  --jelly-card-style-media-pad: var(--jelly-card-photo-pad, 10%);
+  --jelly-card-style-fit: var(--jelly-card-photo-fit, contain);
 }
 :is([data-jelly-theme][data-card-layout="tinted"], [data-jelly-theme] [data-card-layout="tinted"]) .jelly-product-card .jelly-product-card-body { padding-top: 14px; }
 :is([data-jelly-theme][data-card-layout="tinted"], [data-jelly-theme] [data-card-layout="tinted"]) .jelly-product-card .jelly-product-card-body h3 { font-size: 16px; font-weight: 600; }
@@ -52,11 +54,11 @@
 /* C5 technical: an outlined card, the product on the surface colour, and specification chips. */
 :is([data-jelly-theme][data-card-layout="technical"], [data-jelly-theme] [data-card-layout="technical"]) .jelly-product-card {
   --jelly-card-style-ratio: 1 / 1;
-  --jelly-card-style-media-pad: 8%;
-  --jelly-card-style-fit: contain;
+  --jelly-card-style-media-pad: var(--jelly-card-photo-pad, 8%);
+  --jelly-card-style-fit: var(--jelly-card-photo-fit, contain);
   --jelly-card-style-media-radius: calc(var(--jelly-card-radius, 8px) / 2);
 }
-:is([data-jelly-theme][data-card-layout="technical"], [data-jelly-theme] [data-card-layout="technical"]) .jelly-product-card > a { display: grid; height: 100%; padding: 12px; border: 1px solid var(--j-color-border, color-mix(in srgb, currentColor 18%, transparent)); border-radius: var(--jelly-card-radius, 8px); background: var(--j-color-bg, transparent); transition: border-color var(--j-duration-fast, 150ms) var(--j-ease, ease); }
+:is([data-jelly-theme][data-card-layout="technical"], [data-jelly-theme] [data-card-layout="technical"]) .jelly-product-card > a { display: grid; height: 100%; padding: var(--jelly-card-panel-pad, 12px); border: var(--jelly-card-panel-border, 1px solid var(--j-color-border, color-mix(in srgb, currentColor 18%, transparent))); border-radius: var(--jelly-card-radius, 8px); background: var(--j-color-bg, transparent); transition: border-color var(--j-duration-fast, 150ms) var(--j-ease, ease); }
 :is([data-jelly-theme][data-card-layout="technical"], [data-jelly-theme] [data-card-layout="technical"]) .jelly-product-card > a:hover { border-color: var(--j-color-text, currentColor); }
 :is([data-jelly-theme][data-card-layout="technical"], [data-jelly-theme] [data-card-layout="technical"]) .jelly-product-card .jelly-product-card-body { padding-top: 12px; }
 :is([data-jelly-theme][data-card-layout="technical"], [data-jelly-theme] [data-card-layout="technical"]) .jelly-product-card .jelly-product-card-body h3 { font-size: 15px; font-weight: 600; }
@@ -68,3 +70,11 @@
 :is([data-jelly-theme][data-card-layout="landscape"], [data-jelly-theme] [data-card-layout="landscape"]) .jelly-product-card .jelly-product-card-body { padding-top: 14px; }
 :is([data-jelly-theme][data-card-layout="landscape"], [data-jelly-theme] [data-card-layout="landscape"]) .jelly-product-card .jelly-product-card-body h3 { font-family: var(--j-font-heading, inherit); font-size: clamp(18px, 1.6vw, 22px); line-height: var(--j-line-tight, 1.2); font-weight: 500; }
 
+/* C3 quick add: the Add button and stepper (23-quick-add-bag-and-reviews.css) show under the card. */
+:is([data-jelly-theme][data-card-layout="quick-add"], [data-jelly-theme] [data-card-layout="quick-add"]) .jelly-product-card { --jelly-card-style-ratio: 1 / 1; --jelly-card-style-fit: var(--jelly-card-photo-fit, contain); --jelly-card-style-media-pad: var(--jelly-card-photo-pad, 8%); display: flex; flex-direction: column; }
+:is([data-jelly-theme][data-card-layout="quick-add"], [data-jelly-theme] [data-card-layout="quick-add"]) .jelly-product-card > a { flex: 1; }
+:is([data-jelly-theme][data-card-layout="quick-add"], [data-jelly-theme] [data-card-layout="quick-add"]) .jelly-product-card .jelly-product-card-body { gap: 2px; padding-top: 8px; }
+:is([data-jelly-theme][data-card-layout="quick-add"], [data-jelly-theme] [data-card-layout="quick-add"]) .jelly-product-card .jelly-product-card-body h3 { font-size: 14px; font-weight: 500; line-height: 1.3; }
+:is([data-jelly-theme][data-card-layout="quick-add"], [data-jelly-theme] [data-card-layout="quick-add"]) .jelly-product-card .jelly-product-card-price { order: 2; font-size: 16px; font-weight: 700; }
+:is([data-jelly-theme][data-card-layout="quick-add"], [data-jelly-theme] [data-card-layout="quick-add"]) .jelly-product-card-actions { display: block; margin-top: 8px; }
+:is([data-jelly-theme][data-card-layout="quick-add"], [data-jelly-theme] [data-card-layout="quick-add"]) .jelly-product-card-actions .jelly-quick-add { display: block; }

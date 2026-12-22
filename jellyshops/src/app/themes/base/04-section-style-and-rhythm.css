@@ -3,8 +3,6 @@
  * Zero specificity; the complete themes replace their tokens instead.
  */
 :where([data-section-style~="colors"]) { background: var(--section-bg); color: var(--section-text); }
-[data-section-style~="gradient"] > * { background-image: var(--section-gradient) !important; }
-[data-section-style~="min-height"] > * { min-height: var(--section-min-height); }
 :where([data-section-style~="heading-font"]) :where(h1, h2, h3, h4) { font-family: var(--section-heading-font); }
 :where([data-section-style~="heading-weight"]) :where(h1, h2, h3, h4) { font-weight: var(--section-heading-weight); }
 :where([data-section-style~="body-font"]) { font-family: var(--section-body-font); }
@@ -59,3 +57,14 @@
 :where(.jelly-setting-text) > :where(:first-child) { margin-top: 0; }
 :where(.jelly-setting-text) > :where(:last-child) { margin-bottom: 0; }
 
+/* Phone and tablet values of the same fallbacks (the merchant's own values with real weight are in 06). */
+@media (max-width: 767px) {
+  :where([data-section-mobile~="align"]) { text-align: var(--section-align-m); }
+  :where([data-section-mobile~="pad-top"]) > :where(*) { padding-top: var(--section-pad-top-m); }
+  :where([data-section-mobile~="pad-bottom"]) > :where(*) { padding-bottom: var(--section-pad-bottom-m); }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  :where([data-section-tablet~="align"]) { text-align: var(--section-align-t); }
+  :where([data-section-tablet~="pad-top"]) > :where(*) { padding-top: var(--section-pad-top-t); }
+  :where([data-section-tablet~="pad-bottom"]) > :where(*) { padding-bottom: var(--section-pad-bottom-t); }
+}

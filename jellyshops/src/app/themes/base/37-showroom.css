@@ -52,14 +52,6 @@
 [data-jelly-theme] .jelly-category-card { position: relative; }
 [data-jelly-theme] .jelly-category-chip { position: absolute; top: 14px; left: 14px; z-index: 2; padding: 6px 12px; border-radius: 999px; background: var(--j-color-surface, #fff); color: var(--j-color-text); font-size: 12px; font-weight: 700; letter-spacing: .02em; box-shadow: 0 6px 18px rgb(16 26 58 / 12%); }
 
-/* Testimonials: tinted cards take colour schemes 2, 3, 6 and 1 in turn. */
-[data-jelly-theme] .jelly-testimonials[data-card-style="tinted"] .jelly-testimonial-card { padding: clamp(22px, 2.4vw, 32px); border: 0; border-radius: 24px; box-shadow: none; }
-[data-jelly-theme] .jelly-testimonials[data-card-style="tinted"] .jelly-testimonial-card:nth-child(4n + 1) { background: var(--jelly-scheme-2-bg); color: var(--jelly-scheme-2-text); }
-[data-jelly-theme] .jelly-testimonials[data-card-style="tinted"] .jelly-testimonial-card:nth-child(4n + 2) { background: var(--jelly-scheme-3-bg); color: var(--jelly-scheme-3-text); }
-[data-jelly-theme] .jelly-testimonials[data-card-style="tinted"] .jelly-testimonial-card:nth-child(4n + 3) { background: var(--jelly-scheme-6-bg, var(--jelly-scheme-2-bg)); color: var(--jelly-scheme-6-text, var(--jelly-scheme-2-text)); }
-[data-jelly-theme] .jelly-testimonials[data-card-style="tinted"] .jelly-testimonial-card:nth-child(4n + 4) { background: var(--jelly-scheme-1-bg); color: var(--jelly-scheme-1-text); }
-[data-jelly-theme] .jelly-testimonials[data-card-style="tinted"] .jelly-testimonial-card :is(small, cite, .jelly-testimonial-verified) { color: inherit; }
-
 /* Code chip. */
 [data-jelly-theme] .jelly-code-chip { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; box-sizing: border-box; padding: 5px 5px 5px 18px; border: 1.5px dashed currentColor; border-radius: 999px; font-size: 14px; }
 [data-jelly-theme] .jelly-code-chip-code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; letter-spacing: .14em; }

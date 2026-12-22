@@ -1,3 +1,7 @@
+/* Section choices: a gradient and a minimum height (section settings > Appearance). */
+[data-section-style~="gradient"] > * { background-image: var(--section-gradient) !important; }
+[data-section-style~="min-height"] > * { min-height: var(--section-min-height); }
+
 /* Phone values and "Show on" (editor "Mobile" view). Phones are screens up to 767px wide, like the themes' own breakpoint.
    Phone values beat the inline desktop values, so these rules use !important. */
 @media (min-width: 768px) {
@@ -12,15 +16,11 @@
 }
 @media (max-width: 767px) {
   [data-show-on="desktop"] { display: none !important; }
-  :where([data-section-mobile~="align"]) { text-align: var(--section-align-m); }
-  :where([data-section-mobile~="pad-top"]) > :where(*) { padding-top: var(--section-pad-top-m); }
-  :where([data-section-mobile~="pad-bottom"]) > :where(*) { padding-bottom: var(--section-pad-bottom-m); }
   [data-block-mobile~="pad-top"] { padding-top: var(--block-pad-top-m) !important; }
   [data-block-mobile~="pad-bottom"] { padding-bottom: var(--block-pad-bottom-m) !important; }
   [data-block-mobile~="pad-left"] { padding-left: var(--block-pad-left-m) !important; }
   [data-block-mobile~="pad-right"] { padding-right: var(--block-pad-right-m) !important; }
   .jelly-block-group[style*="--group-gap-m"] { gap: var(--group-gap-m); }
-  .jelly-block-group[data-direction="horizontal"] { flex-wrap: wrap; }
   .jelly-block-group[data-direction-mobile="vertical"] { flex-direction: column; flex-wrap: nowrap; }
   .jelly-block-group[data-direction-mobile="horizontal"] { flex-direction: row; flex-wrap: wrap; }
   .jelly-block-group[data-direction-mobile="horizontal"] > * { flex-basis: auto; }
@@ -31,15 +31,11 @@
 
 /* Tablet values (editor "Tablet" view): the same rules as phones, for screens 768px to 1023px wide. */
 @media (min-width: 768px) and (max-width: 1023px) {
-  :where([data-section-tablet~="align"]) { text-align: var(--section-align-t); }
-  :where([data-section-tablet~="pad-top"]) > :where(*) { padding-top: var(--section-pad-top-t); }
-  :where([data-section-tablet~="pad-bottom"]) > :where(*) { padding-bottom: var(--section-pad-bottom-t); }
   [data-block-tablet~="pad-top"] { padding-top: var(--block-pad-top-t) !important; }
   [data-block-tablet~="pad-bottom"] { padding-bottom: var(--block-pad-bottom-t) !important; }
   [data-block-tablet~="pad-left"] { padding-left: var(--block-pad-left-t) !important; }
   [data-block-tablet~="pad-right"] { padding-right: var(--block-pad-right-t) !important; }
   .jelly-block-group[style*="--group-gap-t"] { gap: var(--group-gap-t); }
-  .jelly-block-group[data-direction="horizontal"] { flex-wrap: wrap; }
   .jelly-block-group[data-direction-tablet="vertical"] { flex-direction: column; flex-wrap: nowrap; }
   .jelly-block-group[data-direction-tablet="horizontal"] { flex-direction: row; flex-wrap: wrap; }
   .jelly-block-group[data-direction-tablet="horizontal"] > * { flex-basis: auto; }

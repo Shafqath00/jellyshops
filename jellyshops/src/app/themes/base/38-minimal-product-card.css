@@ -31,28 +31,3 @@
 @media (prefers-reduced-motion: reduce) {
   [data-jelly-theme][data-card-layout="minimal"][data-card-layout="minimal"][data-card-layout="minimal"][data-card-layout="minimal"] .jelly-product-card:is(:hover, :focus-within) .jelly-product-card-media img { transform: none; }
 }
-
-/*
- * Phone tap targets (every theme, up to 899px): links and small buttons get at least a 44px tall touch area. Text-only
- * links grow their touch area, not their look; product names in Complete the set keep their spacing (negative margin).
- */
-@media (max-width: 899px) {
-  [data-jelly-theme] .jelly-button.jelly-button, [data-jelly-theme] .jelly-read-more.jelly-read-more { min-height: 44px; }
-  [data-jelly-theme] :is(.jelly-button--link, .jelly-read-more).jelly-button--link, [data-jelly-theme] .jelly-read-more.jelly-read-more { display: inline-flex; align-items: center; }
-  [data-jelly-theme] .jelly-slider-dot { width: 44px; height: 44px; }
-  [data-jelly-theme] :is(.jelly-code-chip-copy, .jelly-dimensions-units button) { min-height: 44px; }
-  [data-jelly-theme] :is(.jelly-footer ul a, .jelly-trust-strip a, .jelly-breadcrumb a) { display: inline-flex; align-items: center; min-height: 44px; }
-  [data-jelly-theme] .jelly-set-name { display: block; padding-block: 12px; margin-block: -12px; }
-  [data-jelly-theme] .jelly-announcement a { display: inline-block; padding-block: 10px; margin-block: -10px; }
-  /* Collection quick links: one row that scrolls sideways (three wrapped rows of chips crowded the page top). */
-  [data-jelly-theme] .jelly-quick-links.jelly-quick-links { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--j-page-edge, 16px)); padding: 2px var(--j-page-edge, 16px) 6px; scroll-padding-inline: var(--j-page-edge, 16px); scrollbar-width: none; }
-  [data-jelly-theme] .jelly-quick-links::-webkit-scrollbar { display: none; }
-  [data-jelly-theme] .jelly-quick-links li { flex: none; }
-  [data-jelly-theme] .jelly-quick-links a { min-height: 44px; white-space: nowrap; }
-  [data-jelly-theme] .jelly-size-note { font-size: 12px; }
-}
-
-/* While the phone menu of a theme on the platform defaults is open (a full-height panel, platform-base.css), the page behind does not scroll. */
-html[data-jelly-menu-open]:has([data-jelly-legacy-styles="off"] .jelly-mobile-navigation[open]) { overflow: hidden; }
-@keyframes jelly-menu-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-

@@ -54,3 +54,7 @@
 :where([data-button-hover="underline"]) { --jelly-button-hover-mix: 100%; --jelly-button-hover-transform: none; --jelly-button-hover-shadow: none; --jelly-button-hover-decoration: underline; }
 :where([data-button-hover="none"]) { --jelly-button-hover-mix: 100%; --jelly-button-hover-transform: none; --jelly-button-hover-shadow: none; --jelly-button-hover-decoration: none; }
 
+/* Side-by-side groups wrap on phones and tablets unless the theme or the merchant's own phone or tablet value says otherwise. */
+@media (max-width: 1023px) {
+  .jelly-block-group[data-direction="horizontal"] { flex-wrap: wrap; }
+}

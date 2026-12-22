@@ -16,3 +16,18 @@
 :where(.jelly-breadcrumb li + li)::before { content: "/"; margin-right: 8px; }
 :where(.jelly-breadcrumb a) { color: inherit; }
 
+/* Filter chips (collection layout Chips). */
+.jelly-list-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -8px 0 24px; }
+[data-jelly-theme] .jelly-list-chip {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px;
+  border: 1px solid var(--j-color-border, color-mix(in srgb, currentColor 25%, transparent)); border-radius: var(--j-radius-pill, 999px);
+  background: transparent; color: var(--j-color-text, inherit); font: inherit; font-size: 14px; cursor: pointer;
+  transition: background-color var(--j-duration-fast, 150ms) var(--j-ease, ease), border-color var(--j-duration-fast, 150ms) var(--j-ease, ease);
+}
+[data-jelly-theme] .jelly-list-chip:hover { border-color: var(--j-color-text, currentColor); }
+[data-jelly-theme] .jelly-list-chip[aria-pressed="true"] { border-color: var(--j-color-primary, currentColor); background: var(--j-color-primary, #111); color: var(--j-color-on-primary, #fff); }
+[data-jelly-theme] .jelly-list-chip:focus-visible { outline: 2px solid var(--j-color-text, currentColor); outline-offset: 2px; }
+@media (max-width: 599px) {
+  .jelly-list-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+  [data-jelly-theme] .jelly-list-chip { flex: none; }
+}

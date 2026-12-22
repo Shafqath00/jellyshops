@@ -1,6 +1,6 @@
 import { scopeCustomCss, type SectionNode } from "@jelly/storefront-schema";
 import { themeCustomCss } from "@jelly/storefront-themes/runtime";
-import { inStorefrontLayer } from "./style-layer";
+import { inOwnerLayer } from "./style-layer";
 
 /** The section's own selector for its custom CSS, or null when it has none worth applying. */
 function scopeFor(section: SectionNode): { id: string; css: string } | null {
@@ -21,7 +21,7 @@ export function sectionCssProps(section: SectionNode): Record<string, string> {
  */
 export function SectionCustomCss({ section }: { section: SectionNode }) {
   const scoped = scopeFor(section);
-  return scoped ? <style data-section-css-for={scoped.id} dangerouslySetInnerHTML={{ __html: inStorefrontLayer(scoped.css) }} /> : null;
+  return scoped ? <style data-section-css-for={scoped.id} dangerouslySetInnerHTML={{ __html: inOwnerLayer(scoped.css) }} /> : null;
 }
 
 /**
@@ -30,5 +30,5 @@ export function SectionCustomCss({ section }: { section: SectionNode }) {
  */
 export function ThemeCustomCss({ settings, themeId, themeVersion }: { settings: Record<string, unknown> | undefined; themeId?: string; themeVersion?: string }) {
   const css = themeCustomCss(settings, themeId, themeVersion);
-  return css ? <style data-theme-css="" dangerouslySetInnerHTML={{ __html: inStorefrontLayer(css) }} /> : null;
+  return css ? <style data-theme-css="" dangerouslySetInnerHTML={{ __html: inOwnerLayer(css) }} /> : null;
 }

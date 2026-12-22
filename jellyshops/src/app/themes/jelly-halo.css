@@ -4,7 +4,9 @@
   --jelly-radius-card: .75rem; --jelly-radius-button: 999rem; --jelly-shadow-card: none;
   --jelly-card-radius: .75rem; --jelly-card-shadow: none; --jelly-button-radius: 999rem;
   --halo-page-title: clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem);
-  background: var(--j-color-bg); color: var(--j-color-text); font-family: var(--j-type-body-font); font-weight: var(--jelly-body-weight); letter-spacing: var(--j-type-body-track); text-transform: var(--j-type-body-case); font-size: var(--j-type-body-size); line-height: var(--j-type-body-line);}
+  background: var(--j-color-bg); color: var(--j-color-text); font-family: var(--j-type-body-font); font-weight: var(--jelly-body-weight); letter-spacing: var(--j-type-body-track); text-transform: var(--j-type-body-case); font-size: var(--j-type-body-size); line-height: var(--j-type-body-line);
+  
+  --jelly-list-sidebar-width: 14rem; --jelly-list-sidebar-gap: var(--j-space-2xl); --jelly-list-sidebar-top: var(--j-space-lg);}
 [data-jelly-theme="jelly-halo"] :where(.jelly-section, .jelly-header, .jelly-footer) h1,[data-jelly-theme="jelly-halo"] :where(.jelly-section, .jelly-header, .jelly-footer) h2,[data-jelly-theme="jelly-halo"] :where(.jelly-section, .jelly-header, .jelly-footer) h3,[data-jelly-theme="jelly-halo"] :where(.jelly-section, .jelly-header, .jelly-footer) h4{font-family: var(--j-font-heading); font-weight: var(--jelly-heading-weight); letter-spacing: var(--j-track-tight); line-height: var(--j-line-tight); text-wrap: balance; margin: 0 0 .5em;}
 [data-jelly-theme="jelly-halo"] :where(.jelly-section, .jelly-header, .jelly-footer) h1{font-size: var(--j-type-h1-size); font-family: var(--j-type-h1-font); line-height: var(--j-type-h1-line); letter-spacing: var(--j-type-h1-track); text-transform: var(--j-type-h1-case);}
 [data-jelly-theme="jelly-halo"] :where(.jelly-section, .jelly-header, .jelly-footer) h2{font-size: var(--j-type-h2-size); font-family: var(--j-type-h2-font); line-height: var(--j-type-h2-line); letter-spacing: var(--j-type-h2-track); text-transform: var(--j-type-h2-case);}
@@ -312,7 +314,7 @@
 [data-jelly-theme="jelly-halo"] .jelly-hero[data-layout="spotlight"]{padding-block: 0;}
 [data-jelly-theme="jelly-halo"] .jelly-hero[data-layout="spotlight"] > .jelly-container{padding-block: clamp(2rem, 4vw, 3.5rem);}
 @media (min-width: 768px){[data-jelly-theme="jelly-halo"] .jelly-hero[data-layout="spotlight"] .jelly-hero-media{aspect-ratio: 5 / 4;}}
-[data-jelly-theme="jelly-halo"][data-card-layout] .jelly-product-card{--jelly-card-style-media-pad: 0; --jelly-card-style-fit: cover;}
+[data-jelly-theme="jelly-halo"]{--jelly-card-photo-pad: 0; --jelly-card-photo-fit: cover;}
 [data-jelly-theme="jelly-halo"] .jelly-hero[data-layout="spotlight"][data-align="left"] .jelly-hero-actions{justify-content: flex-start;}
 [data-jelly-theme="jelly-halo"] :is(main, [data-storefront-template]) > [data-section-type="product-tabs"]:has(.jelly-product-chapters){grid-column: 1 / -1; margin-top: var(--j-space-xl, 48px);}
 [data-jelly-theme="jelly-halo"] :is(main, [data-storefront-template]) > [data-section-type="product-tabs"]:has(.jelly-product-chapters) > .jelly-section.jelly-section{padding-block: clamp(3rem, 6vw, 5rem);}
@@ -335,8 +337,8 @@
 [data-jelly-theme="jelly-halo"] .jelly-header > .jelly-header-tools{gap: 0; margin-left: auto;}
 [data-jelly-theme="jelly-halo"] .jelly-header-tools .jelly-header-tool-label{position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;}}
 [data-jelly-theme="jelly-halo"] .jelly-hero[data-layout="spotlight"][data-align="left"] .jelly-hero-content{justify-items: start; text-align: left;}
-[data-jelly-theme="jelly-halo"] .jelly-hero[data-layout="spotlight"] .jelly-hero-media[data-fit="cover"]{padding: 0;}
-@media (max-width: 767px){[data-jelly-theme="jelly-halo"] .jelly-hero[data-layout="spotlight"] .jelly-hero-media[data-fit="cover"]{aspect-ratio: 4 / 5;}}
+[data-jelly-theme="jelly-halo"] .jelly-hero[data-layout="spotlight"] .jelly-hero-media[data-fit="cover"]{--jelly-spotlight-photo-pad: 0;}
+@media (max-width: 767px){[data-jelly-theme="jelly-halo"] .jelly-hero[data-layout="spotlight"] .jelly-hero-media[data-fit="cover"]{--jelly-spotlight-photo-ratio: 4 / 5;}}
 @media (max-width: 767px){[data-jelly-theme="jelly-halo"] .jelly-hero[data-layout="spotlight"] .jelly-hero-content{padding-inline: 0;}}
 @media (max-width: 767px){[data-jelly-theme="jelly-halo"] :is(main, [data-storefront-template]) > [data-section-type="product-tabs"]:has(.jelly-product-chapters){border-radius: 0;}
 [data-jelly-theme="jelly-halo"] :is([data-section-type="trust-strip"], [data-part="trust-strip"]) .jelly-trust-strip .jelly-container > ul{padding-inline: 0;}}
