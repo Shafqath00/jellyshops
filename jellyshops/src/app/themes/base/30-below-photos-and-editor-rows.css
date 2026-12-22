@@ -1,0 +1,45 @@
+/*
+ * Content under the photos (blocks set to "Under the photos"): photos and that content share the first column, the
+ * buying panel spans both rows beside them and stays in view. On phones the order is photos, buying panel, content.
+ */
+:where([data-jelly-theme]) .jelly-main-product-below { display: flex; flex-direction: column; gap: var(--mp-below-gap, clamp(32px, 4vw, 48px)); min-width: 0; }
+:where([data-jelly-theme]) .jelly-main-product-below > .jelly-product-part > .jelly-section.jelly-section { margin: 0; padding-block: 0; }
+:where([data-jelly-theme]) [data-section-frame] .jelly-main-product .jelly-main-product-below .jelly-container.jelly-container { width: auto; max-width: none; margin: 0; padding: 0; }
+@media (min-width: 900px) {
+  :where([data-jelly-theme]) .jelly-main-product[data-has-below] .jelly-main-product-grid { grid-template-areas: "media details" "below details"; grid-template-rows: auto 1fr; row-gap: var(--mp-below-gap, clamp(32px, 4vw, 48px)); }
+  :where([data-jelly-theme]) .jelly-main-product[data-has-below][data-media-position="right"] .jelly-main-product-grid { grid-template-areas: "details media" "details below"; }
+  :where([data-jelly-theme]) .jelly-main-product[data-has-below] .jelly-main-product-media { grid-area: media; order: 0; position: static; }
+  :where([data-jelly-theme]) .jelly-main-product[data-has-below] .jelly-main-product-details { grid-area: details; align-self: start; }
+  :where([data-jelly-theme]) .jelly-main-product[data-has-below] .jelly-main-product-below { grid-area: below; align-self: start; }
+}
+
+/*
+ * Editor only: a section that draws nothing says why (its data contract, sectionEmptyMessage in the registry), in
+ * place of an invisible gap. The renderer adds the note to every section frame in the editor; it shows only when the
+ * frame holds nothing else. Never drawn on the live store.
+ */
+.jelly-section-empty { display: none; }
+[data-section-frame]:not(:has(> :not(style, .jelly-section-empty))) > .jelly-section-empty {
+  display: block; margin: 12px var(--j-page-edge, 16px); padding: 16px 20px; border: 1px dashed currentColor; border-radius: 8px;
+  color: var(--j-color-muted, inherit); font: 14px/1.5 system-ui, sans-serif; opacity: .85; cursor: pointer;
+}
+
+/*
+ * Balanced rows on tablets: curated rows of cards (they carry data-count) use the tablet columns the renderer balanced
+ * (rowColumnStyle: 4 cards = 2 + 2, not 3 + 1). Paged lists and sideways strips keep the theme's own tablet columns.
+ */
+@media (min-width: 768px) and (max-width: 1023px) {
+  [data-jelly-theme] .jelly-product-grid-items[data-count]:not(.jelly-list-browser *) { grid-template-columns: repeat(var(--jelly-columns-tablet, min(var(--jelly-columns, 4), 3)), minmax(0, calc((100% - (var(--jelly-row-slots-tablet, 1) - 1) * var(--jelly-row-gap, 1.5rem)) / var(--jelly-row-slots-tablet, 1)))); }
+}
+
+/*
+ * Short rows: a curated row with fewer cards than columns (two related products, one recently viewed) keeps each card
+ * the width it would have in a full row instead of stretching it across the page. The renderer sets
+ * data-short-row and --jelly-row-slots only for such rows (desktop); on tablets the balanced rule above reads
+ * --jelly-row-slots-tablet, and without it each track grows to the usual even split. Tracks never grow past the free
+ * space, so a different theme gap cannot make the row overflow.
+ */
+@media (min-width: 1024px) {
+  [data-jelly-theme] .jelly-product-grid-items[data-short-row]:not(.jelly-list-browser *) { grid-template-columns: repeat(var(--jelly-columns, 4), minmax(0, calc((100% - (var(--jelly-row-slots, 1) - 1) * var(--jelly-row-gap, 1.5rem)) / var(--jelly-row-slots, 1)))); }
+}
+

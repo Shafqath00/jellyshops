@@ -1,0 +1,74 @@
+/*
+ * Neutral defaults for shared sections added after a theme was written
+ * (slideshow, product tabs, footer link columns). Zero specificity, so any
+ * theme rule wins; colours come from the shared token layer.
+ */
+:where(.jelly-slideshow) { position: relative; overflow: hidden; background: var(--theme-text, #1a1a1a); color: #fff; }
+:where(.jelly-slideshow-track) { display: grid; grid-template-columns: minmax(0, 1fr); }
+:where(.jelly-slideshow-track > *) { min-width: 0; }
+:where(.jelly-slide) { position: relative; grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr); min-height: min(560px, 75vh); opacity: 0; visibility: hidden; transition: opacity 700ms ease, visibility 0s linear 700ms; }
+:where(.jelly-slide[data-active="true"]) { opacity: 1; visibility: visible; transition: opacity 700ms ease; }
+:where(.jelly-slideshow[data-height="large"] .jelly-slide) { min-height: 86vh; }
+:where(.jelly-slide-media, .jelly-slide-overlay) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+:where(.jelly-slide-content) { position: relative; z-index: 1; align-self: end; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 48px max(24px, var(--j-page-edge, 24px)) 96px; text-align: center; }
+:where(.jelly-slideshow[data-align="left"] .jelly-slide-content) { align-items: flex-start; text-align: left; }
+:where(.jelly-slide :is(h1, h2, p)) { max-width: min(22ch, 100%); margin: 0; color: #fff; }
+:where(.jelly-slide-content > p:not(.jelly-eyebrow)) { max-width: min(46ch, 100%); }
+:where(.jelly-slide-content > *) { min-width: 0; overflow-wrap: break-word; }
+:where(.jelly-slideshow-controls) { position: absolute; right: 0; bottom: 20px; left: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 12px; }
+:where(.jelly-slideshow-arrow, .jelly-slideshow-pause) { width: 40px; height: 40px; border: 0; background: none; color: #fff; font-size: 18px; cursor: pointer; }
+:where(.jelly-slideshow-dots) { display: flex; gap: 6px; }
+:where(.jelly-slideshow-dots button) { width: 28px; height: 24px; border: 0; background: linear-gradient(rgba(255, 255, 255, .45), rgba(255, 255, 255, .45)) center / 100% 2px no-repeat; cursor: pointer; }
+:where(.jelly-slideshow-dots button[aria-current="true"]) { background-image: linear-gradient(#fff, #fff); }
+:where(.jelly-product-tabs) { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+:where(.jelly-product-tabs button) { min-height: 32px; padding: 4px 0; border: 0; border-bottom: 1px solid transparent; background: none; color: inherit; font: inherit; opacity: .65; cursor: pointer; }
+:where(.jelly-product-tabs button[aria-selected="true"]) { border-bottom-color: currentColor; opacity: 1; }
+:where(.jelly-footer-links) { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 24px; }
+:where(.jelly-footer-column) { display: grid; align-content: start; gap: 12px; }
+:where(.jelly-footer-column h2) { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+:where(.jelly-footer-newsletter) { display: grid; gap: 12px; margin-bottom: 48px; }
+:where(.jelly-footer-newsletter h2) { margin: 0; }
+@media (prefers-reduced-motion: reduce) { :where(.jelly-slide) { transition: none; } }
+
+/* Order tracking (shopper order page). Neutral defaults; each theme restyles through its own tokens. */
+:where(.jelly-order-progress) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+:where(.jelly-order-progress-step) { position: relative; display: grid; gap: 6px; padding-top: 18px; color: color-mix(in srgb, currentColor 55%, transparent); font-size: 14px; }
+:where(.jelly-order-progress-step)::before { content: ""; position: absolute; top: 5px; left: 0; right: 0; height: 2px; background: color-mix(in srgb, currentColor 18%, transparent); }
+:where(.jelly-order-progress-step[data-state="done"], .jelly-order-progress-step[data-state="current"]) { color: inherit; }
+:where(.jelly-order-progress-step[data-state="done"])::before, :where(.jelly-order-progress-step[data-state="current"])::before { background: currentColor; }
+:where(.jelly-order-progress-marker) { position: absolute; top: 0; left: 0; width: 12px; height: 12px; border-radius: 50%; background: color-mix(in srgb, currentColor 18%, transparent); }
+:where(.jelly-order-progress-step[data-state="done"] .jelly-order-progress-marker, .jelly-order-progress-step[data-state="current"] .jelly-order-progress-marker) { background: currentColor; }
+:where(.jelly-order-progress-date) { font-size: 12px; opacity: .75; }
+:where(.jelly-order-progress, .jelly-order-shipments, .jelly-order-timeline) { width: 100%; text-align: left; }
+:where(.jelly-order-shipments, .jelly-order-timeline) { display: grid; gap: 12px; margin-top: 32px; }
+:where(.jelly-order-shipments h2, .jelly-order-timeline h2) { margin: 0; font-size: 18px; }
+:where(.jelly-shipment) { display: grid; gap: 8px; padding: 16px; border: 1px solid color-mix(in srgb, currentColor 14%, transparent); border-radius: var(--jelly-radius-card, 4px); }
+:where(.jelly-shipment header) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+:where(.jelly-shipment p, .jelly-shipment-items) { margin: 0; font-size: 14px; }
+:where(.jelly-shipment-items) { display: grid; gap: 4px; padding: 0; list-style: none; }
+:where(.jelly-shipment-items small) { opacity: .75; }
+:where(.jelly-shipment-number span) { font-variant-numeric: tabular-nums; font-weight: 600; }
+:where(.jelly-order-timeline ol) { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+:where(.jelly-order-timeline li) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); font-size: 14px; }
+:where(.jelly-order-timeline time) { opacity: .75; }
+@media (max-width: 599px) { :where(.jelly-order-progress) { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; } :where(.jelly-order-progress-step)::before { display: none; } }
+:where(.jelly-shipment-exception) { margin: 0; padding: 10px 12px; border-radius: var(--jelly-radius-card, 4px); background: color-mix(in srgb, #b45309 12%, transparent); font-size: 14px; }
+
+/* Specifications table and store visit: layout only; each theme sets colours and type. */
+:where(.jelly-specifications-list) { display: grid; margin: 0; }
+:where(.jelly-specifications-list > div) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; padding-block: 10px; border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+:where(.jelly-specifications-list dd) { margin: 0; }
+:where(.jelly-specifications details > summary) { cursor: pointer; }
+:where(.jelly-store-visit .jelly-container) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: center; }
+@media (min-width: 900px) { :where(.jelly-store-visit[data-has-image="true"] .jelly-container) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+:where(.jelly-store-visit-body) { display: grid; gap: 16px; justify-items: start; }
+:where(.jelly-store-visit-address) { display: grid; font-style: normal; }
+:where(.jelly-store-visit-hours dl) { display: grid; gap: 4px; margin: 0; }
+:where(.jelly-store-visit-hours dl > div) { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+:where(.jelly-store-visit-hours dt) { min-width: min(120px, 100%); }
+:where(.jelly-store-visit-hours dd) { margin: 0; }
+:where(.jelly-store-visit-details) { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+:where(.jelly-store-visit-details span) { margin-inline-end: 8px; opacity: .7; }
+:where(.jelly-store-visit-actions) { display: flex; flex-wrap: wrap; gap: 12px; }
+:where(.jelly-store-visit-media img) { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+

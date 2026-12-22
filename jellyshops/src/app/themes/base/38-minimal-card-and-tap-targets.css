@@ -1,0 +1,58 @@
+/*
+ * Minimal product card (theme setting Product cards > Card style > "Minimal: photo, name and price").
+ * The photo on its own (one fixed square frame, small corners, no panel, border, shadow or badge), then the name and
+ * the price, left-aligned. The only hover effect is a gentle zoom of the photo (or the second photo, when that setting
+ * is on). The repeated attribute lets it win over theme card panels (Resthaven "Premium details", Editorial look
+ * raised surfaces), which this style replaces.
+ */
+[data-jelly-theme][data-card-layout="minimal"][data-card-layout="minimal"][data-card-layout="minimal"][data-card-layout="minimal"] .jelly-product-card {
+  --jelly-card-style-ratio: 1 / 1; --jelly-card-style-media-pad: 0; --jelly-card-style-fit: cover;
+  --jelly-card-style-media-radius: var(--j-radius-sm, 8px);
+  display: flex; flex-direction: column; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; transform: none;
+}
+[data-jelly-theme][data-card-layout="minimal"][data-card-layout="minimal"][data-card-layout="minimal"][data-card-layout="minimal"] .jelly-product-card:hover { transform: none; box-shadow: none; }
+[data-jelly-theme][data-card-layout="minimal"][data-card-layout="minimal"][data-card-layout="minimal"][data-card-layout="minimal"] .jelly-product-card > a { display: block; padding: 0; border: 0; background: transparent; color: inherit; text-decoration: none; }
+[data-jelly-theme][data-card-layout="minimal"][data-card-layout="minimal"][data-card-layout="minimal"][data-card-layout="minimal"] .jelly-product-card :is(.jelly-product-card-media, .jelly-product-card-image) {
+  border: 0; border-radius: var(--j-radius-sm, 8px); box-shadow: none; overflow: hidden; background: var(--j-color-surface, transparent);
+}
+[data-jelly-theme][data-card-layout="minimal"][data-card-layout="minimal"][data-card-layout="minimal"][data-card-layout="minimal"] .jelly-product-card .jelly-product-card-media img { transition: transform .6s var(--j-ease, ease), opacity .3s ease; }
+[data-jelly-theme][data-card-layout="minimal"][data-card-layout="minimal"][data-card-layout="minimal"][data-card-layout="minimal"] .jelly-product-card:is(:hover, :focus-within) .jelly-product-card-media img { transform: scale(1.03); }
+[data-jelly-theme][data-card-layout="minimal"][data-card-layout="minimal"][data-card-layout="minimal"][data-card-layout="minimal"] .jelly-product-card .jelly-product-card-body {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 0 0; text-align: left;
+}
+[data-jelly-theme][data-card-layout="minimal"][data-card-layout="minimal"][data-card-layout="minimal"][data-card-layout="minimal"] .jelly-product-card .jelly-product-card-body h3 {
+  order: 1; margin: 0; font-family: var(--j-font-body, inherit); font-size: 15px; font-weight: 500; line-height: 1.4; letter-spacing: 0; text-transform: none; color: var(--j-color-text, inherit);
+}
+[data-jelly-theme][data-card-layout="minimal"][data-card-layout="minimal"][data-card-layout="minimal"][data-card-layout="minimal"] .jelly-product-card .jelly-product-card-price {
+  order: 2; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--j-color-text, inherit);
+}
+[data-jelly-theme][data-card-layout="minimal"][data-card-layout="minimal"][data-card-layout="minimal"][data-card-layout="minimal"] .jelly-product-card .jelly-product-card-price :is(s, del) { font-weight: 400; color: var(--j-color-muted, inherit); }
+[data-jelly-theme][data-card-layout="minimal"][data-card-layout="minimal"][data-card-layout="minimal"][data-card-layout="minimal"] .jelly-product-card :is(.jelly-product-card-badge, .jelly-product-card-vendor, .jelly-product-card-rating, .jelly-product-card-saving, .jelly-product-card-swatches, .jelly-product-card-chip, .jelly-product-card-button, .jelly-product-card-actions) { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  [data-jelly-theme][data-card-layout="minimal"][data-card-layout="minimal"][data-card-layout="minimal"][data-card-layout="minimal"] .jelly-product-card:is(:hover, :focus-within) .jelly-product-card-media img { transform: none; }
+}
+
+/*
+ * Phone tap targets (every theme, up to 899px): links and small buttons get at least a 44px tall touch area. Text-only
+ * links grow their touch area, not their look; product names in Complete the set keep their spacing (negative margin).
+ */
+@media (max-width: 899px) {
+  [data-jelly-theme] .jelly-button.jelly-button, [data-jelly-theme] .jelly-read-more.jelly-read-more { min-height: 44px; }
+  [data-jelly-theme] :is(.jelly-button--link, .jelly-read-more).jelly-button--link, [data-jelly-theme] .jelly-read-more.jelly-read-more { display: inline-flex; align-items: center; }
+  [data-jelly-theme] .jelly-slider-dot { width: 44px; height: 44px; }
+  [data-jelly-theme] :is(.jelly-code-chip-copy, .jelly-dimensions-units button) { min-height: 44px; }
+  [data-jelly-theme] :is(.jelly-footer ul a, .jelly-trust-strip a, .jelly-breadcrumb a) { display: inline-flex; align-items: center; min-height: 44px; }
+  [data-jelly-theme] .jelly-set-name { display: block; padding-block: 12px; margin-block: -12px; }
+  [data-jelly-theme] .jelly-announcement a { display: inline-block; padding-block: 10px; margin-block: -10px; }
+  /* Collection quick links: one row that scrolls sideways (three wrapped rows of chips crowded the page top). */
+  [data-jelly-theme] .jelly-quick-links.jelly-quick-links { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--j-page-edge, 16px)); padding: 2px var(--j-page-edge, 16px) 6px; scroll-padding-inline: var(--j-page-edge, 16px); scrollbar-width: none; }
+  [data-jelly-theme] .jelly-quick-links::-webkit-scrollbar { display: none; }
+  [data-jelly-theme] .jelly-quick-links li { flex: none; }
+  [data-jelly-theme] .jelly-quick-links a { min-height: 44px; white-space: nowrap; }
+  [data-jelly-theme] .jelly-size-note { font-size: 12px; }
+}
+
+/* While the phone menu of a theme on the platform defaults is open (a full-height panel, platform-base.css), the page behind does not scroll. */
+html[data-jelly-menu-open]:has([data-jelly-legacy-styles="off"] .jelly-mobile-navigation[open]) { overflow: hidden; }
+@keyframes jelly-menu-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+

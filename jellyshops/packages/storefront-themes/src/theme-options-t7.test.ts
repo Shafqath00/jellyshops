@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { getThemeDefinition } from "./theme-registry";
@@ -10,7 +10,9 @@ import "./theme-registry-checks";
 /** Template plan T7 part 3: pop-ups and drawers, icons, collection cards, blog post cards and prices. */
 const themes = ["jelly-signature", "jelly-avenue", "jelly-resthaven", "jelly-diode", "jelly-halo", "jelly-forma", "jelly-harbour"];
 const tokensFor = (themeId: string, settings: Record<string, unknown> = {}) => resolveStorefrontThemeTokens(themeId, resolveTheme(themeId, settings).settings);
-const css = readFileSync(resolve(__dirname, "../../../src/app/themes/storefront-base.css"), "utf8");
+// storefront-base.css is a list of parts under ./base/; read them all, in order.
+const baseDirectory = resolve(__dirname, "../../../src/app/themes/base");
+const css = readdirSync(baseDirectory).filter((name) => name.endsWith(".css")).sort().map((name) => readFileSync(resolve(baseDirectory, name), "utf8")).join("\n");
 const everything = {
   dialogs: { radius: "rounded", shadow: "strong", overlay: "dark" },
   icons: { weight: "bold", ends: "square" },

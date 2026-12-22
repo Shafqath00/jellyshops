@@ -1,0 +1,27 @@
+/*
+ * Long titles (titleLength() in the renderer): real product, collection and page names run to 60-100 characters.
+ * Long ones step down to a size no theme title is smaller than, so a long name takes about three lines, not six.
+ * Unbroken words (codes, URLs, long compounds) wrap instead of pushing past the page or card edge.
+ */
+[data-jelly-theme] h1[data-title-length="long"] { font-size: min(var(--j-type-h3-size, 2rem), 2rem) !important; line-height: 1.15 !important; max-width: none !important; }
+[data-jelly-theme] h1[data-title-length="very-long"] { font-size: min(var(--j-type-h3-size, 1.5rem), 1.5rem) !important; line-height: 1.2 !important; max-width: none !important; }
+:where([data-jelly-theme]) :where(h1, h2, h3, .jelly-product-card) { overflow-wrap: anywhere; }
+/* Any text a merchant types may hold one very long word (settings fuzz): it breaks only where it would otherwise run
+   past its box, so ordinary words are never split (a stronger rule split prices and Filter labels in tight rows).
+   The single-column grids that hold section text get a column that can shrink (below), so a long word cannot prop
+   them open either. Buttons never grow past their row. */
+:where([data-jelly-theme]) :where(p, li, blockquote, figcaption, dd, dt, label, h4, h5, h6, strong, em, span, a, cite) { overflow-wrap: break-word; }
+/* Start-aligned grid and flex items are as wide as their longest word; capping text blocks at their container lets the
+   word wrap instead. */
+:where([data-jelly-theme]) :where(h1, h2, h3, h4, h5, h6, p, li, blockquote, figcaption, a) { max-width: 100%; }
+/* Items of the shared grids of columns, tiles and cards may shrink below their longest word (the word wraps). */
+:where([data-jelly-theme]) :where(.jelly-layout-grid, .jelly-multicolumn-grid, .jelly-category-grid-items, .jelly-testimonial-grid, .jelly-journal-grid, .jelly-section-header, .jelly-footer-inner) > * { min-width: 0; }
+/* A price and its old price wrap onto two lines on a narrow card instead of spilling out of it. */
+:where([data-jelly-theme]) :where(.jelly-product-card-price) { flex-wrap: wrap; }
+:where([data-jelly-theme]) :where(.jelly-section-intro, .jelly-section-header > div, .jelly-footer, .jelly-footer-newsletter, .jelly-footer-brand, .jelly-faq-list, .jelly-image-text-content, .jelly-store-visit-body, .jelly-collection-header-copy, .jelly-newsletter .jelly-container, .jelly-multicolumn-grid > *, .jelly-category-card, .jelly-testimonial-grid blockquote, .jelly-journal-grid article, .jelly-mosaic-panel, .jelly-faq-layout, .jelly-not-found .jelly-container) { grid-template-columns: minmax(0, 1fr); }
+:where([data-jelly-theme]) :where(.jelly-button) { max-width: 100%; overflow-wrap: anywhere; }
+/* Short labels in flexible rows and grids give way to a long word instead of pushing the row open. */
+:where([data-jelly-theme]) :where(.jelly-eyebrow, .jelly-category-card strong, .jelly-rating-line > *, .jelly-slide-content > *, .jelly-hero-content > *) { min-width: 0; max-width: 100%; overflow-wrap: break-word; }
+:where([data-jelly-theme] .jelly-product-card) { min-width: 0; }
+/* Sign-up consent box: at least the 24px tap size in every theme (a smaller theme size still loses to min-width). */
+[data-jelly-theme] input[type="checkbox"][name="consent"] { flex: none; min-width: 24px; min-height: 24px; }

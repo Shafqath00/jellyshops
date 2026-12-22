@@ -1,0 +1,11 @@
+/* Automatic "Sale" badge on product cards: shown only when the theme's Sale badge setting is on. */
+.jelly-product-card-badge[data-badge="sale"] { display: var(--jelly-badge-sale-display, none); }
+/* Product card content (theme settings > Product cards): part order, hidden parts, long names and the card button.
+   Selectors start at [data-jelly-theme] so they beat each theme's own card rules; the defaults keep the themes' look. */
+[data-jelly-theme] .jelly-product-card .jelly-product-card-media { order: var(--jelly-card-media-order, 0); }
+[data-jelly-theme] .jelly-product-card .jelly-product-card-price { order: var(--jelly-card-price-order, 0); display: var(--jelly-card-price-display, flex); }
+[data-jelly-theme] .jelly-product-card .jelly-product-card-body h3 { display: var(--jelly-card-title-display, block); -webkit-line-clamp: var(--jelly-card-title-lines, none); -webkit-box-orient: vertical; overflow: hidden; }
+[data-jelly-theme] .jelly-product-card .jelly-product-card-button { order: 1; display: var(--jelly-card-button-display, none); justify-self: var(--jelly-card-align, start); align-items: center; min-height: 40px; margin-top: 8px; padding: 0 20px; border: 1px solid currentColor; border-radius: var(--jelly-field-radius, 0); font-size: 14px; font-weight: 500; }
+[data-jelly-theme] .jelly-product-card .jelly-product-card-button::before { content: var(--jelly-card-button-label, ""); }
+[data-jelly-theme] .jelly-product-card > a:hover .jelly-product-card-button { background: var(--theme-text, #1a1a1a); color: var(--theme-background, #ffffff); border-color: var(--theme-text, #1a1a1a); }
+

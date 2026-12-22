@@ -9,3 +9,6 @@ test-results/
 *.tsbuildinfo
 
 .vercel
+
+# Style snapshots (e2e/style-snapshot.spec.ts)
+/.style-snapshots/

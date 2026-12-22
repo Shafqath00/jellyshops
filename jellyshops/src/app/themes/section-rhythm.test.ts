@@ -1,9 +1,8 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { CONTRACT_SCHEMES } from "@jelly/storefront-themes";
+import { readStorefrontBase } from "./read-theme-css";
 
-const css = readFileSync(path.join(__dirname, "storefront-base.css"), "utf8");
+const css = readStorefrontBase();
 const start = css.indexOf(":where([data-section-frame]) > :where(.jelly-section) { padding-block");
 const rhythm = css.slice(start, css.indexOf("padding-top: 0; }", start));
 

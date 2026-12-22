@@ -1,0 +1,23 @@
+/* Trust badges: icons, links and the scrolling layout. The strip pauses while pointed at or focused,
+   and shoppers who ask for less motion see the points wrapped in rows without movement. */
+.jelly-trust-strip li a { display: inline-flex; align-items: center; gap: inherit; color: inherit; text-decoration: none; }
+.jelly-trust-strip li a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.jelly-trust-strip li .jelly-icon { flex: none; }
+/* Point text follows the strip colour (an older shared rule colours any span in the strip). */
+.jelly-trust-strip li > span, .jelly-trust-strip li > a > span { color: inherit; }
+.jelly-trust-strip[data-layout="scroll"] { overflow: hidden; }
+.jelly-trust-marquee { display: flex; width: max-content; }
+.jelly-trust-strip .jelly-trust-marquee .jelly-trust-track {
+  display: flex; flex: none; align-items: center; gap: 48px; margin: 0; padding: 0 24px; list-style: none;
+  animation: jelly-trust-scroll var(--jelly-marquee-duration, 20s) linear infinite;
+}
+.jelly-trust-strip .jelly-trust-marquee .jelly-trust-track li { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.jelly-trust-marquee:hover .jelly-trust-track,
+.jelly-trust-marquee:focus-within .jelly-trust-track { animation-play-state: paused; }
+@keyframes jelly-trust-scroll { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .jelly-trust-strip[data-layout="scroll"] .jelly-trust-marquee { width: auto; justify-content: center; }
+  .jelly-trust-strip .jelly-trust-marquee .jelly-trust-track { flex-wrap: wrap; justify-content: center; gap: 12px 32px; animation: none; }
+  .jelly-trust-strip .jelly-trust-marquee .jelly-trust-track[aria-hidden="true"] { display: none; }
+}
+

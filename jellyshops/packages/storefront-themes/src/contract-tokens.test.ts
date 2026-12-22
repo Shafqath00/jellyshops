@@ -34,8 +34,8 @@ describe("design contract tokens", () => {
     }
   });
 
-  it("is written into storefront-base.css exactly (node scripts/generate-contract-css.mjs)", () => {
-    const css = read(join(themesCss, "storefront-base.css"));
+  it("is written into its storefront-base part exactly (node scripts/generate-contract-css.mjs)", () => {
+    const css = read(join(themesCss, "base/01-contract-tokens.css")).replace(/\r\n/g, "\n");
     expect(css).toContain(`\n${contractTokenCss()}\n/* contract-tokens:end */`);
   });
 

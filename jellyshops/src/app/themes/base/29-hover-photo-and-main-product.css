@@ -1,0 +1,83 @@
+/*
+ * Second photo on hover (theme setting Product cards > "Show the second photo on hover", token
+ * --jelly-card-hover-image-display). Fades in over the first photo on pointer devices only.
+ */
+:where([data-jelly-theme] .jelly-product-card-media) { position: relative; }
+[data-jelly-theme] .jelly-product-card .jelly-product-card-hover-image {
+  display: var(--jelly-card-hover-image-display, none);
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transition: opacity 250ms ease; pointer-events: none;
+}
+@media (hover: hover) {
+  [data-jelly-theme] .jelly-product-card:is(:hover, :focus-within) .jelly-product-card-hover-image { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-jelly-theme] .jelly-product-card .jelly-product-card-hover-image { transition: none; }
+}
+
+/* Product list filters with counts (sections/product-list-browser.tsx). */
+:where(.jelly-list-values) { display: grid; gap: 4px; max-height: 280px; overflow-y: auto; }
+:where(.jelly-list-value-count) { margin-left: 4px; color: var(--j-color-muted, inherit); font-size: 0.9em; }
+:where(.jelly-list-check[data-empty="true"]) { opacity: 0.55; }
+
+/* Label over the main product photo (Product gallery > "Label on the photo"). Uses the theme's badge colours. */
+:where(.jelly-gallery-stage, .jelly-product-gallery-item) { position: relative; }
+:where(.jelly-gallery-badge) {
+  position: absolute; top: 12px; left: 12px; z-index: 2; max-width: calc(100% - 24px); margin: 0; padding: 6px 12px;
+  background: var(--jelly-badge-bg, var(--theme-text, #1c1b19)); color: var(--jelly-badge-text, var(--theme-background, #fff));
+  border-radius: var(--jelly-badge-radius, 4px); font-size: 13px; font-weight: 600; line-height: 1.3; pointer-events: none;
+}
+
+/* Dimensions (sections/product-dimensions.tsx): lettered measurements beside an optional diagram, with a cm/inches switch. */
+:where(.jelly-dimensions-header) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+:where(.jelly-dimensions-header h2) { margin: 0; }
+:where(.jelly-dimensions-units) { display: inline-flex; border: 1px solid var(--j-color-border, currentColor); border-radius: var(--j-radius-pill, 999px); padding: 2px; }
+:where(.jelly-dimensions-units button) { min-width: 44px; min-height: 36px; padding: 0 14px; border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; cursor: pointer; }
+:where(.jelly-dimensions-units button[aria-pressed="true"]) { background: var(--j-color-text, #1c1b19); color: var(--j-color-bg, #fff); }
+:where(.jelly-dimensions-size) { margin: 12px 0 0; }
+:where(.jelly-dimensions-body) { display: grid; gap: 24px; margin-top: 20px; align-items: center; }
+@media (min-width: 768px) { :where(.jelly-dimensions-body[data-diagram="true"]) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+:where(.jelly-dimensions-diagram) { width: 100%; height: auto; border-radius: var(--j-radius-md, 8px); }
+:where(.jelly-dimensions-list) { display: grid; gap: 0; margin: 0; }
+:where(.jelly-dimensions-list > div) { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--j-color-border, rgba(0, 0, 0, 0.12)); }
+:where(.jelly-dimensions-list dt) { display: flex; align-items: center; gap: 10px; }
+:where(.jelly-dimensions-list dd) { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+:where(.jelly-dimensions-letter) { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--j-color-text, #1c1b19); color: var(--j-color-bg, #fff); font-size: 13px; font-weight: 600; }
+:where(.jelly-dimensions-note) { margin: 12px 0 0; color: var(--j-color-muted, inherit); font-size: 14px; }
+
+/* Other colours of a product family (sections/product-family.tsx): round swatches that link to each product. */
+:where(.jelly-product-family) { margin: 0 0 20px; }
+:where(.jelly-product-family-label) { margin: 0 0 8px; font-weight: 600; }
+:where(.jelly-product-family-label span) { font-weight: 400; }
+:where(.jelly-product-family ul) { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+:where(.jelly-product-family li > :is(a, span)) { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--j-color-border, rgba(0, 0, 0, 0.2)); border-radius: 50%; padding: 3px; }
+:where(.jelly-product-family li > [data-current="true"]) { border: 2px solid var(--j-color-text, #1c1b19); }
+:where(.jelly-product-family a:focus-visible) { outline: 2px solid currentColor; outline-offset: 2px; }
+:where(.jelly-product-family-swatch) { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; overflow: hidden; font-size: 13px; font-weight: 600; }
+:where(.jelly-product-family-swatch[data-empty="true"]) { background: var(--j-color-surface, rgba(0, 0, 0, 0.06)); }
+
+/* Bag count with words beside the icons ("Bag 2"): the count follows the word instead of covering it. Phones hide the words, so the count stays on the icon there. */
+@media (min-width: 900px) {
+  [data-jelly-theme] .jelly-header[data-tool-labels="true"] .jelly-header-count { position: static; margin-left: 2px; }
+}
+
+/* Main product (the "Product photos and details" section). The two columns are the section's own markup:
+   photos in one, the product parts (title and price, options, Add to cart, fold-outs…) stacked in the other.
+   Themes style the parts; they never need to place sections on the page. From 900px the columns sit side by
+   side; below that the photos come first. */
+:where([data-jelly-theme]) .jelly-main-product { --mp-media: 1fr; --mp-details: 1fr; }
+:where([data-jelly-theme]) .jelly-main-product[data-media-width="narrow"] { --mp-media: 2fr; --mp-details: 3fr; }
+:where([data-jelly-theme]) .jelly-main-product[data-media-width="wide"] { --mp-media: 1.4fr; --mp-details: 1fr; }
+:where([data-jelly-theme]) .jelly-main-product-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--mp-gap, clamp(24px, 3vw, 40px)); }
+:where([data-jelly-theme]) :is(.jelly-main-product-media, .jelly-main-product-details) { min-width: 0; }
+:where([data-jelly-theme]) .jelly-main-product-details { display: flex; flex-direction: column; gap: var(--mp-part-gap, 20px); }
+/* Inside a column a part is not a page section: no page container and no section padding of its own. */
+:where([data-jelly-theme]) [data-section-frame] .jelly-main-product :is(.jelly-main-product-media, .jelly-main-product-details) .jelly-container.jelly-container { width: auto; max-width: none; margin: 0; padding: 0; }
+:where([data-jelly-theme]) .jelly-main-product :is(.jelly-main-product-media, .jelly-product-part) > .jelly-section.jelly-section { margin: 0; padding-block: 0; }
+@media (min-width: 900px) {
+  :where([data-jelly-theme]) .jelly-main-product-grid { grid-template-columns: minmax(0, var(--mp-media)) minmax(0, var(--mp-details)); column-gap: var(--mp-column-gap, clamp(32px, 5vw, 72px)); align-items: start; }
+  :where([data-jelly-theme]) .jelly-main-product[data-media-position="right"] .jelly-main-product-grid { grid-template-columns: minmax(0, var(--mp-details)) minmax(0, var(--mp-media)); }
+  :where([data-jelly-theme]) .jelly-main-product[data-media-position="right"] .jelly-main-product-media { order: 2; }
+  :where([data-jelly-theme]) .jelly-main-product[data-sticky="media"] .jelly-main-product-media,
+  :where([data-jelly-theme]) .jelly-main-product[data-sticky="details"] .jelly-main-product-details { position: sticky; top: var(--mp-panel-top, var(--mp-sticky-top, 24px)); }
+}

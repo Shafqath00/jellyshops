@@ -1,0 +1,47 @@
+/* Rating line: five stars filled to the rating, the score and the review count. */
+.jelly-rating-summary[data-align="center"] { text-align: center; }
+.jelly-rating-summary-heading { margin: 0 0 8px; }
+.jelly-rating-line { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; margin: 0; }
+.jelly-rating-summary[data-align="left"] .jelly-rating-line { justify-content: flex-start; }
+.jelly-rating-line a { color: inherit; text-underline-offset: 3px; }
+.jelly-rating-stars { position: relative; display: inline-block; font-size: 20px; line-height: 1; letter-spacing: 2px; }
+.jelly-rating-stars-empty { color: color-mix(in srgb, currentColor 22%, transparent); }
+.jelly-rating-stars-full { position: absolute; inset: 0 auto 0 0; width: var(--jelly-rating-fill, 0%); overflow: hidden; white-space: nowrap; color: var(--jelly-rating-color, #f2b01e); }
+
+/* Photo gallery: a grid, or a row that scrolls sideways with snap points. */
+.jelly-image-gallery-intro { max-width: 720px; margin: 0 auto 24px; text-align: center; }
+.jelly-image-gallery-intro h2 { margin: 0; }
+.jelly-image-gallery-intro p { margin: 8px 0 0; color: var(--theme-muted-text, inherit); }
+.jelly-image-gallery-items { display: grid; grid-template-columns: repeat(var(--jelly-columns, 4), minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.jelly-image-gallery[data-layout="scroll"] .jelly-image-gallery-items { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+.jelly-image-gallery[data-layout="scroll"] .jelly-image-gallery-items > li { flex: 0 0 calc((100% - (var(--jelly-columns, 4) - 1) * 12px) / var(--jelly-columns, 4)); scroll-snap-align: start; }
+.jelly-image-gallery-items figure { margin: 0; }
+.jelly-image-gallery-items a { color: inherit; text-decoration: none; }
+.jelly-image-gallery-items img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--jelly-card-radius, 4px); }
+.jelly-image-gallery[data-ratio="portrait"] .jelly-image-gallery-items img { aspect-ratio: 4 / 5; }
+.jelly-image-gallery[data-ratio="landscape"] .jelly-image-gallery-items img { aspect-ratio: 4 / 3; }
+.jelly-image-gallery-items figcaption { margin-top: 6px; font-size: 14px; color: var(--theme-muted-text, inherit); }
+@media (max-width: 767px) {
+  .jelly-image-gallery-items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jelly-image-gallery[data-layout="scroll"] .jelly-image-gallery-items > li { flex-basis: 70%; }
+}
+
+/* Long collection descriptions cut to a few lines with Read more. */
+.jelly-clamped-text-body[style*="--jelly-clamp-lines"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--jelly-clamp-lines); overflow: hidden; }
+.jelly-clamped-text-body > :first-child { margin-top: 0; }
+.jelly-read-more { margin-top: 4px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* Product card brand and colour swatches (theme settings > Product cards). Hidden until the setting is on; colours
+   come from the contract roles, so they follow the section's colour scheme. */
+[data-jelly-theme] .jelly-product-card .jelly-product-card-vendor { display: var(--jelly-card-vendor-display, none); order: var(--jelly-card-price-order, 0); margin: 0 0 2px; color: var(--j-color-muted); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+[data-jelly-theme] .jelly-product-card .jelly-product-card-swatches { display: var(--jelly-card-swatches-display, none); flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 0; }
+:where(.jelly-product-card-swatch) { display: inline-block; width: 16px; height: 16px; border: 1px solid var(--j-color-border); border-radius: 999px; background-position: center; background-size: cover; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--j-color-bg) 60%, transparent); }
+:where(.jelly-product-card-swatch-more) { color: var(--j-color-muted); font-size: 12px; }
+
+/* Product cards: savings under the price (theme settings > Product cards > Savings) and a chip from a label: tag. */
+[data-jelly-theme] .jelly-product-card .jelly-product-card-saving { display: var(--jelly-card-saving-display, none); flex-wrap: wrap; gap: 4px 8px; margin: 2px 0 0; font-size: 14px; font-weight: 600; color: var(--jelly-card-saving-color, var(--theme-text, currentColor)); }
+[data-jelly-theme] .jelly-product-card-saving [data-saving="amount"] { display: var(--jelly-card-saving-amount-display, inline); text-decoration: underline; text-underline-offset: 3px; }
+[data-jelly-theme] .jelly-product-card-saving [data-saving="percent"] { display: var(--jelly-card-saving-percent-display, inline); }
+.jelly-product-card-chip { align-self: flex-start; justify-self: start; width: fit-content; display: inline-block; margin-top: 6px; padding: 3px 8px; border-radius: 4px; background: var(--theme-accent-soft, color-mix(in srgb, currentColor 8%, transparent)); color: var(--j-color-text, var(--theme-text, inherit)); font-size: 12px; line-height: 1.4; }
+
+

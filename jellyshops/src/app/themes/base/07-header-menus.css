@@ -1,0 +1,44 @@
+/*
+ * Header menus with sub-links (sections/menu-tree.tsx). Desktop: a dropdown under the
+ * top-level link, opened by hover or by its arrow button. Phone menu: fold-out groups.
+ * Selectors are specific enough to beat each theme's `.jelly-header ul` flex rule.
+ */
+.jelly-header .jelly-menu-item { position: relative; display: inline-flex; align-items: center; gap: 2px; }
+.jelly-header .jelly-menu-toggle {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-width: 24px; min-height: 24px; padding: 0; border: 0; border-radius: 4px;
+  background: none; color: inherit; font: inherit; cursor: pointer;
+}
+.jelly-header .jelly-menu-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.jelly-header .jelly-menu-chevron { flex: none; transition: transform 150ms ease; }
+.jelly-header .jelly-menu-item[data-open="true"] > .jelly-menu-toggle .jelly-menu-chevron,
+.jelly-header .jelly-menu-disclosure[open] > summary .jelly-menu-chevron { transform: rotate(180deg); }
+.jelly-header .jelly-menu-item > ul.jelly-submenu {
+  position: absolute; top: 100%; left: -16px; z-index: 40;
+  display: none; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 0;
+  min-width: 220px; max-width: 320px; padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--theme-text, #1a1a1a) 12%, transparent);
+  border-radius: 6px;
+  background: var(--theme-background, #ffffff); color: var(--theme-text, #1a1a1a);
+  box-shadow: 0 16px 32px -16px color-mix(in srgb, var(--theme-text, #1a1a1a) 35%, transparent);
+}
+.jelly-header .jelly-menu-item[data-open="true"] > ul.jelly-submenu { display: flex; }
+@media (hover: hover) {
+  .jelly-header .jelly-menu-item:hover:not([data-hover-off="true"]) > ul.jelly-submenu { display: flex; }
+}
+.jelly-header ul.jelly-submenu > li > :is(a, .jelly-menu-label) { display: block; padding: 6px 0; }
+.jelly-header ul.jelly-submenu .jelly-menu-label { font-weight: 600; }
+.jelly-header ul.jelly-submenu ul.jelly-submenu-group { flex-direction: column; align-items: stretch; gap: 0; margin: 0 0 6px; padding-left: 12px; }
+.jelly-header ul.jelly-submenu-group a { display: block; padding: 4px 0; opacity: 0.85; }
+.jelly-header .jelly-mobile-navigation .jelly-mobile-navigation-panel .jelly-menu-disclosure > summary {
+  display: flex; align-items: center; justify-content: space-between;
+  width: auto; height: auto; min-height: 48px; margin: 0; border-radius: 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  list-style: none; cursor: pointer;
+}
+.jelly-header .jelly-menu-disclosure > summary::-webkit-details-marker { display: none; }
+/* Phone menu rows fill the width; without this the header's centred flex lists shrink them to the text. */
+.jelly-header .jelly-mobile-navigation .jelly-mobile-navigation-panel ul { align-items: stretch; }
+.jelly-header .jelly-mobile-navigation .jelly-mobile-navigation-panel li > a { display: flex; min-height: 48px; }
+.jelly-header .jelly-mobile-navigation .jelly-menu-disclosure > :not(summary) { margin-left: 16px; }
+

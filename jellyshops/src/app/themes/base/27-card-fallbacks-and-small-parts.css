@@ -1,0 +1,59 @@
+/*
+ * Product card fallbacks for themes that do not set them (zero priority, so a theme's own rules win): the badge sits
+ * over the photo instead of adding height to it, and a product with no photo keeps the card's photo shape.
+ */
+:where(.jelly-product-card-media) { position: relative; }
+:where(.jelly-product-card-media > .jelly-product-card-badge) { position: absolute; top: 8px; left: 8px; z-index: 1; }
+:where(.jelly-product-card-placeholder) { display: block; width: 100%; aspect-ratio: var(--jelly-card-ratio, 4 / 5); background: var(--j-color-surface, #f2f2f2); }
+
+/* Sold-out option values (product options): still selectable, so the shopper sees the price and can ask to be told
+   when it is back; shown struck through, swatches with a diagonal line. Zero priority: themes may restyle. */
+:where(.jelly-product-option-values button[data-sold-out], .jelly-option-tile[data-sold-out] .jelly-option-tile-label) { text-decoration: line-through; text-decoration-thickness: 1px; }
+:where(.jelly-product-option-values button[data-sold-out][data-swatch]) { position: relative; overflow: hidden; }
+:where(.jelly-product-option-values button[data-sold-out][data-swatch])::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top right, transparent calc(50% - 1px), currentColor calc(50% - 1px), currentColor calc(50% + 1px), transparent calc(50% + 1px)); pointer-events: none; white-space: nowrap; }
+:where(.jelly-slideshow-pause) { font-size: 12px; letter-spacing: -0.1em; }
+:where(.jelly-slideshow-track) { touch-action: pan-y; }
+
+/* Video cover: the picture and play button shown until the shopper starts a YouTube or Vimeo video. */
+:where(.jelly-video-cover) { position: relative; display: block; width: 100%; height: 100%; padding: 0; overflow: hidden; border: 0; border-radius: inherit; background: #111; color: #fff; cursor: pointer; }
+:where(.jelly-video-cover img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+:where(.jelly-video-play) { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 999px; background: rgb(0 0 0 / 0.6); transform: translate(-50%, -50%); transition: background-color 150ms ease; }
+:where(.jelly-video-cover:hover .jelly-video-play, .jelly-video-cover:focus-visible .jelly-video-play) { background: rgb(0 0 0 / 0.85); }
+:where(.jelly-video-cover:focus-visible) { outline: 3px solid currentColor; outline-offset: -6px; }
+:where(.jelly-gallery-track:focus-visible) { outline: 2px solid currentColor; outline-offset: -4px; }
+
+/* Product lists: "Show more products" under the list (collection, Shop all, search). */
+:where(.jelly-list-more) { display: flex; justify-content: center; margin-top: var(--j-space-xl, 32px); }
+
+/* Spacer (empty space, own phone size) and the line of Divider / Spacer and divider. Zero priority: themes may restyle. */
+:where(.jelly-spacer) { height: var(--jelly-spacer, 48px); }
+@media (max-width: 767px) { :where(.jelly-spacer) { height: var(--jelly-spacer-m, var(--jelly-spacer, 48px)); } }
+:where(.jelly-spacer-divider) { padding-block: calc(var(--jelly-spacer, 32px) / 2); }
+:where(.jelly-spacer-divider hr) { margin: 0; border: 0; border-top: 1px solid var(--j-color-border, currentColor); }
+
+/* Opening hours are short labels in a wrapping row: a very long word may break rather than push the row open.
+   After the general text rule above, which has the same priority. */
+:where(.jelly-store-visit-hours :is(dt, dd)) { overflow-wrap: anywhere; }
+
+/* Bag count on the header's bag icon. Zero priority: themes may restyle. */
+:where(.jelly-header-tools a[data-tool="bag"]) { position: relative; }
+:where(.jelly-header-count) { position: absolute; top: 2px; right: 0; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--j-color-primary, #111); color: var(--j-color-on-primary, #fff); font-size: 11px; font-weight: 600; line-height: 1; pointer-events: none; white-space: nowrap; }
+
+/* Predictive search: suggestions under the search box, and the search panel the header's search icon opens. */
+:where(.jelly-header-search[data-predictive]) { position: relative; }
+:where(.jelly-predictive) { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 40; min-width: min(320px, 90vw); overflow: hidden; border: 1px solid var(--j-color-border, rgb(0 0 0 / 0.12)); border-radius: var(--j-radius-md, 12px); background: var(--j-color-bg, #fff); color: var(--j-color-text, #111); box-shadow: 0 16px 40px rgb(0 0 0 / 0.12); text-align: left; }
+:where(.jelly-predictive ul) { display: grid; margin: 0; padding: 6px; list-style: none; }
+:where(.jelly-predictive a) { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 44px; padding: 6px 8px; border-radius: var(--j-radius-sm, 8px); color: inherit; text-decoration: none; }
+:where(.jelly-predictive img, .jelly-predictive-photo) { width: 44px; height: 44px; border-radius: var(--j-radius-sm, 6px); object-fit: cover; background: var(--j-color-surface, #f2f2f2); }
+:where(.jelly-predictive-name) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+:where(.jelly-predictive-price) { font-size: 14px; color: var(--j-color-muted, inherit); }
+:where(.jelly-predictive-all a) { display: block; font-size: 14px; font-weight: 600; }
+:where(.jelly-predictive [role="option"]:hover > a, .jelly-predictive [data-active="true"] > a) { background: var(--j-color-surface, #f2f2f2); }
+:where(.jelly-header-search-panel) { position: absolute; top: 100%; left: 0; right: 0; z-index: 35; display: flex; justify-content: center; padding: 12px var(--j-page-edge, 16px) 16px; background: var(--j-color-bg, #fff); color: var(--j-color-text, #111); box-shadow: 0 16px 32px -24px rgb(0 0 0 / 0.4); }
+:where(.jelly-header-search-panel .jelly-header-search) { width: min(640px, 100%); max-width: none; }
+/* Phone search button of the search-bar header (shown by the platform phone header only). */
+:where(.jelly-header-search-toggle) { display: none; }
+
+/* Quantity rules under the product page stepper ("Sold in steps of 6"). */
+:where(.jelly-quantity-rule) { flex-basis: 100%; margin: 4px 0 0; font-size: 13px; color: var(--j-color-muted, inherit); }
+
