@@ -16,6 +16,8 @@
   font-weight: 650;
   margin: 0 20px 8px 0;
 }
+.js-page-tour .js-tour-label { display: flex; align-items: center; gap: 10px; }
+.js-page-tour .js-tour-host { flex: none; width: 40px; height: auto; }
 .js-page-tour .driver-popover-title { font-weight: 650; line-height: 1.25; font-size: 19px; letter-spacing: -.4px; }
 .js-page-tour .driver-popover-description { color: #505462; font-size: 14px; line-height: 1.5; margin-top: 7px; }
 .js-page-tour .driver-popover-close-btn { right: 8px; top: 9px; color: #505462; }

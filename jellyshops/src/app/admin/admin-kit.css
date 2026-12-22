@@ -542,18 +542,11 @@ textarea.jk-input {min-height:80px;resize:vertical}
 .jk-shop-message p {margin:10px auto 0;max-width:36ch;color:var(--jk-text-subdued);font:400 15px/1.55 var(--jk-font);text-wrap:pretty}
 .jk-shop-message .jk-button {min-height:44px;min-width:148px;gap:9px;padding-inline:24px}
 .jk-shop-message .jk-stack-sm {width:100%;text-align:left}
-.jk-shop-sign {width:126px;height:auto}
-.jk-shop-placard {transform-origin:92px 56px;transform:rotate(-8deg)}
-@keyframes jk-sign-swing {
-  0% {transform:rotate(24deg)}
-  45% {transform:rotate(-18deg)}
-  75% {transform:rotate(-4deg)}
-}
-@keyframes jk-sign-wait {to {transform:rotate(8deg)}}
+/* The mascot over the first page's outline while the admin opens. */
+.jk-opening-mascot {position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:14px;color:var(--jk-text);background:color-mix(in srgb,var(--jk-bg) 62%,transparent)}
+.jk-opening-mascot strong {font:650 15px/1.4 var(--jk-font)}
 @keyframes jk-feedback-in {from {opacity:0;transform:translateY(5px)}}
 @media(prefers-reduced-motion:no-preference) {
-  .jk-shop-placard {animation:jk-sign-swing .85s ease-out}
-  .jk-shop-message:has([role="status"]) .jk-shop-placard {animation:jk-sign-wait .7s ease-in-out infinite alternate}
   .jk-shop-message,.jk-banner[role="alert"] {animation:jk-feedback-in .22s ease-out}
 }
 @media(prefers-reduced-motion:reduce){.jk-spinner{animation:none}}

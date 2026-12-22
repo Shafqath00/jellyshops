@@ -63,12 +63,9 @@
 }
 .jk-celebrate h2 { font-size: 22px; font-weight: 700; }
 .jk-guide-body { display: grid; gap: 8px; min-width: 0; flex: 1; }
-.jk-guide-icon { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 14px; }
 .jk-guide-why { font-size: 15px; color: var(--jk-text-subdued); }
 .jk-celebrate { position: relative; display: flex; gap: 18px; padding: 26px 24px; overflow: hidden;
   background: radial-gradient(ellipse at top left, var(--jk-brand-soft), transparent 55%), var(--jk-surface); }
-.jk-guide-icon.is-live { background: var(--jk-lime); color: var(--jk-ink); animation: jk-launch 700ms cubic-bezier(.34, 1.56, .64, 1) both; }
-@keyframes jk-launch { from { transform: translateY(16px) scale(.6); opacity: 0; } }
 .jk-confetti { position: absolute; inset: 0; pointer-events: none; }
 .jk-confetti i { position: absolute; top: -12px; left: calc(var(--i) * 5.5% + 2%); width: 8px; height: 12px; border-radius: 2px;
   background: var(--c, var(--jk-lime)); opacity: 0; animation: jk-confetti 1600ms calc(var(--i) * 45ms) var(--jk-ease) forwards; }

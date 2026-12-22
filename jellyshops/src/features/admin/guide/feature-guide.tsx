@@ -5,6 +5,7 @@ import "driver.js/dist/driver.css";
 import { CirclePlay } from "lucide-react";
 import { useEffect } from "react";
 import { useAdminPathname } from "@/features/admin/admin-routing";
+import { flatMascotMarkup } from "@/features/mascot/flat-art";
 import { topics, type GuideStep } from "./topics";
 import "./feature-guide.css";
 
@@ -20,7 +21,7 @@ export function GuideButton({ home = false }: { home?: boolean }) {
 }
 
 const setup: GuideStep[] = [
-  ["Welcome to Jelly Shop", "These are the steps to open your shop. Each tick appears when you finish a task. You can leave and come back anytime.", ".jk-guide-progress"],
+  ["Welcome to Jellyshop", "These are the steps to open your shop. Each tick appears when you finish a task. You can leave and come back anytime.", ".jk-guide-progress"],
   ["Choose your design", "Preview a theme, then open the editor to add your logo, colours and photos.", "[data-task=design] .jk-button"],
   ["List your first product", "Open your draft or start a new product. Add a name, photo and price, then put it on sale when it’s ready.", "[data-task=product] .jk-button"],
   ["Get paid", "Connect your Stripe account and check that card payments and payouts are ready.", "[data-task=payments] .jk-button"],
@@ -111,7 +112,13 @@ export function FeatureGuide({ storageKey }: { storageKey: string }) {
         onPopoverRender(popover, { index }) {
           const label = document.createElement("div");
           label.className = "js-tour-label";
-          label.textContent = onboarding ? "Shop setup" : topic?.title ?? "Jelly Shop";
+          label.textContent = onboarding ? "Shop setup" : topic?.title ?? "Jellyshop";
+          const host = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          host.setAttribute("class", "js-tour-host");
+          host.setAttribute("viewBox", "110 190 780 720");
+          host.setAttribute("aria-hidden", "true");
+          host.innerHTML = flatMascotMarkup("js-tour");
+          label.prepend(host);
           popover.wrapper.prepend(label);
           popover.wrapper.style.setProperty("--tour-progress", ((index ?? 0) + 1) / highlights.length * 100 + "%");
           if (auto && !index) {

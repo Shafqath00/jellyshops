@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { LOGO_WIDTH } from "@/features/mascot/wordmark.generated";
 
 export function BrandLogo({
   className,
@@ -9,7 +10,7 @@ export function BrandLogo({
   height: number;
   variant?: "light" | "dark" | "icon" | "adaptive";
 }) {
-  const width = variant === "icon" ? height : Math.round(height * 314 / 72);
+  const width = variant === "icon" ? height : Math.round(height * LOGO_WIDTH / 72);
   const src = variant === "icon" ? "/favicon.svg" : "/brand/jellyshop.svg";
 
   if (variant === "adaptive") {

@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ArrowRight, CheckCircle2, ChevronDown, Circle, Rocket } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronDown, Circle } from "lucide-react";
 import { Banner, Button, buttonClass } from "@/components/admin";
 import Link from "@/features/admin/admin-routing";
+import { FlatMascot } from "@/features/mascot/flat-mascot";
 import "./launch.css";
 import { LaunchRequestError, isRequired, type GoLiveResult, type LaunchApi, type LaunchCheck, type LaunchStatus } from "./api";
 
@@ -40,7 +41,7 @@ export function GoLiveDialog({ api, status, open, onClose, onDone }: {
       <DialogPrimitive.Overlay className="jk-overlay" />
       <DialogPrimitive.Content className="jk-dialog jk-launch-dialog">
         <div className="jk-launch-head">
-          <span className="jk-launch-badge" data-ready={ready || undefined} aria-hidden="true"><Rocket size={22} /></span>
+          <FlatMascot state={busy ? "busy" : ready ? "hello" : "idle"} size={64} />
           <DialogPrimitive.Title className="jk-dialog-title">{ready ? "Ready to open your shop" : needed.length === 1 ? "One thing before you open" : `${needed.length} things before you open`}</DialogPrimitive.Title>
         </div>
         <div className="jk-dialog-body">

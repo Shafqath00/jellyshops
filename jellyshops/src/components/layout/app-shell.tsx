@@ -12,6 +12,7 @@ import { StoreSwitcher } from "./store-switcher";
 import type { MerchantStore } from "@/features/auth/providers/auth-provider";
 import { AdminThemeToggle } from "./admin-theme-toggle";
 import { BrandLogo } from "./brand-logo";
+import { LiveLogo } from "./live-logo";
 import { ShopStatePill } from "./shop-state-pill";
 import { SidebarProvider, shortcutLabel, useSidebar } from "./sidebar-state";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -94,7 +95,7 @@ function ShellFrame({ store, stores, switchStore, menuOpen, setMenuOpen, topbarE
       <div className="admin-sidebar-head">
         {rail
           ? <RailTooltip label="Home"><Link href="/admin" className="admin-brand admin-sidebar-brand" aria-label="Jellyshop home"><BrandLogo height={30} variant="icon" /></Link></RailTooltip>
-          : <Link href="/admin" className="admin-brand admin-sidebar-brand" aria-label="Jellyshop home"><BrandLogo height={36} variant="adaptive" /></Link>}
+          : <Link href="/admin" className="admin-brand admin-sidebar-brand" aria-label="Jellyshop home"><LiveLogo /></Link>}
         {toggleButton}
       </div>
       <div className="admin-sidebar-store"><StoreSwitcher store={store} stores={stores} onSwitch={switchStore} compact={rail} /></div>

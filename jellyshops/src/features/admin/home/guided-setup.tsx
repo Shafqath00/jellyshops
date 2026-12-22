@@ -4,6 +4,7 @@ import { useState, type CSSProperties } from "react";
 import { ArrowRight, Check, Rocket, Store, Wallet } from "lucide-react";
 import Link from "@/features/admin/admin-routing";
 import { Button, buttonClass } from "@/components/admin";
+import { FlatMascot } from "@/features/mascot/flat-mascot";
 import { GuideButton } from "../guide/feature-guide";
 import { SKIPPABLE, nextStep, type GuidedStep, type SetupStepId } from "./setup-steps";
 import "./guided-setup.css";
@@ -81,7 +82,7 @@ export function GuidedSetup({ storeId, steps, onGoLive }: {
 export function LiveCelebration({ storeUrl, onClose }: { storeUrl: string; onClose(): void }) {
   return <section className="jk-celebrate" aria-labelledby="jk-celebrate-title" role="status">
     <div className="jk-confetti" aria-hidden="true">{Array.from({ length: 18 }, (_, piece) => <i key={piece} style={{ "--i": piece } as CSSProperties} />)}</div>
-    <span className="jk-guide-icon is-live" aria-hidden="true"><Rocket size={24} /></span>
+    <FlatMascot state="celebrate" size={112} />
     <div className="jk-guide-body">
       <h2 id="jk-celebrate-title">Your shop is live!</h2>
       <p className="jk-guide-why">Shoppers can visit and buy now. Share your link and tell people you&rsquo;re open.</p>

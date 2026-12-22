@@ -197,14 +197,13 @@ select.input { appearance: none; padding-right: 36px; background-image: url("dat
 /* Loading, error, done */
 .state { display: grid; justify-items: start; gap: 16px; }
 .state > p { text-wrap: pretty; }
-.spinner { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--line-strong); border-radius: 14px; color: var(--fg); }
-.spinner svg { animation: spin 1s linear infinite; }
 .skeleton { display: grid; gap: 10px; width: 100%; margin-top: 12px; }
 .skeleton span { height: 46px; border-radius: 10px; background: color-mix(in srgb, var(--fg) 6%, var(--bg-raised)); animation: pulse 1.4s ease-in-out infinite; }
 .skeleton span:nth-child(2) { width: 80%; }
 .skeleton span:nth-child(3) { width: 60%; }
 @keyframes pulse { 50% { opacity: .55; } }
-.success { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 999px; background: var(--fg); color: var(--bg); }
+/* The mascot's tip above the fields, where the right-hand panel has no room. */
+.inlineGuide { display: flex; align-items: center; gap: 14px; }
 
 .policyLinks { display: grid; gap: 8px; padding: 0; list-style: none; }
 .policyLinks a { display: flex; justify-content: space-between; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: 12px; color: var(--fg); font-weight: 500; text-decoration: none; }
@@ -247,12 +246,18 @@ select.input { appearance: none; padding-right: 36px; background-image: url("dat
     background: var(--bg-sunken);
   }
 
-  /* The picture fits the space left above the preview: square step pictures, 3:2 design covers. */
-  .stageVisual { position: relative; display: grid; place-items: center; height: 100%; min-height: 0; container-type: size; }
-  .stageImage { width: min(100cqw, 100cqh); overflow: hidden; border: 1px solid var(--line-strong); border-radius: 18px; background: var(--bg); box-shadow: 0 40px 100px -40px rgb(0 0 0 / 80%); }
-  .stageImage:has(img[data-colour]) { width: min(100cqw, 150cqh); }
-  .stageImage img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
-  .stageImage img[data-colour] { aspect-ratio: 3 / 2; }
+  .inlineGuide,
+  .phoneMascot { display: none; }
+
+  /* The mascot takes the space above the preview; on the design step it steps aside for the design's cover (3:2). */
+  .stageVisual { display: grid; place-items: center; align-content: center; height: 100%; min-height: 0; container-type: size; }
+  .guide { display: grid; justify-items: center; gap: 4px; }
+  .guideMascot { width: min(100cqw, calc((100cqh - 76px) * 1.143)); aspect-ratio: 640 / 560; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .stageVisual[data-cover] { gap: 8px; }
+  .stageVisual[data-cover] .guide { grid-template-columns: auto minmax(0, auto); align-items: center; gap: 0; }
+  .stageVisual[data-cover] .guideMascot { width: 160px; }
+  .stageImage { width: min(100cqw, calc((100cqh - 150px) * 1.5)); overflow: hidden; border-radius: 18px; background: var(--bg); }
+  .stageImage img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
 
   .preview { display: grid; gap: 10px; width: min(100%, 380px); justify-self: center; }
   .previewBar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-raised); color: var(--fg-muted); font: 500 .75rem/1.2 var(--mono); overflow-wrap: anywhere; }
@@ -275,7 +280,6 @@ select.input { appearance: none; padding-right: 36px; background-image: url("dat
 
 @media (prefers-reduced-motion: reduce) {
   .spin,
-  .spinner svg,
   .skeleton span { animation: none; }
   .shell *,
   .shell *::before,
@@ -295,13 +299,6 @@ select.input { appearance: none; padding-right: 36px; background-image: url("dat
 .designImage img { filter: none; }
 .primary { background: var(--btn-primary); color: var(--btn-primary-fg); }
 .primary:hover:not(:disabled) { background: var(--btn-primary-hover); }
-
-@media (min-width: 1024px) {
-  .stageImage { border: 0; box-shadow: none; }
-  /* Step illustrations are transparent: no frame colour behind them (design covers keep theirs). */
-  .stageImage:not(:has(img[data-colour])) { border-radius: 0; background: transparent; }
-  .stageImage img:not([data-colour]) { object-fit: contain; }
-}
 
 .moreDesigns { margin-top: 12px; }
 .moreDesigns > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }

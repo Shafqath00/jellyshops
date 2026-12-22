@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: "Jellyshop",
   description:
     "A simple storefront and merchant workspace for small businesses.",
-  icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" },
+  icons: { icon: "/favicon.svg", shortcut: "/favicon.ico", apple: "/apple-touch-icon.png" },
 };
 
 export default function RootLayout({

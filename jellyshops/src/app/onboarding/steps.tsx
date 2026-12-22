@@ -30,13 +30,13 @@ export const stepContent: Record<VisibleStep, { label: string; title: string; de
   products: { label: "First product", title: "Add your first product", description: "Just the basics for now. You can add photos, sizes and stock details from your dashboard." },
 };
 
-/** Square pictures beside each step (prompts in docs/redesign/ASSETS.md). The design step shows the chosen design's own cover instead. */
-export const stepVisual: Record<VisibleStep, string> = {
-  store: "/assets/onboarding-store.webp",
-  business: "/assets/onboarding-sell.webp",
-  profile: "/assets/onboarding-channels.webp",
-  branding: "",
-  products: "/assets/onboarding-product.webp",
+/** What the mascot says beside each step. */
+export const stepHint: Record<VisibleStep, string> = {
+  store: "Short names are easiest to remember. Say it out loud first!",
+  business: "Pick the closest match. You can sell anything later.",
+  profile: "Not sure yet? Tick what fits today.",
+  branding: "Pick the one that feels like you. I’ll set it all up.",
+  products: "One product is enough to start. A name and a price will do.",
 };
 
 export const categories = [

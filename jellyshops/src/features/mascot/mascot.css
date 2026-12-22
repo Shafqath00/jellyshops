@@ -1,0 +1,56 @@
+/* The Jellyshop mascot (features/mascot). Only transform and opacity move, inside a fixed box, so nothing around it
+   shifts. Everything stops for people who prefer reduced motion. */
+.jelly-mascot { display: block; flex: none; height: auto; overflow: visible; }
+.jelly-mascot :is(.jm-body, .jm-shadow, .jm-parcel, .jm-hand, .jm-spark, .jm-eye, .jm-shades, .jm-sweat) { transform-box: fill-box; transform-origin: 50% 50%; }
+.jelly-mascot .jm-body { transform-origin: 50% 100%; }
+
+.jelly-mascot-loader { display: grid; justify-items: center; gap: 6px; text-align: center; }
+.jelly-mascot-loader .jelly-mascot { margin-bottom: 8px; }
+.jelly-mascot-loader strong { font-size: 15px; font-weight: 650; }
+.jelly-mascot-loader span { font-size: 13px; opacity: .72; }
+
+/* 3D: the canvas and its flat stand-in fill the same box */
+.jelly-mascot-3d { position: relative; }
+.jelly-mascot-3d > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.jelly-mascot-3d > .jelly-mascot-still { position: absolute; }
+
+/* The sidebar logo that comes alive */
+.jelly-lockup { display: inline-flex; align-items: center; gap: 8px; }
+.jelly-lockup-icon { position: relative; flex: none; }
+.jelly-lockup-stage { position: absolute; z-index: 2; pointer-events: none; }
+.jelly-lockup-word { display: inline-flex; align-items: center; color: inherit; }
+.jelly-lockup-word svg { display: block; flex: none; overflow: visible; }
+.jelly-lockup-star { display: inline-flex; justify-content: center; overflow: visible; }
+
+/* Speech bubble */
+.jelly-says { position: relative; max-width: 320px; padding: 10px 14px; border-radius: 14px; background: light-dark(#0a0a0a, #fff); color: light-dark(#fff, #0a0a0a); font-size: 13.5px; font-weight: 600; line-height: 1.45; text-align: left; text-wrap: pretty; }
+.jelly-says::before { content: ""; position: absolute; top: -5px; left: 50%; width: 12px; height: 12px; border-radius: 2px; background: inherit; transform: translateX(-50%) rotate(45deg); }
+.jelly-says[data-side="right"]::before { top: 50%; left: -5px; transform: translateY(-50%) rotate(45deg); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .jelly-mascot[data-state="idle"] .jm-body { animation: jm-breathe 2.8s ease-in-out infinite; }
+  .jelly-mascot[data-state="hello"] .jm-body { animation: jm-hello 1.3s cubic-bezier(.3, .7, .4, 1) 2; }
+  .jelly-mascot[data-state="hello"] .jm-hand { animation: jm-wave .65s ease-in-out 4 alternate; }
+  .jelly-mascot[data-state="busy"] .jm-body { animation: jm-catch 1.3s ease-in-out infinite; }
+  .jelly-mascot[data-state="busy"] .jm-parcel { animation: jm-toss 1.3s linear infinite; }
+  .jelly-mascot[data-state="celebrate"] .jm-body { animation: jm-jump 1.1s cubic-bezier(.3, .7, .4, 1) 2; }
+  .jelly-mascot[data-state="celebrate"] .jm-shadow { animation: jm-shadow 1.1s ease-in-out 2; }
+  .jelly-mascot .jm-spark { animation: jm-spark .9s ease-out both; }
+  .jelly-mascot .jm-spark-1 { animation-delay: .12s; }
+  .jelly-mascot .jm-spark-2 { animation-delay: .24s; }
+  .jelly-mascot .jm-spark-3 { animation-delay: .36s; }
+  .jelly-mascot[data-state="oops"] .jm-body { animation: jm-shake .7s ease-in-out 1; }
+  .jelly-mascot .jm-eye { animation: jm-blink 4s linear infinite 1s; }
+  .jelly-mascot .jm-sweat { animation: jm-sweat .8s ease-out both; }
+}
+@keyframes jm-breathe { 50% { transform: scale(1.02, .975); } }
+@keyframes jm-hello { 0%, 100% { transform: none; } 15% { transform: scale(1.05, .94); } 40% { transform: translateY(-46px) rotate(5deg); } 70% { transform: rotate(-4deg) scale(1.03, .97); } }
+@keyframes jm-wave { from { transform: translate(0, 0); } to { transform: translate(24px, -130px); } }
+@keyframes jm-catch { 0%, 100% { transform: scale(1.06, .92); } 14%, 84% { transform: scale(.985, 1.02); } 50% { transform: none; } }
+@keyframes jm-toss { 0%, 100% { transform: translateY(52px) rotate(0); animation-timing-function: cubic-bezier(.2, .7, .6, 1); } 50% { transform: translateY(-40px) rotate(180deg); animation-timing-function: cubic-bezier(.4, 0, .8, .3); } 100% { transform: translateY(52px) rotate(360deg); } }
+@keyframes jm-jump { 0%, 100% { transform: none; } 16% { transform: scale(1.09, .9); } 44% { transform: translateY(-110px) rotate(-4deg) scale(.96, 1.05); } 66% { transform: scale(1.08, .91); } 82% { transform: scale(.98, 1.02); } }
+@keyframes jm-shadow { 0%, 100% { transform: none; } 44% { transform: scale(.7); opacity: .12; } }
+@keyframes jm-spark { 0% { opacity: 0; transform: scale(.2); } 45% { opacity: 1; transform: scale(1.2) rotate(30deg); } 100% { opacity: 1; transform: rotate(45deg); } }
+@keyframes jm-shake { 20% { transform: translateX(-24px) rotate(-3deg); } 45% { transform: translateX(24px) rotate(3deg); } 70% { transform: translateX(-10px); } }
+@keyframes jm-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+@keyframes jm-sweat { from { opacity: 0; transform: translateY(-40px) scale(.6); } }

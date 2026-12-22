@@ -1,75 +1,71 @@
 "use client";
 
-import { PoundSterling } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
-import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
-import type { ReactNode } from "react";
+import { motion } from "motion/react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import "@/features/brand/brand.css";
 import { geist, geistMono } from "@/features/brand/fonts";
 import { JellyShopLogo } from "@/features/brand/logo";
 import { useReducedMotion } from "@/features/brand/motion";
+import { Mascot3D, type MascotHandle } from "@/features/mascot/mascot-3d";
+import { WIDE_SHOW } from "@/features/mascot/mascot-moves";
+import { react, useMascotShow } from "@/features/mascot/use-mascot-show";
 import styles from "./merchant-auth.module.css";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-// The picture already shows "Store published" and "New order", so only the payout card floats over it.
-const CARDS = [
-  { id: "payout", icon: PoundSterling, label: "Payout on its way", value: "£1,240.50", className: styles.cardBottom, delay: 0.9 },
-];
-
-/** Product visual beside the form: tilts gently towards the pointer, cards float in. Decorative only. */
+/**
+ * The mascot beside the form: it climbs out of the app icon, runs its shop, watches the email being typed, looks away
+ * from passwords and nods when the form is sent. Decorative, and only drawn where there is room for it.
+ */
 function AuthVisual() {
   const reduced = useReducedMotion();
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], reduced ? [0, 0] : [-6, 6]), { stiffness: 120, damping: 20 });
-  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], reduced ? [0, 0] : [5, -5]), { stiffness: 120, damping: 20 });
+  const mascot = useRef<MascotHandle>(null);
+  const [live, setLive] = useState<boolean | null>(null);
+  const [out, setOut] = useState(false);
+  const [typing, setTyping] = useState(false);
+
+  useEffect(() => {
+    if (!live) return;
+    let ready = 0;
+    const climb = window.setTimeout(() => { ready = window.setTimeout(() => setOut(true), mascot.current?.emerge() ?? 0); }, 900);
+    return () => { window.clearTimeout(climb); window.clearTimeout(ready); };
+  }, [live]);
+  useMascotShow(mascot, out && !typing, WIDE_SHOW, { first: 1500 });
+
+  useEffect(() => {
+    const watch = (event: Event) => {
+      const field = event.target;
+      if (!(field instanceof HTMLInputElement) || field.type === "checkbox") return;
+      setTyping(true);
+      // Never watches a password, shown or hidden.
+      if (/password/i.test(field.name) || field.type === "password") { mascot.current?.look(0.95, 0.55, 60_000); return; }
+      const box = field.getBoundingClientRect();
+      mascot.current?.lookAt(box.left + Math.min(box.width, 16 + field.value.length * 8), box.top + box.height / 2, 60_000);
+    };
+    const stop = () => { setTyping(false); mascot.current?.look(0, 0, 300); };
+    const sent = () => { mascot.current?.look(0, 0, 300); mascot.current?.gesture("nod"); };
+    document.addEventListener("focusin", watch);
+    document.addEventListener("input", watch);
+    document.addEventListener("focusout", stop);
+    document.addEventListener("submit", sent);
+    return () => {
+      document.removeEventListener("focusin", watch);
+      document.removeEventListener("input", watch);
+      document.removeEventListener("focusout", stop);
+      document.removeEventListener("submit", sent);
+    };
+  }, []);
 
   return (
-    <aside
-      className={styles.art}
-      aria-hidden="true"
-      inert
-      onPointerMove={(event) => {
-        const box = event.currentTarget.getBoundingClientRect();
-        x.set((event.clientX - box.left) / box.width - 0.5);
-        y.set((event.clientY - box.top) / box.height - 0.5);
-      }}
-      onPointerLeave={() => { x.set(0); y.set(0); }}
-    >
+    <aside className={styles.art} aria-hidden="true" inert>
       <div className={styles.artCopy}>
         <p className={styles.eyebrow}>Jellyshop</p>
         <p className={styles.artTitle}>Launch your store.<br /><span>Sell from day one.</span></p>
       </div>
-      <motion.div className={styles.artStage} style={{ rotateX, rotateY, transformPerspective: 1200 }}>
-        <motion.div
-          className={styles.artFrame}
-          initial={reduced ? false : { opacity: 0, y: 40, scale: 0.96 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 1, ease: EASE, delay: 0.15 }}
-        >
-          <Image src="/assets/auth-visual.webp" alt="" width={864} height={1296} sizes="(max-width: 1023px) 0px, 420px" priority />
-        </motion.div>
-        {CARDS.map(({ id, icon: Icon, label, value, className, delay }) => (
-          <motion.div
-            key={id}
-            className={`${styles.card} ${className}`}
-            initial={reduced ? false : { opacity: 0, y: 20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.8, ease: EASE, delay }}
-          >
-            <motion.div
-              className={styles.cardInner}
-              animate={reduced ? undefined : { y: [0, -6, 0] }}
-              transition={{ duration: 5, ease: "easeInOut", repeat: Infinity, delay: delay + 0.8 }}
-            >
-              <span className={styles.cardIcon}><Icon size={14} strokeWidth={1.5} /></span>
-              <span><small>{label}</small><strong>{value}</strong></span>
-            </motion.div>
-          </motion.div>
-        ))}
-      </motion.div>
+      <div className={styles.artStage} onPointerEnter={() => react(mascot.current)}>
+        <Mascot3D ref={mascot} logo={!reduced && live !== false} onReady={setLive} className={styles.artMascot} />
+      </div>
       <p className={styles.artNote}>Free trial · No card needed · Live in minutes</p>
     </aside>
   );

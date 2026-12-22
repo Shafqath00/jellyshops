@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { FlatMascot } from "@/features/mascot/flat-mascot";
 
 function Status({ label, children }: { label: string; children: ReactNode }) {
   return <div role="status" aria-label={label}>
@@ -78,6 +79,7 @@ export function DashboardSkeleton({ shell = false, path = "/admin" }: { shell?: 
   }
   return <Status label="Opening your merchant studio">
     {shell ? <div className="jk-opening admin-shell">
+      <div className="jk-opening-mascot"><FlatMascot state="busy" size={104} /><strong>Opening your shop…</strong></div>
       <div className="admin-sidebar"><div className="grid gap-6 p-2">
         <span className="jk-skeleton h-9 w-32" /><span className="jk-skeleton h-12" /><Lines count={9} />
       </div></div>

@@ -12,6 +12,10 @@ import { geist, geistMono } from "@/features/brand/fonts";
 import { JellyShopLogo } from "@/features/brand/logo";
 import { forgetChosenTemplate, readChosenTemplate } from "@/features/brand/chosen-template";
 import { useReducedMotion } from "@/features/brand/motion";
+import { FlatMascot } from "@/features/mascot/flat-mascot";
+import { Mascot3D, type MascotHandle } from "@/features/mascot/mascot-3d";
+import { WIDE_SHOW } from "@/features/mascot/mascot-moves";
+import { react, useMascotShow } from "@/features/mascot/use-mascot-show";
 import {
   markets, SetupRequestError, setupRequest,
   type MerchantPolicies, type SetupAnswers, type SetupDraft, type SetupStep,
@@ -20,7 +24,7 @@ import type { MerchantStore } from "@/features/auth/api/merchant-api";
 import { SetupImageControl, useSetupImage } from "@/features/auth/components/setup-images";
 import { authApiOrigin, useAuth } from "@/features/auth/providers/auth-provider";
 import {
-  SetupFields, landingPath, slugFromName, stepContent, stepVisual, suggestedTheme, themeCover, themes, validateStep, visibleStep, visibleSteps, type VisibleStep,
+  SetupFields, landingPath, slugFromName, stepContent, stepHint, suggestedTheme, themeCover, themes, validateStep, visibleStep, visibleSteps, type VisibleStep,
 } from "./steps";
 import { storeAddressLabel } from "@/lib/store-address-label";
 import styles from "./onboarding.module.css";
@@ -30,6 +34,7 @@ import { toShopAdmin } from "@/features/admin/admin-paths";
 type AddressCheck = { slug: string; state: "checking" | "available" | "taken" | "error" };
 type SaveStatus = "idle" | "saving" | "saved" | "error";
 const EASE = [0.22, 1, 0.36, 1] as const;
+const CHEERS = ["spin", "review"] as const;
 
 function prefill(answers: SetupAnswers, metadata: Record<string, unknown>): SetupAnswers {
   const name = metadata.name ?? metadata.full_name;
@@ -311,7 +316,7 @@ export default function OnboardingPage() {
     contents = error
       ? <div className={styles.state}><h1>We couldn’t open store setup</h1><p role="alert" className={styles.alert}>{error}</p><button type="button" className={styles.primary} onClick={reloadSavedVersion}>Try again</button></div>
       : <div className={styles.state} role="status" aria-live="polite">
-          <span className={styles.spinner} aria-hidden="true"><LoaderCircle size={22} strokeWidth={1.5} /></span>
+          <div className={styles.phoneMascot}><FlatMascot state="busy" size={112} /></div>
           <h1>Getting your setup ready</h1>
           <p>Loading your progress…</p>
           <div className={styles.skeleton} aria-hidden="true"><span /><span /><span /></div>
@@ -336,9 +341,7 @@ export default function OnboardingPage() {
     </form>;
   } else if (created) {
     contents = <div className={styles.state}>
-      <motion.span className={styles.success} initial={reduced ? false : { scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 18 }} aria-hidden="true">
-        <Check size={28} strokeWidth={2} />
-      </motion.span>
+      <div className={styles.phoneMascot}><FlatMascot state="celebrate" size={132} /></div>
       <h1>Your store is ready</h1>
       <p>{created.name} is set up as a draft. Nobody can see it until you publish.</p>
       {error ? <><p role="alert" className={styles.alert}>{error}</p><button type="button" className={styles.primary} disabled={busy} onClick={() => { setError(""); setBusy(true); void openDashboard(created); }}>Open your dashboard</button></>
@@ -356,6 +359,7 @@ export default function OnboardingPage() {
             <h1 ref={heading} tabIndex={-1}>{title}</h1>
             <p>{description}</p>
           </div>
+          <div className={styles.inlineGuide} aria-hidden="true"><FlatMascot state="hello" size={62} /><p className="jelly-says" data-side="right">{stepHint[step]}</p></div>
           <fieldset className={styles.fields} disabled={busy || conflict}>
             <SetupFields step={step} answers={answers} fieldErrors={fieldErrors} change={change}
               changeSlug={(slug) => { slugEdited.current = true; change({ slug }); }}
@@ -409,30 +413,41 @@ export default function OnboardingPage() {
         )}
         <main className={styles.content}>{contents}</main>
       </div>
-      <Stage step={step} answers={answers} logo={logo.url} active={showProgress} reduced={reduced} />
+      <Stage step={step} answers={answers} logo={logo.url} active={showProgress} created={Boolean(created)} reduced={reduced} />
     </div>
   );
 }
 
-/** Right-hand panel: a picture for the step plus a live preview of the store as it's filled in. */
-function Stage({ step, answers, logo, active, reduced }: { step: VisibleStep; answers: SetupAnswers; logo: string | null; active: boolean; reduced: boolean }) {
+/** Right-hand panel: the mascot with a tip for the step, plus a live preview of the store as it's filled in. */
+function Stage({ step, answers, logo, active, created, reduced }: { step: VisibleStep; answers: SetupAnswers; logo: string | null; active: boolean; created: boolean; reduced: boolean }) {
+  const mascot = useRef<MascotHandle>(null);
+  const [live, setLive] = useState(false);
+  const cover = active && step === "branding";
+  const line = created ? "We did it! Your store is ready." : active ? stepHint[step] : "Hi! I’ll help you set up your store.";
+  useMascotShow(mascot, live && !cover, created ? CHEERS : WIDE_SHOW, { first: created ? 200 : 2600, rest: created ? 600 : 5000 });
+  // A small move with every new step, so it is clear who is talking.
+  useEffect(() => { if (live) mascot.current?.gesture(created ? "twirl" : "hello"); }, [live, step, created]);
   const themeId = answers.theme ?? suggestedTheme(answers.category);
   const theme = themes.find((item) => item.id === themeId) ?? themes[0];
-  const picture = step === "branding" ? themeCover(theme.id) : stepVisual[step];
   const market = answers.country ? markets[answers.country] : null;
   const price = answers.product?.priceMinor;
   return (
     <aside className={styles.stage} aria-label="Store preview">
-      <div className={styles.stageVisual} aria-hidden="true">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={active ? picture : "idle"} className={styles.stageImage}
+      <div className={styles.stageVisual} data-cover={cover || undefined} aria-hidden="true">
+        {cover && <AnimatePresence mode="wait" initial={false}>
+          <motion.div key={theme.id} className={styles.stageImage}
             initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: -16, scale: 0.98 }} transition={{ duration: 0.5, ease: EASE }}>
-            {step === "branding" && active
-              ? <Image src={picture} alt="" width={1200} height={800} sizes="(max-width: 1023px) 0px, 44vw" data-colour />
-              : <Image src={active ? picture : stepVisual.store} alt="" width={1024} height={1024} sizes="(max-width: 1023px) 0px, 36vw" />}
+            <Image src={themeCover(theme.id)} alt="" width={1200} height={800} sizes="(max-width: 1023px) 0px, 44vw" />
           </motion.div>
-        </AnimatePresence>
+        </AnimatePresence>}
+        <div className={styles.guide}>
+          <div className={styles.guideMascot} onPointerEnter={() => react(mascot.current)}>
+            <Mascot3D ref={mascot} onReady={setLive} style={{ width: "100%", height: "100%" }} />
+          </div>
+          <motion.p key={line} className="jelly-says" data-side={cover ? "right" : undefined}
+            initial={reduced ? false : { opacity: 0, y: 8, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.35, ease: EASE }}>{line}</motion.p>
+        </div>
       </div>
       <figure className={styles.preview}>
         <div className={styles.previewBar}><span aria-hidden="true" />{storeAddressLabel(answers.slug ?? "")}</div>
