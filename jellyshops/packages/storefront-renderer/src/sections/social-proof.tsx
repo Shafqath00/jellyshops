@@ -8,6 +8,7 @@ import { resolveStorefrontHref, type StorefrontRuntimeContext } from "../runtime
 import type { RendererMode } from "../types";
 import { blockEditorData } from "./block-content";
 import { choice, imageValue, numberValue, sectionData, stringValue, visibleBlocks } from "./shared";
+import { useWords } from "../words";
 
 /** "4.8" for 4.8, "5" for 5: one decimal at most. */
 function ratingText(value: number): string { return String(Math.round(value * 10) / 10); }
@@ -38,6 +39,7 @@ export function storeReviewRating(ratings: Record<string, { average: number; cou
 }
 
 export function RatingSummarySection({ section, context, mode = "published" }: { section: SectionNode; context?: StorefrontRuntimeContext; mode?: RendererMode }) {
+  const word = useWords();
   const settings = section.settings;
   const fromReviews = settings.source === "reviews";
   const productId = context?.page?.pageType === "product" ? context.page.resource.id : undefined;
@@ -56,7 +58,7 @@ export function RatingSummarySection({ section, context, mode = "published" }: {
     {heading && <h2 className="jelly-rating-summary-heading" {...elementProps(section, "heading", mode === "editor")}>{heading}</h2>}
     <p className="jelly-rating-line">
       <Stars rating={rating} />
-      <strong>{ratingText(rating)} out of 5</strong>
+      <strong>{word("reviews.outOf5", { rating: ratingText(rating) })}</strong>
       {afterText && <span>{afterText}</span>}
       {href && linkLabel && <a href={href}>{linkLabel}</a>}
     </p>
@@ -66,6 +68,7 @@ export function RatingSummarySection({ section, context, mode = "published" }: {
 
 /** Photos in a grid or a sideways-scrolling row, each with an optional caption and link. Hidden on the live store until it has a photo. */
 export function ImageGallerySection({ section, context, mode = "published", selectedBlockId }: { section: SectionNode; context?: StorefrontRuntimeContext; mode?: RendererMode; selectedBlockId?: string }) {
+  const word = useWords();
   const editor = mode === "editor";
   const track = useRef<HTMLUListElement>(null);
   const slides = visibleBlocks(section, "gallery-image").length;
@@ -84,14 +87,14 @@ export function ImageGallerySection({ section, context, mode = "published", sele
     {(heading || text) && <div className="jelly-image-gallery-intro">{heading && <h2 {...elementProps(section, "heading", editor)}>{heading}</h2>}{text && <p {...elementProps(section, "text", editor)}>{text}</p>}</div>}
     {photos.length
       ? <>
-        <ul className="jelly-image-gallery-items" ref={track} style={{ "--jelly-columns": columns } as CSSProperties} {...(layout === "scroll" ? { tabIndex: 0, "aria-label": heading || "Photos", "data-slider-track": "" } : {})}>{photos.map(({ block, image, caption, href }) => {
+        <ul className="jelly-image-gallery-items" ref={track} style={{ "--jelly-columns": columns } as CSSProperties} {...(layout === "scroll" ? { tabIndex: 0, "aria-label": heading || word("common.photos"), "data-slider-track": "" } : {})}>{photos.map(({ block, image, caption, href }) => {
           // Merchant media URLs may be served by the local API and are not Next Image assets. Smaller copies
           // (srcset) keep a row of large photos quick to show.
           // eslint-disable-next-line @next/next/no-img-element
           const content = <figure><img src={image.url} {...mediaPhoto(image.url, layout === "scroll" ? "(min-width: 1024px) 25vw, 80vw" : "(min-width: 1024px) 25vw, 50vw")} alt={image.alt || caption || ""} loading="lazy" decoding="async" />{caption && <figcaption>{caption}</figcaption>}</figure>;
           return <li key={block.id} {...blockEditorData(block, editor, "Photo", selectedBlockId)}>{href ? <a href={href}>{content}</a> : content}</li>;
         })}</ul>
-        {layout === "scroll" && <SliderControls slider={slider} label={heading || "Photos"} />}
+        {layout === "scroll" && <SliderControls slider={slider} label={heading || word("common.photos")} />}
       </>
       : <p className="jelly-editor-hint">Add photo blocks and upload your photos. This section stays hidden on your live store until you do.</p>}
   </StorefrontContainer></section>;

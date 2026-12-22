@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
 import type { ProductPresentationContext } from "../types";
 import { resolveStorefrontHref } from "../runtime-context";
+import { useWords } from "../words";
 
 type Option = ProductPresentationContext["product"]["options"][number];
 type OptionValue = Option["values"][number];
@@ -26,6 +27,7 @@ function TilePicture({ picture }: { picture: { kind: "image" | "color"; value: s
 
 /** One option's values as large tiles: picture, name, extra cost, sold out. */
 export function OptionTiles({ option, product }: { option: Option; product: ProductPresentationContext }) {
+  const word = useWords();
   // Extras that take several picks draw as tick cards (label, price, a tick box); single choices as tiles.
   return <div className="jelly-option-tiles" data-multiple={option.multiple || undefined}>{option.values.map((value) => <button key={value.id} type="button" className="jelly-option-tile" aria-pressed={value.selected} disabled={!value.available} data-sold-out={value.soldOut || undefined} onClick={() => product.selectOption(option.id, value.id)}>
     {option.multiple && <span className="jelly-option-tile-check" aria-hidden="true" />}
@@ -33,13 +35,14 @@ export function OptionTiles({ option, product }: { option: Option; product: Prod
     <span className="jelly-option-tile-label">{value.label}</span>
     {value.variantPrice && <span className="jelly-option-tile-price">{value.variantPrice}</span>}
     {value.priceAdjustment && <span className="jelly-option-tile-price">+{value.priceAdjustment}</span>}
-    {(value.soldOut || !value.available) && <span className="jelly-option-tile-note">{value.available ? "Sold out" : "Unavailable"}</span>}
+    {(value.soldOut || !value.available) && <span className="jelly-option-tile-note">{word(value.available ? "common.soldOut" : "option.unavailable")}</span>}
   </button>)}</div>;
 }
 
 function OptionLegend({ option }: { option: Option }) {
+  const word = useWords();
   const chosen = option.values.filter((value) => value.selected);
-  return <legend>{option.name}{chosen.length > 0 && <span>: {chosen.map((value) => value.label).join(", ")}</span>}{!option.required && chosen.length === 0 && <span> (optional)</span>}{option.missing && <span className="jelly-product-option-required" role="note"> (required)</span>}</legend>;
+  return <legend>{option.name}{chosen.length > 0 && <span>: {chosen.map((value) => value.label).join(", ")}</span>}{!option.required && chosen.length === 0 && <span> {word("common.optional")}</span>}{option.missing && <span className="jelly-product-option-required" role="note"> {word("common.required")}</span>}</legend>;
 }
 
 /** Every option as a group of large tiles, one under the other. */
@@ -56,6 +59,7 @@ export function OptionTileGroups({ product }: { product: ProductPresentationCont
  * between tabs; tabs whose choice is still missing are marked.
  */
 export function OptionTabs({ product }: { product: ProductPresentationContext }) {
+  const word = useWords();
   const options = product.product.options;
   const [active, setActive] = useState(options[0]?.id);
   const tabs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -71,15 +75,15 @@ export function OptionTabs({ product }: { product: ProductPresentationContext })
     tabs.current[option.id]?.focus();
   };
   return <div className="jelly-option-tabs">
-    <div role="tablist" aria-label="Product options" className="jelly-option-tablist">{options.map((option, index) => {
+    <div role="tablist" aria-label={word("option.tabs")} className="jelly-option-tablist">{options.map((option, index) => {
       const chosen = option.values.filter((value) => value.selected);
       const picture = chosen.length === 1 ? tilePicture(option, chosen[0]) : null;
       const selected = option.id === current.id;
       return <button key={option.id} ref={(node) => { tabs.current[option.id] = node; }} type="button" role="tab" id={`${id}-tab-${option.id}`} aria-selected={selected} aria-controls={`${id}-panel-${option.id}`} tabIndex={selected ? 0 : -1} data-missing={option.missing || undefined} className="jelly-option-tab" onClick={() => setActive(option.id)} onKeyDown={(event) => move(event, index)}>
         {picture ? <TilePicture picture={picture} /> : <span className="jelly-option-tab-step" aria-hidden="true">{index + 1}</span>}
         <span className="jelly-option-tab-text">
-          <span className="jelly-option-tab-name">{option.name}{option.missing && <span className="jelly-product-option-required"> (required)</span>}</span>
-          <span className="jelly-option-tab-value">{chosen.length ? chosen.map((value) => value.label).join(", ") : option.required ? "Choose" : "Optional"}</span>
+          <span className="jelly-option-tab-name">{option.name}{option.missing && <span className="jelly-product-option-required"> {word("common.required")}</span>}</span>
+          <span className="jelly-option-tab-value">{chosen.length ? chosen.map((value) => value.label).join(", ") : word(option.required ? "option.choose" : "option.optional")}</span>
         </span>
       </button>;
     })}</div>
@@ -106,19 +110,21 @@ export function monthlyPayment(pricing: Pricing, months: number): string | null 
 }
 
 export function DiscountChip({ pricing, kind }: { pricing: Pricing; kind: unknown }) {
+  const word = useWords();
   const saving = priceSaving(pricing);
   if (!saving || (kind !== "percent" && kind !== "amount")) return null;
-  const text = kind === "amount" && saving.saving ? `Save ${saving.saving}` : `${saving.percent}% off`;
+  const text = kind === "amount" && saving.saving ? word("common.save", { amount: saving.saving }) : word("common.percentOff", { percent: saving.percent });
   return <span className="jelly-price-chip">{text}</span>;
 }
 
 export function FinanceLine({ pricing, settings, storeSlug }: { pricing: Pricing; settings: Record<string, unknown>; storeSlug?: string }) {
+  const word = useWords();
   const months = typeof settings.financeMonths === "number" ? settings.financeMonths : 0;
   const amount = monthlyPayment(pricing, months);
   if (!amount) return null;
   // The merchant's own words; without {amount} the amount follows them, so it is never lost.
   const typed = typeof settings.financeText === "string" ? settings.financeText.trim() : "";
-  const template = !typed ? "or {amount} a month for {months} months" : typed.includes("{amount}") ? typed : `${typed} {amount}`;
+  const template = !typed ? word("product.finance") : typed.includes("{amount}") ? typed : `${typed} {amount}`;
   const [before, after] = template.replaceAll("{months}", String(months)).split("{amount}", 2);
   const href = resolveStorefrontHref(settings.financeLink, storeSlug);
   const label = typeof settings.financeLinkLabel === "string" && settings.financeLinkLabel.trim() ? settings.financeLinkLabel : "Learn more";
@@ -148,6 +154,7 @@ export function useStickyBar(enabled: boolean, target: RefObject<HTMLElement | n
 }
 
 export function StickyPurchaseBar({ product, visible, label, busy, disabled, onAdd, anchor, message }: { product: ProductPresentationContext; visible: boolean; label: string; busy: boolean; disabled: boolean; onAdd(): void; anchor: RefObject<HTMLElement | null>; message?: string }) {
+  const word = useWords();
   const needsChoice = product.availability.state === "selection-required";
   const chooseOptions = () => {
     const options = anchor.current?.ownerDocument.querySelector<HTMLElement>(".jelly-product-options");
@@ -158,17 +165,17 @@ export function StickyPurchaseBar({ product, visible, label, busy, disabled, onA
     options?.querySelector<HTMLElement>("[data-missing] button:not(:disabled), [data-missing] select, [role=tab][aria-selected=true], button:not(:disabled), select")?.focus({ preventScroll: true });
   };
   const image = product.product.imageUrl;
-  return <div className="jelly-sticky-purchase" role="region" aria-label="Quick add to basket" hidden={!visible} data-visible={visible || undefined}>
+  return <div className="jelly-sticky-purchase" role="region" aria-label={word("product.quickAdd")} hidden={!visible} data-visible={visible || undefined}>
     {/* eslint-disable-next-line @next/next/no-img-element -- merchant media may be served by the API */}
     {image && <img src={image} alt="" className="jelly-sticky-purchase-image" />}
     <div className="jelly-sticky-purchase-text">
       <span className="jelly-sticky-purchase-title">{product.product.title}</span>
       {/* The section's own status line is what screen readers hear; this copy is for eyes on the bar. */}
       {message && <span className="jelly-sticky-purchase-message" aria-hidden="true">{message}</span>}
-      <span className="jelly-sticky-purchase-price">{product.pricing.from && <span className="jelly-price-from">From </span>}{product.pricing.price}{product.pricing.compareAtPrice && <s aria-label={`Was ${product.pricing.compareAtPrice}`}>{product.pricing.compareAtPrice}</s>}</span>
+      <span className="jelly-sticky-purchase-price">{product.pricing.from && <span className="jelly-price-from">{word("product.from")} </span>}{product.pricing.price}{product.pricing.compareAtPrice && <s aria-label={word("common.was", { price: product.pricing.compareAtPrice })}>{product.pricing.compareAtPrice}</s>}</span>
     </div>
     {needsChoice
-      ? <button type="button" className="jelly-button" onClick={chooseOptions}>Choose options</button>
-      : <button type="button" className="jelly-button" disabled={disabled} onClick={onAdd}>{busy ? "Please wait…" : label}</button>}
+      ? <button type="button" className="jelly-button" onClick={chooseOptions}>{word("option.chooseOptions")}</button>
+      : <button type="button" className="jelly-button" disabled={disabled} onClick={onAdd}>{busy ? word("product.pleaseWait") : label}</button>}
   </div>;
 }

@@ -64,7 +64,10 @@ export const SECTION_CONTROL_TYPES: Record<string, Record<string, string>> = {
     "link": "link",
     "image": "image",
     "productId": "product",
-    "collectionId": "collection"
+    "collectionId": "collection",
+    "story1Link": "link",
+    "story2Link": "link",
+    "story3Link": "link"
   },
   "logo-list": {
     "heading": "rich-text"

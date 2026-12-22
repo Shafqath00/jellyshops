@@ -63,6 +63,331 @@ export const STOREFRONT_WORDS = {
   "search.results": "{count} results for “{query}”",
   "search.heading": "Search results",
   "search.noMatch": "No products match your search.",
+  // Used in several places
+  "common.home": "Home",
+  "common.breadcrumb": "Breadcrumb",
+  "common.close": "Close",
+  "common.soldOut": "Sold out",
+  "common.sale": "Sale",
+  "common.save": "Save {amount}",
+  "common.percentOff": "{percent}% off",
+  "common.was": "Was {price}",
+  "common.stars": "{rating} out of 5 stars",
+  "common.oneReview": "1 review",
+  "common.reviews": "{count} reviews",
+  "common.verified": "Verified buyer",
+  "common.newTab": "(opens in a new tab)",
+  "common.sending": "Sending…",
+  "common.adding": "Adding…",
+  "common.optional": "(optional)",
+  "common.required": "(required)",
+  "common.yes": "Yes",
+  "common.no": "No",
+  "common.photos": "Photos",
+  "common.video": "Video",
+  "common.playVideo": "Play video: {title}",
+  "common.today": "Today",
+  "common.addFailed": "Could not add this to your bag.",
+  // Header and menus
+  "header.search": "Search",
+  "header.account": "Account",
+  "header.wishlist": "Wishlist",
+  "header.bag": "Bag",
+  "header.bagOneItem": "{label}, 1 item",
+  "header.bagItems": "{label}, {count} items",
+  "header.shoppingBag": "Shopping bag",
+  "header.menu": "Menu",
+  "header.openMenu": "Open menu",
+  "header.closeMenu": "Close menu",
+  "header.closeSearch": "Close search",
+  "header.mainMenu": "Primary navigation",
+  "header.moreMenu": "More navigation",
+  "header.departments": "Departments",
+  "header.phoneMenu": "Mobile navigation",
+  "header.accountMenu": "Account and saved items",
+  "header.tools": "Shopping tools",
+  "header.promises": "Why shop with us",
+  "header.news": "Store news",
+  "header.previousMessage": "Previous message",
+  "header.nextMessage": "Next message",
+  "menu.shopAll": "Shop all {name}",
+  "menu.viewAll": "View all",
+  "menu.viewAllOf": "View all {name}",
+  "menu.submenu": "{name} menu",
+  // Footer, policies and cookies
+  "footer.menu": "Footer navigation",
+  "footer.social": "Social media",
+  "footer.payments": "Ways to pay",
+  "footer.subscribe": "Subscribe",
+  "footer.policies": "Policies",
+  "footer.refundPolicy": "Refund policy",
+  "footer.privacyPolicy": "Privacy policy",
+  "footer.terms": "Terms of service",
+  "footer.shippingPolicy": "Shipping policy",
+  "footer.vatNumber": "VAT number {number}",
+  "footer.language": "Language",
+  "cookies.settings": "Cookie settings",
+  "cookies.title": "Cookie choices",
+  "cookies.message": "We use cookies to improve your experience and measure our marketing. You can accept or reject non-essential cookies.",
+  "cookies.accept": "Accept",
+  "cookies.reject": "Reject",
+  // Product cards and quick view
+  "card.rating": "Rated {rating} out of 5 from {reviews}",
+  "card.oneColour": "Available in 1 colour",
+  "card.colours": "Available in {count} colours",
+  "card.viewProduct": "View product",
+  "card.shopNow": "Shop now",
+  "card.add": "Add",
+  "card.addProduct": "Add {name} to your bag",
+  "card.inBag": "{name} in your bag",
+  "card.remove": "Remove {name}",
+  "card.oneFewer": "One fewer {name}",
+  "card.oneMore": "One more {name}",
+  "card.updateFailed": "Could not update your bag.",
+  "quickView.open": "Quick view",
+  "quickView.openProduct": "Quick view: {name}",
+  "quickView.close": "Close quick view",
+  "quickView.photo": "{name}, photo {number}",
+  "quickView.addToBag": "Add to bag",
+  "quickView.allDetails": "See all details and options",
+  // Product page: photos, choices, buying
+  "gallery.photosOf": "{name} photos",
+  "gallery.photoOf": "Photo {number} of {count}",
+  "gallery.previous": "Previous photo",
+  "gallery.next": "Next photo",
+  "gallery.fullScreen": "View photo {number} full screen",
+  "gallery.fullScreenOf": "View photo {number} of {count} full screen",
+  "gallery.thumbnails": "Product photos",
+  "gallery.show": "Show photo {number}",
+  "gallery.showNamed": "Show photo {number}: {name}",
+  "gallery.closeFullScreen": "Close full screen view",
+  "gallery.zoomIn": "Zoom in",
+  "gallery.zoomOut": "Zoom out",
+  "gallery.noPhoto": "No photo available",
+  "gallery.noPhotoFor": "No photo for {name}",
+  "option.choose": "Choose",
+  "option.chooseOne": "Choose {option}",
+  "option.chooseA": "Choose a {option}",
+  "option.chooseFirst": "Choose a {option} first.",
+  "option.chooseOptions": "Choose options",
+  "option.choice": "Choice",
+  "option.size": "size",
+  "option.optional": "Optional",
+  "option.unavailable": "Unavailable",
+  "option.valueUnavailable": "{value} — unavailable",
+  "option.valueSoldOut": "{value} — sold out",
+  "option.valueSoldOutShort": "{value} (sold out)",
+  "option.soldOutNote": ", sold out",
+  "option.tabs": "Product options",
+  "option.familyLabel": "Colour",
+  "option.family": "Other {name} choices",
+  "option.familyShown": "{name} (shown)",
+  "product.loading": "Loading product…",
+  "product.unavailable": "This product is unavailable",
+  "product.sku": "SKU: {code}",
+  "product.quickAdd": "Quick add to basket",
+  "product.available": "Available",
+  "product.availableCount": "{count} available",
+  "product.outOfStock": "Out of stock",
+  "product.chooseRequired": "Choose the required options",
+  "product.combinationUnavailable": "This combination is unavailable",
+  "product.tooFewLeft": "Only {count} left, under the minimum order of {minimum}",
+  "product.noLongerAvailable": "This product is no longer available.",
+  "product.isOutOfStock": "This product is out of stock.",
+  "product.upToAtATime": "You can add up to {count} at a time.",
+  "product.onlyLeft": "Only {count} left.",
+  "product.oneLeft": "Only 1 left",
+  "product.fewLeft": "Only {count} left",
+  "product.oneInStock": "1 item in stock",
+  "product.inStock": "{count} items in stock",
+  "product.finance": "or {amount} a month for {months} months",
+  "product.ruleMinimum": "Minimum {count}",
+  "product.ruleSteps": "Sold in steps of {count}",
+  "product.ruleAlsoSteps": "in steps of {count}",
+  "product.ruleMost": "at most {count}",
+  "personalise.title": "Personalise it",
+  "personalise.fillIn": "Please fill in {field}.",
+  "personalise.tooLong": "{field} can be at most {count} characters.",
+  "personalise.check": "Check {field}.",
+  "personalise.label": "Personalisation",
+  "delivery.orderNow": "Order now for delivery",
+  "delivery.orderIn": "Order in {time} for delivery",
+  "delivery.orderWithinHour": "Order in the next {time} for delivery",
+  "delivery.oneHour": "1 hour",
+  "delivery.hours": "{count} hours",
+  "delivery.hoursMinutes": "{hours}h {minutes}m",
+  "delivery.minutes": "{minutes}m",
+  "delivery.getIt": "Get it",
+  "delivery.spendMore": "Spend {amount} more for free delivery ({place}).",
+  "delivery.qualifies": "Your order qualifies for free delivery ({place}).",
+  "delivery.progress": "Progress towards free delivery",
+  "set.sizeFor": "{option} for {name}",
+  "set.addToSet": "Add to my set",
+  "set.addNamed": "Add {name} to my set",
+  "set.inSet": "In your set",
+  "set.chooseAbove": "Choose a size above",
+  "set.total": "Total",
+  "set.saving": "You save {amount}",
+  "set.tickItems": "Tick items to add",
+  "set.addOne": "Add 1 item to basket",
+  "set.addMany": "Add {count} items to basket",
+  "set.addedOne": "Added 1 item to your bag.",
+  "set.addedMany": "Added {count} items to your bag.",
+  "set.addNamedFailed": "Could not add {name} to your bag.",
+  "set.addFailed": "Could not add these to your bag.",
+  "dimensions.units": "Units",
+  "dimensions.cm": "cm",
+  "dimensions.inches": "inches",
+  "dimensions.for": "Measurements for:",
+  "dimensions.diagram": "{name} measurement diagram",
+  "dimensions.width": "Width",
+  "dimensions.length": "Length",
+  "dimensions.height": "Height",
+  "dimensions.depth": "Depth",
+  // Reviews
+  "reviews.write": "Write a review",
+  "reviews.outOf5": "{rating} out of 5",
+  "reviews.average": "Average rating {rating} out of 5",
+  "reviews.basedOnOne": "Based on 1 review",
+  "reviews.basedOn": "Based on {count} reviews",
+  "reviews.perRating": "Reviews per rating",
+  "reviews.withStars": "{reviews} with {stars} stars",
+  "reviews.showMore": "Show more reviews",
+  "reviews.customerReviews": "Customer reviews",
+  "reviews.yourRating": "Your rating",
+  "reviews.oneStar": "1 star",
+  "reviews.stars": "{count} stars",
+  "reviews.yourName": "Your name",
+  "reviews.email": "Email (optional, never shown)",
+  "reviews.title": "Title (optional)",
+  "reviews.body": "Your review",
+  "reviews.send": "Send review",
+  "reviews.thanks": "Thank you. Your review will appear once the shop has checked it.",
+  "reviews.chooseRating": "Choose a star rating.",
+  "reviews.addName": "Add your name.",
+  "reviews.failed": "Your review couldn't be sent. Please try again.",
+  // Back in stock emails
+  "stock.title": "Sold out. Want to know when it's back?",
+  "stock.email": "Your email",
+  "stock.button": "Email me",
+  "stock.note": "We only use your email for this.",
+  "stock.thanks": "Thanks. We'll email you once when it's back.",
+  "stock.emailNeeded": "Enter your email address.",
+  "stock.failed": "That didn't work. Please try again.",
+  // Forms
+  "form.email": "Email",
+  "form.emailExample": "you@example.com",
+  "form.name": "Your name",
+  "form.message": "Message",
+  "form.consent": "I agree to receive updates from this store.",
+  "form.consentNeeded": "Consent is required to subscribe.",
+  "form.subscribing": "Subscribing…",
+  "form.subscribed": "You’re subscribed.",
+  "form.subscribeFailed": "Unable to subscribe. Please retry.",
+  "form.sendFailed": "We couldn’t send your message. Please try again.",
+  // Bag
+  "cart.empty": "Your bag is empty. Find something you love and it will appear here.",
+  "cart.emptyShort": "Your bag is empty.",
+  "cart.oneItem": "1 item",
+  "cart.items": "{count} items",
+  "cart.each": "{price} each",
+  "cart.lineQuantity": "Quantity {count}",
+  "cart.decrease": "Decrease quantity of {name}",
+  "cart.increase": "Increase quantity of {name}",
+  "cart.freeDelivery": "Free delivery",
+  "cart.close": "Close cart",
+  "cart.removeOne": "Remove one {name}",
+  "cart.addOneMore": "Add one more {name}",
+  "cart.oneUnavailable": "1 item is no longer available and won't be ordered.",
+  "cart.unavailable": "{count} items are no longer available and won't be ordered.",
+  "cart.taxesNote": "Shipping and taxes are worked out at checkout.",
+  "cart.checkOut": "Check out",
+  "cart.viewBag": "View bag",
+  // Product lists
+  "list.readLess": "Read less",
+  "list.heading": "Products",
+  "list.tabs": "Product lists",
+  "list.failed": "Products are temporarily unavailable.",
+  "list.retry": "Retry",
+  "list.collections": "Collections",
+  "list.loadingCollection": "Loading collection…",
+  // Search suggestions
+  "search.store": "Search the store",
+  "search.suggestions": "Suggestions",
+  "search.noSuggestions": "No suggestions",
+  "search.oneSuggestion": "1 suggestion",
+  "search.suggestionCount": "{count} suggestions",
+  "search.searchFor": "Search for “{query}”",
+  // Compare
+  "compare.compare": "Compare",
+  "compare.compareProduct": "Compare {name}",
+  "compare.tray": "Products to compare",
+  "compare.removeProduct": "Remove {name} from compare",
+  "compare.clear": "Clear",
+  "compare.now": "Compare now",
+  "compare.oneMore": "Tick one more to compare",
+  "compare.title": "Compare products",
+  "compare.differences": "Show only differences",
+  "compare.empty": "Tick Compare on up to {count} products to see them side by side.",
+  "compare.browse": "Browse products",
+  "compare.table": "Comparison table",
+  "compare.caption": "Comparison of {names}",
+  "compare.remove": "Remove",
+  "compare.differs": "(differs)",
+  "compare.same": "These products are the same in every detail we know.",
+  "compare.another": "Tick Compare on another product to see them side by side.",
+  "compare.loading": "Loading your comparison…",
+  "compare.price": "Price",
+  "compare.brand": "Brand",
+  "compare.availability": "Availability",
+  "compare.inStock": "In stock",
+  "compare.soldOut": "Sold out",
+  "compare.full": "You can compare up to {count} products. Remove one first.",
+  // Sections: slideshows, countdowns, tools, visit us, blog
+  "slides.featured": "Featured",
+  "slides.carousel": "carousel",
+  "slides.slide": "slide",
+  "slides.numberOf": "{number} of {count}",
+  "slides.previous": "Previous slide",
+  "slides.next": "Next slide",
+  "slides.show": "Show slide {number}",
+  "slides.showOf": "Show slide {number} of {count}",
+  "slides.play": "Play slideshow",
+  "slides.pause": "Pause slideshow",
+  "slides.choose": "{name}: choose a slide",
+  "slides.previousIn": "Previous: {name}",
+  "slides.nextIn": "Next: {name}",
+  "countdown.summary": "Starts in {days} days, {hours} hours and {minutes} minutes",
+  "countdown.days": "days",
+  "countdown.hours": "hours",
+  "countdown.minutes": "mins",
+  "countdown.seconds": "secs",
+  "section.shop": "Shop",
+  "section.shopNamed": "Shop {name}",
+  "section.showPin": "Show {name}",
+  "section.colours": "Colours",
+  "section.fabrics": "Fabrics",
+  "section.logo": "Logo",
+  "section.compareSides": "Compare {before} and {after}",
+  "section.copy": "Copy",
+  "section.copied": "Copied",
+  "section.copyCode": "Copy code {code}",
+  "section.codeCopied": "Code {code} copied",
+  "section.copyLink": "Copy link",
+  "section.linkCopied": "Link copied",
+  "section.shareOn": "Share on {network} (opens in a new tab)",
+  "section.done": "Done:",
+  "section.toDo": "To do:",
+  "visit.directions": "Get directions",
+  "visit.call": "Call {phone}",
+  "visit.whatsapp": "Message on WhatsApp",
+  "visit.email": "Email {address}",
+  "visit.hours": "Opening hours",
+  "blog.published": "Published {date}",
+  "blog.by": "By {name}",
+  "blog.journal": "Journal · {number}",
+  "blog.readStory": "Read story →",
+  // Page not found
   "notFound.heading": "We couldn't find that page",
   "notFound.body": "The page may have moved, but there is plenty more to discover.",
   "notFound.back": "Back to the shop",
@@ -130,9 +455,71 @@ export const STOREFRONT_WORD_TRANSLATIONS: Readonly<Record<string, Partial<Recor
   },
 };
 
-/** The built-in word in `language` (main language or unknown = English), with `{name}` values filled in. */
-export function storefrontWord(key: StorefrontWordKey, language?: string | null, values?: Record<string, string | number>): string {
-  const code = language?.toLowerCase().split("-")[0];
-  const text = (code && STOREFRONT_WORD_TRANSLATIONS[code]?.[key]) || STOREFRONT_WORDS[key];
+/** The owner's own words (theme settings > `words`): one list per language code, and `main` for the store's main language. */
+export type StoreWords = Record<string, Partial<Record<StorefrontWordKey, string>>>;
+export const MAX_STORE_WORD_LENGTH = 300;
+const MAIN = "main";
+const isRecord = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === "object" && !Array.isArray(value);
+
+/** The owner's words from theme settings. Anything that is not a known word with text is left out, so a page always draws. */
+export function readStoreWords(settings: Record<string, unknown> | null | undefined): StoreWords | null {
+  const saved = settings?.words;
+  if (!isRecord(saved)) return null;
+  const words: StoreWords = {};
+  for (const [language, list] of Object.entries(saved)) {
+    if (!isRecord(list)) continue;
+    const own = Object.entries(list).filter((entry): entry is [StorefrontWordKey, string] => entry[0] in STOREFRONT_WORDS && typeof entry[1] === "string" && entry[1].trim() !== "");
+    if (own.length) words[language.toLowerCase()] = Object.fromEntries(own);
+  }
+  return Object.keys(words).length ? words : null;
+}
+
+/** Why the saved `words` can't be used, in plain words, or null. Unknown words are ignored, not refused. */
+export function storeWordsProblem(value: unknown): string | null {
+  if (value === undefined || value === null) return null;
+  if (!isRecord(value)) return "Shop words must be a list of words per language.";
+  for (const list of Object.values(value)) {
+    if (!isRecord(list)) return "Shop words must be a list of words per language.";
+    for (const [key, text] of Object.entries(list)) {
+      const name = STOREFRONT_WORDS[key as StorefrontWordKey] ?? key;
+      if (typeof text !== "string") return `"${name}" must be text.`;
+      if (text.length > MAX_STORE_WORD_LENGTH) return `"${name}" can be at most ${MAX_STORE_WORD_LENGTH} characters.`;
+    }
+  }
+  return null;
+}
+
+/** The owner's words with one word changed; empty text goes back to the built-in word. */
+export function withStoreWord(words: unknown, language: string | null, key: StorefrontWordKey, text: string): StoreWords {
+  const current = (isRecord(words) ? words : {}) as StoreWords;
+  const code = language?.toLowerCase() ?? MAIN;
+  const list = { ...current[code] };
+  if (text.trim()) list[key] = text;
+  else delete list[key];
+  const next = { ...current, [code]: list };
+  if (!Object.keys(list).length) delete next[code];
+  return next;
+}
+
+/** The owner's word for exactly this language (not a fallback), or undefined. */
+export function ownStoreWord(words: unknown, language: string | null, key: StorefrontWordKey): string | undefined {
+  const list = isRecord(words) ? words[language?.toLowerCase() ?? MAIN] : undefined;
+  const text = isRecord(list) ? list[key] : undefined;
+  return typeof text === "string" ? text : undefined;
+}
+
+/**
+ * The word in `language` (null = the store's main language), with `{name}` values filled in. The owner's word comes
+ * first, then the built-in translation, then the owner's main-language word, then English.
+ */
+export function storefrontWord(key: StorefrontWordKey, language?: string | null, values?: Record<string, string | number>, own?: StoreWords | null): string {
+  const tag = language?.toLowerCase();
+  const code = tag?.split("-")[0];
+  const text = (tag && (own?.[tag]?.[key] || own?.[code!]?.[key] || STOREFRONT_WORD_TRANSLATIONS[code!]?.[key])) || own?.[MAIN]?.[key] || STOREFRONT_WORDS[key];
   return values ? text.replace(/\{(\w+)\}/g, (match, name: string) => name in values ? String(values[name]) : match) : text;
 }
+
+/** Looks words up: `word("product.addToCart")`. */
+export type WordLookup = (key: StorefrontWordKey, values?: Record<string, string | number>) => string;
+/** The built-in English words, for code that runs without a store (and as the default of helpers that take a lookup). */
+export const englishWord: WordLookup = (key, values) => storefrontWord(key, null, values);

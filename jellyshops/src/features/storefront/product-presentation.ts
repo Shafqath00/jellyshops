@@ -7,6 +7,7 @@ import type { CatalogAdminProduct } from "@/features/store-editor/api/types";
 import { productGallery } from "@/lib/product-media";
 import { isVariantBuyable } from "@/lib/variant-stock";
 import { allowedQuantity, hasQuantityRule, quantityRuleText, readQuantityRule, isProductMediaEnabled, normalisePersonalisation, personalisationPriceMinor, validatePersonalisation, type PersonalisationEntry } from "@jelly/storefront-schema";
+import { englishWord, type WordLookup } from "@jelly/storefront-schema";
 
 /** Maps the catalog detail DTO to the existing storefront Product domain shape. */
 export function catalogProductToProduct(product: CatalogAdminProduct): Product {
@@ -32,7 +33,9 @@ export function catalogProductToProduct(product: CatalogAdminProduct): Product {
   };
 }
 
-export function createProductPresentationContext({ product, currency, shippingCopy, selections, quantity, onSelectionsChange, onQuantityChange, onAddToCart, relatedProducts = [], pairedProducts, personalisationValues = {}, onPersonalisationChange, showPersonalisationProblems = false }: {
+export function createProductPresentationContext({ product, currency, shippingCopy, selections, quantity, onSelectionsChange, onQuantityChange, onAddToCart, relatedProducts = [], pairedProducts, personalisationValues = {}, onPersonalisationChange, showPersonalisationProblems = false, word = englishWord }: {
+  /** The store's words for messages (availability, quantity rules, personalisation problems). */
+  word?: WordLookup;
   product: Product;
   currency: Currency;
   shippingCopy?: string;
@@ -51,7 +54,12 @@ export function createProductPresentationContext({ product, currency, shippingCo
 }): ProductPresentationContext {
   const personalisationFields = product.personalisation ?? [];
   const personalisationEntries = Object.entries(personalisationValues).map(([fieldId, value]) => ({ fieldId, value }));
-  const personalisationProblems = validatePersonalisation(personalisationFields, personalisationEntries);
+  const personalisationProblems = validatePersonalisation(personalisationFields, personalisationEntries).map((problem) => {
+    const field = personalisationFields.find((item) => item.id === problem.fieldId);
+    const words = { required: "personalise.fillIn", too_long: "personalise.tooLong", invalid: "personalise.check" } as const;
+    const key = words[problem.code as keyof typeof words];
+    return field && key ? { ...problem, message: word(key, { field: field.label, count: field.maxLength }) } : problem;
+  });
   const personalised = normalisePersonalisation(personalisationFields, personalisationEntries);
   const allOptions = [...(product.options ?? [])].sort((left, right) => left.position - right.position);
   const gallery = productGallery(product, selections);
@@ -86,12 +94,12 @@ export function createProductPresentationContext({ product, currency, shippingCo
     return match ? formatMoney(match.priceMinor, currency) : undefined;
   };
   const fromVariant = !variant && inventoryChoiceMissing && product.variants.length ? product.variants.reduce((cheapest, candidate) => candidate.priceMinor < cheapest.priceMinor ? candidate : cheapest) : undefined;
-  const availability = requiredMissing ? { state: "selection-required" as const, message: "Choose the required options", maxQuantity: 0 }
-    : !variant || notSold ? { state: "unavailable" as const, message: "This combination is unavailable", maxQuantity: 0 }
-      : variant.stock <= 0 && !untrackedAvailable ? { state: "out-of-stock" as const, message: "Out of stock", maxQuantity: 0 }
-        : tooFewLeft ? { state: "unavailable" as const, message: `Only ${variant.stock} left, under the minimum order of ${quantityRule.min}`, maxQuantity: 0 }
-        : untrackedAvailable ? { state: "available" as const, message: "Available" }
-          : { state: "available" as const, message: `${variant.stock} available`, maxQuantity: variant.stock };
+  const availability = requiredMissing ? { state: "selection-required" as const, message: word("product.chooseRequired"), maxQuantity: 0 }
+    : !variant || notSold ? { state: "unavailable" as const, message: word("product.combinationUnavailable"), maxQuantity: 0 }
+      : variant.stock <= 0 && !untrackedAvailable ? { state: "out-of-stock" as const, message: word("product.outOfStock"), maxQuantity: 0 }
+        : tooFewLeft ? { state: "unavailable" as const, message: word("product.tooFewLeft", { count: variant.stock, minimum: quantityRule.min }), maxQuantity: 0 }
+        : untrackedAvailable ? { state: "available" as const, message: word("product.available") }
+          : { state: "available" as const, message: word("product.availableCount", { count: variant.stock }), maxQuantity: variant.stock };
 
   return {
     product: { id: product.id, title: product.name, description: product.description, descriptionDoc: product.descriptionDoc ?? null, imageUrl: gallery[0]?.url ?? "", galleryEnabled, specifications: product.specifications ?? {}, shippingCopy, media: gallery, sku: variant?.sku || undefined, vendor: product.vendor, options: options.map((option) => ({ id: option.id, name: option.name, required: option.required, ...(option.display === "color" || option.display === "image" ? { display: option.display } : {}), ...(option.type !== "variant" && option.multiple ? { multiple: true } : {}), ...(missingOptionIds.has(option.id) ? { missing: true } : {}), values: option.values.map((value) => ({ id: value.id, label: value.label, selected: isSelected(option.id, value.id), ...optionValueState(product, selections, option.id, value.id), ...(option.display === "color" && value.color ? { color: value.color } : {}), ...(option.display === "image" && value.image ? { image: value.image } : {}), ...(value.priceAdjustmentMinor > 0 && option.type !== "variant" ? { priceAdjustment: formatMoney(value.priceAdjustmentMinor, currency) } : {}), ...(variantPriceFor(option.id, value.id) ? { variantPrice: variantPriceFor(option.id, value.id) } : {}) })) })) },
@@ -103,7 +111,7 @@ export function createProductPresentationContext({ product, currency, shippingCo
     canAddToCart: availability.state === "available" && priceMinor !== undefined && Boolean(variant),
     selectOption: (optionId, valueId) => { const option = allOptions.find((candidate) => candidate.id === optionId); if (option) onSelectionsChange(toggleSelection(option, selections, valueId)); },
     setQuantity: (nextQuantity) => onQuantityChange(snapQuantity(nextQuantity) ?? (maxQuantity === undefined ? Math.max(1, nextQuantity) : Math.max(1, Math.min(nextQuantity, maxQuantity)))),
-    ...(hasQuantityRule(quantityRule) ? { quantityRule: { ...quantityRule, text: quantityRuleText(quantityRule) } } : {}),
+    ...(hasQuantityRule(quantityRule) ? { quantityRule: { ...quantityRule, text: quantityRuleText(quantityRule, word) } } : {}),
     addToCart: () => personalisationProblems.length ? Promise.resolve({ ok: false, message: personalisationProblems[0].message })
       : variant && priceMinor !== undefined && availability.state === "available" ? onAddToCart({ variantId: variant.id, quantity: clampedQuantity, selections, priceMinor, personalisation: personalised }) : Promise.resolve({ ok: false, message: availability.message }),
     ...(personalisationFields.length ? { personalisation: {

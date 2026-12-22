@@ -5,6 +5,7 @@ import type { StorefrontCartAccess } from "@jelly/storefront-renderer";
 import { useOptionalShop } from "@/contexts/shop-context";
 import type { ConfiguredOptionSelection, Product } from "@/lib/domain";
 import { isUntrackedStock, variantMaxQuantity } from "@/lib/variant-stock";
+import { englishWord, type WordLookup } from "@jelly/storefront-schema";
 
 /**
  * The choices a variant stands for (its stock options, such as Size: King), recorded on the bag line as the product
@@ -34,7 +35,7 @@ export function useBagCount(storeSlug: string): number {
   return (shop.repository.getCartForStore(storeSlug)?.items ?? []).reduce((sum, item) => sum + item.quantity, 0);
 }
 
-export function useStorefrontCartAccess(storeSlug: string): StorefrontCartAccess | undefined {
+export function useStorefrontCartAccess(storeSlug: string, word: WordLookup = englishWord): StorefrontCartAccess | undefined {
   const shop = useOptionalShop();
   return useMemo<StorefrontCartAccess | undefined>(() => {
     if (!shop) return undefined;
@@ -50,13 +51,13 @@ export function useStorefrontCartAccess(storeSlug: string): StorefrontCartAccess
       async setQuantity(variantId, quantity) {
         const product = state.products.find((entry) => entry.variants.some((item) => item.id === variantId));
         const variant = product?.variants.find((item) => item.id === variantId);
-        if (!variant || variant.sellable === false) return { ok: false, message: "This product is no longer available." };
+        if (!variant || variant.sellable === false) return { ok: false, message: word("product.noLongerAvailable") };
         const max = variantMaxQuantity(variant);
-        if (quantity > max) return { ok: false, message: max === 0 ? "This product is out of stock." : isUntrackedStock(variant) ? `You can add up to ${max} at a time.` : `Only ${variant.stock} left.` };
+        if (quantity > max) return { ok: false, message: max === 0 ? word("product.isOutOfStock") : isUntrackedStock(variant) ? word("product.upToAtATime", { count: max }) : word("product.onlyLeft", { count: variant.stock }) };
         const cart = repository.getCartForStore(storeSlug) ?? repository.createCart(storeSlug);
         repository.updateCartItem(cart.id, variantId, Math.max(0, quantity), variantSelections(product, variant), variant.priceMinor);
         return { ok: true };
       },
     };
-  }, [shop, storeSlug]);
+  }, [shop, storeSlug, word]);
 }

@@ -5,6 +5,7 @@ import { elementProps } from "../element-style";
 import type { ProductPresentationContext } from "../types";
 import type { StorefrontRuntimeContext } from "../runtime-context";
 import { sectionData } from "./shared";
+import { useWords } from "../words";
 
 export type LengthUnit = "cm" | "in";
 
@@ -105,6 +106,7 @@ function optionOrder(product: ProductPresentationContext): string[] {
  * size, with a cm/inches switch. Hidden on the live store when the product has no measurements.
  */
 export function ProductDimensionsSection({ section, context, product }: { section: SectionNode; context: StorefrontRuntimeContext; product: ProductPresentationContext | null }) {
+  const word = useWords();
   const startUnit: LengthUnit = section.settings.unit === "in" ? "in" : "cm";
   const [unit, setUnit] = useState<LengthUnit>(startUnit);
   const editor = context.mode === "editor";
@@ -116,21 +118,24 @@ export function ProductDimensionsSection({ section, context, product }: { sectio
   const diagram = section.settings.diagram && typeof section.settings.diagram === "object" ? section.settings.diagram as { url?: unknown; alt?: unknown } : undefined;
   const diagramUrl = typeof diagram?.url === "string" ? safeRichTextHref(diagram.url) : null;
   const showSwitch = section.settings.showUnitSwitch !== false;
+  // Names worked out from "W x L x H" are built-in words; names the merchant typed stay as typed.
+  const letterWord = { Width: "dimensions.width", Length: "dimensions.length", Height: "dimensions.height", Depth: "dimensions.depth" } as const;
+  const rowName = (name: string) => name in letterWord ? word(letterWord[name as keyof typeof letterWord]) : name;
   return <section className="jelly-section jelly-product-dimensions" {...sectionData(section)}><StorefrontContainer>
     <div className="jelly-dimensions-header">
       <h2 {...elementProps(section, "heading", editor)}>{heading}</h2>
-      {showSwitch && <div className="jelly-dimensions-units" role="group" aria-label="Units">
-        {(["cm", "in"] as const).map((value) => <button key={value} type="button" aria-pressed={unit === value} onClick={() => setUnit(value)}>{value === "cm" ? "cm" : "inches"}</button>)}
+      {showSwitch && <div className="jelly-dimensions-units" role="group" aria-label={word("dimensions.units")}>
+        {(["cm", "in"] as const).map((value) => <button key={value} type="button" aria-pressed={unit === value} onClick={() => setUnit(value)}>{word(value === "cm" ? "dimensions.cm" : "dimensions.inches")}</button>)}
       </div>}
     </div>
-    {size && <p className="jelly-dimensions-size">Measurements for: <strong>{size}</strong></p>}
+    {size && <p className="jelly-dimensions-size">{word("dimensions.for")} <strong>{size}</strong></p>}
     <div className="jelly-dimensions-body" data-diagram={diagramUrl && !diagramUrl.startsWith("#") ? "true" : undefined}>
       {/* Merchant media URLs may be served by the local API and are not Next Image assets. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {diagramUrl && !diagramUrl.startsWith("#") && <img className="jelly-dimensions-diagram" src={diagramUrl} alt={typeof diagram?.alt === "string" && diagram.alt ? diagram.alt : `${product?.product.title ?? "Product"} measurement diagram`} loading="lazy" decoding="async" />}
+      {diagramUrl && !diagramUrl.startsWith("#") && <img className="jelly-dimensions-diagram" src={diagramUrl} alt={typeof diagram?.alt === "string" && diagram.alt ? diagram.alt : word("dimensions.diagram", { name: product?.product.title ?? "" }).trim()} loading="lazy" decoding="async" />}
       {rows.length
         ? <dl className="jelly-dimensions-list">{rows.map((row) => <div key={row.name}>
-          <dt><span className="jelly-dimensions-letter" aria-hidden="true">{row.letter}</span>{row.name}</dt>
+          <dt><span className="jelly-dimensions-letter" aria-hidden="true">{row.letter}</span>{rowName(row.name)}</dt>
           <dd>{formatLength(row.cm, unit)}</dd>
         </div>)}</dl>
         : <p className="jelly-editor-hint">Add measurements to the product&apos;s specifications, for example Width = 150 cm, Width (King) = 150 cm for one size, or King (W x L x H) = 161 x 215 x 120 cm.</p>}

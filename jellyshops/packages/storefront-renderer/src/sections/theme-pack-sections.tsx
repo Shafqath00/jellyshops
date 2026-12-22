@@ -60,6 +60,7 @@ function SectionIntro({ section, fallback, editor = false }: { section: SectionN
 }
 
 export function CategoryGridSection({ section, context }: { section: SectionNode; context?: StorefrontRuntimeContext }) {
+  const word = useWords();
   const shopHref = context?.storeSlug ? storePath(context.storeSlug, "/shop") : "#shop";
   const cards = visibleBlocks(section, "collection-card").flatMap((block) => {
     const label = stringSetting(block.settings, "label");
@@ -75,7 +76,7 @@ export function CategoryGridSection({ section, context }: { section: SectionNode
   const slider = useSlider(track, items.length);
   return <section className="jelly-section jelly-category-grid" {...sectionData(section, { "data-image-ratio": choice(section.settings, "imageRatio", ["portrait", "square"] as const, "portrait"), "data-layout": layout })}><StorefrontContainer>
     {!headingHidden(section) && <SectionIntro section={section} fallback="Shop by collection" editor={context?.mode === "editor"} />}
-    <div className="jelly-category-grid-items" ref={track} style={{ "--jelly-columns": columns } as CSSProperties} {...(layout === "carousel" ? { role: "region", "aria-label": "Collections", tabIndex: 0, "data-slider-track": "" } : {})}>{items.map((item) => <a href={item.href} className="jelly-category-card" key={item.id} {...(item.block ? blockEditorData(item.block, editor, "Collection card") : {})}>
+    <div className="jelly-category-grid-items" ref={track} style={{ "--jelly-columns": columns } as CSSProperties} {...(layout === "carousel" ? { role: "region", "aria-label": word("list.collections"), tabIndex: 0, "data-slider-track": "" } : {})}>{items.map((item) => <a href={item.href} className="jelly-category-card" key={item.id} {...(item.block ? blockEditorData(item.block, editor, "Collection card") : {})}>
       <span className="jelly-category-card-media" {...(item.block ? blockElementProps(item.block, "image", editor) : {})}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {item.image ? <img src={item.image.url} {...mediaPhoto(item.image.url, "(min-width: 1024px) 25vw, 50vw")} alt="" loading="lazy" /> : null}
@@ -83,7 +84,7 @@ export function CategoryGridSection({ section, context }: { section: SectionNode
       {item.chip && <span className="jelly-category-chip">{item.chip}</span>}
       <strong {...(item.block ? blockElementProps(item.block, "label", editor) : {})}>{item.label}</strong>
     </a>)}</div>
-    {layout === "carousel" && <SliderControls slider={slider} label="Collections" />}
+    {layout === "carousel" && <SliderControls slider={slider} label={word("list.collections")} />}
   </StorefrontContainer></section>;
 }
 
@@ -105,17 +106,31 @@ export { TrustStripSection } from "./trust-points";
 export function ImageMosaicSection({ section }: { section: SectionNode }) {
   const image = imageSetting(section.settings);
   const content = copy(section, "A closer look");
+  // Saved text, or the starting text until the merchant types (or clears) one.
+  const own = (key: string, start: string) => typeof section.settings[key] === "string" ? (section.settings[key] as string).trim() : start;
+  const note = own("note", "Made for slow moments");
+  const photoNote = own("photoNote", "Our process, in detail");
   const imageStyle: CSSProperties | undefined = image ? { backgroundImage: `url(${image.url})` } : undefined;
   return <section className="jelly-section jelly-image-mosaic"><StorefrontContainer><div className="jelly-image-mosaic-grid">
     <div className="jelly-mosaic-panel jelly-mosaic-copy"><h2 {...content.headingProps}>{content.headingContent}</h2>{content.body && <p {...content.bodyProps}>{content.body}</p>}{content.button && <a href={content.href} {...content.buttonProps}>{content.button}</a>}</div>
-    <div className="jelly-mosaic-panel jelly-mosaic-image" style={imageStyle}>{!image && <span>Our process, in detail</span>}</div>
-    <div className="jelly-mosaic-panel jelly-mosaic-note"><span>Made for slow moments</span></div>
+    <div className="jelly-mosaic-panel jelly-mosaic-image" style={imageStyle}>{!image && photoNote && <span>{photoNote}</span>}</div>
+    <div className="jelly-mosaic-panel jelly-mosaic-note">{note && <span>{note}</span>}</div>
   </div></StorefrontContainer></section>;
 }
 
+/** The titles the section starts with (registry JOURNAL_STORIES); an emptied title hides its card. */
+const JOURNAL_STORIES = ["The ritual of everyday objects", "A guide to thoughtful gifting", "Notes from our makers"];
+
 export function JournalTeaserSection({ section, context }: { section: SectionNode; context?: StorefrontRuntimeContext }) {
+  const word = useWords();
+  const shop = context?.storeSlug ? storePath(context.storeSlug, "/shop") : "#shop";
+  const stories = JOURNAL_STORIES.flatMap((start, index) => {
+    const saved = section.settings[`story${index + 1}Title`];
+    const title = typeof saved === "string" ? saved.trim() : start;
+    return title ? [{ title, href: resolveStorefrontHref(section.settings[`story${index + 1}Link`], context?.storeSlug) ?? shop }] : [];
+  });
   return <section className="jelly-section jelly-journal"><StorefrontContainer><SectionIntro section={section} fallback="From the journal" />
-    <div className="jelly-journal-grid">{["The ritual of everyday objects", "A guide to thoughtful gifting", "Notes from our makers"].map((title, index) => <article key={title}><span>Journal · 0{index + 1}</span><h3>{title}</h3><a href={context?.storeSlug ? storePath(context.storeSlug, "/shop") : "#shop"}>Read story →</a></article>)}</div>
+    <div className="jelly-journal-grid">{stories.map(({ title, href }, index) => <article key={index}><span>{word("blog.journal", { number: `0${index + 1}` })}</span><h3>{title}</h3><a href={href}>{word("blog.readStory")}</a></article>)}</div>
   </StorefrontContainer></section>;
 }
 
@@ -148,11 +163,11 @@ export function CartSummarySection({ section, context }: { section: SectionNode;
   </div></StorefrontContainer></section>;
   if (!lines.length) return <section className="jelly-section jelly-cart-summary" data-empty="true"><StorefrontContainer><div className="jelly-cart-empty">
     <h1 {...content.headingProps}>{content.headingContent}</h1>
-    <p {...content.bodyProps}>{content.body || "Your bag is empty. Find something you love and it will appear here."}</p>
+    <p {...content.bodyProps}>{content.body || word("cart.empty")}</p>
     <a className="jelly-button" href={shopHref}>{word("cart.continue")}</a>
   </div></StorefrontContainer></section>;
   return <section className="jelly-section jelly-cart-summary"><StorefrontContainer>
-    <header className="jelly-cart-header"><h1 {...content.headingProps}>{content.headingContent}</h1><p>{count === 1 ? "1 item" : `${count} items`}</p></header>
+    <header className="jelly-cart-header"><h1 {...content.headingProps}>{content.headingContent}</h1><p>{word(count === 1 ? "cart.oneItem" : "cart.items", { count })}</p></header>
     <div className="jelly-cart-layout">
       <ul className="jelly-cart-lines">{lines.map((line) => <li key={line.id} className="jelly-cart-line">
         <span className="jelly-cart-line-media">{/* eslint-disable-next-line @next/next/no-img-element */}{line.imageUrl ? <img src={line.imageUrl} alt="" loading="lazy" /> : null}</span>
@@ -160,12 +175,12 @@ export function CartSummarySection({ section, context }: { section: SectionNode;
           <strong>{line.productName ?? line.name}</strong>
           {line.variantName && line.variantName !== "Standard" && !variantNameRepeated(line.variantName, line.options) && <span>{line.variantName}</span>}
           {line.options?.map((option) => <span key={option}>{option}</span>)}
-          {line.unitPrice && <span>{line.unitPrice} each</span>}
+          {line.unitPrice && <span>{word("cart.each", { price: line.unitPrice })}</span>}
           <div className="jelly-cart-line-controls">
             <div className="jelly-quantity-stepper">
-              <button type="button" aria-label={`Decrease quantity of ${line.productName ?? line.name}`} onClick={line.onDecrease}>−</button>
-              <span aria-live="polite" aria-label={`Quantity ${line.quantity}`}>{line.quantity}</span>
-              <button type="button" aria-label={`Increase quantity of ${line.productName ?? line.name}`} disabled={line.canIncrease === false} onClick={line.onIncrease}>+</button>
+              <button type="button" aria-label={word("cart.decrease", { name: line.productName ?? line.name })} onClick={line.onDecrease}>−</button>
+              <span aria-live="polite" aria-label={word("cart.lineQuantity", { count: line.quantity })}>{line.quantity}</span>
+              <button type="button" aria-label={word("cart.increase", { name: line.productName ?? line.name })} disabled={line.canIncrease === false} onClick={line.onIncrease}>+</button>
             </div>
             {line.onRemove && <button type="button" className="jelly-button jelly-button--link" onClick={line.onRemove}>{word("cart.remove")}</button>}
           </div>

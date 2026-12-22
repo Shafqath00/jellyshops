@@ -11,8 +11,10 @@ import { buildStorefrontRoute, deserializeRouteValues } from "@/features/storefr
 import { PublishedRuntimeStorefront } from "@/features/storefront/storefront-page";
 import { useInitialStorefrontPublication } from "@/features/storefront/storefront-bootstrap";
 import { storePath } from "@jelly/storefront-schema";
+import { useWords } from "@jelly/storefront-renderer";
 
 export default function CollectionPage({ routeValues, listSearch }: { routeValues?: Array<[string, unknown]>; listSearch?: string }) {
+  const word = useWords();
   const { storeSlug, collectionSlug } = useParams<{ storeSlug: string; collectionSlug: string }>();
   const decodedCollectionSlug = decodeURIComponent(collectionSlug);
   const { repository } = useShop();
@@ -28,7 +30,7 @@ export default function CollectionPage({ routeValues, listSearch }: { routeValue
     ? buildStorefrontRoute(publication.snapshot, { type: "collection", handle: pageContext.collection.slug }, collectionResource(pageContext.collection, pageContext.products, store.slug), values)
     : null;
 
-  if (catalogStatus === "loading") return <StorefrontPageLoading label="Loading collection…" />;
+  if (catalogStatus === "loading") return <StorefrontPageLoading label={word("list.loadingCollection")} />;
   if (store && publication?.kind === "v4" && resolvedRoute?.status === "ready") {
     return <PublishedRuntimeStorefront
       snapshot={publication.snapshot}

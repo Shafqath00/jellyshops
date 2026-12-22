@@ -11,6 +11,7 @@ import type { ContentBlockOptions } from "./content-blocks";
 import { CardCartContext } from "../product-card";
 import type { ProductPresentationContext, PublicProduct, StorefrontCartAccess } from "../types";
 import { storePath } from "@jelly/storefront-schema";
+import { useWords, WordAround } from "../words";
 
 /**
  * Product page blocks (registry product-blocks.ts): breadcrumbs, delivery estimate and "Pairs well with" read the
@@ -27,13 +28,14 @@ function needsProduct(block: BlockNode, options: ContentBlockOptions): ReactNode
 }
 
 function Breadcrumbs({ block, options }: { block: BlockNode; options: ContentBlockOptions }) {
+  const word = useWords();
   const product = productContext(options.context);
   if (!product) return needsProduct(block, options);
   const slug = options.context.storeSlug;
   const shop = stringValue(block.settings, "shopLabel", "Shop");
-  return <nav className="jelly-product-breadcrumbs" aria-label="Breadcrumb" {...blockStyle(block)} {...editorData(block, options, "shopLabel")}>
+  return <nav className="jelly-product-breadcrumbs" aria-label={word("common.breadcrumb")} {...blockStyle(block)} {...editorData(block, options, "shopLabel")}>
     <ol>
-      <li><a href={slug ? storePath(slug) : "/"}>Home</a></li>
+      <li><a href={slug ? storePath(slug) : "/"}>{word("common.home")}</a></li>
       {shop && <li><a href={slug ? storePath(slug, "/shop") : "/shop"}>{shop}</a></li>}
       <li><span aria-current="page">{product.product.title}</span></li>
     </ol>
@@ -81,6 +83,7 @@ const everyHalfMinute = (listener: () => void) => { const timer = window.setInte
 const minuteNow = () => Math.floor(Date.now() / 60_000) * 60_000;
 
 function DeliveryEstimate({ block, options }: { block: BlockNode; options: ContentBlockOptions }) {
+  const word = useWords();
   // Dates depend on the shopper's clock, so they are worked out in the browser only.
   const clock = block.settings.style === "clock";
   const now = useSyncExternalStore(clock ? everyHalfMinute : noSubscribe, minuteNow, () => null);
@@ -90,15 +93,15 @@ function DeliveryEstimate({ block, options }: { block: BlockNode; options: Conte
   const range = estimate.from.getTime() === estimate.to.getTime() ? dayFormat.format(estimate.from) : `${dayFormat.format(estimate.from)} – ${dayFormat.format(estimate.to)}`;
   if (clock) {
     const left = estimate.minutesLeft;
-    const time = left >= 60 ? `${Math.floor(left / 60)}h ${left % 60}m` : `${left}m`;
+    const time = left >= 60 ? word("delivery.hoursMinutes", { hours: Math.floor(left / 60), minutes: left % 60 }) : word("delivery.minutes", { minutes: left });
     return <p className="jelly-delivery-estimate" data-style="clock" {...blockStyle(block)} {...editorData(block, options)}>
       <span className="jelly-delivery-pulse" aria-hidden="true" />
-      <span>{left > 0 ? <>Order in <strong className="jelly-delivery-time">{time}</strong> for delivery </> : "Order now for delivery "}<strong>{range}</strong></span>
+      <span>{left > 0 ? <WordAround k="delivery.orderIn" name="time"><strong className="jelly-delivery-time">{time}</strong></WordAround> : word("delivery.orderNow")}{" "}<strong>{range}</strong></span>
     </p>;
   }
   return <p className="jelly-delivery-estimate" {...blockStyle(block)} {...editorData(block, options)}>
     <StoreIcon name="truck" size={20} />
-    <span>{estimate.hoursLeft > 0 ? <>Order in the next <strong>{estimate.hoursLeft} {estimate.hoursLeft === 1 ? "hour" : "hours"}</strong> for delivery </> : "Get it "}<strong>{range}</strong></span>
+    <span>{estimate.hoursLeft > 0 ? <WordAround k="delivery.orderWithinHour" name="time"><strong>{word(estimate.hoursLeft === 1 ? "delivery.oneHour" : "delivery.hours", { count: estimate.hoursLeft })}</strong></WordAround> : word("delivery.getIt")}{" "}<strong>{range}</strong></span>
   </p>;
 }
 
@@ -147,6 +150,7 @@ export function CompleteTheSet({ heading, items, product, cart, editor = false, 
   heading?: string; items: PublicProduct[]; product: ProductPresentationContext; cart?: StorefrontCartAccess; editor?: boolean;
   preferred: (optionName: string) => string | undefined;
 }) {
+  const word = useWords();
   const id = useId();
   const [picked, setPicked] = useState<Record<string, string>>({});
   const [ticked, setTicked] = useState<Record<string, boolean>>({});
@@ -170,24 +174,23 @@ export function CompleteTheSet({ heading, items, product, cart, editor = false, 
     + chosen.reduce((sum, { value }) => sum + (value.compareAtPriceMinor && value.priceMinor !== undefined ? Math.max(0, value.compareAtPriceMinor - value.priceMinor) : 0), 0);
   const count = chosen.length + (mainIn ? 1 : 0);
   const mainChoice = product.product.options.filter((option) => !option.multiple).flatMap((option) => option.values.filter((value) => value.selected).map((value) => value.label)).join(", ");
-  const itemsWord = (n: number) => `${n} ${n === 1 ? "item" : "items"}`;
   const addAll = async () => {
     if (!cart || count === 0) return;
     setState({ status: "adding" });
     try {
       if (mainIn) {
         const result = await product.addToCart();
-        if (!result.ok) throw new Error(result.message ?? "Could not add this to your bag.");
+        if (!result.ok) throw new Error(result.message ?? word("common.addFailed"));
       }
       for (const { item, value } of chosen) {
         const result = await cart.setQuantity(value.variantId, Math.min(value.max, cart.quantity(value.variantId) + 1));
-        if (!result.ok) throw new Error(result.message ?? `Could not add ${item.name} to your bag.`);
+        if (!result.ok) throw new Error(result.message ?? word("set.addNamedFailed", { name: item.name }));
       }
-      setState({ status: "added", message: `Added ${itemsWord(count)} to your bag.` });
+      setState({ status: "added", message: word(count === 1 ? "set.addedOne" : "set.addedMany", { count }) });
       setTicked({});
       if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("jelly:cart-added"));
     } catch (error) {
-      setState({ status: "error", message: error instanceof Error ? error.message : "Could not add these to your bag." });
+      setState({ status: "error", message: error instanceof Error ? error.message : word("set.addFailed") });
     }
   };
   const headingId = `${id}-heading`;
@@ -208,32 +211,32 @@ export function CompleteTheSet({ heading, items, product, cart, editor = false, 
           </a>
           <div className="jelly-set-body">
             <a className="jelly-set-name" href={item.href}>{item.name}</a>
-            <p className="jelly-set-price"><span>{value?.price ?? item.price}</span>{wasPrice && <s aria-label={`Was ${wasPrice}`}>{wasPrice}</s>}</p>
+            <p className="jelly-set-price"><span>{value?.price ?? item.price}</span>{wasPrice && <s aria-label={word("common.was", { price: wasPrice })}>{wasPrice}</s>}</p>
             {canTick && choices.length > 1 && <>
-              <label className="jelly-visually-hidden" htmlFor={`${fieldId}-size`}>{item.setChoices?.optionName || "Choice"} for {item.name}</label>
+              <label className="jelly-visually-hidden" htmlFor={`${fieldId}-size`}>{word("set.sizeFor", { option: item.setChoices?.optionName || word("option.choice"), name: item.name })}</label>
               <select id={`${fieldId}-size`} className="jelly-set-select" value={value?.variantId} onChange={(event) => { setPicked((now) => ({ ...now, [item.id]: event.target.value })); setState({ status: "idle" }); }}>
-                {choices.map((choice) => <option key={choice.variantId} value={choice.variantId} disabled={choice.max === 0}>{choice.label}{choice.max === 0 ? " (sold out)" : ""}</option>)}
+                {choices.map((choice) => <option key={choice.variantId} value={choice.variantId} disabled={choice.max === 0}>{choice.max === 0 ? word("option.valueSoldOutShort", { value: choice.label }) : choice.label}</option>)}
               </select>
             </>}
             {canTick
               ? <label className="jelly-set-tick">
-                <input type="checkbox" checked={isTicked} aria-label={`Add ${item.name} to my set`} onChange={(event) => { setTicked((now) => ({ ...now, [item.id]: event.target.checked })); setState({ status: "idle" }); }} />
-                <span aria-hidden="true">{isTicked ? "In your set" : "Add to my set"}</span>
+                <input type="checkbox" checked={isTicked} aria-label={word("set.addNamed", { name: item.name })} onChange={(event) => { setTicked((now) => ({ ...now, [item.id]: event.target.checked })); setState({ status: "idle" }); }} />
+                <span aria-hidden="true">{word(isTicked ? "set.inSet" : "set.addToSet")}</span>
               </label>
-              : <a className="jelly-set-view" href={item.href} aria-label={`${choices.length ? "Sold out" : "Choose options"}: ${item.name}`}>{choices.length ? "Sold out" : "Choose options"}</a>}
+              : <a className="jelly-set-view" href={item.href} aria-label={`${word(choices.length ? "common.soldOut" : "option.chooseOptions")}: ${item.name}`}>{word(choices.length ? "common.soldOut" : "option.chooseOptions")}</a>}
           </div>
         </li>;
       })}
     </ul>
     <div className="jelly-set-summary">
       <ul className="jelly-set-lines">
-        <li data-main=""><span>{product.product.title}{mainChoice ? `, ${mainChoice}` : ""}</span><span>{mainIn ? format(mainMinor) : "Choose a size above"}</span></li>
+        <li data-main=""><span>{product.product.title}{mainChoice ? `, ${mainChoice}` : ""}</span><span>{mainIn ? format(mainMinor) : word("set.chooseAbove")}</span></li>
         {chosen.map(({ item, value }) => <li key={item.id}><span>{item.name}{value.label ? `, ${value.label}` : ""}</span><span>{value.price}</span></li>)}
       </ul>
-      {count > 0 && <p className="jelly-set-total"><span>Total</span><strong>{format(total)}</strong></p>}
-      {saving > 0 && <p className="jelly-set-saving">You save {format(saving)}</p>}
+      {count > 0 && <p className="jelly-set-total"><span>{word("set.total")}</span><strong>{format(total)}</strong></p>}
+      {saving > 0 && <p className="jelly-set-saving">{word("set.saving", { amount: format(saving) })}</p>}
       <button type="button" className="jelly-button jelly-set-add" disabled={editor || !cart || count === 0 || state.status === "adding"} onClick={() => void addAll()}>
-        {state.status === "adding" ? "Adding…" : count === 0 ? "Tick items to add" : `Add ${itemsWord(count)} to basket`}
+        {state.status === "adding" ? word("common.adding") : word(count === 0 ? "set.tickItems" : count === 1 ? "set.addOne" : "set.addMany", { count })}
       </button>
       <p className="jelly-set-status" role="status" aria-live="polite">{state.status === "added" || state.status === "error" ? state.message : ""}</p>
     </div>

@@ -8,6 +8,7 @@ import { MenuTree, type MegaMenuOptions, type MenuVariant } from "./menu-tree";
 import { StoreIcon } from "./store-icon";
 import { TrustPointItems, trustPoints } from "./trust-points";
 import { PredictiveSearch } from "./predictive-search";
+import { useWords } from "../words";
 
 type RuntimeMenuItem = RuntimeMenuV4["items"][number];
 
@@ -31,7 +32,7 @@ export function headerMegaMenu(settings: Record<string, unknown>): MegaMenuOptio
   return { photoShape: shape === "square" || shape === "portrait" ? shape : "landscape" };
 }
 
-function MenuLinks({ section, context, label = "Store navigation", variant, part, className }: { section: SectionNode; context: StorefrontRuntimeContext; label?: string; variant: MenuVariant; part?: "first" | "second"; className?: string }) {
+function MenuLinks({ section, context, label, variant, part, className }: { section: SectionNode; context: StorefrontRuntimeContext; label: string; variant: MenuVariant; part?: "first" | "second"; className?: string }) {
   const block = section.blocks.find((entry) => entry.enabled && entry.type === "menu");
   const handle = typeof block?.settings.handle === "string" ? block.settings.handle : "main";
   const menu = Object.values(context.menus ?? {}).find(item => item.handle === handle);
@@ -131,6 +132,7 @@ function HeaderSearch({ action, suggest, autoFocus, onEscape }: { action: string
 }
 
 export function HeaderSection({ section, context }: { section: SectionNode; context: StorefrontRuntimeContext }) {
+  const word = useWords();
   const headerRef = useRef<HTMLElement>(null);
   const settings = section.settings;
   const image = imageSetting(settings.logo);
@@ -143,10 +145,10 @@ export function HeaderSection({ section, context }: { section: SectionNode; cont
   const searchBar = layout === "search-bar" || layout === "category-bar" || layout === "search-first";
   const deliveryNote = layout === "search-first" && typeof settings.deliveryNote === "string" ? settings.deliveryNote.trim() : "";
   const tools = context.storeSlug ? ([
-    ["search", "Search", page("/search"), settings.showSearch],
-    ["account", "Account", page("/account"), settings.showAccount],
-    ["wishlist", "Wishlist", page("/wishlist"), settings.showWishlist],
-    ["bag", "Bag", page("/cart"), settings.showCart],
+    ["search", word("header.search"), page("/search"), settings.showSearch],
+    ["account", word("header.account"), page("/account"), settings.showAccount],
+    ["wishlist", word("header.wishlist"), page("/wishlist"), settings.showWishlist],
+    ["bag", word("header.bag"), page("/cart"), settings.showCart],
   ] as const).filter(([icon, , , visible]) => visible !== false && !(searchBar && icon === "search")) : [];
   const extraLabel = typeof settings.extraLinkLabel === "string" ? settings.extraLinkLabel.trim() : "";
   const extraHref = extraLabel ? resolveStorefrontHref(settings.extraLink, context.storeSlug) : null;
@@ -178,20 +180,20 @@ export function HeaderSection({ section, context }: { section: SectionNode; cont
     data-overlay-logo={overlayLogoUrl && !overlayLogoUrl.startsWith("#") ? "true" : undefined}
   >
     <details className="jelly-mobile-navigation" ref={phoneMenuRef} onToggle={phoneMenu.onToggle}>
-      <summary aria-label={phoneMenu.open ? "Close menu" : "Open menu"}><StorefrontIcon name={phoneMenu.open ? "close" : "menu"} /><span className="jelly-visually-hidden">Menu</span></summary>
+      <summary aria-label={phoneMenu.open ? word("header.closeMenu") : word("header.openMenu")}><StorefrontIcon name={phoneMenu.open ? "close" : "menu"} /><span className="jelly-visually-hidden">{word("header.menu")}</span></summary>
       <div className="jelly-mobile-navigation-panel">
-        <MenuLinks section={section} context={context} label="Mobile navigation" variant="panel" />
-        {(tools.length > 0 || extraHref) && <nav aria-label="Account and saved items"><ul>
-          {tools.filter(([icon]) => icon !== "search").map(([icon, label, href]) => <li key={icon}><a href={href}>{icon === "bag" ? "Shopping bag" : label}</a></li>)}
+        <MenuLinks section={section} context={context} label={word("header.phoneMenu")} variant="panel" />
+        {(tools.length > 0 || extraHref) && <nav aria-label={word("header.accountMenu")}><ul>
+          {tools.filter(([icon]) => icon !== "search").map(([icon, label, href]) => <li key={icon}><a href={href}>{icon === "bag" ? word("header.shoppingBag") : label}</a></li>)}
           {/* The extra header link (a phone number, the showroom) has no room on phones, so it lives in the menu. */}
           {extraHref && <li><a href={extraHref}>{extraLabel}</a></li>}
         </ul></nav>}
       </div>
     </details>
-    {layout === "split" && <MenuLinks section={section} context={context} label="Primary navigation" variant="bar" part="first" className="jelly-header-menu-first" />}
+    {layout === "split" && <MenuLinks section={section} context={context} label={word("header.mainMenu")} variant="bar" part="first" className="jelly-header-menu-first" />}
     {layout === "search-bar" && <HeaderSearch action={page("/search")} suggest={suggest} />}
     {/* Phones: the search box folds into a button beside the menu, so the header stays one row. */}
-    {layout === "search-bar" && <button type="button" ref={searchToggleRef} className="jelly-header-search-toggle" aria-label={searchOpen ? "Close search" : "Search"} aria-expanded={searchOpen} onClick={() => setSearchOpen((value) => !value)}><StorefrontIcon name={searchOpen ? "close" : "search"} /></button>}
+    {layout === "search-bar" && <button type="button" ref={searchToggleRef} className="jelly-header-search-toggle" aria-label={searchOpen ? word("header.closeSearch") : word("header.search")} aria-expanded={searchOpen} onClick={() => setSearchOpen((value) => !value)}><StorefrontIcon name={searchOpen ? "close" : "search"} /></button>}
     <a className="jelly-header-brand" href={context.storeSlug ? storePath(context.storeSlug) : "/"} {...elementProps(section, "logo", editor, logoWidth ? { width: logoWidth } : undefined)}>
       {logoUrl && !logoUrl.startsWith("#") ? <img src={logoUrl} alt={image?.alt || name} /> : <span>{name}</span>}
       {/* Merchant media URLs may be served by the local API and are not Next Image assets. */}
@@ -200,19 +202,19 @@ export function HeaderSection({ section, context }: { section: SectionNode; cont
     </a>
     {deliveryNote && <p className="jelly-header-note" {...elementProps(section, "deliveryNote", editor)}><StoreIcon name="truck" /><span>{deliveryNote}</span></p>}
     {(layout === "category-bar" || layout === "search-first") && <HeaderSearch action={page("/search")} suggest={suggest} />}
-    {layout === "split" ? <MenuLinks section={section} context={context} label="More navigation" variant="bar" part="second" className="jelly-header-menu-second" />
+    {layout === "split" ? <MenuLinks section={section} context={context} label={word("header.moreMenu")} variant="bar" part="second" className="jelly-header-menu-second" />
       : layout === "minimal" ? null
-      : <MenuLinks section={section} context={context} label={layout === "search-first" ? "Departments" : "Primary navigation"} variant="bar" />}
-    {showTools && <nav className="jelly-header-tools" aria-label="Shopping tools" {...elementProps(section, "tools", editor)}>
+      : <MenuLinks section={section} context={context} label={word(layout === "search-first" ? "header.departments" : "header.mainMenu")} variant="bar" />}
+    {showTools && <nav className="jelly-header-tools" aria-label={word("header.tools")} {...elementProps(section, "tools", editor)}>
       {extraHref && <a href={extraHref} data-tool="extra" aria-label={extraLabel} {...elementProps(section, "extraLink", editor)}><StoreIcon name={settings.extraLinkIcon ?? "palette"} /><span className="jelly-header-tool-label">{extraLabel}</span></a>}
       {tools.map(([icon, label, href]) => {
         // The bag shows how many items it holds (Shopify's cart count bubble); screen readers hear "Bag, 3 items".
         const count = icon === "bag" && typeof context.commerce?.bagCount === "number" && context.commerce.bagCount > 0 ? context.commerce.bagCount : 0;
         if (icon === "search" && suggest) return <a key={icon} ref={searchToolRef} href={href} data-tool={icon} role="button" aria-label={label} aria-expanded={searchOpen} onClick={(event) => { event.preventDefault(); setSearchOpen((value) => !value); }} onKeyDown={(event) => { if (event.key === " ") { event.preventDefault(); setSearchOpen((value) => !value); } }}><StorefrontIcon name="search" /><span className="jelly-header-tool-label">{label}</span></a>;
-        return <a key={icon} href={href} data-tool={icon} aria-label={count ? `${label}, ${count} ${count === 1 ? "item" : "items"}` : label}><StorefrontIcon name={icon} /><span className="jelly-header-tool-label">{label}</span>{count > 0 && <span className="jelly-header-count" aria-hidden="true">{count > 99 ? "99+" : count}</span>}</a>;
+        return <a key={icon} href={href} data-tool={icon} aria-label={count ? word(count === 1 ? "header.bagOneItem" : "header.bagItems", { label, count }) : label}><StorefrontIcon name={icon} /><span className="jelly-header-tool-label">{label}</span>{count > 0 && <span className="jelly-header-count" aria-hidden="true">{count > 99 ? "99+" : count}</span>}</a>;
       })}
     </nav>}
     {searchOpen && (suggest || layout === "search-bar") && <div className="jelly-header-search-panel"><HeaderSearch action={page("/search")} suggest={suggest} autoFocus onEscape={() => { setSearchOpen(false); (searchToolRef.current ?? searchToggleRef.current)?.focus(); }} /></div>}
-    {trust.length > 0 && <ul className="jelly-header-trust" aria-label="Why shop with us"><TrustPointItems points={trust} icons /></ul>}
+    {trust.length > 0 && <ul className="jelly-header-trust" aria-label={word("header.promises")}><TrustPointItems points={trust} icons /></ul>}
   </header>;
 }

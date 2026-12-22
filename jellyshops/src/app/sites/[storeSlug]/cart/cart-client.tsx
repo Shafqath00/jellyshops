@@ -17,8 +17,10 @@ import { canIncreaseCartQuantity, nextCartQuantity } from "@/features/storefront
 import { storePath } from "@jelly/storefront-schema";
 import { bagItems, checkoutLines } from "@/features/checkout/checkout-model";
 import { useBagDiscounts } from "@/features/checkout/use-bag-discounts";
+import { useWords } from "@jelly/storefront-renderer";
 
 export default function CartPage({ routeValues }: { routeValues?: Array<[string, unknown]> }) {
+  const word = useWords();
   const { storeSlug } = useParams<{ storeSlug: string }>();
   const { repository, state, hydrated } = useShop();
   const { shell, settings } = useThemePresentation();
@@ -40,7 +42,7 @@ export default function CartPage({ routeValues }: { routeValues?: Array<[string,
       const route = { ...resolvedRoute, context: { pageType: "cart" as const, resource: null, data: { pending: true, shopHref: storePath(store.slug, "/shop") } } };
       return <PublishedRuntimeStorefront snapshot={publication.snapshot} route={route} storeSlug={store.slug} currency={store.currency} products={state.products.filter((product) => product.published && !product.archived)} />;
     }
-    return <StorefrontPageLoading label="Loading your bag…" />;
+    return <StorefrontPageLoading label={word("cart.loading")} />;
   }
   const cart = repository.getCartForStore(storeSlug);
   const lines = (cart?.items ?? []).map((item) => {
@@ -51,18 +53,18 @@ export default function CartPage({ routeValues }: { routeValues?: Array<[string,
       const option = product.options?.find((entry) => entry.id === selection.optionId);
       const value = option?.values.find((entry) => entry.id === selection.valueId);
       return option && value ? [`${option.name}: ${value.label}`] : [];
-    }).concat(personalisationLabels(product, item));
+    }).concat(personalisationLabels(product, item, word));
     const unitPrice = item.unitPriceMinor ?? variant.priceMinor;
     return { physical: product.fulfillmentType !== "DIGITAL", id: cartLineKey(variant.id, item), productName: product.name, variantName: variant.name, imageUrl: cartProductImage(product, variant, item.configurationSelections), quantity: item.quantity, unitPrice: formatMoney(unitPrice, store.currency), lineTotal: formatMoney(unitPrice * item.quantity, store.currency), lineTotalMinor: unitPrice * item.quantity, canIncrease: canIncreaseCartQuantity(product, variant, item.quantity), options, onUpdate: (quantity: number) => repository.updateCartItem(cart!.id, variant.id, nextCartQuantity(product, variant, item.quantity, quantity), item.configurationSelections, item.unitPriceMinor, item.personalisation) };
   }).filter((line): line is NonNullable<typeof line> => Boolean(line));
   const Cart = shell.CartPage;
   const subtotal = lines.reduce((sum, line) => sum + line.lineTotalMinor, 0);
   const progress = lines.some(line => line.physical) && !(preview?.subtotalMinor === subtotal && preview.discounts?.some(line => line.shippingMinor > 0))
-    ? deliveryProgress(store, subtotal) : null;
+    ? deliveryProgress(store, subtotal, undefined, word) : null;
   if (publication?.kind === "v4" && resolvedRoute?.status === "ready") {
     // Only trusted while the server priced the same bag the page shows.
     const priced = preview && preview.subtotalMinor === subtotal ? preview : null;
-    const discounts = (priced?.discounts ?? []).map((line) => ({ title: line.title, amount: line.amountMinor > 0 ? `−${formatMoney(line.amountMinor, store.currency)}` : "Free delivery" }));
+    const discounts = (priced?.discounts ?? []).map((line) => ({ title: line.title, amount: line.amountMinor > 0 ? `−${formatMoney(line.amountMinor, store.currency)}` : word("cart.freeDelivery") }));
     const route = { ...resolvedRoute, context: { pageType: "cart" as const, resource: null, data: { discounts, total: priced ? formatMoney(priced.subtotalMinor - priced.discountMinor, store.currency) : undefined, lines: lines.map((line) => ({ id: line.id, name: `${line.productName} · ${line.variantName}`, productName: line.productName, variantName: line.variantName, imageUrl: line.imageUrl, options: line.options, quantity: line.quantity, unitPrice: line.unitPrice, total: line.lineTotal, canIncrease: line.canIncrease, onDecrease: () => line.onUpdate(line.quantity - 1), onIncrease: () => line.onUpdate(line.quantity + 1), onRemove: () => line.onUpdate(0) })), subtotal: formatMoney(subtotal, store.currency), shippingNote: [progress?.message, store.shippingCopy].filter(Boolean).join(" ") || "Shipping is calculated at checkout.", checkoutHref: storePath(store.slug, "/checkout"), shopHref: storePath(store.slug, "/shop") } } };
     return <PublishedRuntimeStorefront snapshot={publication.snapshot} route={route} storeSlug={store.slug} currency={store.currency} products={state.products.filter((product) => product.published && !product.archived)} />;
   }

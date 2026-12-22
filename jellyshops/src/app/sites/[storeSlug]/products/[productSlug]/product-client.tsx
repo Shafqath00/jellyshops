@@ -24,8 +24,10 @@ import { useVariantAddress } from "@/features/storefront/use-variant-address";
 import { isVariantBuyable, variantMaxQuantity } from "@/lib/variant-stock";
 import { pairProducts, productSignals, recommendProducts } from "@/features/storefront/recommendations";
 import { storePath } from "@jelly/storefront-schema";
+import { useWords } from "@jelly/storefront-renderer";
 
 export default function ProductPage({ routeValues }: { routeValues?: Array<[string, unknown]> }) {
+  const word = useWords();
   const router = useRouter();
   const { storeSlug, productSlug } = useParams<{ storeSlug: string; productSlug: string }>();
   const decodedProductSlug = decodeURIComponent(productSlug);
@@ -54,7 +56,7 @@ export default function ProductPage({ routeValues }: { routeValues?: Array<[stri
   const variant = product ? resolveProductVariant(product, selections) : undefined;
   const finalPrice = getConfiguredPriceMinor(variant, options, selections) ?? 0;
   const addCurrentToCart = async ({ variantId, nextQuantity, nextSelections, priceMinor, personalisation = [] }: { variantId: string; nextQuantity: number; nextSelections: ConfiguredOptionSelection[]; priceMinor: number; personalisation?: PersonalisationEntry[] }) => {
-    if (!product || !variant || variant.id !== variantId || !isVariantBuyable(variant) || requiredMissing) return { ok: false, message: "This product is unavailable" };
+    if (!product || !variant || variant.id !== variantId || !isVariantBuyable(variant) || requiredMissing) return { ok: false, message: word("product.unavailable") };
     const cart = repository.getCartForStore(storeSlug) ?? repository.createCart(storeSlug);
     const key = createCartConfigurationKey(variantId, nextSelections, personalisation);
     const line = cart.items.find((item) => createCartConfigurationKey(item.variantId, item.configurationSelections, item.personalisation) === key);
@@ -64,6 +66,7 @@ export default function ProductPage({ routeValues }: { routeValues?: Array<[stri
   };
   const productPresentation = store && product ? createProductPresentationContext({
     product,
+    word,
     currency: store.currency,
     shippingCopy: store.shippingCopy,
     selections,
@@ -80,7 +83,7 @@ export default function ProductPage({ routeValues }: { routeValues?: Array<[stri
   }) : undefined;
   if (productPresentation && store && product) {
     // Other colours of the same design (products tagged family:<name>) link to each other.
-    const family = productFamily(product, repository.listProducts(storeSlug), store.slug);
+    const family = productFamily(product, repository.listProducts(storeSlug), store.slug, word);
     if (family) productPresentation.family = family;
   }
   if (productPresentation?.personalisation) {
@@ -102,7 +105,7 @@ export default function ProductPage({ routeValues }: { routeValues?: Array<[stri
   // Laid out during render (not in an effect), so the server sends the finished page.
   const productResource: PublicStorefrontResource | null = product ? { type: "product", id: product.id, handle: product.slug, visible: true, data: { title: product.name, description: product.description, product, productPresentation } } : null;
   const resolvedRoute = publication?.kind === "v4" && productResource ? buildStorefrontRoute(publication.snapshot, { type: "product", handle: productResource.handle }, productResource, values) : null;
-  if (catalogStatus === "loading") return <StorefrontPageLoading label="Loading product…" />;
+  if (catalogStatus === "loading") return <StorefrontPageLoading label={word("product.loading")} />;
   if (!store || !product || product.archived || !product.published) return <main className="flex min-h-[75vh] flex-col items-center justify-center"><h1>Product not found</h1><Link href={storePath(storeSlug, "/shop")}>Back to shop</Link></main>;
   if (publication?.kind === "v4" && resolvedRoute?.status === "ready") return <PublishedRuntimeStorefront snapshot={publication.snapshot} route={resolvedRoute} storeSlug={store.slug} currency={store.currency} products={visibleProducts} />;
   const addToCart = () => { if (variant) void addCurrentToCart({ variantId: variant.id, nextQuantity: 1, nextSelections: selections, priceMinor: finalPrice }); };

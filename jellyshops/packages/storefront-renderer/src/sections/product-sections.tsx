@@ -62,14 +62,14 @@ export function ProductInformationSection({ context, section }: { context: Store
     <h1 {...part("title")} {...titleLength(product.product.title)}>{product.product.title}</h1>
     <p className="jelly-product-price" {...part("price")}>
       <strong>{product.pricing.from && <span className="jelly-price-from">{word("product.from")} </span>}{product.pricing.price}</strong>
-      {show("showCompareAtPrice") && product.pricing.compareAtPrice && <s aria-label={`Was ${product.pricing.compareAtPrice}`}>{product.pricing.compareAtPrice}</s>}
+      {show("showCompareAtPrice") && product.pricing.compareAtPrice && <s aria-label={word("common.was", { price: product.pricing.compareAtPrice })}>{product.pricing.compareAtPrice}</s>}
       <DiscountChip pricing={product.pricing} kind={section.settings.discountChip} />
     </p>
     <FinanceLine pricing={product.pricing} settings={section.settings} storeSlug={context.storeSlug} />
     {show("showAvailability") && <p className="jelly-product-availability" data-state={state}>{product.availability.message}</p>}
-    {show("showSku") && product.product.sku && <p className="jelly-product-sku">SKU: {product.product.sku}</p>}
+    {show("showSku") && product.product.sku && <p className="jelly-product-sku">{word("product.sku", { code: product.product.sku })}</p>}
     {product.product.shippingCopy && <p className="jelly-product-shipping">{product.product.shippingCopy}</p>}
-    {specifications.length > 0 && <details className="jelly-product-details"><summary>Product details</summary><dl>{specifications.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></details>}
+    {specifications.length > 0 && <details className="jelly-product-details"><summary>{word("product.details")}</summary><dl>{specifications.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></details>}
   </StorefrontContainer></section>;
 }
 
@@ -81,6 +81,7 @@ export function swatchFor(display: "color" | "image" | undefined, value: { color
 }
 
 export function ProductOptionsSection({ context, section }: { context: StorefrontRuntimeContext; section?: { settings: Record<string, unknown> } }) {
+  const word = useWords();
   const product = productContext(context);
   if (!product) return null;
   const family = section?.settings.showFamily === false ? null : <ProductFamilyLinks product={product} />;
@@ -99,21 +100,21 @@ export function ProductOptionsSection({ context, section }: { context: Storefron
       const selected = chosen[0];
       // A dropdown can only hold one value, so choices that take several always render as buttons.
       if (style === "select" && !option.multiple) return <label key={option.id} className="jelly-product-option-select">
-        <span>{option.name}{option.missing && <span className="jelly-product-option-required"> (required)</span>}</span>
+        <span>{option.name}{option.missing && <span className="jelly-product-option-required"> {word("common.required")}</span>}</span>
         <select value={selected?.id ?? ""} onChange={(event) => product.selectOption(option.id, event.target.value)}>
-          {!selected && <option value="" disabled>Choose {option.name.toLowerCase()}</option>}
-          {option.values.map((value) => <option key={value.id} value={value.id} disabled={!value.available}>{value.label}{!value.available ? " — unavailable" : value.soldOut ? " — sold out" : ""}</option>)}
+          {!selected && <option value="" disabled>{word("option.chooseOne", { option: option.name.toLowerCase() })}</option>}
+          {option.values.map((value) => <option key={value.id} value={value.id} disabled={!value.available}>{!value.available ? word("option.valueUnavailable", { value: value.label }) : value.soldOut ? word("option.valueSoldOut", { value: value.label }) : value.label}</option>)}
         </select>
       </label>;
       return <fieldset key={option.id} aria-invalid={option.missing || undefined} data-missing={option.missing || undefined}>
-        <legend>{option.name}{chosen.length > 0 && <span>: {chosen.map((value) => value.label).join(", ")}</span>}{!option.required && chosen.length === 0 && <span> (optional)</span>}{option.missing && <span className="jelly-product-option-required" role="note"> (required)</span>}</legend>
+        <legend>{option.name}{chosen.length > 0 && <span>: {chosen.map((value) => value.label).join(", ")}</span>}{!option.required && chosen.length === 0 && <span> {word("common.optional")}</span>}{option.missing && <span className="jelly-product-option-required" role="note"> {word("common.required")}</span>}</legend>
         <div className="jelly-product-option-values" data-display={option.display}>{option.values.map((value) => {
           const swatch = swatchFor(option.display, value);
-          return <button key={value.id} type="button" aria-pressed={value.selected} disabled={!value.available} data-sold-out={value.soldOut || undefined} onClick={() => product.selectOption(option.id, value.id)} {...(swatch ? { "data-swatch": swatch.kind, "aria-label": `${value.label}${value.priceAdjustment ? `, +${value.priceAdjustment}` : ""}${value.soldOut || !value.available ? ", sold out" : ""}`, title: value.soldOut ? `${value.label} (sold out)` : value.label } : {})}>
+          return <button key={value.id} type="button" aria-pressed={value.selected} disabled={!value.available} data-sold-out={value.soldOut || undefined} onClick={() => product.selectOption(option.id, value.id)} {...(swatch ? { "data-swatch": swatch.kind, "aria-label": `${value.label}${value.priceAdjustment ? `, +${value.priceAdjustment}` : ""}${value.soldOut || !value.available ? word("option.soldOutNote") : ""}`, title: value.soldOut ? word("option.valueSoldOutShort", { value: value.label }) : value.label } : {})}>
             {swatch?.kind === "color" && <span className="jelly-swatch" style={{ "--swatch": swatch.value } as CSSProperties} aria-hidden="true" />}
             {/* eslint-disable-next-line @next/next/no-img-element -- merchant media may be served by the API, not as Next Image assets */}
             {swatch?.kind === "image" && <img className="jelly-swatch" src={swatch.value} alt="" loading="lazy" />}
-            {!swatch && <>{value.label}{value.priceAdjustment && <span className="jelly-product-option-price"> +{value.priceAdjustment}</span>}{value.soldOut && <span className="jelly-visually-hidden">, sold out</span>}</>}
+            {!swatch && <>{value.label}{value.priceAdjustment && <span className="jelly-product-option-price"> +{value.priceAdjustment}</span>}{value.soldOut && <span className="jelly-visually-hidden">{word("option.soldOutNote")}</span>}</>}
           </button>;
         })}</div>
       </fieldset>;
@@ -150,10 +151,10 @@ export function ProductPurchaseSection({ context, section }: { context: Storefro
   const withPrice = section.settings.showPrice === true;
   const missing = withPrice && product.availability.state === "selection-required" ? product.product.options.find((option) => option.required && !option.values.some((value) => value.selected)) : undefined;
   const total = withPrice && !product.pricing.from && product.pricing.priceMinor !== undefined && product.pricing.format ? product.pricing.format(product.pricing.priceMinor * Math.max(1, product.quantity)) : withPrice && !product.pricing.from ? product.pricing.price : undefined;
-  const buttonText = missing ? `Choose a ${missing.name.toLowerCase()}` : total ? `${label} · ${total}` : label;
+  const buttonText = missing ? word("option.chooseA", { option: missing.name.toLowerCase() }) : total ? `${label} · ${total}` : label;
   const ask = () => {
     if (!missing) return;
-    setError(`Choose a ${missing.name.toLowerCase()} first.`);
+    setError(word("option.chooseFirst", { option: missing.name.toLowerCase() }));
     actions.current?.closest(".jelly-main-product-details, .jelly-product-page, main")?.querySelector<HTMLElement>(".jelly-product-options button:not([disabled])")?.focus();
   };
   return <section className="jelly-section jelly-product-purchase"><StorefrontContainer>
@@ -180,6 +181,7 @@ export function ProductPurchaseSection({ context, section }: { context: Storefro
 }
 
 export function ProductDescriptionSection({ context, section }: { context: StorefrontRuntimeContext; section?: { settings: Record<string, unknown> } }) {
+  const word = useWords();
   const product = productContext(context);
   const descriptionDoc = product?.product.descriptionDoc ? normalizeRichTextDocument(product.product.descriptionDoc) : null;
   if (!product || (!product.product.description && !descriptionDoc?.content.length)) return null;
@@ -188,7 +190,7 @@ export function ProductDescriptionSection({ context, section }: { context: Store
   const body = descriptionDoc?.content.length ? <div className="jelly-rich-description">{renderBlocks(descriptionDoc.content)}</div> : paragraphs;
   // "Expandable panel" shows the description as a fold-out panel, open to start with unless the merchant closes it.
   if (section?.settings.layout === "expandable") return <section className="jelly-section jelly-product-description" data-layout="expandable"><StorefrontContainer>
-    <details open={section.settings.startOpen !== false ? true : undefined}><summary {...elementProps({ type: "product-description", settings: section.settings }, "heading", context.mode === "editor")}>{heading || "Description"}</summary>{body}</details>
+    <details open={section.settings.startOpen !== false ? true : undefined}><summary {...elementProps({ type: "product-description", settings: section.settings }, "heading", context.mode === "editor")}>{heading || word("product.description")}</summary>{body}</details>
   </StorefrontContainer></section>;
   return <section className="jelly-section jelly-product-description"><StorefrontContainer>
     {heading && <h2 {...elementProps({ type: "product-description", settings: section?.settings ?? {} }, "heading", context.mode === "editor")}>{heading}</h2>}

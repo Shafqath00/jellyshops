@@ -1,4 +1,5 @@
 import { useEffect, useState, type RefObject } from "react";
+import { useWords } from "./words";
 
 /**
  * One slider behaviour for every sideways row on the store (reviews, photo gallery, collection carousel): the track
@@ -65,15 +66,16 @@ export function useSlider(track: RefObject<HTMLElement | null>, count: number): 
  * everything already fits. `label` names the row for screen readers ("Customer reviews").
  */
 export function SliderControls({ slider, label }: { slider: SliderState; label: string }) {
+  const word = useWords();
   const { stops, current, go, step } = slider;
   if (stops.length < 2) return null;
   return <div className="jelly-slider-controls">
-    <div className="jelly-slider-dots" role="group" aria-label={`${label}: choose a slide`}>
-      {stops.map((stop, index) => <button key={stop} type="button" className="jelly-slider-dot" aria-label={`Show slide ${index + 1} of ${stops.length}`} aria-current={index === current ? "true" : undefined} onClick={() => go(index)} />)}
+    <div className="jelly-slider-dots" role="group" aria-label={word("slides.choose", { name: label })}>
+      {stops.map((stop, index) => <button key={stop} type="button" className="jelly-slider-dot" aria-label={word("slides.showOf", { number: index + 1, count: stops.length })} aria-current={index === current ? "true" : undefined} onClick={() => go(index)} />)}
     </div>
     <div className="jelly-slider-arrows">
-      <button type="button" className="jelly-slider-arrow" onClick={() => step(-1)} disabled={current === 0} aria-label={`Previous: ${label}`}><span aria-hidden="true">←</span></button>
-      <button type="button" className="jelly-slider-arrow" onClick={() => step(1)} disabled={current === stops.length - 1} aria-label={`Next: ${label}`}><span aria-hidden="true">→</span></button>
+      <button type="button" className="jelly-slider-arrow" onClick={() => step(-1)} disabled={current === 0} aria-label={word("slides.previousIn", { name: label })}><span aria-hidden="true">←</span></button>
+      <button type="button" className="jelly-slider-arrow" onClick={() => step(1)} disabled={current === stops.length - 1} aria-label={word("slides.nextIn", { name: label })}><span aria-hidden="true">→</span></button>
     </div>
   </div>;
 }

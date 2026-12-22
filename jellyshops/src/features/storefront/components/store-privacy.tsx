@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GA_ID, GTM_ID, PIXEL_ID, type CookieBannerMode } from "@jelly/storefront-schema";
+import { useWords } from "@jelly/storefront-renderer";
 
 /**
  * The shopper's cookie choice and the merchant's tracking tools (Settings > Store preferences > Tracking and Customer
@@ -91,9 +92,9 @@ async function consentRequiredHere(): Promise<boolean> {
   } catch { return true; }
 }
 
-const DEFAULT_MESSAGE = "We use cookies to improve your experience and measure our marketing. You can accept or reject non-essential cookies.";
 
 export function StorePrivacy({ storeId, mode, message, tracking, privacyHref }: { storeId: string; mode: CookieBannerMode; message: string; tracking: StoreTracking; privacyHref: string | null }) {
+  const word = useWords();
   const [askNow, setAskNow] = useState(false);
   const started = useRef(false);
   const pathname = usePathname();
@@ -139,16 +140,17 @@ export function StorePrivacy({ storeId, mode, message, tracking, privacyHref }: 
     if (choice === "accepted") start();
     // Rejecting after accepting: scripts already running stay until the next page load, which then skips them.
   };
-  return <section className="jelly-cookie-banner" role="region" aria-label="Cookie choices">
-    <p>{message || DEFAULT_MESSAGE}{privacyHref && <> <Link href={privacyHref}>Privacy policy</Link></>}</p>
+  return <section className="jelly-cookie-banner" role="region" aria-label={word("cookies.title")}>
+    <p>{message || word("cookies.message")}{privacyHref && <> <Link href={privacyHref}>{word("footer.privacyPolicy")}</Link></>}</p>
     <div className="jelly-cookie-banner-actions">
-      <button type="button" className="jelly-button jelly-button--secondary" onClick={() => choose("rejected")}>Reject</button>
-      <button type="button" className="jelly-button" onClick={() => choose("accepted")}>Accept</button>
+      <button type="button" className="jelly-button jelly-button--secondary" onClick={() => choose("rejected")}>{word("cookies.reject")}</button>
+      <button type="button" className="jelly-button" onClick={() => choose("accepted")}>{word("cookies.accept")}</button>
     </div>
   </section>;
 }
 
 /** A link that reopens the cookie banner (for footers and policy pages). */
 export function CookieSettingsLink({ className }: { className?: string }) {
-  return <button type="button" className={className} onClick={() => window.dispatchEvent(new Event(OPEN_COOKIE_SETTINGS))}>Cookie settings</button>;
+  const word = useWords();
+  return <button type="button" className={className} onClick={() => window.dispatchEvent(new Event(OPEN_COOKIE_SETTINGS))}>{word("cookies.settings")}</button>;
 }

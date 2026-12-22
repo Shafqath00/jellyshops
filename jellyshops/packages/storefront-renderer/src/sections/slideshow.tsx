@@ -5,6 +5,7 @@ import type { StorefrontRuntimeContext } from "../runtime-context";
 import { resolveStorefrontHref } from "../runtime-context";
 import { choice, editorBlockData, imageValue, numberValue, sectionData, stringValue, visibleBlocks } from "./shared";
 import { mediaPhoto } from "../media-photo";
+import { useWords } from "../words";
 
 /**
  * Full-width image slideshow. Slides change automatically when the merchant
@@ -19,6 +20,7 @@ import { mediaPhoto } from "../media-photo";
 const SWIPE_DISTANCE = 40;
 
 export function SlideshowSection({ section, context, editor = false, selectedBlockId }: { section: SectionNode; context: StorefrontRuntimeContext; editor?: boolean; selectedBlockId?: string }) {
+  const word = useWords();
   const slides = visibleBlocks(section, "slide").map((block) => ({
     id: block.id,
     image: imageValue(block.settings),
@@ -72,8 +74,8 @@ export function SlideshowSection({ section, context, editor = false, selectedBlo
   return <section
     ref={rootRef}
     className="jelly-slideshow"
-    aria-roledescription="carousel"
-    aria-label="Featured"
+    aria-roledescription={word("slides.carousel")}
+    aria-label={word("slides.featured")}
     onMouseEnter={() => setPaused(true)}
     onMouseLeave={() => setPaused(false)}
     onFocus={() => setPaused(true)}
@@ -89,8 +91,8 @@ export function SlideshowSection({ section, context, editor = false, selectedBlo
         key={slide.id}
         className="jelly-slide"
         role="group"
-        aria-roledescription="slide"
-        aria-label={`${index + 1} of ${count}`}
+        aria-roledescription={word("slides.slide")}
+        aria-label={word("slides.numberOf", { number: index + 1, count })}
         aria-hidden={index === current ? undefined : true}
         data-active={index === current ? "true" : undefined}
         inert={index === current ? undefined : true}
@@ -110,10 +112,10 @@ export function SlideshowSection({ section, context, editor = false, selectedBlo
       </div>)}
     </div>
     {count > 1 && <div className="jelly-slideshow-controls">
-      <button type="button" className="jelly-slideshow-arrow" aria-label="Previous slide" onClick={() => go(current - 1)}><span aria-hidden="true">←</span></button>
-      <div className="jelly-slideshow-dots">{slides.map((slide, index) => <button key={slide.id} type="button" aria-label={`Show slide ${index + 1}`} aria-current={index === current ? "true" : undefined} onClick={() => go(index)} />)}</div>
-      <button type="button" className="jelly-slideshow-arrow" aria-label="Next slide" onClick={() => go(current + 1)}><span aria-hidden="true">→</span></button>
-      {autoplay && <button type="button" className="jelly-slideshow-pause" aria-label={stopped ? "Play slideshow" : "Pause slideshow"} onClick={() => setStopped((value) => !value)}><span aria-hidden="true">{stopped ? "▶" : "❚❚"}</span></button>}
+      <button type="button" className="jelly-slideshow-arrow" aria-label={word("slides.previous")} onClick={() => go(current - 1)}><span aria-hidden="true">←</span></button>
+      <div className="jelly-slideshow-dots">{slides.map((slide, index) => <button key={slide.id} type="button" aria-label={word("slides.show", { number: index + 1 })} aria-current={index === current ? "true" : undefined} onClick={() => go(index)} />)}</div>
+      <button type="button" className="jelly-slideshow-arrow" aria-label={word("slides.next")} onClick={() => go(current + 1)}><span aria-hidden="true">→</span></button>
+      {autoplay && <button type="button" className="jelly-slideshow-pause" aria-label={word(stopped ? "slides.play" : "slides.pause")} onClick={() => setStopped((value) => !value)}><span aria-hidden="true">{stopped ? "▶" : "❚❚"}</span></button>}
     </div>}
   </section>;
 }

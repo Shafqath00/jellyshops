@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import type { StoreLanguage } from "@jelly/storefront-themes/runtime";
+import { useWords } from "@jelly/storefront-renderer";
 
 /**
  * The language a shopper reads the store in. The main language is `null`; the
@@ -57,11 +58,12 @@ export function useStorefrontLanguageState(storeSlug: string, languages: StoreLa
 
 /** The language picker in the store footer (shown only when the store has other languages). */
 export function LanguageSwitcher() {
+  const word = useWords();
   const { language, languages, mainName, setLanguage } = useStorefrontLanguage();
   if (!languages.length) return null;
   return <div className="jelly-language-switcher">
     <label>
-      <span>Language</span>
+      <span>{word("footer.language")}</span>
       <select value={language ?? ""} onChange={(event) => setLanguage(event.target.value || null)}>
         <option value="">{mainName}</option>
         {languages.map((item) => <option key={item.code} value={item.code} lang={item.code}>{item.name}</option>)}

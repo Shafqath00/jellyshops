@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { useWords } from "./words";
 
 /** One colour or pattern a product comes in, drawn as a dot on its card. */
 export interface StorefrontProductSwatch { label: string; color?: string; image?: string }
@@ -67,7 +68,7 @@ export function cardPhotoSrcSet(url: string, widths?: readonly number[]): string
     return `${base}-640.webp 640w, ${base}-1024.webp 1024w, ${url} ${THEME_PHOTO_ORIGINAL_WIDTH}w`;
   }
   // Photos on the public photo domain: copies sit next to the photo as <url>.w<width>.webp (same rule as the schema
-  // package's directPhotoSrcSet; this package has no dependencies). Only the recorded widths exist there.
+  // package's directPhotoSrcSet). Only the recorded widths exist there.
   if (!MEDIA_PHOTO.test(url)) {
     if (!widths?.length || !/^https?:\/\/[^?#]+\.(png|jpe?g|webp|gif|avif)$/i.test(url)) return undefined;
     return [...widths].filter((width) => MEDIA_WIDTHS.includes(width)).sort((a, b) => a - b).map((width) => `${url}.w${width}.webp ${width}w`).join(", ") || undefined;
@@ -80,6 +81,7 @@ export function cardPhotoSrcSet(url: string, widths?: readonly number[]): string
 export const CARD_PHOTO_SIZES = "(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw";
 
 function CardMedia({ product, priority }: { product: StorefrontProductCardData; priority?: boolean }) {
+  const word = useWords();
   const photo = (url: string, widths?: number[]) => { const srcSet = cardPhotoSrcSet(url, widths); return { src: url, srcSet, sizes: srcSet ? CARD_PHOTO_SIZES : undefined }; };
   // The blur sits behind the photo and is covered once the photo has loaded.
   const blur = product.imagePlaceholder?.startsWith("data:image/webp;base64,") ? { backgroundImage: `url("${product.imagePlaceholder}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined;
@@ -90,7 +92,7 @@ function CardMedia({ product, priority }: { product: StorefrontProductCardData; 
     {product.imageUrl && product.hoverImageUrl && <img className="jelly-product-card-hover-image" {...photo(product.hoverImageUrl)} alt="" aria-hidden="true" loading="lazy" decoding="async" />}
     {product.badge && <span className="jelly-product-card-badge">{product.badge}</span>}
     {/* Hidden unless the theme's "Sale badge" setting is on. */}
-    {!product.badge && product.compareAtPrice && <span className="jelly-product-card-badge" data-badge="sale">Sale</span>}
+    {!product.badge && product.compareAtPrice && <span className="jelly-product-card-badge" data-badge="sale">{word("common.sale")}</span>}
   </div>;
 }
 
@@ -104,37 +106,41 @@ function CardTitle({ product }: { product: StorefrontProductCardData }) {
 
 /** Five stars filled to the average (one decimal), and the review count. Hidden unless the theme shows ratings. */
 function CardRating({ product }: { product: StorefrontProductCardData }) {
+  const word = useWords();
   const rating = product.rating;
   if (!rating || rating.count <= 0 || !Number.isFinite(rating.average)) return null;
   const average = Math.max(0, Math.min(5, rating.average));
   return <p className="jelly-product-card-rating" data-card-part="rating">
     <span className="jelly-stars" style={{ "--jelly-stars": average } as CSSProperties} aria-hidden="true">★★★★★</span>
-    <span className="jelly-visually-hidden">{`Rated ${average.toFixed(1)} out of 5 from ${rating.count} ${rating.count === 1 ? "review" : "reviews"}`}</span>
+    <span className="jelly-visually-hidden">{word("card.rating", { rating: average.toFixed(1), reviews: word(rating.count === 1 ? "common.oneReview" : "common.reviews", { count: rating.count }) })}</span>
     <span className="jelly-product-card-rating-count" aria-hidden="true">({rating.count})</span>
   </p>;
 }
 
 function CardPrice({ product }: { product: StorefrontProductCardData }) {
+  const word = useWords();
   return <p className="jelly-product-card-price" data-card-part="price">
     <span>{product.price}</span>
-    {product.compareAtPrice && <s aria-label={`Was ${product.compareAtPrice}`}>{product.compareAtPrice}</s>}
+    {product.compareAtPrice && <s aria-label={word("common.was", { price: product.compareAtPrice })}>{product.compareAtPrice}</s>}
   </p>;
 }
 
 function CardSavings({ product }: { product: StorefrontProductCardData }) {
+  const word = useWords();
   if (!product.saving && !product.discountPercent) return null;
   return <p className="jelly-product-card-saving" data-card-part="savings">
-    {product.saving && <span data-saving="amount">Save {product.saving}</span>}
-    {product.discountPercent ? <span data-saving="percent">{product.discountPercent}% off</span> : null}
+    {product.saving && <span data-saving="amount">{word("common.save", { amount: product.saving })}</span>}
+    {product.discountPercent ? <span data-saving="percent">{word("common.percentOff", { percent: product.discountPercent })}</span> : null}
   </p>;
 }
 
 function CardSwatches({ product }: { product: StorefrontProductCardData }) {
+  const word = useWords();
   const swatches = (product.swatches ?? []).filter((swatch) => (swatch.color && HEX.test(swatch.color)) || (swatch.image && SAFE_IMAGE.test(swatch.image))).slice(0, 5);
   if (!swatches.length) return null;
   const total = swatches.length + Math.max(0, product.moreSwatches ?? 0);
   return <p className="jelly-product-card-swatches" data-card-part="swatches">
-    <span className="jelly-visually-hidden">{`Available in ${total} ${total === 1 ? "colour" : "colours"}`}</span>
+    <span className="jelly-visually-hidden">{word(total === 1 ? "card.oneColour" : "card.colours", { count: total })}</span>
     {swatches.map((swatch) => <span
       key={swatch.label}
       className="jelly-product-card-swatch"

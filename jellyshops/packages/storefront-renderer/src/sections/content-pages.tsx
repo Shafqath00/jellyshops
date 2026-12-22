@@ -7,6 +7,7 @@ import { renderBlocks } from "./rich-text";
 import type { StorefrontRuntimeContext } from "../runtime-context";
 import { choice, numberValue, sectionData, stringValue } from "./shared";
 import { formattedSetting, SettingText } from "./setting-text";
+import { useWords } from "../words";
 
 /** Saved page/article content: rich text keeps its formatting (unknown parts left out); older plain text becomes paragraphs. */
 function renderContent(value: unknown): ReactNode[] {
@@ -107,14 +108,15 @@ function articleData(context: StorefrontRuntimeContext): { title: string; excerp
 }
 
 export function ArticleHeaderSection({ context, section }: { context: StorefrontRuntimeContext; section?: SectionNode }) {
+  const word = useWords();
   const article = articleData(context);
   if (!article) return null;
   const showDate = section?.settings.showDate !== false;
   const showExcerpt = section?.settings.showExcerpt !== false;
   return <section className="jelly-section jelly-article-header" {...(section ? sectionData(section, { "data-align": alignment(section) }) : {})}><StorefrontContainer>
     <h1 {...titleLength(article.title)}>{article.title}</h1>
-    {showDate && article.publishedAt && <time className="jelly-article-published-at" dateTime={article.publishedAt}>Published {dateLabel(article.publishedAt)}</time>}
-    {section?.settings.showAuthor !== false && article.author && <p className="jelly-article-author">By {article.author}</p>}
+    {showDate && article.publishedAt && <time className="jelly-article-published-at" dateTime={article.publishedAt}>{word("blog.published", { date: dateLabel(article.publishedAt) })}</time>}
+    {section?.settings.showAuthor !== false && article.author && <p className="jelly-article-author">{word("blog.by", { name: article.author })}</p>}
     {showExcerpt && article.excerpt && <p>{article.excerpt}</p>}
   </StorefrontContainer></section>;
 }

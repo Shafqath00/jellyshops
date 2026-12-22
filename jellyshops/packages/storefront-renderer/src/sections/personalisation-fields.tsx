@@ -1,15 +1,17 @@
 import { useId } from "react";
 import type { ProductPresentationContext } from "../types";
+import { useWords } from "../words";
 
 /**
  * The product's personalisation fields (engraving, gift message, measurements) in the buying area. The text travels
  * with the cart line; the shop's API checks it again at checkout. A field's problem shows once the shopper tried to add.
  */
 export function PersonalisationFields({ personalisation }: { personalisation: NonNullable<ProductPresentationContext["personalisation"]> }) {
+  const word = useWords();
   const id = useId();
   if (!personalisation.fields.length) return null;
   return <fieldset className="jelly-personalisation">
-    <legend>Personalise it</legend>
+    <legend>{word("personalise.title")}</legend>
     {personalisation.fields.map((field) => {
       const value = personalisation.values[field.id] ?? "";
       const inputId = `${id}-${field.id}`;
@@ -20,7 +22,7 @@ export function PersonalisationFields({ personalisation }: { personalisation: No
       return <div key={field.id} className="jelly-personalisation-field">
         <label htmlFor={inputId}>
           {field.label}
-          {!field.required && <span className="jelly-personalisation-optional"> (optional)</span>}
+          {!field.required && <span className="jelly-personalisation-optional"> {word("common.optional")}</span>}
           {field.priceAdjustment && <span className="jelly-personalisation-price"> +{field.priceAdjustment}</span>}
         </label>
         {field.multiline ? <textarea rows={3} {...common} /> : <input type="text" autoComplete="off" {...common} />}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { CheckoutFooter, CheckoutHeader } from "@/features/checkout/components/checkout-chrome";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -18,12 +18,12 @@ import { LanguageSwitcher, StorefrontLanguageContext, useStorefrontLanguageState
 import { useInitialStorefrontPublication } from "@/features/storefront/storefront-bootstrap";
 import { StorefrontChromeContext } from "@/features/storefront/chrome-context";
 import { PREVIEW_MENUS_EVENT, withDraftMenus } from "@/features/storefront/content-preview-messages";
-import { RegistrySectionRenderer, ThemeCustomCss, cartDrawerSectionSettings, createCollectionLinks, inStorefrontLayer, withStoreIdentity } from "@jelly/storefront-renderer";
+import { createWordLookup, RegistrySectionRenderer, StorefrontLanguage, StoreWordsContext, ThemeCustomCss, useWords, cartDrawerSectionSettings, createCollectionLinks, inStorefrontLayer, withStoreIdentity } from "@jelly/storefront-renderer";
 import type { RuntimeTemplateV4, SectionNode } from "@jelly/storefront-schema";
 import { useChromeBindingValues } from "@/features/storefront/use-chrome-binding-values";
 import { suggestStoreProducts } from "@/features/storefront/product-suggestions";
 import { engagementActions } from "@/features/storefront/engagement-api";
-import { storePagePath, storePath } from "@jelly/storefront-schema";
+import { readStoreWords, storePagePath, storePath } from "@jelly/storefront-schema";
 
 function pageTypeFor(segments: string[]): RuntimeTemplateV4["type"] {
   if (!segments.length) return "home";
@@ -52,12 +52,16 @@ export function StorefrontFrame({ storeSlug, children }: { storeSlug: string; ch
   // Slide-out bag (theme settings > Cart, or the overlay section): the header's bag link and Add to cart open it instead of the bag page.
   const cartDrawer = Boolean(bagSettings) || usesCartDrawer(publishedTheme?.settings);
   const compareTray = usesProductCompare(publishedTheme?.settings);
+  // The owner's own words for built-in texts (theme settings > Shop words), in the language the shopper chose.
+  const languageState = useStorefrontLanguageState(storeSlug, storeLanguages(publishedTheme?.settings), mainLanguageName(publishedTheme?.settings));
+  const ownWords = useMemo(() => readStoreWords(publishedTheme?.settings), [publishedTheme?.settings]);
+  const word = useMemo(() => createWordLookup(languageState.language, ownWords), [languageState.language, ownWords]);
   // Settings > Store preferences: policy links under the footer (those no menu already links), cookie banner, tracking.
   const preferences = useStorePreferences();
   const navigationResources = useInitialNavigationResources()?.resources;
-  const legalLinks = policyLinks(storeSlug, preferences, navigationResources, snapshot?.menus);
+  const legalLinks = policyLinks(storeSlug, preferences, navigationResources, snapshot?.menus, word);
   const business = store ? businessDetails(preferences, store) : null;
-  const privacyHref = allPolicyLinks(storeSlug, preferences, navigationResources).find((link) => link.kind === "privacy")?.href ?? null;
+  const privacyHref = allPolicyLinks(storeSlug, preferences, navigationResources, word).find((link) => link.kind === "privacy")?.href ?? null;
   useEffect(() => {
     if (!cartDrawer) return;
     const open = () => setCartOpen(true);
@@ -74,7 +78,6 @@ export function StorefrontFrame({ storeSlug, children }: { storeSlug: string; ch
     document.addEventListener("click", click);
     return () => { window.removeEventListener("jelly:cart-added", open); document.removeEventListener("click", click); };
   }, [cartDrawer, storeSlug]);
-  const languageState = useStorefrontLanguageState(storeSlug, storeLanguages(publishedTheme?.settings), mainLanguageName(publishedTheme?.settings));
   // The server already sent the published design (storefront bootstrap); the browser only asks for it when it did not.
   const hasInitialPublication = Boolean(initialPublication);
   useEffect(() => {
@@ -128,17 +131,18 @@ export function StorefrontFrame({ storeSlug, children }: { storeSlug: string; ch
   const onCheckout = segments[0] === "checkout" || segments[0] === "order";
   const headerContent = onCheckout ? <CheckoutHeader store={{ ...store, logoUrl: branding?.logoUrl || store.logoUrl }} /> : signature ? <>{layout?.announcement.map((section) => renderGlobal(section, "header"))}{layout?.header.map((section) => renderGlobal(section, "header"))}</> : undefined;
   // Pop-ups from the overlay group open over the page themselves; the slide-out bag section only sets the drawer.
-  const footerContent = onCheckout ? <CheckoutFooter store={store} policies={navigationResources ? allPolicyLinks(storeSlug, preferences, navigationResources) : null} /> : signature ? <>{layout?.footer.map((section) => renderGlobal(section, "footer"))}{layout?.overlay?.filter((section) => section.type !== "cart-drawer").map((section) => renderGlobal(section, "footer"))}<LanguageSwitcher /></> : undefined;
-  return <StorefrontLanguageContext.Provider value={languageState}><StorefrontChromeContext.Provider value={Boolean(signature)}><div data-guest-only={guestOnly || undefined} data-jelly-theme={themeStyleId(resolvedTheme.id, resolvedTheme.version)} data-jelly-legacy-styles={legacyStylesAttribute(resolvedTheme.id, resolvedTheme.version)} data-jelly-theme-version={resolvedTheme.version} {...themeRootAttributes(style)} style={style} lang={languageState.language ?? preferences.business.language}>{guestOnly && <style>{inStorefrontLayer('[data-guest-only] a:is([href$="/account"],[href*="/account/"],[href$="/wishlist"]) { display: none !important; }')}</style>}<ThemeCustomCss settings={resolvedTheme.settings} themeId={resolvedTheme.id} themeVersion={resolvedTheme.version} /><ThemedStorefrontShell headerContent={headerContent} footerContent={footerContent} themeId={resolvedTheme.id} themeVersion={resolvedTheme.version} settings={resolvedTheme.settings} store={{ name: store.name, slug: store.slug, tagline: store.tagline, logoUrl: store.logoUrl }} navigation={[{ label: "Home", href: storePath(store.slug) }, { label: "Shop all", href: storePath(store.slug, "/shop") }, { label: "Search", href: storePath(store.slug, "/search") }, { label: "Cart", href: storePath(store.slug, "/cart") }, ...(guestOnly ? [] : [{ label: "Account", href: storePath(store.slug, "/account") }, { label: "Wishlist", href: storePath(store.slug, "/wishlist") }])]} cartCount={cartCount} onCartOpen={() => setCartOpen(true)} cart={signature && cartDrawer ? null : <CartPanel storeSlug={storeSlug} open={cartOpen} onClose={() => setCartOpen(false)} Presentation={CartPresentation} />}>{children}<span hidden>{state.version}</span></ThemedStorefrontShell>{signature && cartDrawer && <ThemeCartDrawer storeSlug={storeSlug} open={cartOpen} onClose={() => setCartOpen(false)} variant={bagSettings?.variant ?? cartDrawerVariant(publishedTheme?.settings)} freeDeliveryFromMinor={bagSettings ? bagSettings.freeDeliveryFromMinor : freeDeliveryThresholdMinor(publishedTheme?.settings)} heading={bagSettings?.heading} emptyText={bagSettings?.emptyText} />}{signature && compareTray && <CompareTray storeSlug={storeSlug} />}{!onCheckout && (legalLinks.length > 0 || business) && <div className="jelly-legal-links">{legalLinks.length > 0 && <nav aria-label="Policies"><ul>{legalLinks.map((link) => <li key={link.kind}><Link href={link.href}>{link.label}</Link></li>)}<li><CookieSettingsLink className="jelly-legal-links-button" /></li></ul></nav>}{business && <BusinessLine details={business} />}</div>}<StorePrivacy storeId={store.id} mode={preferences.privacy.cookieBanner} message={preferences.privacy.cookieMessage} tracking={preferences.tracking} privacyHref={privacyHref} /></div></StorefrontChromeContext.Provider></StorefrontLanguageContext.Provider>;
+  const footerContent = onCheckout ? <CheckoutFooter store={store} policies={navigationResources ? allPolicyLinks(storeSlug, preferences, navigationResources, word) : null} /> : signature ? <>{layout?.footer.map((section) => renderGlobal(section, "footer"))}{layout?.overlay?.filter((section) => section.type !== "cart-drawer").map((section) => renderGlobal(section, "footer"))}<LanguageSwitcher /></> : undefined;
+  return <StoreWordsContext.Provider value={ownWords}><StorefrontLanguage.Provider value={languageState.language}><StorefrontLanguageContext.Provider value={languageState}><StorefrontChromeContext.Provider value={Boolean(signature)}><div data-guest-only={guestOnly || undefined} data-jelly-theme={themeStyleId(resolvedTheme.id, resolvedTheme.version)} data-jelly-legacy-styles={legacyStylesAttribute(resolvedTheme.id, resolvedTheme.version)} data-jelly-theme-version={resolvedTheme.version} {...themeRootAttributes(style)} style={style} lang={languageState.language ?? preferences.business.language}>{guestOnly && <style>{inStorefrontLayer('[data-guest-only] a:is([href$="/account"],[href*="/account/"],[href$="/wishlist"]) { display: none !important; }')}</style>}<ThemeCustomCss settings={resolvedTheme.settings} themeId={resolvedTheme.id} themeVersion={resolvedTheme.version} /><ThemedStorefrontShell headerContent={headerContent} footerContent={footerContent} themeId={resolvedTheme.id} themeVersion={resolvedTheme.version} settings={resolvedTheme.settings} store={{ name: store.name, slug: store.slug, tagline: store.tagline, logoUrl: store.logoUrl }} navigation={[{ label: "Home", href: storePath(store.slug) }, { label: "Shop all", href: storePath(store.slug, "/shop") }, { label: "Search", href: storePath(store.slug, "/search") }, { label: "Cart", href: storePath(store.slug, "/cart") }, ...(guestOnly ? [] : [{ label: "Account", href: storePath(store.slug, "/account") }, { label: "Wishlist", href: storePath(store.slug, "/wishlist") }])]} cartCount={cartCount} onCartOpen={() => setCartOpen(true)} cart={signature && cartDrawer ? null : <CartPanel storeSlug={storeSlug} open={cartOpen} onClose={() => setCartOpen(false)} Presentation={CartPresentation} />}>{children}<span hidden>{state.version}</span></ThemedStorefrontShell>{signature && cartDrawer && <ThemeCartDrawer storeSlug={storeSlug} open={cartOpen} onClose={() => setCartOpen(false)} variant={bagSettings?.variant ?? cartDrawerVariant(publishedTheme?.settings)} freeDeliveryFromMinor={bagSettings ? bagSettings.freeDeliveryFromMinor : freeDeliveryThresholdMinor(publishedTheme?.settings)} heading={bagSettings?.heading} emptyText={bagSettings?.emptyText} />}{signature && compareTray && <CompareTray storeSlug={storeSlug} />}{!onCheckout && (legalLinks.length > 0 || business) && <div className="jelly-legal-links">{legalLinks.length > 0 && <nav aria-label={word("footer.policies")}><ul>{legalLinks.map((link) => <li key={link.kind}><Link href={link.href}>{link.label}</Link></li>)}<li><CookieSettingsLink className="jelly-legal-links-button" /></li></ul></nav>}{business && <BusinessLine details={business} />}</div>}<StorePrivacy storeId={store.id} mode={preferences.privacy.cookieBanner} message={preferences.privacy.cookieMessage} tracking={preferences.tracking} privacyHref={privacyHref} /></div></StorefrontChromeContext.Provider></StorefrontLanguageContext.Provider></StorefrontLanguage.Provider></StoreWordsContext.Provider>;
 }
 
 /** The seller's name, address and contact details under the footer (UK e-commerce rules want them easy to find). */
 function BusinessLine({ details }: { details: BusinessDetails }) {
+  const word = useWords();
   return <address className="jelly-business-details">
     <span>{details.name}</span>
     {details.address && <span>{details.address}</span>}
     {details.email && <a href={`mailto:${details.email}`}>{details.email}</a>}
     {details.phone && <a href={`tel:${details.phone.replace(/[^+\d]/g, "")}`}>{details.phone}</a>}
-    {details.vatNumber && <span>VAT number {details.vatNumber}</span>}
+    {details.vatNumber && <span>{word("footer.vatNumber", { number: details.vatNumber })}</span>}
   </address>;
 }

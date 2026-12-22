@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type FocusEvent } from "react";
 import { readMenuImage, safeRichTextHref, type MenuImage, type RuntimeMenuV4 } from "@jelly/storefront-schema";
+import { useWords } from "../words";
 
 export type MenuTreeItem = RuntimeMenuV4["items"][number];
 /** "bar": desktop links with dropdowns; "panel": the phone menu with fold-out groups; "flat": top-level links only (footer). */
@@ -61,6 +62,7 @@ function MenuTile({ tile }: { tile: ShownItem }) {
 }
 
 function MegaPanel({ entry, id, photoShape }: { entry: ShownItem; id: string; photoShape: NonNullable<MegaMenuOptions["photoShape"]> }) {
+  const word = useWords();
   const { columns, links, tiles } = megaMenuParts(entry.children);
   return <div id={id} className="jelly-mega" data-photo-shape={photoShape}>
     <div className="jelly-mega-inner">
@@ -72,12 +74,13 @@ function MegaPanel({ entry, id, photoShape }: { entry: ShownItem; id: string; ph
         {links.length > 0 && <div className="jelly-mega-column"><ul className="jelly-mega-links">{links.map((child) => <li key={child.item.id}><Label entry={child} /></li>)}</ul></div>}
       </div>}
       {tiles.length > 0 && <ul className="jelly-mega-tiles" data-count={Math.min(tiles.length, 4)}>{tiles.map((tile) => <li key={tile.item.id}><MenuTile tile={tile} /></li>)}</ul>}
-      {entry.href && <a className="jelly-mega-all" href={entry.href}>{`Shop all ${entry.item.label}`}</a>}
+      {entry.href && <a className="jelly-mega-all" href={entry.href}>{word("menu.shopAll", { name: entry.item.label })}</a>}
     </div>
   </div>;
 }
 
 function BarItem({ entry, open, dismissed, mega, onToggle, onClose, onPointerLeave }: { entry: ShownItem; open: boolean; dismissed: boolean; mega?: MegaMenuOptions; onToggle(): void; onClose(): void; onPointerLeave(): void }) {
+  const word = useWords();
   const id = useId();
   const label = entry.item.label;
   const closeWhenFocusLeaves = (event: FocusEvent<HTMLLIElement>) => {
@@ -86,7 +89,7 @@ function BarItem({ entry, open, dismissed, mega, onToggle, onClose, onPointerLea
   // `data-hover-off`: Escape hides a dropdown shown by hovering until the pointer leaves it.
   return <li className="jelly-menu-item" data-item-id={entry.item.id} data-has-children="true" data-mega={mega ? "true" : undefined} data-open={open ? "true" : undefined} data-hover-off={dismissed ? "true" : undefined} onBlur={closeWhenFocusLeaves} onPointerLeave={onPointerLeave}>
     {entry.href
-      ? <><a href={entry.href}>{label}</a><button type="button" className="jelly-menu-toggle" aria-expanded={open} aria-controls={id} onClick={onToggle}><Chevron /><span className="jelly-visually-hidden">{`${label} menu`}</span></button></>
+      ? <><a href={entry.href}>{label}</a><button type="button" className="jelly-menu-toggle" aria-expanded={open} aria-controls={id} onClick={onToggle}><Chevron /><span className="jelly-visually-hidden">{word("menu.submenu", { name: label })}</span></button></>
       : <button type="button" className="jelly-menu-toggle jelly-menu-toggle-label" aria-expanded={open} aria-controls={id} onClick={onToggle}>{label}<Chevron /></button>}
     {mega ? <MegaPanel entry={entry} id={id} photoShape={mega.photoShape ?? "landscape"} /> : <ul id={id} className="jelly-submenu"><SubmenuLinks entries={entry.children} /></ul>}
   </li>;
@@ -130,6 +133,7 @@ function MenuBar({ entries, mega }: { entries: ShownItem[]; mega?: MegaMenuOptio
  * With the large menu, children with a photo show as a two-column grid of picture tiles above the other links.
  */
 function PanelList({ entries, mega }: { entries: ShownItem[]; mega?: MegaMenuOptions }) {
+  const word = useWords();
   return <ul>{entries.map((entry) => {
     const tiles = mega ? entry.children.filter((child) => child.children.length === 0 && child.image && child.href) : [];
     const rest = tiles.length > 0 ? entry.children.filter((child) => !tiles.includes(child)) : entry.children;
@@ -137,7 +141,7 @@ function PanelList({ entries, mega }: { entries: ShownItem[]; mega?: MegaMenuOpt
       {entry.children.length > 0
         ? <details className="jelly-menu-disclosure">
             <summary>{entry.item.label}<Chevron /></summary>
-            {entry.href && <a className="jelly-menu-view-all" href={entry.href} aria-label={`View all ${entry.item.label}`}>View all</a>}
+            {entry.href && <a className="jelly-menu-view-all" href={entry.href} aria-label={word("menu.viewAllOf", { name: entry.item.label })}>{word("menu.viewAll")}</a>}
             {tiles.length > 0 && <ul className="jelly-menu-tiles" data-photo-shape={mega?.photoShape ?? "landscape"}>{tiles.map((tile) => <li key={tile.item.id}><MenuTile tile={tile} /></li>)}</ul>}
             {rest.length > 0 && <PanelList entries={rest} mega={mega} />}
           </details>

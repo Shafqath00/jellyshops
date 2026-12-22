@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
 import { productMediaSrcSet, productMediaUrl, type ProductMediaLike } from "@jelly/storefront-schema";
+import { useWords } from "./words";
 
 /** Shape of every photo frame in a gallery, so photos of any size line up (Product gallery > Photo shape). */
 export const GALLERY_RATIOS = { square: "1 / 1", portrait: "4 / 5", landscape: "4 / 3" } as const;
@@ -47,6 +48,7 @@ export function ProductGalleryViewer(props: GalleryProps) {
 }
 
 function GalleryContent({ media, title, fit = "contain", thumbnails = "below", ratio, zoom = true, badge }: GalleryProps) {
+  const word = useWords();
   const [active, setActive] = useState(0);
   const [lightbox, setLightbox] = useState<number | null>(null);
   const track = useRef<HTMLUListElement>(null);
@@ -81,24 +83,24 @@ function GalleryContent({ media, title, fit = "contain", thumbnails = "below", r
 
   if (!count) return <div className="jelly-gallery" style={style}><div className="jelly-gallery-stage"><NoPhoto title={title} /></div></div>;
   return <div className="jelly-gallery" data-thumbs={count > 1 ? thumbnails : undefined} style={style}>
-    <div className="jelly-gallery-stage" role="region" aria-roledescription="carousel" aria-label={`${title} photos`} onKeyDown={count > 1 ? onKeyDown : undefined}>
+    <div className="jelly-gallery-stage" role="region" aria-roledescription={word("slides.carousel")} aria-label={word("gallery.photosOf", { name: title })} onKeyDown={count > 1 ? onKeyDown : undefined}>
       {/* The strip itself takes keyboard focus: it is what scrolls (arrow keys move between photos). */}
       <ul className="jelly-gallery-track" ref={track} onScroll={onScroll} tabIndex={count > 1 ? 0 : undefined}>
-        {media.map((photo, index) => <li key={photo.id} className="jelly-gallery-slide" aria-roledescription="slide" aria-label={`Photo ${index + 1} of ${count}`} aria-hidden={index === active ? undefined : true}>
+        {media.map((photo, index) => <li key={photo.id} className="jelly-gallery-slide" aria-roledescription={word("slides.slide")} aria-label={word("gallery.photoOf", { number: index + 1, count })} aria-hidden={index === active ? undefined : true}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img data-testid={index === active ? "gallery-main" : undefined} src={photo.url} srcSet={productMediaSrcSet(photo)} sizes={SIZES} width={photo.width ?? undefined} height={photo.height ?? undefined} alt={photo.altText || title} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} draggable={false} />
         </li>)}
       </ul>
       {count > 1 && <>
-        <button type="button" className="jelly-gallery-arrow" data-direction="previous" onClick={() => show(active - 1)} disabled={active === 0} aria-label="Previous photo"><span aria-hidden="true">‹</span></button>
-        <button type="button" className="jelly-gallery-arrow" data-direction="next" onClick={() => show(active + 1)} disabled={active === count - 1} aria-label="Next photo"><span aria-hidden="true">›</span></button>
+        <button type="button" className="jelly-gallery-arrow" data-direction="previous" onClick={() => show(active - 1)} disabled={active === 0} aria-label={word("gallery.previous")}><span aria-hidden="true">‹</span></button>
+        <button type="button" className="jelly-gallery-arrow" data-direction="next" onClick={() => show(active + 1)} disabled={active === count - 1} aria-label={word("gallery.next")}><span aria-hidden="true">›</span></button>
         <p className="jelly-gallery-counter" aria-live="polite">{active + 1} / {count}</p>
       </>}
       <GalleryBadge text={badge} />
-      {zoom && <button type="button" className="jelly-gallery-expand" onClick={() => setLightbox(active)} aria-label={`View photo ${active + 1} full screen`}><span aria-hidden="true">⤢</span></button>}
+      {zoom && <button type="button" className="jelly-gallery-expand" onClick={() => setLightbox(active)} aria-label={word("gallery.fullScreen", { number: active + 1 })}><span aria-hidden="true">⤢</span></button>}
     </div>
-    {count > 1 && <div className="jelly-gallery-thumbs" role="group" aria-label="Product photos">
-      {media.map((photo, index) => <button key={photo.id} type="button" aria-label={`Show photo ${index + 1}: ${photo.altText || title}`} aria-pressed={index === active} onClick={() => show(index)} onPointerEnter={() => preload(photo)} onFocus={() => preload(photo)}>
+    {count > 1 && <div className="jelly-gallery-thumbs" role="group" aria-label={word("gallery.thumbnails")}>
+      {media.map((photo, index) => <button key={photo.id} type="button" aria-label={word("gallery.showNamed", { number: index + 1, name: photo.altText || title })} aria-pressed={index === active} onClick={() => show(index)} onPointerEnter={() => preload(photo)} onFocus={() => preload(photo)}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={productMediaUrl(photo.url, 320)} width={80} height={80} alt="" loading="lazy" />
       </button>)}
@@ -112,6 +114,7 @@ function GalleryContent({ media, title, fit = "contain", thumbnails = "below", r
  * tap or click to zoom; while zoomed, moving the pointer pans the photo.
  */
 export function GalleryLightbox({ media, title, start, onClose }: { media: ProductMediaLike[]; title: string; start: number; onClose(index: number): void }) {
+  const word = useWords();
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(start);
   const [zoomed, setZoomed] = useState(false);
@@ -131,21 +134,21 @@ export function GalleryLightbox({ media, title, start, onClose }: { media: Produ
     if (!box.width || !box.height) return;
     setOrigin(`${((event.clientX - box.left) / box.width) * 100}% ${((event.clientY - box.top) / box.height) * 100}%`);
   };
-  return <dialog ref={dialog} className="jelly-gallery-lightbox" aria-label={`${title} photos`} onCancel={(event) => { event.preventDefault(); close(); }} onKeyDown={(event) => {
+  return <dialog ref={dialog} className="jelly-gallery-lightbox" aria-label={word("gallery.photosOf", { name: title })} onCancel={(event) => { event.preventDefault(); close(); }} onKeyDown={(event) => {
     if (event.key === "ArrowRight") go(index + 1);
     if (event.key === "ArrowLeft") go(index - 1);
   }}>
     <div className="jelly-gallery-lightbox-bar">
       <p aria-live="polite">{index + 1} / {count}</p>
-      <button type="button" onClick={close} aria-label="Close full screen view">×</button>
+      <button type="button" onClick={close} aria-label={word("gallery.closeFullScreen")}>×</button>
     </div>
-    {photo && <button type="button" className="jelly-gallery-lightbox-photo" data-zoomed={zoomed ? "true" : undefined} aria-label={zoomed ? "Zoom out" : "Zoom in"} onClick={(event) => { pointAt(event); setZoomed((value) => !value); }} onPointerMove={zoomed ? pointAt : undefined}>
+    {photo && <button type="button" className="jelly-gallery-lightbox-photo" data-zoomed={zoomed ? "true" : undefined} aria-label={word(zoomed ? "gallery.zoomOut" : "gallery.zoomIn")} onClick={(event) => { pointAt(event); setZoomed((value) => !value); }} onPointerMove={zoomed ? pointAt : undefined}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={photo.url} srcSet={productMediaSrcSet(photo)} sizes="100vw" alt={photo.altText || title} style={{ transformOrigin: origin }} draggable={false} />
     </button>}
     {count > 1 && <>
-      <button type="button" className="jelly-gallery-arrow" data-direction="previous" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Previous photo"><span aria-hidden="true">‹</span></button>
-      <button type="button" className="jelly-gallery-arrow" data-direction="next" onClick={() => go(index + 1)} disabled={index === count - 1} aria-label="Next photo"><span aria-hidden="true">›</span></button>
+      <button type="button" className="jelly-gallery-arrow" data-direction="previous" onClick={() => go(index - 1)} disabled={index === 0} aria-label={word("gallery.previous")}><span aria-hidden="true">‹</span></button>
+      <button type="button" className="jelly-gallery-arrow" data-direction="next" onClick={() => go(index + 1)} disabled={index === count - 1} aria-label={word("gallery.next")}><span aria-hidden="true">›</span></button>
     </>}
   </dialog>;
 }
@@ -156,10 +159,12 @@ export function GalleryLightbox({ media, title, start, onClose }: { media: Produ
  */
 /** The box shown in place of a product photo when the product has none. */
 function NoPhoto({ title }: { title: string }) {
-  return <div className="jelly-gallery-empty" role="img" aria-label={`No photo for ${title}`}>No photo available</div>;
+  const word = useWords();
+  return <div className="jelly-gallery-empty" role="img" aria-label={word("gallery.noPhotoFor", { name: title })}>{word("gallery.noPhoto")}</div>;
 }
 
 export function ProductPhotoGrid({ media, title, fit = "cover", ratio, zoom = true, layout, badge }: { media: ProductMediaLike[]; title: string; fit?: "contain" | "cover"; ratio?: GalleryRatio; zoom?: boolean; layout: "stacked" | "grid"; badge?: string }) {
+  const word = useWords();
   const [lightbox, setLightbox] = useState<number | null>(null);
   const style = { "--jelly-gallery-ratio": galleryAspectRatio(ratio, media), "--jelly-gallery-fit": fit } as CSSProperties;
   // A product with no photos still gets a calm photo-shaped box, so the page never shows an empty half.
@@ -169,7 +174,7 @@ export function ProductPhotoGrid({ media, title, fit = "cover", ratio, zoom = tr
       // eslint-disable-next-line @next/next/no-img-element
       const image = <img src={photo.url} srcSet={productMediaSrcSet(photo)} sizes={layout === "stacked" && index === 0 ? SIZES : "(min-width: 1024px) 25vw, 50vw"} width={photo.width ?? undefined} height={photo.height ?? undefined} alt={photo.altText || title} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} />;
       return <figure key={photo.id} className="jelly-product-gallery-item">
-        {zoom ? <button type="button" onClick={() => setLightbox(index)} aria-label={`View photo ${index + 1} of ${media.length} full screen`}>{image}</button> : image}
+        {zoom ? <button type="button" onClick={() => setLightbox(index)} aria-label={word("gallery.fullScreenOf", { number: index + 1, count: media.length })}>{image}</button> : image}
         {index === 0 && <GalleryBadge text={badge} />}
       </figure>;
     })}

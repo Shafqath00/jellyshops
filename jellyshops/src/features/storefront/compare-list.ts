@@ -2,6 +2,8 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 import type { StorefrontCompareAccess } from "@jelly/storefront-renderer";
+import { useWords } from "@jelly/storefront-renderer";
+import { englishWord, type WordLookup } from "@jelly/storefront-schema";
 
 /** Most products a shopper can compare side by side. */
 export const MAX_COMPARE = 4;
@@ -32,7 +34,7 @@ function write(storeSlug: string, ids: readonly string[]) {
   window.dispatchEvent(new CustomEvent(EVENT, { detail: storeSlug }));
 }
 
-export function createCompareAccess(storeSlug: string): StorefrontCompareAccess & { remove(productId: string): void; clear(): void } {
+export function createCompareAccess(storeSlug: string, word: WordLookup = englishWord): StorefrontCompareAccess & { remove(productId: string): void; clear(): void } {
   let snapshot: readonly string[] | null = null;
   const ids = () => {
     if (typeof window === "undefined") return [];
@@ -47,7 +49,7 @@ export function createCompareAccess(storeSlug: string): StorefrontCompareAccess 
     toggle(productId) {
       const current = read(storeSlug);
       if (current.includes(productId)) { write(storeSlug, current.filter((id) => id !== productId)); return { ok: true }; }
-      if (current.length >= MAX_COMPARE) return { ok: false, message: `You can compare up to ${MAX_COMPARE} products. Remove one first.` };
+      if (current.length >= MAX_COMPARE) return { ok: false, message: word("compare.full", { count: MAX_COMPARE }) };
       write(storeSlug, [...current, productId]);
       return { ok: true };
     },
@@ -67,7 +69,8 @@ const EMPTY: readonly string[] = [];
 
 /** The compare list for a store and its current ids (empty during server rendering). */
 export function useCompareList(storeSlug: string) {
-  const access = useMemo(() => createCompareAccess(storeSlug), [storeSlug]);
+  const word = useWords();
+  const access = useMemo(() => createCompareAccess(storeSlug, word), [storeSlug, word]);
   const ids = useSyncExternalStore(access.subscribe, access.ids, () => EMPTY);
   return { access, ids };
 }

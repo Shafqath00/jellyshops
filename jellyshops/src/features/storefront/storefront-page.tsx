@@ -8,8 +8,8 @@ import { productCardData } from "./product-card-data";
 import { quickViewAccess } from "./quick-view-data";
 import { suggestStoreProducts } from "./product-suggestions";
 import { useStorefrontLanguage } from "./storefront-language";
-import type { CSSProperties } from "react";
-import { type StorefrontCartAccess,
+import { useMemo, type CSSProperties } from "react";
+import { StoreWordsContext, useWords, type StorefrontCartAccess,
   createCollectionLinks,
   StorefrontRenderer,
   ThemeCustomCss,
@@ -34,7 +34,7 @@ import { useCatalogBrowse } from "./catalog-browse-api";
 import { useReviewSummaries, useStorefrontReviewAccess } from "./reviews-api";
 import { catalogProductToStorefrontProduct, type PublicCatalogResponse } from "@/features/commerce/api/client";
 import { useListAddress } from "./list-address";
-import { storePath } from "@jelly/storefront-schema";
+import { readStoreWords, storePath } from "@jelly/storefront-schema";
 
 function commerceProvider(storeSlug: string, currency: Currency, products: Product[], storeId?: string, cart?: StorefrontCartAccess, reviewData?: Pick<CommerceDataProvider, "ratings" | "reviews">): CommerceDataProvider {
   const initialProducts = products.filter((product) => product.published && !product.archived).map((product) => productCardData(product, storePath(storeSlug, `/products/${product.slug}`), currency));
@@ -92,7 +92,8 @@ export function PublishedRuntimeStorefront({ snapshot, route, storeSlug, currenc
   listSearch?: string;
 }) {
   const chromeHandled = useStorefrontChrome();
-  const cart = useStorefrontCartAccess(storeSlug);
+  const word = useWords();
+  const cart = useStorefrontCartAccess(storeSlug, word);
   const bagCount = useBagCount(storeSlug);
   const ratings = useReviewSummaries(snapshot.storeId, products.map((product) => product.id));
   const reviews = useStorefrontReviewAccess(snapshot.storeId);
@@ -102,6 +103,7 @@ export function PublishedRuntimeStorefront({ snapshot, route, storeSlug, currenc
   const browseProducts = useCatalogBrowse(snapshot.storeId, storeSlug, currency);
   const listAddress = useListAddress(listSearch);
   const { language } = useStorefrontLanguage();
+  const ownWords = useMemo(() => readStoreWords(snapshot.theme.settings), [snapshot.theme.settings]);
   const { state } = useShop();
   const resourceLinks = useResourceLinks(snapshot.storeId, storeSlug, state.products);
   const collectionLinks = createCollectionLinks(snapshot.storeId, storeSlug, state.collections);
@@ -112,10 +114,10 @@ export function PublishedRuntimeStorefront({ snapshot, route, storeSlug, currenc
   const commerce = { ...commerceProvider(storeSlug, currency, products, snapshot.storeId, cart, { ratings, reviews }), compare: usesProductCompare(resolvedTheme.settings) ? compare : undefined, quickView: usesQuickView(resolvedTheme.settings) ? quickViewAccess(products, storeSlug, currency, ratings) : undefined, bagCount, recentlyViewed, browseProducts, listAddress };
 
   return (
-    <div className={`jelly-storefront jelly-theme-layout-${resolvedTheme.layout}`} data-jelly-theme={themeStyleId(resolvedTheme.id, resolvedTheme.version)} data-jelly-legacy-styles={legacyStylesAttribute(resolvedTheme.id, resolvedTheme.version)} data-jelly-theme-version={resolvedTheme.version} {...themeRootAttributes(style)} style={style}>
+    <StoreWordsContext.Provider value={ownWords}><div className={`jelly-storefront jelly-theme-layout-${resolvedTheme.layout}`} data-jelly-theme={themeStyleId(resolvedTheme.id, resolvedTheme.version)} data-jelly-legacy-styles={legacyStylesAttribute(resolvedTheme.id, resolvedTheme.version)} data-jelly-theme-version={resolvedTheme.version} {...themeRootAttributes(style)} style={style}>
       {/* Inside the storefront frame the frame already adds the theme's custom CSS. */}
       {!chromeHandled && <ThemeCustomCss settings={resolvedTheme.settings} themeId={resolvedTheme.id} themeVersion={resolvedTheme.version} />}
       <RuntimeStorefrontView route={route} commerce={commerce} themeId={resolvedTheme.id} themeVersion={resolvedTheme.version} menus={snapshot.menus} storeSlug={storeSlug} resourceLinks={resourceLinks} collectionLinks={collectionLinks} language={language} chrome={!chromeHandled} />
-    </div>
+    </div></StoreWordsContext.Provider>
   );
 }

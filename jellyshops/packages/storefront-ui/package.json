@@ -6,6 +6,9 @@
   "exports": {
     ".": "./src/index.ts"
   },
+  "dependencies": {
+    "@jelly/storefront-schema": "0.1.0"
+  },
   "peerDependencies": {
     "react": "^19.0.0"
   }

@@ -4,6 +4,7 @@ import type { BlockNode } from "@jelly/storefront-schema";
 import { resolveStorefrontHref } from "../runtime-context";
 import { blockStyle, blockStyleProps } from "../block-style";
 import { imageValue, stringValue } from "./shared";
+import { useWords } from "../words";
 
 /**
  * Button, image and video blocks, shared by every section that shows them.
@@ -125,6 +126,7 @@ function useReducedMotion(): boolean {
  * who get the cover and controls instead.
  */
 export function VideoBlock({ block, editor = false, extra = {} }: { block: BlockNode; editor?: boolean; extra?: Record<string, string> }): ReactNode {
+  const word = useWords();
   const reduceMotion = useReducedMotion();
   const [playing, setPlaying] = useState(false);
   const autoplay = block.settings.autoplay === true && !reduceMotion && !editor;
@@ -135,12 +137,12 @@ export function VideoBlock({ block, editor = false, extra = {} }: { block: Block
   const props = { className: "jelly-video-block", ...own, ...extra, style: { ...own.style, aspectRatio: ratio } };
   if (!source) return editor ? <div {...props} data-empty="true">{stringValue(block.settings, "url") ? "This video link can't be shown. Use a YouTube, Vimeo or .mp4 link." : "Add a video link"}</div> : null;
   const poster = imageValue(block.settings, "poster");
-  const title = stringValue(block.settings, "title") || "Video";
+  const title = stringValue(block.settings, "title") || word("common.video");
   if (source.kind === "embed") {
     if (autoplay || playing) return <div {...props}><iframe src={playing && !autoplay ? `${source.src}&autoplay=1` : source.src} title={title} loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen /></div>;
     const cover = poster?.url ?? source.cover;
     return <div {...props} data-video-cover="true">
-      <button type="button" className="jelly-video-cover" aria-label={`Play video: ${title}`} onClick={() => { if (!editor) setPlaying(true); }}>
+      <button type="button" className="jelly-video-cover" aria-label={word("common.playVideo", { title })} onClick={() => { if (!editor) setPlaying(true); }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- merchant or video-service picture, not a Next Image asset */}
         {cover && <img src={cover} alt="" loading="lazy" />}
         <span className="jelly-video-play" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg></span>

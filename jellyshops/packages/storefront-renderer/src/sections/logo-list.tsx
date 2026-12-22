@@ -6,12 +6,14 @@ import type { RendererMode } from "../types";
 import { resolveStorefrontHref, type StorefrontRuntimeContext } from "../runtime-context";
 import { blockEditorData } from "./block-content";
 import { imageValue, numberValue, sectionData, stringValue, visibleBlocks } from "./shared";
+import { useWords } from "../words";
 
 /**
  * Brand, press or partner logos in a row. A logo without an image shows its
  * name as text; the section stays hidden on the live store until it has a logo.
  */
 export function LogoListSection({ section, context, mode = "published", selectedBlockId }: { section: SectionNode; context: StorefrontRuntimeContext; mode?: RendererMode; selectedBlockId?: string }) {
+  const word = useWords();
   const editor = mode === "editor";
   const logos = visibleBlocks(section, "logo").flatMap((block) => {
     const image = imageValue(block.settings);
@@ -31,7 +33,7 @@ export function LogoListSection({ section, context, mode = "published", selected
       ? <ul className="jelly-logo-list-items">{logos.map(({ block, image, label, href }) => {
           // Merchant media URLs may be served by the local API and are not Next Image assets.
           // eslint-disable-next-line @next/next/no-img-element
-          const content = image ? <img src={image.url} alt={label || image.alt || "Logo"} loading="lazy" /> : <span className="jelly-logo-list-name">{label}</span>;
+          const content = image ? <img src={image.url} alt={label || image.alt || word("section.logo")} loading="lazy" /> : <span className="jelly-logo-list-name">{label}</span>;
           return <li key={block.id} {...blockEditorData(block, editor, "Logo", selectedBlockId)}>{href ? <a href={href}>{content}</a> : content}</li>;
         })}</ul>
       : <p className="jelly-editor-hint">Add a logo block and upload a logo. This section stays hidden on your live store until you do.</p>}

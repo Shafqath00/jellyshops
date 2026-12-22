@@ -1,3 +1,5 @@
+import { englishWord, type WordLookup } from "./storefront-words.js";
+
 /**
  * Quantity rules on a product: a minimum order, steps (sold in sixes) and a most per order. The product page, the bag
  * and checkout share these rules so they agree on which quantities a shopper may buy. They apply to each variant
@@ -68,11 +70,11 @@ export function allowedQuantity(rule: QuantityRule, quantity: number, limit = Nu
 }
 
 /** "Minimum 6 · in steps of 6 · at most 48", for the product page and the bag; empty without a rule. */
-export function quantityRuleText(rule: QuantityRule): string {
+export function quantityRuleText(rule: QuantityRule, word: WordLookup = englishWord): string {
   const parts: string[] = [];
-  if (rule.min > 1 && rule.min !== rule.step) parts.push(`Minimum ${rule.min}`);
-  if (rule.step > 1) parts.push(rule.min === rule.step ? `Sold in steps of ${rule.step}` : `in steps of ${rule.step}`);
-  if (rule.max !== undefined) parts.push(`at most ${rule.max}`);
+  if (rule.min > 1 && rule.min !== rule.step) parts.push(word("product.ruleMinimum", { count: rule.min }));
+  if (rule.step > 1) parts.push(word(rule.min === rule.step ? "product.ruleSteps" : "product.ruleAlsoSteps", { count: rule.step }));
+  if (rule.max !== undefined) parts.push(word("product.ruleMost", { count: rule.max }));
   const text = parts.join(" · ");
   return text ? text[0].toUpperCase() + text.slice(1) : "";
 }

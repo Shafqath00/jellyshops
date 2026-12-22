@@ -10,6 +10,7 @@ import { renderBlocks } from "./rich-text";
 import { PRODUCT_LIST_LAYOUTS, ProductListBrowser, type ProductListLayout, type StoryTile } from "./product-list-browser";
 import { resolveStorefrontHref } from "../runtime-context";
 import { mediaPhoto } from "../media-photo";
+import { useWords } from "../words";
 
 /** The merchant's formatted description when there is one, otherwise the plain text. */
 function CollectionDescriptionText({ collection }: { collection: CollectionPresentationContext["collection"] }) {
@@ -23,6 +24,7 @@ function CollectionDescriptionText({ collection }: { collection: CollectionPrese
  * when the text is actually longer than that, and the full text stays in the page for search engines.
  */
 function ClampedText({ lines, children }: { lines: number; children: ReactNode }) {
+  const word = useWords();
   const ref = useRef<HTMLDivElement>(null);
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -40,7 +42,7 @@ function ClampedText({ lines, children }: { lines: number; children: ReactNode }
   }, []);
   return <div className="jelly-clamped-text" data-open={open ? "true" : undefined}>
     <div ref={ref} id={id} className="jelly-clamped-text-body" style={open ? undefined : { "--jelly-clamp-lines": lines } as CSSProperties}>{children}</div>
-    {(long || open) && <button type="button" className="jelly-read-more" aria-expanded={open} aria-controls={id} onClick={() => setOpen((value) => !value)}>{open ? "Read less" : "Read more"}</button>}
+    {(long || open) && <button type="button" className="jelly-read-more" aria-expanded={open} aria-controls={id} onClick={() => setOpen((value) => !value)}>{word(open ? "list.readLess" : "list.readMore")}</button>}
   </div>;
 }
 
@@ -58,6 +60,7 @@ function collectionContext(context: StorefrontRuntimeContext): CollectionPresent
 }
 
 export function CollectionHeaderSection({ context, section }: { context: StorefrontRuntimeContext; section: { settings: Record<string, unknown> } }) {
+  const word = useWords();
   const presentation = collectionContext(context);
   if (!presentation) return null;
   const { collection } = presentation;
@@ -68,14 +71,14 @@ export function CollectionHeaderSection({ context, section }: { context: Storefr
     {/* eslint-disable-next-line @next/next/no-img-element */}
     {showImage && layout === "banner" && <img className="jelly-collection-header-media" src={collection.imageUrl} {...mediaPhoto(collection.imageUrl, "100vw")} fetchPriority="high" alt="" {...part("image")} />}
     <StorefrontContainer>
-      {section.settings.showBreadcrumb === true && <nav className="jelly-breadcrumb" aria-label="Breadcrumb"><ol><li><a href={resolveStorefrontHref("/", context.storeSlug) ?? "/"}>Home</a></li><li aria-current="page">{collection.title}</li></ol></nav>}
+      {section.settings.showBreadcrumb === true && <nav className="jelly-breadcrumb" aria-label={word("common.breadcrumb")}><ol><li><a href={resolveStorefrontHref("/", context.storeSlug) ?? "/"}>{word("common.home")}</a></li><li aria-current="page">{collection.title}</li></ol></nav>}
       <div className="jelly-collection-header-copy">
         {section.settings.showTitle !== false && <h1 {...part("title")} {...titleLength(collection.title)}>{collection.title}</h1>}
         {section.settings.showDescription === true && (["2", "3", "4"].includes(String(section.settings.descriptionLines))
           ? <ClampedText lines={Number(section.settings.descriptionLines)}><CollectionDescriptionText collection={collection} /></ClampedText>
           : <CollectionDescriptionText collection={collection} />)}
         {quickLinks(section.settings.quickLinks, context.storeSlug).length > 0 && <ul className="jelly-quick-links" role="list">{quickLinks(section.settings.quickLinks, context.storeSlug).map((link) => <li key={link.label}><a href={link.href}>{link.label}</a></li>)}</ul>}
-        <p className="jelly-collection-count">{presentation.totalProducts === 1 ? "1 product" : `${presentation.totalProducts} products`}</p>
+        <p className="jelly-collection-count">{word(presentation.totalProducts === 1 ? "list.oneProduct" : "list.products", { count: presentation.totalProducts })}</p>
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {showImage && layout === "simple" && <img className="jelly-collection-header-image" src={collection.imageUrl} {...mediaPhoto(collection.imageUrl, "100vw")} fetchPriority="high" alt={collection.title} {...part("image")} />}
@@ -122,6 +125,7 @@ export function filterNamesSetting(value: unknown): string[] {
 }
 
 export function CollectionProductGridSection({ context, section }: { context: StorefrontRuntimeContext; section: { settings: Record<string, unknown>; blocks?: SectionNode["blocks"] } }) {
+  const word = useWords();
   const presentation = collectionContext(context);
   // On the live store the backend filters and pages the collection (Shop all asks for the whole store).
   const browse = context.mode === "published" ? context.commerce?.browseProducts : undefined;
@@ -138,7 +142,7 @@ export function CollectionProductGridSection({ context, section }: { context: St
   const emptyMessage = typeof section.settings.emptyMessage === "string" ? section.settings.emptyMessage : "No products are available in this collection yet.";
   // One product list for every collection page, in the preview, the editor and the live store ("Products per page"
   // is the page size; "Show more" adds the next page).
-  return <section className="jelly-section jelly-collection-product-grid"><StorefrontContainer><h2 className="jelly-visually-hidden">Products</h2>
+  return <section className="jelly-section jelly-collection-product-grid"><StorefrontContainer><h2 className="jelly-visually-hidden">{word("list.heading")}</h2>
     <ProductListBrowser products={presentation.products} columns={columns} pageSize={limit} showSort={showSort} showFilters={showFilters} emptyMessage={emptyMessage} layout={layout} stories={layout === "editorial" ? storyTiles(section.blocks, context.storeSlug) : []} filterNames={filterNamesSetting(section.settings.filterNames)} remote={remote} address={context.mode === "published" ? context.commerce?.listAddress : undefined} />
   </StorefrontContainer></section>;
 }

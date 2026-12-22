@@ -13,6 +13,7 @@ import { choice, imageValue, numberValue, stringValue } from "./shared";
 import type { ContentBlockOptions } from "./content-blocks";
 import { renderProductBlock } from "./product-blocks";
 import { renderShowroomBlock } from "./showroom";
+import { useWords } from "../words";
 
 /**
  * The shared content blocks, wave 2 (registry media-blocks.ts): image card, images stack, image comparison, video
@@ -69,6 +70,7 @@ function ImagesStack({ block, options }: { block: BlockNode; options: ContentBlo
 
 /** Before and after photos with a divider the shopper drags (a range input, so keyboards and screen readers can move it). */
 function ImageComparison({ block, options }: { block: BlockNode; options: ContentBlockOptions }) {
+  const word = useWords();
   const id = useId();
   const [position, setPosition] = useState(numberValue(block.settings, "start", 50, 5, 95));
   const before = stringValue(block.settings, "beforeLabel", "Before");
@@ -79,7 +81,7 @@ function ImageComparison({ block, options }: { block: BlockNode; options: Conten
     <span className="jelly-image-comparison-handle" aria-hidden="true" />
     {before && <span className="jelly-image-comparison-label" data-side="before" aria-hidden="true">{before}</span>}
     {after && <span className="jelly-image-comparison-label" data-side="after" aria-hidden="true">{after}</span>}
-    <label className="jelly-visually-hidden" htmlFor={id}>{`Compare ${before} and ${after}`}</label>
+    <label className="jelly-visually-hidden" htmlFor={id}>{word("section.compareSides", { before, after })}</label>
     <input id={id} className="jelly-image-comparison-range" type="range" min={0} max={100} value={position} onChange={(event) => setPosition(Number(event.target.value))} />
   </figure>;
 }
@@ -105,6 +107,7 @@ function ProductCardBlock({ block, options }: { block: BlockNode; options: Conte
 }
 
 function ProductOverlayCard({ block, options }: { block: BlockNode; options: ContentBlockOptions }) {
+  const word = useWords();
   const products = useStoreProducts(options.context.commerce, true);
   const product = pickProduct(products, block.settings.productId, 0);
   const own = imageValue(block.settings);
@@ -121,7 +124,7 @@ function ProductOverlayCard({ block, options }: { block: BlockNode; options: Con
         ? <img className="jelly-product-overlay-thumb" src={product.imageUrl} alt="" loading="lazy" />
         : null}
       <span className="jelly-product-overlay-text"><span className="jelly-product-overlay-name">{product.name}</span><span className="jelly-product-overlay-price">{product.price}</span></span>
-      <span className="jelly-product-overlay-shop" aria-hidden="true">Shop</span>
+      <span className="jelly-product-overlay-shop" aria-hidden="true">{word("section.shop")}</span>
     </a>}
   </figure>;
 }
@@ -147,6 +150,7 @@ function NewsletterBlock({ block, options }: { block: BlockNode; options: Conten
 }
 
 function ContactFormBlock({ block, options }: { block: BlockNode; options: ContentBlockOptions }) {
+  const word = useWords();
   const id = useId();
   const [status, setStatus] = useState<"idle" | "pending" | "sent">("idle");
   const [error, setError] = useState<string>();
@@ -163,17 +167,17 @@ function ContactFormBlock({ block, options }: { block: BlockNode; options: Conte
       form.reset(); setStatus("sent");
     } catch (caught) {
       setStatus("idle");
-      setError(caught instanceof Error ? caught.message : "We couldn’t send your message. Please try again.");
+      setError(caught instanceof Error ? caught.message : word("form.sendFailed"));
     }
   };
   return <form className="jelly-contact-form" onSubmit={(event) => void submit(event)} {...blockStyle(block)} {...editorData(block, options)}>
-    <label htmlFor={`${id}-name`}>Your name</label>
+    <label htmlFor={`${id}-name`}>{word("form.name")}</label>
     <input id={`${id}-name`} name="name" required maxLength={120} autoComplete="name" />
-    <label htmlFor={`${id}-email`}>Email</label>
+    <label htmlFor={`${id}-email`}>{word("form.email")}</label>
     <input id={`${id}-email`} name="email" type="email" required maxLength={254} autoComplete="email" />
-    <label htmlFor={`${id}-message`}>Message</label>
+    <label htmlFor={`${id}-message`}>{word("form.message")}</label>
     <textarea id={`${id}-message`} name="message" required maxLength={5000} rows={5} />
-    <button type="submit" className="jelly-button" disabled={!live || status === "pending"}>{status === "pending" ? "Sending…" : stringValue(block.settings, "buttonLabel", "Send message")}</button>
+    <button type="submit" className="jelly-button" disabled={!live || status === "pending"}>{status === "pending" ? word("common.sending") : stringValue(block.settings, "buttonLabel", "Send message")}</button>
     {!live && <p className="jelly-newsletter-note">Messages can be sent on your live store.</p>}
     {status === "sent" && <p role="status">{stringValue(block.settings, "successText", "Thanks, we will reply soon.")}</p>}
     {error && <p role="alert">{error}</p>}
@@ -191,6 +195,7 @@ const noSubscribe = () => () => undefined;
 
 /** Share links for the page the shopper is on (its address is read in the browser). */
 function Share({ block, options }: { block: BlockNode; options: ContentBlockOptions }) {
+  const word = useWords();
   // The address is read in the browser only (the server draws the links without it).
   const page = useSyncExternalStore(noSubscribe, () => window.location.href, () => undefined);
   const [copied, setCopied] = useState(false);
@@ -203,12 +208,12 @@ function Share({ block, options }: { block: BlockNode; options: ContentBlockOpti
   return <div className="jelly-share" {...blockStyle(block)} {...editorData(block, options)}>
     {label && <span className="jelly-share-label">{label}</span>}
     <ul className="jelly-share-list">
-      {on("showCopy") && <li><button type="button" className="jelly-share-link" onClick={() => void copy()}>{copied ? "Link copied" : "Copy link"}</button></li>}
+      {on("showCopy") && <li><button type="button" className="jelly-share-link" onClick={() => void copy()}>{word(copied ? "section.linkCopied" : "section.copyLink")}</button></li>}
       {networks.filter((network) => on(network.key)).map((network) => <li key={network.key}>
-        <a className="jelly-share-link" href={page && !options.editor ? network.url(page) : undefined} target="_blank" rel="noopener noreferrer" aria-label={`Share on ${network.label} (opens in a new tab)`}>{network.label}</a>
+        <a className="jelly-share-link" href={page && !options.editor ? network.url(page) : undefined} target="_blank" rel="noopener noreferrer" aria-label={word("section.shareOn", { network: network.label })}>{network.label}</a>
       </li>)}
     </ul>
-    {copied && <span className="jelly-visually-hidden" role="status">Link copied</span>}
+    {copied && <span className="jelly-visually-hidden" role="status">{word("section.linkCopied")}</span>}
   </div>;
 }
 
@@ -227,6 +232,7 @@ function lines(value: string): ReactNode {
 }
 
 function StoreLocator({ block, options }: { block: BlockNode; options: ContentBlockOptions }) {
+  const word = useWords();
   const settings = block.settings;
   const name = stringValue(settings, "name");
   const address = stringValue(settings, "address");
@@ -241,7 +247,7 @@ function StoreLocator({ block, options }: { block: BlockNode; options: ContentBl
     {address && <address className="jelly-store-locator-address">{lines(address)}</address>}
     {hours && <p className="jelly-store-locator-hours">{lines(hours)}</p>}
     <div className="jelly-store-locator-links">
-      {mapHref && <a href={mapHref} target="_blank" rel="noopener noreferrer">Get directions<span className="jelly-visually-hidden"> (opens in a new tab)</span></a>}
+      {mapHref && <a href={mapHref} target="_blank" rel="noopener noreferrer">{word("visit.directions")}<span className="jelly-visually-hidden"> {word("common.newTab")}</span></a>}
       {tel && <a href={`tel:${tel}`}>{phone}</a>}
     </div>
   </div>;

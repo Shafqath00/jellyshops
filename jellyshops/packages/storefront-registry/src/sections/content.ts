@@ -31,6 +31,16 @@ const productTypes = ["product_reference"] satisfies DynamicValueType[];
 const collectionTypes = ["collection_reference"] satisfies DynamicValueType[];
 const urlTypes = ["url"] satisfies DynamicValueType[];
 const contentAlignment = [{ type: "segmented" as const, key: "contentAlignment", label: "Content alignment", group: "layout" as const, responsive: true, options: ["left", "center", "right"].map((value) => ({ label: value, value })) }];
+/** The three cards of "Blog posts": an empty title hides its card. The starting titles are the ones the section always showed. */
+export const JOURNAL_STORIES = ["The ritual of everyday objects", "A guide to thoughtful gifting", "Notes from our makers"] as const;
+const journalStoryControls = JOURNAL_STORIES.flatMap((title, index) => [
+  { type: "text" as const, key: `story${index + 1}Title`, label: `Post ${index + 1} title`, group: "content" as const, maxLength: 120, defaultValue: title },
+  { type: "link" as const, key: `story${index + 1}Link`, label: `Post ${index + 1} link`, group: "content" as const, dynamicTypes: urlTypes },
+]);
+const mosaicTextControls = [
+  { type: "text" as const, key: "note", label: "Short note", group: "content" as const, maxLength: 80, defaultValue: "Made for slow moments" },
+  { type: "text" as const, key: "photoNote", label: "Text while there is no photo", group: "content" as const, maxLength: 80, defaultValue: "Our process, in detail" },
+];
 const comprehensiveControls = [
   { type: "text" as const, key: "eyebrow", label: "Eyebrow", group: "content" as const, maxLength: 80, dynamicTypes: stringTypes },
   { type: "textarea" as const, key: "summary", label: "Summary", group: "content" as const, maxLength: 500, dynamicTypes: stringTypes },
@@ -309,7 +319,7 @@ export const contentSections: SectionDefinition[] = [
     defaultBlocks: [{ id: "app-1", type: "app", enabled: true, settings: { provider: "", url: "" } }],
     responsiveFields: [], presets: [{ id: "apps", label: "Apps", category: "content" }],
   }
-  ,{ type: "journal-teaser", category: "content", supportedPages: [...anyTemplatePage], settingsSchema: empty, controls: comprehensiveControls, allowedBlockTypes: ["heading", "text", "button"], defaultSettings: {}, defaultBlocks: [], responsiveFields: ["contentAlignment"] }
+  ,{ type: "journal-teaser", category: "content", supportedPages: [...anyTemplatePage], settingsSchema: empty, controls: [...comprehensiveControls, ...journalStoryControls], allowedBlockTypes: ["heading", "text", "button"], defaultSettings: {}, defaultBlocks: [], responsiveFields: ["contentAlignment"] }
   ,{
     // Short trust points ("Free delivery", "5-year warranty") in a row, or as a strip that scrolls sideways.
     // Older strips hold text blocks; trust-point blocks add an icon and a link.
@@ -385,6 +395,6 @@ export const contentSections: SectionDefinition[] = [
     allowedBlockTypes: [], defaultSettings: { eyebrow: "Product spotlight", buttonLabel: "View details", imagePosition: "left" }, defaultBlocks: [], responsiveFields: [],
     presets: [{ id: "featured-product", label: "Featured product", category: "products" }],
   }
-  ,{ type: "image-mosaic", category: "content", supportedPages: [...anyTemplatePage], settingsSchema: empty, controls: comprehensiveControls, allowedBlockTypes: ["heading", "text", "button"], defaultSettings: {}, defaultBlocks: [], responsiveFields: ["contentAlignment"] }
+  ,{ type: "image-mosaic", category: "content", supportedPages: [...anyTemplatePage], settingsSchema: empty, controls: [...comprehensiveControls, ...mosaicTextControls], allowedBlockTypes: ["heading", "text", "button"], defaultSettings: {}, defaultBlocks: [], responsiveFields: ["contentAlignment"] }
   ,{ type: "not-found-message", category: "content", supportedPages: ["not-found"], settingsSchema: empty, controls: comprehensiveControls, allowedBlockTypes: ["heading", "text", "button"], defaultSettings: {}, defaultBlocks: [], responsiveFields: ["contentAlignment"] }
 ];

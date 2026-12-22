@@ -10,8 +10,10 @@ import { blockEditorData } from "./block-content";
 import { rowColumnProps } from "../row-columns";
 import { placeholderProducts } from "../placeholder-products";
 import { storePath } from "@jelly/storefront-schema";
+import { useWords } from "../words";
 
 export function ProductGridSection({ commerce, section, storeSlug, editor = false }: { commerce: CommerceDataProvider; section: import("@jelly/storefront-schema").SectionNode; storeSlug?: string; editor?: boolean }) {
+  const word = useWords();
   const [result, setResult] = useState<{ source: CommerceDataProvider; limit: number; scope: string; products: PublicProduct[]; error?: boolean }>();
   const [retry, setRetry] = useState(0);
   const [tabId, setTabId] = useState<string>();
@@ -71,7 +73,7 @@ export function ProductGridSection({ commerce, section, storeSlug, editor = fals
   return <section className="jelly-section jelly-product-grid" {...sectionData(section, { "data-align": align })}><StorefrontContainer>
     {(heading || viewAllHref || tabs.length > 1) && <div className="jelly-section-header">
       <div>{heading && <h2 {...elementProps(section, "heading", editor)}>{inlineSetting(section.settings, "heading", heading)}</h2>}<SettingText text={intro} document={formattedSetting(section.settings, "text")} {...elementProps(section, "text", editor)} /></div>
-      {tabs.length > 1 && <div className="jelly-product-tabs" role="tablist" aria-label={heading || "Product lists"}>{tabs.map((tab, index) => <button
+      {tabs.length > 1 && <div className="jelly-product-tabs" role="tablist" aria-label={heading || word("list.tabs")}>{tabs.map((tab, index) => <button
         key={tab.id}
         type="button"
         role="tab"
@@ -86,7 +88,7 @@ export function ProductGridSection({ commerce, section, storeSlug, editor = fals
       >{tab.label}</button>)}</div>}
       {viewAllHref && <a className="jelly-button jelly-button--link" href={viewAllHref} {...elementProps(section, "viewAll", editor)}>{viewAllLabel}</a>}
     </div>}
-    {current?.error ? <p role="alert">Products are temporarily unavailable. <button type="button" onClick={() => setRetry((value) => value + 1)}>Retry</button></p> : loaded && !storeIsEmpty && products.length === 0 && <p className="jelly-empty-state">{emptyMessage}</p>}
+    {current?.error ? <p role="alert">{word("list.failed")} <button type="button" onClick={() => setRetry((value) => value + 1)}>{word("list.retry")}</button></p> : loaded && !storeIsEmpty && products.length === 0 && <p className="jelly-empty-state">{emptyMessage}</p>}
     <div className="jelly-product-grid-items" {...rowColumnProps(products.length, columns)} {...(tabs.length > 1 ? { id: panelId, role: "tabpanel", "aria-labelledby": `${panelId}-${activeTab?.id}` } : {})}>{products.map((product) => <ProductCard key={product.id} product={product} editorProps={cardEditorProps} />)}</div>
   </StorefrontContainer></section>;
 }

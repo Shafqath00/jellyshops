@@ -7,6 +7,7 @@ import { MenuList } from "./header";
 import { NewsletterForm } from "./home-sections";
 import { formattedSetting, SettingText } from "./setting-text";
 import { blockEditorData } from "./block-content";
+import { useWords } from "../words";
 
 function stringSetting(value: unknown): string {
   return typeof value === "string" ? value : "";
@@ -44,6 +45,7 @@ function footerColumns(section: SectionNode, context: StorefrontRuntimeContext):
 }
 
 export function FooterSection({ section, context, subscribe, mode = "preview", selectedBlockId }: { section: SectionNode; context: StorefrontRuntimeContext; subscribe?: (email: string, source: string) => Promise<void>; mode?: RendererMode; selectedBlockId?: string }) {
+  const word = useWords();
   const text = stringSetting(section.settings.text);
   const storeName = stringSetting(section.settings.storeName);
   const contactEmail = stringSetting(section.settings.contactEmail);
@@ -78,7 +80,7 @@ export function FooterSection({ section, context, subscribe, mode = "preview", s
     {showNewsletter && <div className="jelly-footer-newsletter jelly-newsletter">
       <h2 {...elementProps(section, "newsletterHeading", editor)}>{newsletterHeading}</h2>
       <SettingText className="jelly-newsletter-text" text={newsletterText} document={formattedSetting(section.settings, "newsletterText")} {...elementProps(section, "newsletterText", editor)} />
-      <NewsletterForm source={`${section.id}:footer`} buttonLabel="Subscribe" subscribe={subscribe} mode={mode} />
+      <NewsletterForm source={`${section.id}:footer`} buttonLabel={word("footer.subscribe")} subscribe={subscribe} mode={mode} />
     </div>}
     <div className="jelly-footer-inner">
       <div className="jelly-footer-brand">
@@ -86,19 +88,19 @@ export function FooterSection({ section, context, subscribe, mode = "preview", s
         <SettingText text={text} document={formattedSetting(section.settings, "text")} {...elementProps(section, "about", editor)} />
         {contactEmail && <a href={`mailto:${encodeURIComponent(contactEmail)}`} {...elementProps(section, "email", editor)}>{contactEmail}</a>}
       </div>
-      {columns.length > 0 && <nav className="jelly-footer-links" aria-label="Footer navigation">{columns.map((column) => <div className="jelly-footer-column" key={column.id}>
+      {columns.length > 0 && <nav className="jelly-footer-links" aria-label={word("footer.menu")}>{columns.map((column) => <div className="jelly-footer-column" key={column.id}>
         {column.heading && <h2 {...blockEditorData(column.block, editor, column.kind === "menu" ? "Menu" : "Column heading", selectedBlockId)}>{column.heading}</h2>}
         {column.kind === "menu" ? <MenuList handle={column.handle} context={context} /> : <ul>{column.links.map((link) => <li key={link.id} {...blockEditorData(link.block, editor, "Link", selectedBlockId)}><a href={link.href}>{link.label}</a></li>)}</ul>}
       </div>)}</nav>}
       {(contacts.length > 0 || socials.length > 0) && <div className="jelly-footer-contact">
         {contacts.length > 0 && <ul>{contacts.map((item) => <li key={item.id} {...blockEditorData(item.block, editor, "Contact detail", selectedBlockId)}>{item.label && <span>{item.label}</span>}{item.value}</li>)}</ul>}
-        {socials.length > 0 && <ul className="jelly-footer-social" aria-label="Social media">{socials.map((item) => <li key={item.id} {...(item.block ? blockEditorData(item.block, editor, "Social link", selectedBlockId) : {})}><a href={item.href} rel="noopener noreferrer" target="_blank">{item.label}</a></li>)}</ul>}
+        {socials.length > 0 && <ul className="jelly-footer-social" aria-label={word("footer.social")}>{socials.map((item) => <li key={item.id} {...(item.block ? blockEditorData(item.block, editor, "Social link", selectedBlockId) : {})}><a href={item.href} rel="noopener noreferrer" target="_blank">{item.label}</a></li>)}</ul>}
       </div>}
     </div>
     {/* With payment methods the credit and the methods share one row; without, the credit stays as it always was. */}
     {payments.length > 0 ? <div className="jelly-footer-base">
       <p className="jelly-footer-credit" {...elementProps(section, "copyright", editor)}>{copyright}</p>
-      <ul className="jelly-footer-payments" aria-label="Ways to pay">{payments.map((method) => <li key={method}>{method}</li>)}</ul>
+      <ul className="jelly-footer-payments" aria-label={word("footer.payments")}>{payments.map((method) => <li key={method}>{method}</li>)}</ul>
     </div> : <p className="jelly-footer-credit" {...elementProps(section, "copyright", editor)}>{copyright}</p>}
     {section.settings.wordmark === true && storeName && <p className="jelly-footer-wordmark" aria-hidden="true">{storeName}</p>}
   </footer>;

@@ -7,6 +7,7 @@ import type { PublicMetaobjectList, RendererMode } from "../types";
 import type { StorefrontRuntimeContext } from "../runtime-context";
 import { numberValue, sectionData, stringValue } from "./shared";
 import { storePath } from "@jelly/storefront-schema";
+import { useWords } from "../words";
 
 type Entry = PublicMetaobjectList["entries"][number];
 type Field = PublicMetaobjectList["definition"]["fields"][number];
@@ -24,8 +25,9 @@ function firstImage(fields: Field[], entry: Entry): string | null {
 
 /** One field's value as text, a link or a colour swatch (images are shown separately). */
 function FieldValue({ field, value }: { field: Field; value: string | number | boolean }) {
+  const word = useWords();
   if (field.type === "url" && typeof value === "string") return <a href={value} rel="noopener noreferrer" target="_blank">{value.replace(/^https?:\/\//, "")}</a>;
-  if (field.type === "boolean") return <>{value ? "Yes" : "No"}</>;
+  if (field.type === "boolean") return <>{word(value ? "common.yes" : "common.no")}</>;
   if (field.type === "color" && typeof value === "string") return <span className="jelly-metaobject-swatch" style={{ "--swatch": value } as CSSProperties}>{value}</span>;
   return <>{String(value)}</>;
 }
@@ -84,9 +86,10 @@ export function MetaobjectListSection({ section, context, mode = "published" }: 
 
 /** The main content of an entry's own page. */
 export function MetaobjectEntryContent({ definition, entry, storeSlug }: { definition: PublicMetaobjectList["definition"]; entry: Entry; storeSlug?: string }) {
+  const word = useWords();
   const image = firstImage(definition.fields, entry);
   return <article className="jelly-section jelly-metaobject-entry"><StorefrontContainer>
-    <nav className="jelly-metaobject-entry-trail" aria-label="Breadcrumb"><a href={storeSlug ? storePath(storeSlug) : "/"}>Home</a><span aria-hidden="true">/</span><span>{definition.name}</span></nav>
+    <nav className="jelly-metaobject-entry-trail" aria-label={word("common.breadcrumb")}><a href={storeSlug ? storePath(storeSlug) : "/"}>{word("common.home")}</a><span aria-hidden="true">/</span><span>{definition.name}</span></nav>
     <div className="jelly-metaobject-entry-layout">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {image && <img src={image} alt={entry.displayName} />}

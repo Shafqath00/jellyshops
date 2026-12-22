@@ -14,9 +14,11 @@ import { PublishedRuntimeStorefront } from "@/features/storefront/storefront-pag
 import { useInitialStorefrontPublication } from "@/features/storefront/storefront-bootstrap";
 import { StorefrontPageLoading } from "@/features/storefront/components/storefront-page-loading";
 import { storePath } from "@jelly/storefront-schema";
+import { useWords } from "@jelly/storefront-renderer";
 
 
 export default function ShopPage({ routeValues, listSearch }: { routeValues?: Array<[string, unknown]>; listSearch?: string }) {
+  const word = useWords();
   const { storeSlug } = useParams<{ storeSlug: string }>();
   const search = useSearchParams();
   const { repository } = useShop();
@@ -35,7 +37,7 @@ export default function ShopPage({ routeValues, listSearch }: { routeValues?: Ar
     : null;
 
   if (!store) return null;
-  if (catalogStatus === "loading") return <StorefrontPageLoading label="Loading the collection…" />;
+  if (catalogStatus === "loading") return <StorefrontPageLoading label={word("list.loadingCollection")} />;
   if (publication?.kind === "v4" && route?.status === "ready") return <PublishedRuntimeStorefront snapshot={publication.snapshot} route={route} storeSlug={store.slug} currency={store.currency} products={products} listSearch={listSearch} />;
 
   // Stores without a published design keep the built-in page.

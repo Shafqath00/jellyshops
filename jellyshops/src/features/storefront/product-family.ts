@@ -2,6 +2,7 @@ import type { ProductPresentationContext } from "@jelly/storefront-renderer";
 import type { Product } from "@/lib/domain";
 import { productCardSwatches } from "./product-card-data";
 import { storePath } from "@jelly/storefront-schema";
+import { englishWord, type WordLookup } from "@jelly/storefront-schema";
 
 /** Tags written `family:ascot` link products that are the same design in different colours. */
 const FAMILY_TAG = /^family:\s*(.+)$/i;
@@ -30,7 +31,7 @@ function colourName(product: Product): string {
  * colour name, a colour dot or swatch photo (or its own photo), and a link. Undefined when the product has no family
  * or is alone in it. At most 24 members.
  */
-export function productFamily(product: Product, products: readonly Product[], storeSlug: string): ProductPresentationContext["family"] {
+export function productFamily(product: Product, products: readonly Product[], storeSlug: string, word: WordLookup = englishWord): ProductPresentationContext["family"] {
   const name = productFamilyName(product);
   if (!name) return undefined;
   const members = products
@@ -47,5 +48,5 @@ export function productFamily(product: Product, products: readonly Product[], st
         ...(swatch?.color ? { color: swatch.color } : swatch?.image ? { image: swatch.image } : item.imageUrl ? { image: item.imageUrl } : {}),
       };
     });
-  return members.length > 1 ? { label: "Colour", members } : undefined;
+  return members.length > 1 ? { label: word("option.familyLabel"), members } : undefined;
 }

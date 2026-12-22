@@ -3,6 +3,7 @@ import { StorefrontProductCard } from "@jelly/storefront-ui";
 import type { PublicProduct, StorefrontCartAccess, StorefrontCompareAccess } from "./types";
 import { CardQuickViewContext, QuickViewButton } from "./quick-view";
 import { isPlaceholderProduct } from "./placeholder-products";
+import { useWords } from "./words";
 
 /** The shopper's cart for quick add; provided per section by RegistrySectionRenderer (not in the editor). */
 export const CardCartContext = createContext<StorefrontCartAccess | undefined>(undefined);
@@ -17,13 +18,14 @@ const NO_IDS: readonly string[] = [];
  * compare list, up to the list's maximum. Drawn only when the theme turns comparing on.
  */
 export function CompareToggle({ product, compare }: { product: PublicProduct; compare: StorefrontCompareAccess }) {
+  const word = useWords();
   const ids = useSyncExternalStore(compare.subscribe, compare.ids, () => NO_IDS);
   const [message, setMessage] = useState("");
   const checked = ids.includes(product.id);
   return <div className="jelly-compare-toggle">
     <label>
-      <input type="checkbox" aria-label={`Compare ${product.name}`} checked={checked} onChange={() => { const result = compare.toggle(product.id); setMessage(result.ok ? "" : result.message ?? ""); }} />
-      <span aria-hidden="true">Compare</span>
+      <input type="checkbox" aria-label={word("compare.compareProduct", { name: product.name })} checked={checked} onChange={() => { const result = compare.toggle(product.id); setMessage(result.ok ? "" : result.message ?? ""); }} />
+      <span aria-hidden="true">{word("compare.compare")}</span>
     </label>
     {message && <p className="jelly-compare-toggle-message" role="alert">{message}</p>}
   </div>;
@@ -35,6 +37,7 @@ export function CompareToggle({ product, compare }: { product: PublicProduct; co
  * card; storefront-base.css shows it only with the "Quick add" card style.
  */
 export function QuickAdd({ product, cart }: { product: PublicProduct & { quickAdd: NonNullable<PublicProduct["quickAdd"]> }; cart: StorefrontCartAccess }) {
+  const word = useWords();
   const { variantId, max } = product.quickAdd;
   const [pending, setPending] = useState<number | null>(null);
   const [message, setMessage] = useState("");
@@ -45,16 +48,16 @@ export function QuickAdd({ product, cart }: { product: PublicProduct & { quickAd
     setMessage("");
     const result = await cart.setQuantity(variantId, target).catch(() => ({ ok: false, message: undefined }));
     setPending(null);
-    if (!result.ok) setMessage(result.message ?? "Could not update your bag.");
+    if (!result.ok) setMessage(result.message ?? word("card.updateFailed"));
     else if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("jelly:cart-changed"));
   };
   return <div className="jelly-quick-add" data-in-bag={quantity > 0 ? "true" : undefined}>
     {quantity === 0
-      ? <button type="button" className="jelly-quick-add-button" onClick={() => void change(1)} aria-label={`Add ${product.name} to your bag`}>Add</button>
-      : <div className="jelly-quick-add-stepper" role="group" aria-label={`${product.name} in your bag`}>
-        <button type="button" onClick={() => void change(quantity - 1)} aria-label={quantity === 1 ? `Remove ${product.name}` : `One fewer ${product.name}`}>−</button>
+      ? <button type="button" className="jelly-quick-add-button" onClick={() => void change(1)} aria-label={word("card.addProduct", { name: product.name })}>{word("card.add")}</button>
+      : <div className="jelly-quick-add-stepper" role="group" aria-label={word("card.inBag", { name: product.name })}>
+        <button type="button" onClick={() => void change(quantity - 1)} aria-label={word(quantity === 1 ? "card.remove" : "card.oneFewer", { name: product.name })}>−</button>
         <span aria-live="polite">{quantity}</span>
-        <button type="button" onClick={() => void change(quantity + 1)} disabled={quantity >= max} aria-label={`One more ${product.name}`}>+</button>
+        <button type="button" onClick={() => void change(quantity + 1)} disabled={quantity >= max} aria-label={word("card.oneMore", { name: product.name })}>+</button>
       </div>}
     {message && <p className="jelly-quick-add-message" role="alert">{message}</p>}
   </div>;

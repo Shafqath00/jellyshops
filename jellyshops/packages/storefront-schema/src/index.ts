@@ -114,7 +114,8 @@ export { MAX_MENU_DEPTH, MAX_MENU_IMAGE_ALT, MAX_MENU_IMAGE_URL, isSafeMenuImage
 export { menuImageSchema, normalizeMenuImage } from "./menu-image.js";
 export { MAX_QUANTITY_RULE_VALUE, NO_QUANTITY_RULE, allowedQuantity, hasQuantityRule, quantityProblem, quantityRuleProblems, quantityRuleText, readQuantityRule } from "./quantity-rules.js";
 export type { QuantityRule } from "./quantity-rules.js";
-export { STOREFRONT_WORDS, STOREFRONT_WORD_TRANSLATIONS, storefrontWord, type StorefrontWordKey } from "./storefront-words.js";
+export { STOREFRONT_WORDS, STOREFRONT_WORD_TRANSLATIONS, MAX_STORE_WORD_LENGTH, englishWord, ownStoreWord, readStoreWords, storefrontWord, storeWordsProblem, withStoreWord, type StorefrontWordKey, type StoreWords, type WordLookup } from "./storefront-words.js";
+export { storefrontWordGroups, type StorefrontWordGroup } from "./storefront-word-groups.js";
 export { COLOR_SETTING_PATTERN, colorSettingCss, isPaletteColor, PALETTE_SCHEME_ROLES, PALETTE_THEME_COLORS, paletteReference } from "./palette-colors.js";
 export {
   BLOCKED_WORD_STORE_ADDRESSES, BRAND_STORE_ADDRESSES, STORE_ADDRESS_MAX_LENGTH, STORE_ADDRESS_MIN_LENGTH, SYSTEM_STORE_ADDRESSES,

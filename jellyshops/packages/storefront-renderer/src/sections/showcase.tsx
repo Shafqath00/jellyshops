@@ -15,6 +15,7 @@ import { imageValue, numberValue, sectionData, stringValue, visibleBlocks } from
 import { mediaPhoto } from "../media-photo";
 import { Stars } from "./product-reviews";
 import { SliderControls, useSlider } from "../slider";
+import { useWords } from "../words";
 
 const reducedMotion = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -58,15 +59,17 @@ function ratingFor(product: PublicProduct, commerce: CommerceDataProvider) {
 }
 
 function Price({ product }: { product: PublicProduct }) {
+  const word = useWords();
   return <p className="jelly-showcase-price">
     <span className={product.compareAtPrice ? "is-sale" : undefined}>{product.price}</span>
-    {product.compareAtPrice && <s><span className="jelly-visually-hidden">Was </span>{product.compareAtPrice}</s>}
+    {product.compareAtPrice && <s aria-label={word("common.was", { price: product.compareAtPrice })}>{product.compareAtPrice}</s>}
   </p>;
 }
 
 /* ── Shop the look ───────────────────────────────────────────────────────────── */
 
 export function ShopTheLookSection({ section, commerce, context }: { section: SectionNode; commerce: CommerceDataProvider; context: StorefrontRuntimeContext }) {
+  const word = useWords();
   const editor = context.mode === "editor";
   const products = useStoreProducts(commerce, true);
   const image = imageValue(section.settings);
@@ -113,7 +116,7 @@ export function ShopTheLookSection({ section, commerce, context }: { section: Se
           const isOpen = open === block.id;
           return <div key={block.id} className="jelly-hotspot" style={{ "--x": `${x}%`, "--y": `${y}%` } as CSSProperties} data-open={isOpen || undefined} data-side={x > 60 ? "left" : "right"} {...blockEditorData(block, editor, "Pin")}>
             <button type="button" className="jelly-hotspot-pin" aria-expanded={isOpen} aria-controls={id} onClick={() => setOpen(isOpen ? null : block.id)}>
-              <span aria-hidden="true">{index + 1}</span><span className="jelly-visually-hidden">Show {product.name}</span>
+              <span aria-hidden="true">{index + 1}</span><span className="jelly-visually-hidden">{word("section.showPin", { name: product.name })}</span>
             </button>
             <div className="jelly-hotspot-card" id={id} hidden={!isOpen}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -143,6 +146,7 @@ export function ShopTheLookSection({ section, commerce, context }: { section: Se
 /* ── Featured product ─────────────────────────────────────────────────────────── */
 
 export function FeaturedProductSection({ section, commerce, context }: { section: SectionNode; commerce: CommerceDataProvider; context: StorefrontRuntimeContext }) {
+  const word = useWords();
   const editor = context.mode === "editor";
   const list = useStoreProductList(commerce, true);
   const productId = stringValue(section.settings, "productId");
@@ -169,16 +173,16 @@ export function FeaturedProductSection({ section, commerce, context }: { section
       <a className="jelly-featured-product-media" href={product.href} tabIndex={-1} aria-hidden="true" {...elementProps(section, "image", editor)}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {photo && <img src={photo} {...mediaPhoto(photo, "(min-width: 900px) 50vw, 100vw")} alt="" loading="lazy" />}
-        {product.compareAtPrice && <span className="jelly-featured-product-badge">{product.saving ?? "Sale"}</span>}
+        {product.compareAtPrice && <span className="jelly-featured-product-badge">{product.saving ?? word("common.sale")}</span>}
       </a>
       <div className="jelly-featured-product-copy">
         {eyebrow && <p className="jelly-eyebrow" {...elementProps(section, "eyebrow", editor)}>{eyebrow}</p>}
         {product.vendor && <p className="jelly-featured-product-vendor">{product.vendor}</p>}
         <h2><a href={product.href}>{product.name}</a></h2>
-        {rating && <p className="jelly-featured-product-rating"><Stars value={rating.average} label={`${rating.average.toFixed(1)} out of 5 stars`} /> <span>{rating.count} {rating.count === 1 ? "review" : "reviews"}</span></p>}
+        {rating && <p className="jelly-featured-product-rating"><Stars value={rating.average} label={word("common.stars", { rating: rating.average.toFixed(1) })} /> <span>{word(rating.count === 1 ? "common.oneReview" : "common.reviews", { count: rating.count })}</span></p>}
         <Price product={product} />
         {text && <p className="jelly-featured-product-text" {...elementProps(section, "text", editor)}>{text}</p>}
-        {product.swatches && product.swatches.length > 0 && <ul className="jelly-featured-product-swatches" aria-label="Colours">{product.swatches.slice(0, 6).map((swatch) => <li key={swatch.label} title={swatch.label} style={swatch.color ? { background: swatch.color } : undefined}><span className="jelly-visually-hidden">{swatch.label}</span></li>)}</ul>}
+        {product.swatches && product.swatches.length > 0 && <ul className="jelly-featured-product-swatches" aria-label={word("section.colours")}>{product.swatches.slice(0, 6).map((swatch) => <li key={swatch.label} title={swatch.label} style={swatch.color ? { background: swatch.color } : undefined}><span className="jelly-visually-hidden">{swatch.label}</span></li>)}</ul>}
         <a className="jelly-button" href={product.href} {...elementProps(section, "button", editor)}>{label}</a>
         {waiting && <p className="jelly-editor-hint">Choose a product in this section's settings. Until then shoppers don't see this section.</p>}
       </div>
@@ -201,6 +205,7 @@ export function announcementMessages(section: SectionNode, storeSlug?: string): 
 
 /** Two or more messages take turns; the shopper can pause them, and reduced motion never moves them on its own. */
 export function RotatingAnnouncement({ section, messages, editor, selectedBlockId }: { section: SectionNode; messages: Message[]; editor: boolean; selectedBlockId?: string }) {
+  const word = useWords();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const seconds = numberValue(section.settings, "rotateSeconds", 5, 3, 12);
@@ -216,10 +221,10 @@ export function RotatingAnnouncement({ section, messages, editor, selectedBlockI
   const current = messages[picked >= 0 ? picked : index % messages.length];
   const step = (by: number) => setIndex((value) => (value + by + messages.length) % messages.length);
   const props = current.block ? blockEditorData(current.block, editor, "Message", selectedBlockId) : {};
-  return <aside className="jelly-announcement jelly-announcement--rotating" aria-label="Store news" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
-    <button type="button" className="jelly-announcement-step" onClick={() => step(-1)} aria-label="Previous message">‹</button>
+  return <aside className="jelly-announcement jelly-announcement--rotating" aria-label={word("header.news")} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+    <button type="button" className="jelly-announcement-step" onClick={() => step(-1)} aria-label={word("header.previousMessage")}>‹</button>
     <p className="jelly-announcement-message" aria-live={paused || still ? "polite" : "off"} key={current.id} {...props}>{current.href ? <a href={current.href}>{current.text}</a> : current.text}</p>
-    <button type="button" className="jelly-announcement-step" onClick={() => step(1)} aria-label="Next message">›</button>
+    <button type="button" className="jelly-announcement-step" onClick={() => step(1)} aria-label={word("header.nextMessage")}>›</button>
   </aside>;
 }
 
@@ -229,8 +234,9 @@ export function RotatingAnnouncement({ section, messages, editor, selectedBlockI
  * shows the messages still, wrapped.
  */
 export function MarqueeAnnouncement({ messages }: { messages: Message[] }) {
+  const word = useWords();
   const items = (copy: boolean) => messages.map((message) => <li key={message.id}>{message.href ? <a href={message.href} tabIndex={copy ? -1 : undefined}>{message.text}</a> : message.text}</li>);
-  return <aside className="jelly-announcement jelly-announcement--marquee" aria-label="Store news" style={{ "--jelly-marquee-items": messages.length } as CSSProperties}>
+  return <aside className="jelly-announcement jelly-announcement--marquee" aria-label={word("header.news")} style={{ "--jelly-marquee-items": messages.length } as CSSProperties}>
     <div className="jelly-marquee">
       <ul className="jelly-marquee-track" role="list">{items(false)}</ul>
       <ul className="jelly-marquee-track" aria-hidden="true">{items(true)}</ul>
@@ -243,25 +249,26 @@ export function MarqueeAnnouncement({ messages }: { messages: Message[] }) {
 interface Review { id: string; block: SectionNode["blocks"][number]; quote: string; author: string; detail: string; rating: number; avatar?: string; verified?: boolean }
 
 export function TestimonialCards({ reviews, mode, layout }: { reviews: Review[]; mode: RendererMode; layout: "grid" | "carousel" }) {
+  const word = useWords();
   const track = useRef<HTMLDivElement>(null);
   const slider = useSlider(track, reviews.length);
   const editor = mode === "editor";
   // Each card: stars, the quote, then the name with what they bought and an optional "Verified buyer" label, kept at
   // the foot so cards of different lengths line up.
   const cards = reviews.map((review) => <blockquote key={review.id} className="jelly-testimonial-card" {...blockEditorData(review.block, editor, "Testimonial")}>
-    {review.rating > 0 && <Stars value={review.rating} label={`${review.rating} out of 5 stars`} />}
+    {review.rating > 0 && <Stars value={review.rating} label={word("common.stars", { rating: review.rating })} />}
     <p {...blockElementProps(review.block, "quote", editor)}>{review.quote}</p>
     {(review.author || review.detail || review.verified) && <footer>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {review.avatar && <img src={review.avatar} {...mediaPhoto(review.avatar, "48px")} alt="" loading="lazy" />}
       <span>{review.author && <cite {...blockElementProps(review.block, "author", editor)}>{review.author}</cite>}{review.detail && <small>{review.detail}</small>}</span>
-      {review.verified && <span className="jelly-testimonial-verified"><span aria-hidden="true">✓</span> Verified buyer</span>}
+      {review.verified && <span className="jelly-testimonial-verified"><span aria-hidden="true">✓</span> {word("common.verified")}</span>}
     </footer>}
   </blockquote>);
   if (layout === "grid") return <div className="jelly-testimonial-grid">{cards}</div>;
   return <div className="jelly-testimonial-carousel">
-    <div className="jelly-testimonial-track" data-slider-track="" ref={track} role="region" aria-label="Customer reviews" tabIndex={0}>{cards}</div>
-    <SliderControls slider={slider} label="Customer reviews" />
+    <div className="jelly-testimonial-track" data-slider-track="" ref={track} role="region" aria-label={word("reviews.customerReviews")} tabIndex={0}>{cards}</div>
+    <SliderControls slider={slider} label={word("reviews.customerReviews")} />
   </div>;
 }
 

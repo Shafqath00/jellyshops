@@ -2,6 +2,7 @@ import { formatMoney, type Currency, type Product } from "@/lib/domain";
 import { isVariantBuyable } from "@/lib/variant-stock";
 import { cardVariant } from "./product-card-data";
 import { storePath } from "@jelly/storefront-schema";
+import { englishWord, type WordLookup } from "@jelly/storefront-schema";
 
 /** One product as the compare tray and page show it. */
 export type CompareItem = { id: string; name: string; href: string; imageUrl: string; price: string; vendor?: string; available: boolean; specifications?: Record<string, string> };
@@ -28,11 +29,11 @@ const same = (value: string) => value.trim().toLowerCase().replace(/\s+/g, " ");
  * the order it first appears (names matched without regard to capitals). A product without a specification shows a
  * dash. `differs` marks rows whose values are not all the same, so shoppers can see what sets products apart.
  */
-export function compareRows(items: CompareItem[]): CompareRow[] {
+export function compareRows(items: CompareItem[], word: WordLookup = englishWord): CompareRow[] {
   const row = (label: string, values: string[]): CompareRow => ({ label, values, differs: new Set(values.map(same)).size > 1 });
-  const rows: CompareRow[] = [row("Price", items.map((item) => item.price))];
-  if (items.some((item) => item.vendor)) rows.push(row("Brand", items.map((item) => item.vendor || MISSING)));
-  rows.push(row("Availability", items.map((item) => item.available ? "In stock" : "Sold out")));
+  const rows: CompareRow[] = [row(word("compare.price"), items.map((item) => item.price))];
+  if (items.some((item) => item.vendor)) rows.push(row(word("compare.brand"), items.map((item) => item.vendor || MISSING)));
+  rows.push(row(word("compare.availability"), items.map((item) => word(item.available ? "compare.inStock" : "compare.soldOut"))));
   const labels = new Map<string, string>();
   for (const item of items) {
     for (const label of Object.keys(item.specifications ?? {})) {

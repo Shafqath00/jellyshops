@@ -2,6 +2,7 @@ import { resolveRichTextDocument, richTextStyleCss, safeRichTextHref, safeRichTe
 import { cloneElement, isValidElement, type CSSProperties, type ReactNode } from "react";
 import { StorefrontContainer } from "@jelly/storefront-ui";
 import { blockStyle } from "../block-style";
+import { useWords, Word } from "../words";
 
 export function renderInline(content: RichTextInline[]): ReactNode[] {
   return content.map((node, index) => {
@@ -28,6 +29,11 @@ export function renderInline(content: RichTextInline[]): ReactNode[] {
 
 const tableCellStyle: CSSProperties = { border: "1px solid color-mix(in srgb, currentColor 25%, transparent)", padding: "0.5rem 0.75rem", textAlign: "left", verticalAlign: "top" };
 
+function VideoFrame({ src, title }: { src: string; title?: string }) {
+  const word = useWords();
+  return <iframe src={src} title={title ?? word("common.video")} loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />;
+}
+
 function renderMedia(block: Extract<RichTextBlock, { type: "image" | "video" | "button" }>, index: number): ReactNode {
   if (block.type === "image") {
     const src = safeRichTextImageSrc(block.attrs.src);
@@ -45,7 +51,7 @@ function renderMedia(block: Extract<RichTextBlock, { type: "image" | "video" | "
   if (block.type === "video") {
     return (
       <figure key={index} className="jelly-rich-video">
-        <iframe src={videoEmbedUrl(block.attrs)} title={block.attrs.title ?? "Video"} loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+        <VideoFrame src={videoEmbedUrl(block.attrs)} title={block.attrs.title} />
       </figure>
     );
   }
@@ -70,7 +76,7 @@ export function renderBlocks(blocks: RichTextBlock[]): ReactNode[] {
           {block.content.map((item, itemIndex) => (
             <li key={itemIndex} data-checked={item.attrs.checked}>
               <span className="jelly-rich-task-box" aria-hidden="true">{item.attrs.checked ? "✓" : ""}</span>
-              <span className="jelly-visually-hidden">{item.attrs.checked ? "Done: " : "To do: "}</span>
+              <span className="jelly-visually-hidden"><Word k={item.attrs.checked ? "section.done" : "section.toDo"} />{" "}</span>
               <div>{renderBlocks(item.content)}</div>
             </li>
           ))}

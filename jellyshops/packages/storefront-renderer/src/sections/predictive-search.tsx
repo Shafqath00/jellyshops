@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { PublicProduct } from "../types";
+import { useWords } from "../words";
 
 /**
  * Search box with suggestions while the shopper types (Shopify's predictive search): up to five matching products
@@ -18,6 +19,7 @@ export function PredictiveSearch({ action, suggest, autoFocus = false, icon, onE
   /** Escape with an empty list (the search panel closes). */
   onEscape?(): void;
 }) {
+  const word = useWords();
   const id = useId();
   const listId = `${id}-list`;
   const formRef = useRef<HTMLFormElement>(null);
@@ -65,20 +67,20 @@ export function PredictiveSearch({ action, suggest, autoFocus = false, icon, onE
     }
   };
 
-  return <form ref={formRef} className="jelly-header-search" role="search" aria-label="Search the store" action={action} method="get" data-predictive={suggest ? "true" : undefined}>
-    <label className="jelly-visually-hidden" htmlFor={`${id}-input`}>Search products</label>
+  return <form ref={formRef} className="jelly-header-search" role="search" aria-label={word("search.store")} action={action} method="get" data-predictive={suggest ? "true" : undefined}>
+    <label className="jelly-visually-hidden" htmlFor={`${id}-input`}>{word("search.label")}</label>
     <input
-      id={`${id}-input`} name="q" type="search" placeholder="Search products" autoComplete="off" autoFocus={autoFocus}
+      id={`${id}-input`} name="q" type="search" placeholder={word("search.label")} autoComplete="off" autoFocus={autoFocus}
       value={query}
       onChange={(event) => { setQuery(event.currentTarget.value); setOpen(true); setActive(-1); }}
       onFocus={() => setOpen(true)}
       onKeyDown={onKeyDown}
       {...(suggest ? { role: "combobox", "aria-autocomplete": "list" as const, "aria-expanded": showList, "aria-controls": listId, "aria-activedescendant": showList && active >= 0 ? optionId(active) : undefined } : {})}
     />
-    <button type="submit" aria-label="Search">{icon}</button>
-    {suggest && <p className="jelly-visually-hidden" role="status">{showList ? (products.length ? `${products.length} ${products.length === 1 ? "suggestion" : "suggestions"}` : "No suggestions") : ""}</p>}
+    <button type="submit" aria-label={word("search.button")}>{icon}</button>
+    {suggest && <p className="jelly-visually-hidden" role="status">{showList ? (word(products.length === 0 ? "search.noSuggestions" : products.length === 1 ? "search.oneSuggestion" : "search.suggestionCount", { count: products.length })) : ""}</p>}
     {showList && <div className="jelly-predictive">
-      <ul id={listId} role="listbox" aria-label="Suggestions">
+      <ul id={listId} role="listbox" aria-label={word("search.suggestions")}>
         {products.map((product, index) => <li key={product.id} id={optionId(index)} role="option" aria-selected={active === index} data-active={active === index ? "true" : undefined}>
           <a href={product.href} tabIndex={-1}>
             {/* eslint-disable-next-line @next/next/no-img-element -- merchant media, not a Next Image asset */}
@@ -88,7 +90,7 @@ export function PredictiveSearch({ action, suggest, autoFocus = false, icon, onE
           </a>
         </li>)}
         <li id={optionId(products.length)} role="option" aria-selected={active === products.length} data-active={active === products.length ? "true" : undefined} className="jelly-predictive-all">
-          <a href={searchHref} tabIndex={-1}>Search for &ldquo;{trimmed}&rdquo;</a>
+          <a href={searchHref} tabIndex={-1}>{word("search.searchFor", { query: trimmed })}</a>
         </li>
       </ul>
     </div>}

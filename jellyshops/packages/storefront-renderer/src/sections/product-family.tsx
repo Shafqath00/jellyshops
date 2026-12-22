@@ -1,5 +1,6 @@
 import { safeRichTextHref } from "@jelly/storefront-schema";
 import type { ProductPresentationContext } from "../types";
+import { useWords } from "../words";
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
@@ -8,10 +9,11 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
  * above the options: "Colour: Natural" with a dot or photo for each. The current product is marked, not linked.
  */
 export function ProductFamilyLinks({ product }: { product: ProductPresentationContext }) {
+  const word = useWords();
   const family = product.family;
   if (!family || family.members.length < 2) return null;
   const current = family.members.find((member) => member.current);
-  return <nav className="jelly-product-family" aria-label={`Other ${family.label.toLowerCase()} choices`}>
+  return <nav className="jelly-product-family" aria-label={word("option.family", { name: family.label.toLowerCase() })}>
     <p className="jelly-product-family-label">{family.label}{current && <span>: {current.label}</span>}</p>
     <ul>{family.members.map((member) => {
       const image = member.image ? safeRichTextHref(member.image) : null;
@@ -24,7 +26,7 @@ export function ProductFamilyLinks({ product }: { product: ProductPresentationCo
       return <li key={member.id}>
         {href && !href.startsWith("#")
           ? <a href={href} title={member.label}>{swatch}<span className="jelly-visually-hidden">{member.label}</span></a>
-          : <span aria-current="true" title={member.label} data-current="true">{swatch}<span className="jelly-visually-hidden">{member.label} (shown)</span></span>}
+          : <span aria-current="true" title={member.label} data-current="true">{swatch}<span className="jelly-visually-hidden">{word("option.familyShown", { name: member.label })}</span></span>}
       </li>;
     })}</ul>
   </nav>;

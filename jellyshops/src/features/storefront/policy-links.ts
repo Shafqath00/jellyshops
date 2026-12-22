@@ -1,7 +1,8 @@
 import { POLICY_KINDS, SOCIAL_PLATFORMS, storePath, type PolicyKind, type StorePreferences } from "@jelly/storefront-schema";
 import type { NavigationResource } from "@/features/navigation/resource-links";
+import { englishWord, type WordLookup } from "@jelly/storefront-schema";
 
-export const POLICY_LABELS: Record<PolicyKind, string> = { refund: "Refund policy", privacy: "Privacy policy", terms: "Terms of service", shipping: "Shipping policy" };
+const POLICY_WORDS = { refund: "footer.refundPolicy", privacy: "footer.privacyPolicy", terms: "footer.terms", shipping: "footer.shippingPolicy" } as const satisfies Record<PolicyKind, string>;
 
 type MenuItemLike = { target: { kind: string; resourceId?: string; url?: string }; children?: MenuItemLike[] };
 type MenuLike = { items?: MenuItemLike[] };
@@ -11,7 +12,7 @@ type MenuLike = { items?: MenuItemLike[] };
  * is missing or not published is left out, so shoppers never land on a "page not found". With `menus`, policies
  * already linked from one of the store's menus are left out too (the footer menu usually lists them).
  */
-export function policyLinks(storeSlug: string, preferences: Pick<StorePreferences, "policies">, navigation: NavigationResource[] | null | undefined, menus?: Record<string, MenuLike> | null): Array<{ kind: PolicyKind; label: string; href: string }> {
+export function policyLinks(storeSlug: string, preferences: Pick<StorePreferences, "policies">, navigation: NavigationResource[] | null | undefined, menus?: Record<string, MenuLike> | null, word: WordLookup = englishWord): Array<{ kind: PolicyKind; label: string; href: string }> {
   if (!navigation) return [];
   const pages = navigation.filter((item) => item.kind === "page");
   const linked = new Set<string>();
@@ -31,13 +32,13 @@ export function policyLinks(storeSlug: string, preferences: Pick<StorePreference
     const handle = preferences.policies[kind];
     const page = handle ? pages.find((entry) => entry.handle === handle) : undefined;
     if (!page || linked.has(page.id)) return [];
-    return [{ kind, label: POLICY_LABELS[kind], href: storePath(storeSlug, `/pages/${encodeURIComponent(page.handle)}`) }];
+    return [{ kind, label: word(POLICY_WORDS[kind]), href: storePath(storeSlug, `/pages/${encodeURIComponent(page.handle)}`) }];
   });
 }
 
 /** Every published policy page, menus or not (checkout footer, cookie banner). */
-export function allPolicyLinks(storeSlug: string, preferences: Pick<StorePreferences, "policies">, navigation: NavigationResource[] | null | undefined) {
-  return policyLinks(storeSlug, preferences, navigation, null);
+export function allPolicyLinks(storeSlug: string, preferences: Pick<StorePreferences, "policies">, navigation: NavigationResource[] | null | undefined, word: WordLookup = englishWord) {
+  return policyLinks(storeSlug, preferences, navigation, null, word);
 }
 
 /** "GB" -> "United Kingdom"; anything that isn't a two-letter code is shown as typed. */

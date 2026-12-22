@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useWords } from "../words";
 
 const PATTERN = /^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}):(\d{2}))?$/;
 
@@ -28,7 +29,7 @@ export function countdownParts(remaining: number): { days: number; hours: number
   return { days: Math.floor(total / 86_400), hours: Math.floor(total / 3600) % 24, minutes: Math.floor(total / 60) % 60, seconds: total % 60 };
 }
 
-const units = [["days", "days"], ["hours", "hours"], ["minutes", "mins"], ["seconds", "secs"]] as const;
+const units = ["days", "hours", "minutes", "seconds"] as const;
 
 /**
  * Counts down to `target`. Nothing time-dependent is drawn on the server, so the page hydrates cleanly;
@@ -36,6 +37,7 @@ const units = [["days", "days"], ["hours", "hours"], ["minutes", "mins"], ["seco
  * a number that changes every second.
  */
 export function HeroCountdown({ target, endText, now: fixedNow }: { target: number; endText?: string; now?: number }) {
+  const word = useWords();
   const [ticking, setNow] = useState<number | null>(null);
   const now = fixedNow ?? ticking;
   useEffect(() => {
@@ -48,11 +50,11 @@ export function HeroCountdown({ target, endText, now: fixedNow }: { target: numb
   if (now === null) return <div className="jelly-hero-countdown" data-state="waiting" aria-hidden="true" />;
   if (now >= target) return endText ? <p className="jelly-hero-countdown-done">{endText}</p> : null;
   const parts = countdownParts(target - now);
-  const summary = `Starts in ${parts.days} days, ${parts.hours} hours and ${parts.minutes} minutes`;
+  const summary = word("countdown.summary", parts);
   return <div className="jelly-hero-countdown" role="timer" aria-label={summary}>
-    {units.map(([key, label]) => <span key={key} className="jelly-hero-countdown-unit" aria-hidden="true">
+    {units.map((key) => <span key={key} className="jelly-hero-countdown-unit" aria-hidden="true">
       <strong>{String(parts[key]).padStart(2, "0")}</strong>
-      <small>{label}</small>
+      <small>{word(`countdown.${key}`)}</small>
     </span>)}
   </div>;
 }

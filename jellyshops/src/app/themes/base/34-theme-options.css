@@ -35,7 +35,7 @@
 [data-jelly-theme][data-theme-options~="blog-radius"][data-theme-options~="blog-radius"][data-theme-options~="blog-radius"] .jelly-article-list-items > article { border-radius: var(--jelly-blog-radius); }
 [data-jelly-theme][data-theme-options~="price-compare-strike"][data-theme-options~="price-compare-strike"][data-theme-options~="price-compare-strike"] :is(.jelly-product-card-price, .jelly-product-price) > s { display: inline; text-decoration: line-through; }
 [data-jelly-theme][data-theme-options~="price-compare-was"][data-theme-options~="price-compare-was"][data-theme-options~="price-compare-was"] :is(.jelly-product-card-price, .jelly-product-price) > s { display: inline; text-decoration: none; }
-[data-jelly-theme][data-theme-options~="price-compare-was"][data-theme-options~="price-compare-was"][data-theme-options~="price-compare-was"] :is(.jelly-product-card-price, .jelly-product-price) > s::before { content: "Was "; }
+[data-jelly-theme][data-theme-options~="price-compare-was"][data-theme-options~="price-compare-was"][data-theme-options~="price-compare-was"] :is(.jelly-product-card-price, .jelly-product-price) > s::before { content: var(--jelly-price-was, ""); }
 [data-jelly-theme][data-theme-options~="price-compare-hide"][data-theme-options~="price-compare-hide"][data-theme-options~="price-compare-hide"] :is(.jelly-product-card-price, .jelly-product-price) > s { display: none; }
 [data-jelly-theme][data-theme-options~="price-sale-sale"][data-theme-options~="price-sale-sale"][data-theme-options~="price-sale-sale"] :is(.jelly-product-card-price, .jelly-product-price):has(> s) > :is(span, strong):first-child { color: var(--j-color-sale); }
 

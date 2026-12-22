@@ -19,6 +19,7 @@ import { addWorkingDays, londonNow } from "./product-blocks";
 import { pickProduct, useStoreProducts } from "./showcase";
 import { Stars } from "./product-reviews";
 import type { ContentBlockOptions } from "./content-blocks";
+import { useWords } from "../words";
 
 const noSubscribe = () => () => undefined;
 const minuteNow = () => Math.floor(Date.now() / 60_000) * 60_000;
@@ -28,6 +29,7 @@ const dayFormat = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "num
 
 /** A discount code with a Copy button; the copied state is read out to screen readers. */
 export function CodeChip({ code, label }: { code: string; label?: string }) {
+  const word = useWords();
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -39,8 +41,8 @@ export function CodeChip({ code, label }: { code: string; label?: string }) {
   return <div className="jelly-code-chip">
     {label && <span className="jelly-code-chip-label">{label}</span>}
     <strong className="jelly-code-chip-code">{code}</strong>
-    <button type="button" className="jelly-code-chip-copy" onClick={copy} aria-label={`Copy code ${code}`}>{copied ? "Copied" : "Copy"}</button>
-    <span className="jelly-visually-hidden" aria-live="polite">{copied ? `Code ${code} copied` : ""}</span>
+    <button type="button" className="jelly-code-chip-copy" onClick={copy} aria-label={word("section.copyCode", { code })}>{word(copied ? "section.copied" : "section.copy")}</button>
+    <span className="jelly-visually-hidden" aria-live="polite">{copied ? word("section.codeCopied", { code }) : ""}</span>
   </div>;
 }
 
@@ -159,14 +161,15 @@ export function SizePickerSection({ section, context }: { section: SectionNode; 
 /* ── Steps ────────────────────────────────────────────────────────────────── */
 
 /** The date of each step, `days` working days after the order day (today, or the next working day after the cut-off). */
-export function stepDates(steps: number[], now: number, options: { cutoffHour: number; weekends: boolean }): string[] {
+export function stepDates(steps: number[], now: number, options: { cutoffHour: number; weekends: boolean }, today = "Today"): string[] {
   const { date, hour } = londonNow(now);
   const working = options.weekends || (date.getUTCDay() !== 0 && date.getUTCDay() !== 6);
   const orderDay = working && hour < options.cutoffHour ? date : addWorkingDays(date, 1, options.weekends);
-  return steps.map((days) => days === 0 ? "Today" : dayFormat.format(addWorkingDays(orderDay, days, options.weekends)));
+  return steps.map((days) => days === 0 ? today : dayFormat.format(addWorkingDays(orderDay, days, options.weekends)));
 }
 
 export function StepsSection({ section, context }: { section: SectionNode; context: StorefrontRuntimeContext }) {
+  const word = useWords();
   const editor = context.mode === "editor";
   const steps = visibleBlocks(section, "step").flatMap((block) => {
     const title = stringValue(block.settings, "title");
@@ -176,7 +179,7 @@ export function StepsSection({ section, context }: { section: SectionNode; conte
   const now = useSyncExternalStore(noSubscribe, minuteNow, () => null);
   if (!steps.length) return null;
   const dates = section.settings.showDates === true && now !== null
-    ? stepDates(steps.map((step) => step.days), now, { cutoffHour: numberValue(section.settings, "cutoffHour", 14, 0, 23), weekends: section.settings.weekends === true })
+    ? stepDates(steps.map((step) => step.days), now, { cutoffHour: numberValue(section.settings, "cutoffHour", 14, 0, 23), weekends: section.settings.weekends === true }, word("common.today"))
     : [];
   return <section className="jelly-section jelly-steps" {...sectionData(section, { "data-count": String(steps.length) })}>
     <StorefrontContainer>
@@ -197,6 +200,7 @@ export function StepsSection({ section, context }: { section: SectionNode; conte
 /* ── Fabric swatches ──────────────────────────────────────────────────────── */
 
 export function SwatchShowcaseSection({ section, context }: { section: SectionNode; context: StorefrontRuntimeContext }) {
+  const word = useWords();
   const editor = context.mode === "editor";
   const swatches = visibleBlocks(section, "swatch").flatMap((block) => {
     const name = stringValue(block.settings, "name");
@@ -218,7 +222,7 @@ export function SwatchShowcaseSection({ section, context }: { section: SectionNo
         </figure>}
         <div className="jelly-swatch-copy">
           <SectionHeading section={section} />
-          <div className="jelly-swatch-list" role="group" aria-label="Fabrics">
+          <div className="jelly-swatch-list" role="group" aria-label={word("section.fabrics")}>
             {swatches.map((swatch, index) => <button key={swatch.block.id} type="button" className="jelly-swatch" aria-pressed={index === active} onClick={() => setActive(index)} {...blockEditorData(swatch.block, editor, "Swatch")}>
               <span className="jelly-swatch-sample" style={{ background: swatch.color || undefined, backgroundImage: swatch.image ? `url("${swatch.image.url}")` : undefined } as CSSProperties} aria-hidden="true" />
               <span className="jelly-swatch-name">{swatch.name}</span>
@@ -226,7 +230,7 @@ export function SwatchShowcaseSection({ section, context }: { section: SectionNo
             </button>)}
           </div>
           <div className="jelly-swatch-actions">
-            {current?.href && <a className="jelly-button" href={current.href}>Shop {current.name.toLowerCase()}<span className="jelly-button-arrow" aria-hidden="true">→</span></a>}
+            {current?.href && <a className="jelly-button" href={current.href}>{word("section.shopNamed", { name: current.name.toLowerCase() })}<span className="jelly-button-arrow" aria-hidden="true">→</span></a>}
             {button && buttonHref && <a className="jelly-button jelly-button--secondary" href={buttonHref}>{button}</a>}
           </div>
         </div>
@@ -239,6 +243,7 @@ export function SwatchShowcaseSection({ section, context }: { section: SectionNo
 
 /** A small card pinned over the hero photo: a product (photo, name, price, stars) or the merchant's own note. */
 export function FloatingCard({ block, commerce, context, editor, selectedBlockId }: { block: BlockNode; commerce: CommerceDataProvider; context: StorefrontRuntimeContext; editor: boolean; selectedBlockId?: string }) {
+  const word = useWords();
   const settings = block.settings;
   const title = stringValue(settings, "title");
   const wantsProduct = typeof settings.productId === "string" && settings.productId !== "" || !title;
@@ -256,8 +261,8 @@ export function FloatingCard({ block, commerce, context, editor, selectedBlockId
     <span className="jelly-floating-card-body">
       {stringValue(settings, "eyebrow") && <span className="jelly-floating-card-eyebrow">{stringValue(settings, "eyebrow")}</span>}
       <strong className="jelly-floating-card-title">{name}</strong>
-      {product ? <span className="jelly-floating-card-price">{product.compareAtPrice ? "From " : ""}{product.price}</span> : stringValue(settings, "text") && <span className="jelly-floating-card-text">{stringValue(settings, "text")}</span>}
-      {rating && rating.count > 0 && <Stars value={rating.average} label={`${rating.average} out of 5 stars`} />}
+      {product ? <span className="jelly-floating-card-price">{product.compareAtPrice ? `${word("product.from")} ` : ""}{product.price}</span> : stringValue(settings, "text") && <span className="jelly-floating-card-text">{stringValue(settings, "text")}</span>}
+      {rating && rating.count > 0 && <Stars value={rating.average} label={word("common.stars", { rating: rating.average })} />}
     </span>
     <span className="jelly-floating-card-arrow" aria-hidden="true">→</span>
   </>;

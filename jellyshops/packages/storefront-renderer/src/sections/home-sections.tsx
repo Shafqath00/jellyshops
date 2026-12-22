@@ -13,6 +13,7 @@ import { blockEditorData, buttonProps } from "./block-content";
 import { announcementMessages, MarqueeAnnouncement, RotatingAnnouncement } from "./showcase";
 import { renderBlocks, SectionGroups } from "./custom-content";
 import { mediaPhoto } from "../media-photo";
+import { useWords } from "../words";
 
 function text(section: SectionNode, fallback: string): string {
   const setting = section.settings.heading ?? section.settings.text;
@@ -177,13 +178,14 @@ export function FaqSection({ section, editor = false }: { section: SectionNode; 
 
 /** Email sign-up with consent, shared by the newsletter section and the footer. `source` records where the customer subscribed. */
 export function NewsletterForm({ source, buttonLabel, subscribe, mode = "preview" }: { source: string; buttonLabel: string; subscribe?: (email: string, source: string) => Promise<void>; mode?: RendererMode }) {
+  const word = useWords();
   const [status, setStatus] = useState<"idle" | "pending" | "success">("idle"); const [error, setError] = useState<string>();
   return <form onSubmit={(event) => {
     event.preventDefault(); if (mode !== "published" || !subscribe || status === "pending") return;
-    const data = new FormData(event.currentTarget); if (data.get("consent") !== "yes") { setError("Consent is required to subscribe."); return; }
+    const data = new FormData(event.currentTarget); if (data.get("consent") !== "yes") { setError(word("form.consentNeeded")); return; }
     setStatus("pending"); setError(undefined);
-    void subscribe(String(data.get("email")), source).then(() => setStatus("success")).catch((caught: unknown) => { setStatus("idle"); setError(caught instanceof Error ? caught.message : "Unable to subscribe. Please retry."); });
-  }}><label>Email<input type="email" name="email" autoComplete="email" required maxLength={254} placeholder="you@example.com" /></label><label><input type="checkbox" name="consent" value="yes" required />I agree to receive updates from this store.</label><button type="submit" disabled={status === "pending" || (mode === "published" && !subscribe)}>{status === "pending" ? "Subscribing…" : buttonLabel}</button>{mode === "preview" && <p className="jelly-newsletter-note">Subscriptions are disabled in preview.</p>}{status === "success" && <p role="status">You’re subscribed.</p>}{error && <p role="alert">{error}</p>}</form>;
+    void subscribe(String(data.get("email")), source).then(() => setStatus("success")).catch((caught: unknown) => { setStatus("idle"); setError(caught instanceof Error ? caught.message : word("form.subscribeFailed")); });
+  }}><label>{word("form.email")}<input type="email" name="email" autoComplete="email" required maxLength={254} placeholder={word("form.emailExample")} /></label><label><input type="checkbox" name="consent" value="yes" required />{word("form.consent")}</label><button type="submit" disabled={status === "pending" || (mode === "published" && !subscribe)}>{status === "pending" ? word("form.subscribing") : buttonLabel}</button>{mode === "preview" && <p className="jelly-newsletter-note">Subscriptions are disabled in preview.</p>}{status === "success" && <p role="status">{word("form.subscribed")}</p>}{error && <p role="alert">{error}</p>}</form>;
 }
 
 export function NewsletterSection({ section, subscribe, mode = "preview" }: { section: SectionNode; subscribe?: (email: string, source: string) => Promise<void>; mode?: RendererMode }) {

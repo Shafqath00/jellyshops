@@ -4,6 +4,7 @@ import { safeRichTextHref, type SectionNode } from "@jelly/storefront-schema";
 import { headingHidden, imageValue, sectionData, stringValue, visibleBlocks } from "./shared";
 import { formattedSetting, SettingText } from "./setting-text";
 import { blockEditorData } from "./block-content";
+import { useWords } from "../words";
 
 /** Digits only, keeping a leading "+" for tel: links. */
 function dialable(value: string, keepPlus: boolean): string {
@@ -35,6 +36,7 @@ function openingHours(text: string): Array<{ day: string; time?: string }> {
  * optional and hidden when empty.
  */
 export function StoreVisitSection({ section, editor = false }: { section: SectionNode; editor?: boolean }) {
+  const word = useWords();
   const settings = section.settings;
   const heading = stringValue(settings, "heading", "Visit us");
   const text = stringValue(settings, "text");
@@ -50,10 +52,10 @@ export function StoreVisitSection({ section, editor = false }: { section: Sectio
     return value ? [{ id: block.id, block, label: stringValue(block.settings, "label"), value }] : [];
   });
   const actions = [
-    directions && address ? { key: "directions", href: directions, label: "Get directions", external: true } : undefined,
-    dialable(phone, true) ? { key: "call", href: `tel:${dialable(phone, true)}`, label: `Call ${phone.trim()}` } : undefined,
-    whatsapp ? { key: "whatsapp", href: `https://wa.me/${whatsapp}`, label: "Message on WhatsApp", external: true } : undefined,
-    email && /^[^\s@]+@[^\s@]+$/.test(email) ? { key: "email", href: `mailto:${email}`, label: `Email ${email}` } : undefined,
+    directions && address ? { key: "directions", href: directions, label: word("visit.directions"), external: true } : undefined,
+    dialable(phone, true) ? { key: "call", href: `tel:${dialable(phone, true)}`, label: word("visit.call", { phone: phone.trim() }) } : undefined,
+    whatsapp ? { key: "whatsapp", href: `https://wa.me/${whatsapp}`, label: word("visit.whatsapp"), external: true } : undefined,
+    email && /^[^\s@]+@[^\s@]+$/.test(email) ? { key: "email", href: `mailto:${email}`, label: word("visit.email", { address: email }) } : undefined,
   ].filter((action): action is NonNullable<typeof action> => Boolean(action));
 
   if (!address && !hours.length && !actions.length && !details.length && !text) return null;
@@ -63,7 +65,7 @@ export function StoreVisitSection({ section, editor = false }: { section: Sectio
       <SettingText className="jelly-store-visit-text" text={text} document={formattedSetting(settings, "text")} {...elementProps(section, "text", editor)} />
       {address && <address className="jelly-store-visit-address">{address.split("\n").map((line, index) => <span key={index}>{line}</span>)}</address>}
       {hours.length > 0 && <div className="jelly-store-visit-hours">
-        <h3>Opening hours</h3>
+        <h3>{word("visit.hours")}</h3>
         <dl>{hours.map((row, index) => <div key={index}><dt>{row.day}</dt>{row.time && <dd>{row.time}</dd>}</div>)}</dl>
       </div>}
       {details.length > 0 && <ul className="jelly-store-visit-details">{details.map((item) => <li key={item.id} {...blockEditorData(item.block, editor, "Contact detail")}>{item.label && <span>{item.label}</span>}{item.value}</li>)}</ul>}

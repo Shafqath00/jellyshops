@@ -9,7 +9,7 @@
  * theme's default, so untouched stores keep the theme's own responsive sizes.
  */
 
-import { scopeCustomCss } from "@jelly/storefront-schema";
+import { readStoreWords, scopeCustomCss, storefrontWord } from "@jelly/storefront-schema";
 import { fontStack } from "./fonts.js";
 
 export const TEXT_STYLE_LEVELS = ["h1", "h2", "h3", "h4", "h5", "h6", "body", "small"] as const;
@@ -627,6 +627,8 @@ export function resolveThemeStyleTokens(settings: Record<string, unknown>, defau
   option("blog-radius", radiusValues, blogCards.radius, "--jelly-blog-radius");
   const prices = record(settings.prices);
   option("price-compare", { strike: "", was: "", hide: "" }, prices.compareAt);
+  // "Was" is drawn by CSS, so the shop's own word ("Was {price}") reaches it as a token: the part before the price.
+  if (prices.compareAt === "was") tokens["--jelly-price-was"] = JSON.stringify(storefrontWord("common.was", null, undefined, readStoreWords(settings)).split("{price}")[0]);
   option("price-sale", { sale: "" }, prices.sale);
   const editorial = record(settings.editorial);
   option("headlines", { editorial: "" }, editorial.headlines);
@@ -647,7 +649,8 @@ export function resolveThemeStyleTokens(settings: Record<string, unknown>, defau
 /** The label of the product card button, or null when the theme shows none. */
 export function productCardButtonLabel(settings: Record<string, unknown> | undefined): string | null {
   const button = record(settings?.productCard).button;
-  return button === "view" ? "View product" : button === "shop" ? "Shop now" : null;
+  const own = readStoreWords(settings);
+  return button === "view" ? storefrontWord("card.viewProduct", null, undefined, own) : button === "shop" ? storefrontWord("card.shopNow", null, undefined, own) : null;
 }
 
 /** The social links set in theme settings (https only), in footer order. */

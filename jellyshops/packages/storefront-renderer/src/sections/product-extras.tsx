@@ -6,6 +6,7 @@ import type { StorefrontRuntimeContext } from "../runtime-context";
 import { choice, headingHidden, numberValue, sectionData, stringValue, visibleBlocks } from "./shared";
 import { formattedSetting, SettingText } from "./setting-text";
 import { blockEditorData } from "./block-content";
+import { useWords } from "../words";
 
 type Availability = { state?: string; message?: string; maxQuantity?: number };
 
@@ -92,6 +93,7 @@ export function ProductTabsSection({ section, editor = false }: { section: Secti
  * when stock is not tracked.
  */
 export function ProductStockCounterSection({ section, context }: { section: SectionNode; context: StorefrontRuntimeContext }) {
+  const word = useWords();
   const availability = productAvailability(context);
   if (!availability || availability.state !== "available" || typeof availability.maxQuantity !== "number" || availability.maxQuantity < 1) return null;
   const left = availability.maxQuantity;
@@ -99,6 +101,6 @@ export function ProductStockCounterSection({ section, context }: { section: Sect
   const low = left <= threshold;
   if (!low && section.settings.showWhenPlentiful === false) return null;
   return <section className="jelly-section jelly-stock-counter" {...sectionData(section, { "data-low": low ? "true" : undefined })}><StorefrontContainer>
-    <p role="status">{low ? (left === 1 ? "Only 1 left" : `Only ${left} left`) : `${left} ${left === 1 ? "item" : "items"} in stock`}</p>
+    <p role="status">{word(low ? (left === 1 ? "product.oneLeft" : "product.fewLeft") : left === 1 ? "product.oneInStock" : "product.inStock", { count: left })}</p>
   </StorefrontContainer></section>;
 }
