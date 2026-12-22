@@ -4,7 +4,7 @@ import { requireMerchant, requireStorePermission } from "../auth/middleware.js";
 import type { AuthProvider } from "../auth/types.js";
 import type { StoreKitInstaller } from "./installer.js";
 
-const installSchema = z.object({ themeId: z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(80) }).strict();
+const installSchema = z.object({ themeId: z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*(?::[a-z0-9]+(?:-[a-z0-9]+)*)?$/).max(80) }).strict();
 
 /**
  * Merchant routes under `/api/stores/:storeId/store-kit`:

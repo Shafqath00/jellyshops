@@ -6,6 +6,8 @@ import demoPack3 from "./jelly-halo/demo-content.json" with { type: "json" };
 import demoPack4 from "./jelly-origin/demo-content.json" with { type: "json" };
 import demoPack5 from "./jelly-resthaven/demo-content.json" with { type: "json" };
 import demoPack6 from "./jelly-signature/demo-content.json" with { type: "json" };
+import presetPack7 from "./jelly-origin/presets/beauty.demo-content.json" with { type: "json" };
+import presetPack8 from "./jelly-origin/presets/home.demo-content.json" with { type: "json" };
 
 export const discoveredDemoPacks: Record<string, unknown> = {
   "jelly-avenue": demoPack0,
@@ -15,4 +17,6 @@ export const discoveredDemoPacks: Record<string, unknown> = {
   "jelly-origin": demoPack4,
   "jelly-resthaven": demoPack5,
   "jelly-signature": demoPack6,
+  "jelly-origin:beauty": presetPack7,
+  "jelly-origin:home": presetPack8,
 };

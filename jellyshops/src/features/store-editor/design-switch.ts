@@ -45,16 +45,14 @@ const sameLinks = (a: unknown[], b: unknown[]) => JSON.stringify(linksOnly(a)) =
 /**
  * The new design's menus that take back the store's own links: those with the same handle (main, footer…)
  * as a current menu the merchant changed. A menu still exactly as the previous design shipped it
- * (`previousStarterMenus`) is the old design's sample, not the store's content, so the new design keeps its own.
+ * (`previousStarterMenus`, including those of its other looks) is the old design's sample, not the store's content, so the new design keeps its own.
  */
 export function menusToRestore(before: MenuRecord[], after: MenuRecord[], previousStarterMenus: Array<{ handle: string; items: unknown[] }> = []): Array<{ menu: MenuRecord; items: unknown[] }> {
   const own = new Map(before.filter(isCurrentMenu).map((menu) => [menu.handle, menu]));
-  const shipped = new Map(previousStarterMenus.map((menu) => [menu.handle, menu.items]));
   return after.filter(isCurrentMenu).flatMap((menu) => {
     const previous = own.get(menu.handle);
     if (!previous?.items.length || sameLinks(previous.items, menu.items)) return [];
-    const sample = shipped.get(menu.handle);
-    if (sample && sameLinks(previous.items, sample)) return [];
+    if (previousStarterMenus.some((sample) => sample.handle === menu.handle && sameLinks(previous.items, sample.items))) return [];
     return [{ menu, items: previous.items }];
   });
 }

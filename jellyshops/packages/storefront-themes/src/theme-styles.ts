@@ -3,7 +3,13 @@
  * A style is a named set of theme settings (colours, colour schemes, fonts, corners). Applying one merges those
  * settings over the store's own and leaves pages, sections and content alone, so styles switch without losing
  * content. The first style of each theme is its default look.
+ *
+ * A theme with presets (theme-presets.ts) offers their settings here, so a store can also change to another look without
+ * replacing its pages.
  */
+import { getThemeDefinition } from "./theme-registry.js";
+import { listThemePresets, presetPackId } from "./theme-presets.js";
+
 export interface ThemeStyle {
   id: string;
   name: string;
@@ -12,6 +18,8 @@ export interface ThemeStyle {
   swatches: [string, string, string, string];
   /** Theme settings this style sets (a part of the theme's settings, merged over the store's own). */
   settings: Record<string, unknown>;
+  /** The starter pack with this look's own words, photos and menu (themes with presets only). */
+  packId?: string;
 }
 
 interface Palette { background: string; surface: string; text: string; secondary: string; primary: string; accent: string; dark: string; darkText: string; soft: string }
@@ -153,9 +161,30 @@ function namedSchemes<T extends { colorSchemes: Record<string, Record<string, st
 
 const styles: Record<string, ThemeStyle[]> = { "jelly-signature": minimal, "jelly-avenue": avenue, "jelly-resthaven": resthaven };
 
+/**
+ * A theme's presets as styles. Each names every setting any preset changes, with the theme's own value where the preset
+ * leaves it alone, so going from one look to another never keeps a leftover of the first.
+ */
+function presetStyles(themeId: string): ThemeStyle[] {
+  const presets = listThemePresets(themeId);
+  if (!presets.length) return [];
+  const manifest = getThemeDefinition(themeId).manifest as { settingsDefaults?: Record<string, unknown>; settingsSchema?: Array<{ id: string; default?: unknown }> };
+  const initial = new Map((manifest.settingsSchema ?? []).map((setting) => [setting.id, setting.default]));
+  const own = (shape: Record<string, unknown>, values: unknown, path: string): Record<string, unknown> => Object.fromEntries(Object.entries(shape).flatMap(([key, inner]) => {
+    const value = isRecord(values) ? values[key] : undefined;
+    const id = path ? `${path}.${key}` : key;
+    if (isRecord(inner)) return [[key, own(inner, value, id)]];
+    const start = value ?? initial.get(id);
+    return start === undefined ? [] : [[key, start]];
+  }));
+  const changed = presets.reduce<Record<string, unknown>>((all, preset) => merge(all, preset.settings ?? {}), {});
+  const base = own(changed, manifest.settingsDefaults, "");
+  return presets.map((preset) => ({ id: preset.id, name: preset.name, description: preset.description, swatches: preset.swatches, settings: merge(base, preset.settings ?? {}), packId: presetPackId(themeId, preset) }));
+}
+
 /** The designer styles a theme ships (empty for themes without styles). */
 export function listThemeStyles(themeId: string | null | undefined): ThemeStyle[] {
-  return themeId ? styles[themeId] ?? [] : [];
+  return themeId ? styles[themeId] ?? presetStyles(themeId) : [];
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

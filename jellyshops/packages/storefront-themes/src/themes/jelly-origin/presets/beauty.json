@@ -1,0 +1,348 @@
+{
+  "$comment": "The beauty look of Jelly Origin: settings, words, pictures and sample products laid over theme.json and starter.json. The pictures are placeholders; docs/theme-photos/jelly-origin-beauty.md lists the photos that replace them.",
+  "name": "Beauty",
+  "description": "Porcelain blue, deep beetroot and a fine, tall serif, for skincare, bath, hair and make-up shops.",
+  "category": "beauty",
+  "swatches": [
+    "#FBFCFD",
+    "#2A1019",
+    "#6B1D33",
+    "#DFE8EF"
+  ],
+  "settings": {
+    "colors": {
+      "background": "#FBFCFD",
+      "surface": "#DFE8EF",
+      "text": "#2A1019",
+      "secondary": "#6A5560",
+      "primary": "#6B1D33",
+      "accent": "#6B1D33"
+    },
+    "typography": {
+      "headingFont": "Cormorant Garamond",
+      "bodyFont": "DM Sans",
+      "headingSize": 84
+    },
+    "layout": {
+      "contentWidth": 1280,
+      "sectionGap": 96
+    },
+    "productCard": {
+      "showRating": true
+    },
+    "textStyles": {
+      "h2": {
+        "size": 42
+      },
+      "h3": {
+        "size": 30
+      },
+      "h4": {
+        "size": 24
+      }
+    },
+    "colorSchemes": {
+      "scheme1": {
+        "name": "Porcelain white",
+        "background": "#FBFCFD",
+        "text": "#2A1019",
+        "button": "#6B1D33",
+        "buttonText": "#FFFFFF"
+      },
+      "scheme2": {
+        "name": "Porcelain blue",
+        "background": "#DFE8EF",
+        "text": "#2A1019",
+        "button": "#6B1D33",
+        "buttonText": "#FFFFFF"
+      },
+      "scheme3": {
+        "name": "Beetroot",
+        "background": "#6B1D33",
+        "text": "#FFFFFF",
+        "button": "#DFE8EF",
+        "buttonText": "#4D1224"
+      },
+      "scheme4": {
+        "name": "Dark plum",
+        "background": "#2A1019",
+        "text": "#FFFFFF",
+        "button": "#FFFFFF",
+        "buttonText": "#2A1019"
+      }
+    },
+    "badges": {
+      "background": "#A8233F",
+      "text": "#FFFFFF"
+    },
+    "icons": {
+      "weight": "thin"
+    },
+    "textRoles": {
+      "subheading": {
+        "font": "heading",
+        "weight": "500",
+        "size": "20",
+        "letterSpacing": "none",
+        "textCase": "none"
+      },
+      "cardTitle": {
+        "font": "heading",
+        "weight": "600",
+        "size": "20"
+      }
+    }
+  },
+  "starter": {
+    "origin-announcement": {
+      "text": "New: tinted lip balm in four shades",
+      "link": "/search?q=make-up"
+    },
+    "origin-heading-2": {
+      "text": "Notes from the bathroom shelf"
+    },
+    "origin-text-3": {
+      "text": "A short email when we add something new. Unsubscribe whenever you like."
+    },
+    "origin-footer": {
+      "text": "Skincare, bath, hair and make-up basics with plain labels and clear instructions."
+    },
+    "origin-link-5": {
+      "label": "Shop all",
+      "link": "/shop"
+    },
+    "origin-link-6": {
+      "label": "Skincare",
+      "link": "/search?q=skincare"
+    },
+    "origin-link-7": {
+      "label": "Bath and body",
+      "link": "/search?q=body"
+    },
+    "origin-link-8": {
+      "label": "Hair",
+      "link": "/search?q=hair"
+    },
+    "origin-hero-20": {
+      "eyebrow": "For skin, bath and hair",
+      "image": {
+        "url": "/themes/jelly-origin/beauty-hero.webp",
+        "alt": "Bottles, a jar and two bars of soap on a pale blue tiled ledge against a deep red wall",
+        "fit": "cover",
+        "focalPoint": {
+          "x": 62,
+          "y": 50
+        }
+      }
+    },
+    "origin-heading-17": {
+      "text": "The good part of getting ready"
+    },
+    "origin-text-18": {
+      "text": "A small range. Every product has one job and a label you can read."
+    },
+    "origin-button-19": {
+      "label": "Shop the range",
+      "href": "/shop"
+    },
+    "origin-product-grid-25": {
+      "heading": "On the shelf now",
+      "limit": 6,
+      "columns": 3,
+      "emptyMessage": "Your products will appear here."
+    },
+    "origin-image-with-text-29": {
+      "styleScheme": "scheme3",
+      "eyebrow": "",
+      "image": {
+        "url": "/themes/jelly-origin/beauty-story.webp",
+        "alt": "A blue bowl of white cream with a wooden spoon, beside a bottle and a small jar"
+      },
+      "imagePosition": "right"
+    },
+    "origin-heading-26": {
+      "text": "Everything in it, written on it"
+    },
+    "origin-text-27": {
+      "text": "We would rather explain a product than dress it up. Every page tells you what is inside, who it suits and how much to use, so you can decide before you buy."
+    },
+    "origin-category-grid-24": {
+      "heading": "Find your shelf"
+    },
+    "origin-collection-card-21": {
+      "label": "Skincare",
+      "image": {
+        "url": "/themes/jelly-origin/beauty-tile-skincare.webp",
+        "alt": "A jar of cream and a dropper bottle"
+      },
+      "link": "/search?q=skincare"
+    },
+    "origin-collection-card-22": {
+      "label": "Bath and body",
+      "image": {
+        "url": "/themes/jelly-origin/beauty-tile-body.webp",
+        "alt": "A pump bottle beside a bar of soap on rolled towels"
+      },
+      "link": "/search?q=body"
+    },
+    "origin-collection-card-23": {
+      "label": "Hair",
+      "image": {
+        "url": "/themes/jelly-origin/beauty-tile-hair.webp",
+        "alt": "A bottle of shampoo and a wooden comb"
+      },
+      "link": "/search?q=hair"
+    },
+    "origin-shop-the-look-32": {
+      "eyebrow": "Shop the shelf",
+      "heading": "Two steps before breakfast",
+      "text": "Serum first, then cream. Tap a pin to see each one.",
+      "image": {
+        "url": "/themes/jelly-origin/beauty-look.webp",
+        "alt": "A jar of face cream and a dropper bottle of serum on a white shelf against pale blue tiles"
+      }
+    },
+    "origin-hotspot-30": {
+      "x": 36,
+      "y": 61
+    },
+    "origin-hotspot-31": {
+      "x": 66,
+      "y": 52
+    },
+    "origin-multicolumn-36": {
+      "heading": "Choosing made simple"
+    },
+    "origin-column-33": {
+      "heading": "Start with your skin or hair",
+      "text": "Each product says which skin or hair type it suits, near the top of the details."
+    },
+    "origin-column-34": {
+      "heading": "Read what is inside",
+      "text": "The main ingredients are listed on the page, along with any added scent."
+    },
+    "origin-column-35": {
+      "heading": "Not sure? Ask us",
+      "text": "Tell us what you use now and a real person will help you choose."
+    },
+    "origin-main-product-47": {
+      "mediaWidth": "medium",
+      "thumbnailPosition": "below"
+    },
+    "origin-part-product-specifications-46": {
+      "heading": "Ingredients and how to use"
+    },
+    "origin-not-found-products-65": {
+      "heading": "On the shelf now",
+      "emptyMessage": "Your products will appear here."
+    }
+  },
+  "homeOrder": [
+    "origin-hero-20",
+    "origin-product-grid-25",
+    "origin-image-with-text-29",
+    "origin-category-grid-24",
+    "origin-shop-the-look-32",
+    "origin-multicolumn-36"
+  ],
+  "menus": [
+    {
+      "key": "main",
+      "name": "Main menu",
+      "handle": "main",
+      "items": [
+        {
+          "id": "origin-beauty-menu-1",
+          "label": "Shop all",
+          "target": {
+            "kind": "external",
+            "url": "/shop"
+          },
+          "children": []
+        },
+        {
+          "id": "origin-beauty-menu-2",
+          "label": "Skincare",
+          "target": {
+            "kind": "external",
+            "url": "/search?q=skincare"
+          },
+          "children": [
+            {
+              "id": "origin-beauty-menu-2-1",
+              "label": "Cleansers",
+              "target": {
+                "kind": "external",
+                "url": "/search?q=cleansers"
+              },
+              "children": []
+            },
+            {
+              "id": "origin-beauty-menu-2-2",
+              "label": "Moisturisers",
+              "target": {
+                "kind": "external",
+                "url": "/search?q=moisturisers"
+              },
+              "children": []
+            },
+            {
+              "id": "origin-beauty-menu-2-3",
+              "label": "For dry skin",
+              "target": {
+                "kind": "external",
+                "url": "/search?q=dry"
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "origin-beauty-menu-3",
+          "label": "Bath and body",
+          "target": {
+            "kind": "external",
+            "url": "/search?q=body"
+          },
+          "children": []
+        },
+        {
+          "id": "origin-beauty-menu-4",
+          "label": "Hair",
+          "target": {
+            "kind": "external",
+            "url": "/search?q=hair"
+          },
+          "children": []
+        },
+        {
+          "id": "origin-beauty-menu-5",
+          "label": "Make-up",
+          "target": {
+            "kind": "external",
+            "url": "/search?q=make-up"
+          },
+          "children": []
+        },
+        {
+          "id": "origin-beauty-menu-6",
+          "label": "Tools",
+          "target": {
+            "kind": "external",
+            "url": "/search?q=tools"
+          },
+          "children": []
+        },
+        {
+          "id": "origin-beauty-menu-7",
+          "label": "Our story",
+          "target": {
+            "kind": "external",
+            "url": "/pages/about"
+          },
+          "children": []
+        }
+      ]
+    }
+  ]
+}

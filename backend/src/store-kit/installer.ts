@@ -1,4 +1,5 @@
 import { demoPackPhotos, getDemoPack, listDemoPackThemeIds, type DemoPack, type DemoPackProduct } from "@jelly/storefront-themes/demo-content";
+import { presetOfPack, splitPackId } from "@jelly/storefront-themes";
 import type { CatalogAdmin } from "../catalog/service.js";
 import type { CreateProductInput } from "../catalog/types.js";
 import type { SqlExecutor } from "../commerce/repository.js";
@@ -32,7 +33,7 @@ export interface StoreKitStatus {
   available: boolean;
   /** Templates that ship sample content, with how much. */
   packs: Array<{ themeId: string; products: number; collections: number; pages: number; photos: number }>;
-  /** The store's current design, when it has one. */
+  /** The store's current design, when it has one: a theme id, or `<theme id>:<preset>` when one of its presets was installed. */
   currentThemeId: string | null;
   /** Sample rows still in the store (archived products are not counted). */
   samples: SampleCounts;
@@ -74,8 +75,13 @@ export class StoreKitInstaller {
       const pack = getDemoPack(themeId)!;
       return { themeId, products: pack.products.length, collections: pack.collections.length, pages: pack.pages.length, photos: demoPackPhotos(pack).length };
     });
-    const theme = await this.ports.sql.query<{ themeId: string }>(`SELECT "themeId" FROM "ThemeConfiguration" WHERE "storeId" = $1`, [storeId]).catch(() => ({ rows: [] as Array<{ themeId: string }> }));
-    const currentThemeId = theme.rows[0]?.themeId ?? null;
+    const theme = await this.ports.sql.query<{ themeId: string; packId: string | null }>(
+      `SELECT t."themeId", w."starterPackId" AS "packId" FROM "ThemeConfiguration" t LEFT JOIN "StorefrontWorkspace" w ON w."storeId" = t."storeId" WHERE t."storeId" = $1`, [storeId],
+    ).catch(() => ({ rows: [] as Array<{ themeId: string; packId: string | null }> }));
+    const current = theme.rows[0];
+    // A store that later moved to another theme keeps the old pack id, so the preset counts only for its own theme.
+    const preset = current?.packId && splitPackId(current.packId).themeId === current.themeId && presetOfPack(current.packId);
+    const currentThemeId = current ? preset ? current.packId : current.themeId : null;
     const empty: SampleCounts = { products: 0, collections: 0, pages: 0, reviews: 0, photos: 0 };
     if (!(await this.available())) return { available: false, packs, currentThemeId, samples: empty, installedFrom: [] };
     const { rows } = await this.ports.sql.query<{ kind: keyof SampleCounts; count: string | number; themes: string[] | null }>(
@@ -95,7 +101,10 @@ export class StoreKitInstaller {
     return { available: true, packs, currentThemeId, samples, installedFrom: [...installedFrom].sort() };
   }
 
+  /** `themeId` may name one of a theme's presets (`jelly-origin:home`), which has a sample shop of its own. */
   async install(storeId: string, themeId: string): Promise<InstallResult> {
+    // Photos are kept by theme, and rows are marked with the theme whichever of its presets they came from.
+    const theme = splitPackId(themeId).themeId;
     const pack = getDemoPack(themeId);
     if (!pack) throw new ApiError(404, "STORE_KIT_NOT_FOUND", "This design has no sample content yet.");
     if (!(await this.available())) throw new ApiError(503, "STORE_KIT_UNAVAILABLE", "Sample content can't be added yet. Please try again later.");
@@ -115,11 +124,11 @@ export class StoreKitInstaller {
       const file = `${name}.webp`;
       if (mediaIds.has(file)) continue;
       if (outOfTime()) return result(false);
-      const bytes = await this.ports.photos.read(themeId, name);
+      const bytes = await this.ports.photos.read(theme, name);
       if (!bytes) { problems.push(`The photo "${file}" could not be found, so it was left out.`); continue; }
       try {
         const media = await this.ports.media.upload(storeId, file, bytes);
-        await this.mark("Media", storeId, media.id, themeId);
+        await this.mark("Media", storeId, media.id, theme);
         mediaIds.set(file, media.id);
         added.photos += 1;
       } catch (error) {
@@ -134,7 +143,7 @@ export class StoreKitInstaller {
       if (collectionIds.has(collection.handle)) continue;
       if (outOfTime()) return result(false);
       const created = await this.ports.catalog.createCollection(storeId, { handle: collection.handle, title: collection.title, description: collection.description });
-      await this.mark("Collection", storeId, created.id, themeId);
+      await this.mark("Collection", storeId, created.id, theme);
       collectionIds.set(collection.handle, created.id);
       added.collections += 1;
     }
@@ -149,7 +158,7 @@ export class StoreKitInstaller {
       if (missingPhotos.length === product.images.length) { problems.push(`"${product.title}" was left out because its photos are missing.`); continue; }
       try {
         const created = await this.ports.catalog.createProduct(storeId, productInput(product, pack, mediaIds, collectionIds, takenSkus, live ? "DRAFT" : "ACTIVE"));
-        await this.mark("Product", storeId, created.id, themeId);
+        await this.mark("Product", storeId, created.id, theme);
         productIds.set(product.handle, created.id);
         added.products += 1;
       } catch (error) {
@@ -165,7 +174,7 @@ export class StoreKitInstaller {
       if (outOfTime()) return result(false);
       try {
         const created = await this.ports.content.createPage(storeId, { title: page.title, handle: page.handle, content: doc(page.body) as never });
-        await this.mark("StorePage", storeId, created.id, themeId);
+        await this.mark("StorePage", storeId, created.id, theme);
         pageIds.set(page.handle, created.id);
         added.pages += 1;
       } catch (error) {
@@ -176,7 +185,7 @@ export class StoreKitInstaller {
 
     // 5. Reviews of the sample products (published, so star ratings show; written straight in, as the public form
     //    always files new reviews as waiting). Only for products this pack created, never the merchant's own.
-    const sampleProducts = await this.idsBy(`SELECT "slug" AS "key", "id" FROM "Product" WHERE "storeId" = $1 AND "sampleOf" = $2`, storeId, themeId);
+    const sampleProducts = await this.idsBy(`SELECT "slug" AS "key", "id" FROM "Product" WHERE "storeId" = $1 AND "sampleOf" = $2`, storeId, theme);
     for (const [index, review] of pack.reviews.entries()) {
       const productId = sampleProducts.get(review.product);
       if (!productId) continue;
@@ -184,7 +193,7 @@ export class StoreKitInstaller {
         `INSERT INTO "ProductReview" ("id","storeId","productId","rating","title","body","authorName","status","verifiedPurchase","createdAt","publishedAt","sampleOf")
          VALUES ($1,$2,$3,$4,$5,$6,$7,'published',FALSE, NOW() - ($8 || ' days')::interval, NOW() - ($8 || ' days')::interval, $9)
          ON CONFLICT ("id") DO NOTHING RETURNING "id"`,
-        [`review-sample-${themeId}-${storeId}-${index}`, storeId, productId, review.rating, review.title, review.body, review.author, String(3 + index * 4), themeId],
+        [`review-sample-${themeId}-${storeId}-${index}`, storeId, productId, review.rating, review.title, review.body, review.author, String(3 + index * 4), theme],
       );
       added.reviews += inserted.rows.length;
     }

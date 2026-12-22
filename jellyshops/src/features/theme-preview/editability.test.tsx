@@ -4,7 +4,8 @@ import { DrawnWords, DrawnWordsContext, StoreWordsContext, wordsAt } from "@jell
 import { getBlockDefinition, listSectionDefinitions } from "@jelly/storefront-registry";
 import { STOREFRONT_WORDS, type StorefrontWordKey } from "@jelly/storefront-schema";
 import { baselineMenus, baselinePhotos, baselineSections, BASELINE_GROUPS, BaselineSections, fuzzedBaselineSections } from "./section-baseline";
-import { jellyMinimalPreview, themePreviewEntries } from "./configs";
+import { jellyMinimalPreview } from "./configs";
+import { allPreviewEntries } from "./preset-previews";
 import { SAMPLE_ARTICLES, sampleArticle } from "./sample-articles";
 import { TemplatePreview } from "./template-preview";
 import { snapshotFromStarterPack } from "./preview-fixtures";
@@ -140,7 +141,7 @@ describe("editability: the platform's own sections", () => {
 });
 
 describe("editability: every design's pages", () => {
-  for (const { path, config } of themePreviewEntries()) {
+  for (const { path, config } of allPreviewEntries()) {
     it(`${path}: every text can be changed`, async () => {
       const marked = { ...config, themeSettings: { ...config.themeSettings, words } };
       const known = new Known(settingDefaults, SETTING_FALLBACKS, config, snapshotFromStarterPack(config.pack ?? getStarterPack(config.packId), config.themeId, config.themeSettings), sampleMenus, reviews, SAMPLE_PAGES, SAMPLE_ARTICLES, sampleArticle);

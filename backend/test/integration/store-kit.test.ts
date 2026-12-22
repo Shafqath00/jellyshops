@@ -48,6 +48,36 @@ describe("store kit installer (sample content)", () => {
   });
   afterEach(async () => { await database.close(); });
 
+  it("adds a look's own sample shop, reading its photos from the theme", async () => {
+    const read: string[] = [];
+    const installer = new StoreKitInstaller({ ...ports, photos: { read: async (themeId, name) => { read.push(themeId); return Buffer.from(name); } } });
+    const shop = getDemoPack("jelly-origin:home")!;
+    const result = await installer.install("store-a", "jelly-origin:home");
+    expect(result).toMatchObject({ themeId: "jelly-origin:home", done: true, problems: [], added: { products: shop.products.length, collections: shop.collections.length } });
+    expect([...new Set(read)]).toEqual(["jelly-origin"]);
+
+    // The store's design is that look, so its samples are the ones offered; on another design they are not.
+    const theme = (themeId: string) => database.query(`INSERT INTO "ThemeConfiguration" ("storeId","revision","themeId","themeVersion","settings","updatedAt") VALUES ('store-a',0,$1,'1.0.0','{}'::jsonb,CURRENT_TIMESTAMP) ON CONFLICT ("storeId") DO UPDATE SET "themeId" = EXCLUDED."themeId"`, [themeId]);
+    await database.query(`INSERT INTO "StorefrontWorkspace" ("storeId","generation","starterPackId","updatedAt") VALUES ('store-a',1,'jelly-origin:home',CURRENT_TIMESTAMP)`);
+    await theme("jelly-origin");
+    expect(await installer.status("store-a")).toMatchObject({ currentThemeId: "jelly-origin:home", installedFrom: ["jelly-origin"] });
+    await theme("jelly-diode");
+    expect((await installer.status("store-a")).currentThemeId).toBe("jelly-diode");
+  });
+
+  it("finds the samples through the searches the design's menus link to", async () => {
+    const shop = getDemoPack("jelly-origin")!;
+    await new StoreKitInstaller(ports).install("store-a", "jelly-origin");
+    const found = async (query: string) => (await catalog.listProducts("store-a", { query, limit: 50 } as never)).nodes.map((product) => product.handle).sort();
+    const tagged = (word: string) => shop.products.filter((product) => product.tags.some((tag) => tag.toLowerCase() === word)).map((product) => product.handle).sort();
+    const women = await found("women"), men = await found("men");
+    expect(women).toEqual(tagged("women"));
+    // "men" is part of the word "women", and must not bring in what is only for women.
+    expect(men).toEqual(tagged("men"));
+    expect(women).not.toEqual(men);
+    expect(await found("no such thing")).toEqual([]);
+  });
+
   it("fills a store with the pack, every row marked as a sample, and leaves other stores alone", async () => {
     const installer = new StoreKitInstaller(ports);
     const result = await installer.install("store-a", THEME);

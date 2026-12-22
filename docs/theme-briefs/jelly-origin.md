@@ -56,6 +56,18 @@ The email sign-up and the footer are the footer group, so they are on every page
 - **The buying column**: size, colour, quantity, Add to bag, delivery estimate, then fold-out description and details, in one
   section next to the photos.
 
+## Three looks
+
+One theme, one stylesheet, one set of pages; each look is a preset file (`presets/*.json`, see the developer guide).
+
+| Look | For | Colours | Type and shape | Home page order after the header photo |
+| --- | --- | --- | --- | --- |
+| Fashion (default) | Clothes, shoes, accessories | White, near-black, Fern green | Jost and Inter; 8px corners; 4:5 photos | Categories, new in, story, outfit, how it works |
+| Home goods | Ceramics, linen, lighting, small furniture | White, flax, indigo; iron footer | Libre Baskerville and Work Sans; square buttons and square photos | Categories, a corner to read in, new in, story on indigo, how it works |
+| Beauty | Skincare, bath, hair, make-up | Porcelain, pale blue, beetroot | Cormorant Garamond and DM Sans; thin icons; ratings on cards; 4:5 photos | Six products, story on beetroot, categories, two steps, how to choose |
+
+Previews: `/theme-preview/jelly-origin`, `/theme-preview/jelly-origin-home`, `/theme-preview/jelly-origin-beauty`.
+
 ## How it is built
 
 Only shared parts: header, footer and overlay groups; one main section per page type; settings; tokens. `theme.css` sets token

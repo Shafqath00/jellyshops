@@ -88,13 +88,16 @@ function visitMenu(items: unknown, path: string, issues: V4StarterPackIssue[]): 
   }
 }
 
-/** `supportedPackIds` adds starter packs that ship with themes beyond the four built-in ones. */
+/**
+ * `supportedPackIds` adds starter packs that ship with themes beyond the four built-in ones. A pack is named after its
+ * theme, or `<theme id>:<preset>` for one of the theme's presets.
+ */
 export function validateV4StarterPack(value: unknown, supportedPackIds: readonly string[] = []): V4StarterPackIssue[] {
   const issues: V4StarterPackIssue[] = [];
   if (!isRecord(value)) return [{ code: "INVALID_STARTER", path: "$", message: "Starter pack must be an object" }];
   const pack = value as unknown as V4StarterPack;
 
-  if ((!supportedThemes.has(pack.id) && !supportedPackIds.includes(pack.id)) || pack.theme?.themeId !== pack.id || !themeVersionSchema.safeParse(pack.version).success) {
+  if ((!supportedThemes.has(pack.id) && !supportedPackIds.includes(pack.id)) || pack.theme?.themeId !== String(pack.id).split(":")[0] || !themeVersionSchema.safeParse(pack.version).success) {
     issues.push({ code: "INVALID_THEME", path: "theme", message: "Starter theme identity and semantic version must be supported" });
   }
   if (!isRecord(pack.theme?.settings)) issues.push({ code: "INVALID_THEME", path: "theme.settings", message: "Theme settings must be an object" });

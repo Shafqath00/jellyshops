@@ -144,6 +144,7 @@
   --j-color-on-primary: var(--jelly-scheme-1-button-text, var(--theme-background, #ffffff));
   --j-color-secondary: var(--jelly-scheme-1-secondary, var(--j-color-text));
   --j-color-on-secondary: var(--jelly-scheme-1-on-secondary, var(--j-color-bg));
+  --j-color-accent: var(--jelly-scheme-1-accent, var(--theme-accent, var(--j-color-text)));
 }
 :where([data-jelly-theme]) [data-scheme="scheme2"] {
   --j-color-bg: var(--jelly-scheme-2-bg, var(--theme-background, #ffffff));
@@ -155,6 +156,7 @@
   --j-color-on-primary: var(--jelly-scheme-2-button-text, var(--theme-background, #ffffff));
   --j-color-secondary: var(--jelly-scheme-2-secondary, var(--j-color-text));
   --j-color-on-secondary: var(--jelly-scheme-2-on-secondary, var(--j-color-bg));
+  --j-color-accent: var(--jelly-scheme-2-accent, var(--theme-accent, var(--j-color-text)));
 }
 :where([data-jelly-theme]) [data-scheme="scheme3"] {
   --j-color-bg: var(--jelly-scheme-3-bg, var(--theme-background, #ffffff));
@@ -166,6 +168,7 @@
   --j-color-on-primary: var(--jelly-scheme-3-button-text, var(--theme-background, #ffffff));
   --j-color-secondary: var(--jelly-scheme-3-secondary, var(--j-color-text));
   --j-color-on-secondary: var(--jelly-scheme-3-on-secondary, var(--j-color-bg));
+  --j-color-accent: var(--jelly-scheme-3-accent, var(--theme-accent, var(--j-color-text)));
 }
 :where([data-jelly-theme]) [data-scheme="scheme4"] {
   --j-color-bg: var(--jelly-scheme-4-bg, var(--theme-background, #ffffff));
@@ -177,6 +180,7 @@
   --j-color-on-primary: var(--jelly-scheme-4-button-text, var(--theme-background, #ffffff));
   --j-color-secondary: var(--jelly-scheme-4-secondary, var(--j-color-text));
   --j-color-on-secondary: var(--jelly-scheme-4-on-secondary, var(--j-color-bg));
+  --j-color-accent: var(--jelly-scheme-4-accent, var(--theme-accent, var(--j-color-text)));
 }
 :where([data-jelly-theme]) [data-scheme="scheme5"] {
   --j-color-bg: var(--jelly-scheme-5-bg, var(--theme-background, #ffffff));
@@ -188,6 +192,7 @@
   --j-color-on-primary: var(--jelly-scheme-5-button-text, var(--theme-background, #ffffff));
   --j-color-secondary: var(--jelly-scheme-5-secondary, var(--j-color-text));
   --j-color-on-secondary: var(--jelly-scheme-5-on-secondary, var(--j-color-bg));
+  --j-color-accent: var(--jelly-scheme-5-accent, var(--theme-accent, var(--j-color-text)));
 }
 :where([data-jelly-theme]) [data-scheme="scheme6"] {
   --j-color-bg: var(--jelly-scheme-6-bg, var(--theme-background, #ffffff));
@@ -199,6 +204,7 @@
   --j-color-on-primary: var(--jelly-scheme-6-button-text, var(--theme-background, #ffffff));
   --j-color-secondary: var(--jelly-scheme-6-secondary, var(--j-color-text));
   --j-color-on-secondary: var(--jelly-scheme-6-on-secondary, var(--j-color-bg));
+  --j-color-accent: var(--jelly-scheme-6-accent, var(--theme-accent, var(--j-color-text)));
 }
 :where([data-jelly-theme]) [data-scheme="scheme7"] {
   --j-color-bg: var(--jelly-scheme-7-bg, var(--theme-background, #ffffff));
@@ -210,6 +216,7 @@
   --j-color-on-primary: var(--jelly-scheme-7-button-text, var(--theme-background, #ffffff));
   --j-color-secondary: var(--jelly-scheme-7-secondary, var(--j-color-text));
   --j-color-on-secondary: var(--jelly-scheme-7-on-secondary, var(--j-color-bg));
+  --j-color-accent: var(--jelly-scheme-7-accent, var(--theme-accent, var(--j-color-text)));
 }
 :where([data-jelly-theme]) [data-scheme="scheme8"] {
   --j-color-bg: var(--jelly-scheme-8-bg, var(--theme-background, #ffffff));
@@ -221,6 +228,7 @@
   --j-color-on-primary: var(--jelly-scheme-8-button-text, var(--theme-background, #ffffff));
   --j-color-secondary: var(--jelly-scheme-8-secondary, var(--j-color-text));
   --j-color-on-secondary: var(--jelly-scheme-8-on-secondary, var(--j-color-bg));
+  --j-color-accent: var(--jelly-scheme-8-accent, var(--theme-accent, var(--j-color-text)));
 }
 :where([data-jelly-theme]) [data-scheme="scheme9"] {
   --j-color-bg: var(--jelly-scheme-9-bg, var(--theme-background, #ffffff));
@@ -232,6 +240,7 @@
   --j-color-on-primary: var(--jelly-scheme-9-button-text, var(--theme-background, #ffffff));
   --j-color-secondary: var(--jelly-scheme-9-secondary, var(--j-color-text));
   --j-color-on-secondary: var(--jelly-scheme-9-on-secondary, var(--j-color-bg));
+  --j-color-accent: var(--jelly-scheme-9-accent, var(--theme-accent, var(--j-color-text)));
 }
 :where([data-jelly-theme]) [data-scheme="scheme10"] {
   --j-color-bg: var(--jelly-scheme-10-bg, var(--theme-background, #ffffff));
@@ -243,6 +252,7 @@
   --j-color-on-primary: var(--jelly-scheme-10-button-text, var(--theme-background, #ffffff));
   --j-color-secondary: var(--jelly-scheme-10-secondary, var(--j-color-text));
   --j-color-on-secondary: var(--jelly-scheme-10-on-secondary, var(--j-color-bg));
+  --j-color-accent: var(--jelly-scheme-10-accent, var(--theme-accent, var(--j-color-text)));
 }
 :where([data-jelly-theme]) [data-scheme="scheme11"] {
   --j-color-bg: var(--jelly-scheme-11-bg, var(--theme-background, #ffffff));
@@ -254,6 +264,7 @@
   --j-color-on-primary: var(--jelly-scheme-11-button-text, var(--theme-background, #ffffff));
   --j-color-secondary: var(--jelly-scheme-11-secondary, var(--j-color-text));
   --j-color-on-secondary: var(--jelly-scheme-11-on-secondary, var(--j-color-bg));
+  --j-color-accent: var(--jelly-scheme-11-accent, var(--theme-accent, var(--j-color-text)));
 }
 :where([data-jelly-theme]) [data-scheme="scheme12"] {
   --j-color-bg: var(--jelly-scheme-12-bg, var(--theme-background, #ffffff));
@@ -265,6 +276,7 @@
   --j-color-on-primary: var(--jelly-scheme-12-button-text, var(--theme-background, #ffffff));
   --j-color-secondary: var(--jelly-scheme-12-secondary, var(--j-color-text));
   --j-color-on-secondary: var(--jelly-scheme-12-on-secondary, var(--j-color-bg));
+  --j-color-accent: var(--jelly-scheme-12-accent, var(--theme-accent, var(--j-color-text)));
 }
 :where([data-jelly-theme]) [data-scheme="scheme13"] {
   --j-color-bg: var(--jelly-scheme-13-bg, var(--theme-background, #ffffff));
@@ -276,6 +288,7 @@
   --j-color-on-primary: var(--jelly-scheme-13-button-text, var(--theme-background, #ffffff));
   --j-color-secondary: var(--jelly-scheme-13-secondary, var(--j-color-text));
   --j-color-on-secondary: var(--jelly-scheme-13-on-secondary, var(--j-color-bg));
+  --j-color-accent: var(--jelly-scheme-13-accent, var(--theme-accent, var(--j-color-text)));
 }
 :where([data-jelly-theme]) [data-scheme="scheme14"] {
   --j-color-bg: var(--jelly-scheme-14-bg, var(--theme-background, #ffffff));
@@ -287,6 +300,7 @@
   --j-color-on-primary: var(--jelly-scheme-14-button-text, var(--theme-background, #ffffff));
   --j-color-secondary: var(--jelly-scheme-14-secondary, var(--j-color-text));
   --j-color-on-secondary: var(--jelly-scheme-14-on-secondary, var(--j-color-bg));
+  --j-color-accent: var(--jelly-scheme-14-accent, var(--theme-accent, var(--j-color-text)));
 }
 :where([data-jelly-theme]) [data-scheme="scheme15"] {
   --j-color-bg: var(--jelly-scheme-15-bg, var(--theme-background, #ffffff));
@@ -298,6 +312,7 @@
   --j-color-on-primary: var(--jelly-scheme-15-button-text, var(--theme-background, #ffffff));
   --j-color-secondary: var(--jelly-scheme-15-secondary, var(--j-color-text));
   --j-color-on-secondary: var(--jelly-scheme-15-on-secondary, var(--j-color-bg));
+  --j-color-accent: var(--jelly-scheme-15-accent, var(--theme-accent, var(--j-color-text)));
 }
 :where([data-jelly-theme]) [data-scheme="scheme16"] {
   --j-color-bg: var(--jelly-scheme-16-bg, var(--theme-background, #ffffff));
@@ -309,6 +324,7 @@
   --j-color-on-primary: var(--jelly-scheme-16-button-text, var(--theme-background, #ffffff));
   --j-color-secondary: var(--jelly-scheme-16-secondary, var(--j-color-text));
   --j-color-on-secondary: var(--jelly-scheme-16-on-secondary, var(--j-color-bg));
+  --j-color-accent: var(--jelly-scheme-16-accent, var(--theme-accent, var(--j-color-text)));
 }
 :where([data-jelly-theme]) [data-scheme="page"] {
   --j-color-bg: var(--jelly-scheme-page-bg, var(--theme-background, #ffffff));
@@ -320,6 +336,7 @@
   --j-color-on-primary: var(--jelly-scheme-page-button-text, var(--theme-background, #ffffff));
   --j-color-secondary: var(--jelly-scheme-page-secondary, var(--j-color-text));
   --j-color-on-secondary: var(--jelly-scheme-page-on-secondary, var(--j-color-bg));
+  --j-color-accent: var(--jelly-scheme-page-accent, var(--theme-accent, var(--j-color-text)));
 }
 :where([data-jelly-theme]) [data-scheme="soft"] {
   --j-color-bg: var(--jelly-scheme-soft-bg, var(--theme-background, #ffffff));
@@ -331,6 +348,7 @@
   --j-color-on-primary: var(--jelly-scheme-soft-button-text, var(--theme-background, #ffffff));
   --j-color-secondary: var(--jelly-scheme-soft-secondary, var(--j-color-text));
   --j-color-on-secondary: var(--jelly-scheme-soft-on-secondary, var(--j-color-bg));
+  --j-color-accent: var(--jelly-scheme-soft-accent, var(--theme-accent, var(--j-color-text)));
 }
 :where([data-jelly-theme]) [data-scheme="dark"] {
   --j-color-bg: var(--jelly-scheme-dark-bg, var(--theme-background, #ffffff));
@@ -342,6 +360,7 @@
   --j-color-on-primary: var(--jelly-scheme-dark-button-text, var(--theme-background, #ffffff));
   --j-color-secondary: var(--jelly-scheme-dark-secondary, var(--j-color-text));
   --j-color-on-secondary: var(--jelly-scheme-dark-on-secondary, var(--j-color-bg));
+  --j-color-accent: var(--jelly-scheme-dark-accent, var(--theme-accent, var(--j-color-text)));
 }
 :where([data-jelly-theme]) [data-scheme="custom"] {
   --j-color-bg: var(--section-bg);

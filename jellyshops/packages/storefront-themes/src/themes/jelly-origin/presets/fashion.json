@@ -1,0 +1,13 @@
+{
+  "$comment": "The default look: Jelly Origin exactly as theme.json, starter.json and demo-content.json have it. It changes nothing, so it has no settings, starter or content of its own.",
+  "default": true,
+  "name": "Fashion",
+  "description": "White paper, near-black type and a deep green, for shops that sell clothes, shoes and accessories.",
+  "category": "fashion",
+  "swatches": [
+    "#FFFFFF",
+    "#15181A",
+    "#15181A",
+    "#2F4F3E"
+  ]
+}

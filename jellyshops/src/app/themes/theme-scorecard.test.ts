@@ -49,7 +49,7 @@ const conformanceSource = [path.join(app, "packages/theme-sdk/src"), path.join(a
 const lintBaseline = (JSON.parse(readFileSync(path.join(app, "e2e/design-lint.baseline.json"), "utf8")) as { findings: string[] }).findings;
 
 /** Every theme preview is part of the editability check, so a complete theme is covered as soon as it has a preview. */
-const editabilityChecked = /themePreviewEntries\(\)/.test(readFileSync(path.join(app, "src/features/theme-preview/editability.test.tsx"), "utf8"));
+const editabilityChecked = /allPreviewEntries\(\)/.test(readFileSync(path.join(app, "src/features/theme-preview/editability.test.tsx"), "utf8"));
 
 interface Score {
   theme: string;

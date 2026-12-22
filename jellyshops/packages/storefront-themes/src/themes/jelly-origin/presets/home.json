@@ -1,0 +1,277 @@
+{
+  "$comment": "Home goods look of Jelly Origin: settings, words and sample shop. Pictures home-*.webp are drawings until the photos in docs/theme-photos/jelly-origin-home.md exist.",
+  "name": "Home goods",
+  "description": "White and flax with deep indigo and a bookish serif, for ceramics, linen, lighting and small furniture.",
+  "category": "home",
+  "swatches": [
+    "#FFFFFF",
+    "#26221F",
+    "#2F4A66",
+    "#2F4A66"
+  ],
+  "settings": {
+    "colors": {
+      "surface": "#ECE6D9",
+      "text": "#26221F",
+      "secondary": "#645D53",
+      "primary": "#2F4A66",
+      "accent": "#2F4A66"
+    },
+    "typography": {
+      "headingFont": "Libre Baskerville",
+      "bodyFont": "Work Sans",
+      "headingWeight": 400,
+      "headingSize": 52
+    },
+    "buttons": {
+      "radius": "square"
+    },
+    "layout": {
+      "sectionGap": 104
+    },
+    "productCard": {
+      "imageRatio": "square"
+    },
+    "colorSchemes": {
+      "scheme1": {
+        "text": "#26221F",
+        "button": "#2F4A66"
+      },
+      "scheme2": {
+        "name": "Flax",
+        "background": "#ECE6D9",
+        "text": "#26221F",
+        "button": "#2F4A66"
+      },
+      "scheme3": {
+        "name": "Indigo",
+        "background": "#2F4A66",
+        "buttonText": "#2F4A66"
+      },
+      "scheme4": {
+        "name": "Iron",
+        "background": "#26221F",
+        "buttonText": "#26221F"
+      }
+    },
+    "badges": {
+      "shape": "square",
+      "background": "#9E3A22"
+    },
+    "textRoles": {
+      "cardTitle": {
+        "font": "heading",
+        "weight": "400",
+        "size": "15"
+      }
+    }
+  },
+  "starter": {
+    "origin-announcement": {
+      "text": "New stoneware is on the shelves",
+      "link": "/search?q=stoneware"
+    },
+    "origin-heading-2": {
+      "text": "New pieces, a few times a year"
+    },
+    "origin-text-3": {
+      "text": "A short email when something new is on the shelves. Unsubscribe whenever you like."
+    },
+    "origin-footer": {
+      "text": "Stoneware, linen, lighting and small furniture for rooms that get used."
+    },
+    "origin-link-6": {
+      "label": "Kitchen",
+      "link": "/search?q=kitchen"
+    },
+    "origin-link-7": {
+      "label": "Lighting",
+      "link": "/search?q=lighting"
+    },
+    "origin-link-8": {
+      "label": "Furniture",
+      "link": "/search?q=furniture"
+    },
+    "origin-hero-20": {
+      "eyebrow": "New in",
+      "image": {
+        "url": "/themes/jelly-origin/home-hero.webp",
+        "alt": "An oak table against a dark blue wall with plates, a jug and a mug, under a paper lampshade",
+        "fit": "cover",
+        "focalPoint": {
+          "x": 70,
+          "y": 55
+        }
+      }
+    },
+    "origin-heading-17": {
+      "text": "For the rooms you use most"
+    },
+    "origin-text-18": {
+      "text": "Stoneware, linen, oak and good lamps, plain enough to live with every day."
+    },
+    "origin-collection-card-21": {
+      "label": "Kitchen",
+      "image": {
+        "url": "/themes/jelly-origin/home-tile-kitchen.webp",
+        "alt": "A stack of white plates with a bowl on top, beside a dark blue mug"
+      },
+      "link": "/search?q=kitchen"
+    },
+    "origin-collection-card-22": {
+      "label": "Lighting",
+      "image": {
+        "url": "/themes/jelly-origin/home-tile-lighting.webp",
+        "alt": "A dark blue table lamp below a white paper lampshade"
+      },
+      "link": "/search?q=lighting"
+    },
+    "origin-collection-card-23": {
+      "label": "Linen",
+      "image": {
+        "url": "/themes/jelly-origin/home-tile-linen.webp",
+        "alt": "A dark blue cushion on a pile of folded linen throws"
+      },
+      "link": "/search?q=linen"
+    },
+    "origin-image-with-text-29": {
+      "styleScheme": "scheme3",
+      "image": {
+        "url": "/themes/jelly-origin/home-story.webp",
+        "alt": "Unglazed bowls and jugs drying on a shelf above a potter's bench"
+      },
+      "imagePosition": "right"
+    },
+    "origin-heading-26": {
+      "text": "Clay first, glaze last"
+    },
+    "origin-text-27": {
+      "text": "Each shape dries slowly on an open shelf before it is glazed and fired. The glaze settles a little differently every time, so no two pieces are exactly the same shade."
+    },
+    "origin-shop-the-look-32": {
+      "styleScheme": "scheme2",
+      "heading": "A corner to read in",
+      "image": {
+        "url": "/themes/jelly-origin/home-look.webp",
+        "alt": "A table lamp and a mug on a small oak table, beside an armchair with a linen throw"
+      }
+    },
+    "origin-hotspot-30": {
+      "x": 41,
+      "y": 26
+    },
+    "origin-hotspot-31": {
+      "x": 43
+    },
+    "origin-column-33": {
+      "heading": "Check it fits",
+      "text": "Every product lists its size in centimetres, so you can measure the shelf or the corner first."
+    },
+    "origin-column-34": {
+      "heading": "See it close up",
+      "text": "Zoom in on each photo to look at the glaze, the grain and the weave."
+    },
+    "origin-column-35": {
+      "text": "Not sure about a size or a colour? A real person reads every message and answers it."
+    }
+  },
+  "homeOrder": [
+    "origin-hero-20",
+    "origin-category-grid-24",
+    "origin-shop-the-look-32",
+    "origin-product-grid-25",
+    "origin-image-with-text-29",
+    "origin-multicolumn-36"
+  ],
+  "menus": [
+    {
+      "key": "main",
+      "name": "Main menu",
+      "handle": "main",
+      "items": [
+        {
+          "id": "origin-home-menu-1",
+          "label": "New in",
+          "target": {
+            "kind": "external",
+            "url": "/shop"
+          },
+          "children": []
+        },
+        {
+          "id": "origin-home-menu-2",
+          "label": "Kitchen",
+          "target": {
+            "kind": "external",
+            "url": "/search?q=kitchen"
+          },
+          "children": []
+        },
+        {
+          "id": "origin-home-menu-3",
+          "label": "Lighting",
+          "target": {
+            "kind": "external",
+            "url": "/search?q=lighting"
+          },
+          "children": []
+        },
+        {
+          "id": "origin-home-menu-4",
+          "label": "Furniture",
+          "target": {
+            "kind": "external",
+            "url": "/search?q=furniture"
+          },
+          "children": []
+        },
+        {
+          "id": "origin-home-menu-5",
+          "label": "By material",
+          "target": {
+            "kind": "external",
+            "url": "/shop"
+          },
+          "children": [
+            {
+              "id": "origin-home-menu-5-1",
+              "label": "Stoneware",
+              "target": {
+                "kind": "external",
+                "url": "/search?q=stoneware"
+              },
+              "children": []
+            },
+            {
+              "id": "origin-home-menu-5-2",
+              "label": "Oak",
+              "target": {
+                "kind": "external",
+                "url": "/search?q=oak"
+              },
+              "children": []
+            },
+            {
+              "id": "origin-home-menu-5-3",
+              "label": "Linen",
+              "target": {
+                "kind": "external",
+                "url": "/search?q=linen"
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "origin-home-menu-6",
+          "label": "Our story",
+          "target": {
+            "kind": "external",
+            "url": "/pages/about"
+          },
+          "children": []
+        }
+      ]
+    }
+  ]
+}

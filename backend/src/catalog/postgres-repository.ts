@@ -47,7 +47,14 @@ export class CatalogPostgresRepository implements CatalogAdminRepository {
     const filters = [`p."storeId" = $1`];
     const bind = (value: unknown) => { values.push(value); return `$${values.length}`; };
     if (input.status) filters.push(`p."status" = ${bind(input.status)}::"ProductStatus"`);
-    if (input.query) { values.push(`%${input.query}%`); filters.push(`(p."title" ILIKE $${values.length} OR p."slug" ILIKE $${values.length} OR EXISTS (SELECT 1 FROM "ProductVariant" sv WHERE sv."storeId"=p."storeId" AND sv."productId"=p."id" AND sv."archivedAt" IS NULL AND (sv."sku" ILIKE $${values.length} OR sv."barcode" ILIKE $${values.length})))`); }
+    if (input.query) {
+      const part = bind(`%${input.query}%`);
+      // Tags, type and brand match from the start of a word: a menu link to "men" must not list everything tagged "women".
+      const word = bind(`% ${input.query}%`);
+      filters.push(`(p."title" ILIKE ${part} OR p."slug" ILIKE ${part} OR (' ' || COALESCE(p."productType", '')) ILIKE ${word} OR (' ' || COALESCE(p."vendor", '')) ILIKE ${word}
+        OR EXISTS (SELECT 1 FROM unnest(p."tags") AS tag WHERE (' ' || tag) ILIKE ${word})
+        OR EXISTS (SELECT 1 FROM "ProductVariant" sv WHERE sv."storeId"=p."storeId" AND sv."productId"=p."id" AND sv."archivedAt" IS NULL AND (sv."sku" ILIKE ${part} OR sv."barcode" ILIKE ${part})))`);
+    }
     if (input.collectionId) filters.push(`p."collectionIds" @> ARRAY[${bind(input.collectionId)}]::text[]`);
     if (input.productType) filters.push(`lower(p."productType") = lower(${bind(input.productType)})`);
     if (input.vendor) filters.push(`lower(p."vendor") = lower(${bind(input.vendor)})`);

@@ -187,6 +187,8 @@ export function contractSchemeRoles(scheme: ContractScheme): Record<string, stri
     "--j-color-on-primary": source.buttonText,
     "--j-color-secondary": own("secondary", "var(--j-color-text)"),
     "--j-color-on-secondary": own("on-secondary", "var(--j-color-bg)"),
+    // The theme's highlight, unless it cannot be read on this scheme (then its text colour; see theme-style-settings.ts).
+    ...(scheme === "custom" ? {} : { "--j-color-accent": own("accent", "var(--theme-accent, var(--j-color-text))") }),
   };
 }
 

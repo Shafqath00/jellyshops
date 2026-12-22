@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { axeOnStyledCopy } from "./fixtures/styled-copy";
 import { measureStorefrontPage } from "../src/lib/design-lint/measure";
 import { compareWithBaseline, contrastFinding, findingsReport, lintPage, type DesignFinding } from "../src/lib/design-lint/rules";
-import { themePreviewEntries } from "../src/features/theme-preview/configs";
+import { allPreviewEntries } from "../src/features/theme-preview/preset-previews";
 import { BASELINE_GROUPS } from "../src/features/theme-preview/section-baseline";
 
 /**
@@ -13,8 +13,8 @@ import { BASELINE_GROUPS } from "../src/features/theme-preview/section-baseline"
  * Jelly Design Contract. Needs no store, sign-in or backend. Fails only on problems that are not in
  * design-lint.baseline.json; JELLY_DESIGN_LINT_UPDATE=1 rewrites the baseline.
  */
-// Every theme preview: the built-in themes and every generated theme (built on a base design with `extends`).
-const themes = themePreviewEntries().map(({ path, config, base }) => ({ path, frame: `${config.name} style guide`, ready: config.name, base }));
+// Every theme preview: the built-in themes and every generated theme (built on a base design with `extends`) and every preset.
+const themes = allPreviewEntries().map(({ path, config, base }) => ({ path, frame: `${config.name} style guide`, ready: config.name, base }));
 const pages = ["Home", "Collection", "Product", "Cart", "Search", "Page", "Blog", "Article", "404"] as const;
 const devices = [["Desktop", "desktop"], ["Tablet", "tablet"], ["Mobile", "mobile"]] as const;
 

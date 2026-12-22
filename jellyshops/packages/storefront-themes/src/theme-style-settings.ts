@@ -498,6 +498,7 @@ export function resolveThemeStyleTokens(settings: Record<string, unknown>, defau
   if (changed.length) tokens["--jelly-type-roles"] = changed.join(" ");
 
   const schemes = record(settings.colorSchemes);
+  const accent = String(record(settings.colors).accent ?? "");
   for (const [index, id] of COLOR_SCHEME_IDS.entries()) {
     const saved = record(schemes[id]);
     const fallback = schemeDefaults(defaults, id);
@@ -520,6 +521,8 @@ export function resolveThemeStyleTokens(settings: Record<string, unknown>, defau
     if (border) tokens[`--jelly-scheme-${n}-border`] = border;
     const muted = pick("muted", "");
     if (muted) tokens[`--jelly-scheme-${n}-muted`] = readableTextColour(muted, background);
+    // The highlight colour (small headings, stars, links) on a scheme of about the same colour would disappear.
+    if (hex.test(accent) && hex.test(background) && contrastRatio(accent, background) < 4.5) tokens[`--jelly-scheme-${n}-accent`] = `var(--jelly-scheme-${n}-text)`;
   }
   // The older Page / Soft / Dark choices are aliases of the theme's schemes, so they follow the merchant's scheme
   // colours. Themes without schemes get the theme colours (Dark = the theme's text and background swapped).
@@ -537,7 +540,7 @@ export function resolveThemeStyleTokens(settings: Record<string, unknown>, defau
     tokens[`--jelly-scheme-${id}-button`] = n ? `var(--jelly-scheme-${n}-button)` : text;
     tokens[`--jelly-scheme-${id}-button-text`] = n ? `var(--jelly-scheme-${n}-button-text)` : bg;
     // Only aliased when the theme scheme has them, so the roles' own fallbacks still apply otherwise.
-    for (const part of ["secondary", "on-secondary", "border", "muted"]) {
+    for (const part of ["secondary", "on-secondary", "border", "muted", "accent"]) {
       if (n && tokens[`--jelly-scheme-${n}-${part}`]) tokens[`--jelly-scheme-${id}-${part}`] = `var(--jelly-scheme-${n}-${part})`;
     }
   }

@@ -1,0 +1,557 @@
+{
+  "currency": "GBP",
+  "collections": [
+    {
+      "handle": "skincare",
+      "title": "Skincare",
+      "image": "beauty-tile-skincare",
+      "description": "Cleanser, serum and cream for a short routine, morning and night."
+    },
+    {
+      "handle": "bath-and-body",
+      "title": "Bath and body",
+      "image": "beauty-tile-body",
+      "description": "Soap and washes for the shower, the bath and the basin."
+    },
+    {
+      "handle": "hair",
+      "title": "Hair",
+      "image": "beauty-tile-hair",
+      "description": "Shampoo and a good comb for everyday washing."
+    },
+    {
+      "handle": "make-up",
+      "title": "Make-up",
+      "image": "beauty-lip-balm",
+      "description": "A few easy basics for lips and cheeks."
+    },
+    {
+      "handle": "tools",
+      "title": "Tools",
+      "image": "beauty-hair-comb",
+      "description": "Brushes and combs that are pleasant to use and simple to clean."
+    }
+  ],
+  "products": [
+    {
+      "handle": "daily-face-cream",
+      "title": "Daily face cream",
+      "type": "Face cream",
+      "vendor": "Sample Studio",
+      "collections": [
+        "skincare"
+      ],
+      "description": "A light cream for morning and night that sinks in quickly and sits well under make-up. It has a soft, matt feel and no added scent.",
+      "images": [
+        "beauty-face-cream",
+        "beauty-texture"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "30 ml",
+            "50 ml"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "daily-face-cream-30-ml",
+          "options": {
+            "Size": "30 ml"
+          },
+          "priceMinor": 1800,
+          "stock": 24
+        },
+        {
+          "sku": "daily-face-cream-50-ml",
+          "options": {
+            "Size": "50 ml"
+          },
+          "priceMinor": 2600,
+          "stock": 18
+        }
+      ],
+      "tags": [
+        "Skincare",
+        "Moisturisers",
+        "Dry skin",
+        "Size:30 ml",
+        "Size:50 ml"
+      ],
+      "specifications": {
+        "Skin type": "Normal to dry",
+        "How to use": "Smooth a small amount over a clean face, morning and evening",
+        "Main ingredients": "Glycerin, squalane, shea butter",
+        "Scent": "None added"
+      }
+    },
+    {
+      "handle": "hydrating-face-serum",
+      "title": "Hydrating face serum",
+      "type": "Serum",
+      "vendor": "Sample Studio",
+      "collections": [
+        "skincare"
+      ],
+      "description": "A thin, water-based serum to wear under a cream. Two or three drops cover the whole face and neck, and it dries without feeling sticky.",
+      "images": [
+        "beauty-face-serum"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "30 ml",
+            "50 ml"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "hydrating-face-serum-30-ml",
+          "options": {
+            "Size": "30 ml"
+          },
+          "priceMinor": 2400,
+          "stock": 20
+        },
+        {
+          "sku": "hydrating-face-serum-50-ml",
+          "options": {
+            "Size": "50 ml"
+          },
+          "priceMinor": 3400,
+          "stock": 9
+        }
+      ],
+      "tags": [
+        "Skincare",
+        "Moisturisers",
+        "Combination skin",
+        "Size:30 ml",
+        "Size:50 ml"
+      ],
+      "specifications": {
+        "Skin type": "All, including combination",
+        "How to use": "Press two or three drops into damp skin, then add your cream",
+        "Main ingredients": "Glycerin, hyaluronic acid, panthenol"
+      }
+    },
+    {
+      "handle": "oat-cream-cleanser",
+      "title": "Oat cream cleanser",
+      "type": "Cleanser",
+      "vendor": "Sample Studio",
+      "collections": [
+        "skincare"
+      ],
+      "description": "A soft cream that lifts off the day, light make-up included, and rinses away with warm water. Skin feels clean and not tight.",
+      "images": [
+        "beauty-cream-cleanser",
+        "beauty-texture"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "100 ml",
+            "200 ml"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "oat-cream-cleanser-100-ml",
+          "options": {
+            "Size": "100 ml"
+          },
+          "priceMinor": 1400,
+          "stock": 26
+        },
+        {
+          "sku": "oat-cream-cleanser-200-ml",
+          "options": {
+            "Size": "200 ml"
+          },
+          "priceMinor": 2200,
+          "stock": 0
+        }
+      ],
+      "tags": [
+        "Skincare",
+        "Cleansers",
+        "Dry skin",
+        "Size:100 ml",
+        "Size:200 ml"
+      ],
+      "specifications": {
+        "Skin type": "Normal to dry",
+        "How to use": "Massage over a damp face, then rinse or wipe off with a warm cloth",
+        "Main ingredients": "Colloidal oat, sunflower oil, glycerin",
+        "Scent": "None added"
+      }
+    },
+    {
+      "handle": "rosemary-body-wash",
+      "title": "Rosemary body wash",
+      "type": "Body wash",
+      "vendor": "Sample Studio",
+      "collections": [
+        "bath-and-body"
+      ],
+      "description": "A low-foam wash with a fresh, green rosemary scent. The pump gives the right amount for a shower, and it works as a hand wash by the basin too.",
+      "images": [
+        "beauty-body-wash"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "300 ml",
+            "500 ml"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "rosemary-body-wash-300-ml",
+          "options": {
+            "Size": "300 ml"
+          },
+          "priceMinor": 1300,
+          "stock": 30
+        },
+        {
+          "sku": "rosemary-body-wash-500-ml",
+          "options": {
+            "Size": "500 ml"
+          },
+          "priceMinor": 1900,
+          "stock": 16
+        }
+      ],
+      "tags": [
+        "Bath and body",
+        "Body wash",
+        "Shower",
+        "Size:300 ml",
+        "Size:500 ml"
+      ],
+      "specifications": {
+        "Skin type": "All",
+        "How to use": "Work one or two pumps into a lather on wet skin, then rinse",
+        "Main ingredients": "Coconut-derived cleansers, aloe vera, rosemary oil",
+        "Scent": "Rosemary and lemon"
+      }
+    },
+    {
+      "handle": "oat-soap-bar",
+      "title": "Oat soap bar",
+      "type": "Soap",
+      "vendor": "Sample Studio",
+      "collections": [
+        "bath-and-body"
+      ],
+      "description": "A solid, long-lasting bar for hands and body with a creamy lather and a faint, biscuity scent. Keep it on a dish that drains and it stays firm.",
+      "images": [
+        "beauty-soap-bar"
+      ],
+      "variants": [
+        {
+          "sku": "oat-soap-bar",
+          "options": {},
+          "priceMinor": 700,
+          "stock": 40
+        }
+      ],
+      "tags": [
+        "Bath and body",
+        "Soap",
+        "Cleansers",
+        "Dry skin"
+      ],
+      "specifications": {
+        "Weight": "150 g",
+        "Skin type": "All, including dry",
+        "How to use": "Lather between wet hands, wash and rinse",
+        "Main ingredients": "Olive oil, shea butter, ground oats"
+      }
+    },
+    {
+      "handle": "everyday-shampoo",
+      "title": "Everyday shampoo",
+      "type": "Shampoo",
+      "vendor": "Sample Studio",
+      "collections": [
+        "hair"
+      ],
+      "description": "A mild shampoo for washing as often as you like. It rinses out easily and leaves hair soft enough to comb through while wet.",
+      "images": [
+        "beauty-shampoo"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "250 ml",
+            "500 ml"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "everyday-shampoo-250-ml",
+          "options": {
+            "Size": "250 ml"
+          },
+          "priceMinor": 1400,
+          "stock": 22
+        },
+        {
+          "sku": "everyday-shampoo-500-ml",
+          "options": {
+            "Size": "500 ml"
+          },
+          "priceMinor": 2400,
+          "stock": 14
+        }
+      ],
+      "compareAtPriceMinor": 1750,
+      "tags": [
+        "Hair",
+        "Shampoo",
+        "Sale",
+        "Size:250 ml",
+        "Size:500 ml"
+      ],
+      "specifications": {
+        "Hair type": "All, including coloured hair",
+        "How to use": "Massage into wet hair, rinse well and repeat if you need to",
+        "Main ingredients": "Coconut-derived cleansers, glycerin, nettle extract",
+        "Scent": "Light citrus"
+      }
+    },
+    {
+      "handle": "wide-tooth-comb",
+      "title": "Wide-tooth comb",
+      "type": "Comb",
+      "vendor": "Sample Studio",
+      "collections": [
+        "hair",
+        "tools"
+      ],
+      "description": "A smooth wooden comb with wide, rounded teeth for detangling wet or curly hair. It fits a wash bag and feels good in the hand.",
+      "images": [
+        "beauty-hair-comb"
+      ],
+      "variants": [
+        {
+          "sku": "wide-tooth-comb",
+          "options": {},
+          "priceMinor": 1200,
+          "stock": 25
+        }
+      ],
+      "tags": [
+        "Hair",
+        "Tools",
+        "Comb"
+      ],
+      "specifications": {
+        "Material": "Beech wood, oiled",
+        "Size": "18 x 6 cm",
+        "Hair type": "All, good for thick or curly hair",
+        "How to use": "Start at the ends and work up. Wipe dry after use"
+      }
+    },
+    {
+      "handle": "tinted-lip-balm",
+      "title": "Tinted lip balm",
+      "type": "Lip balm",
+      "vendor": "Sample Studio",
+      "collections": [
+        "make-up"
+      ],
+      "description": "A sheer wash of colour in a balm that feels like bare lips. One layer for a hint of a shade, two for an evening.",
+      "images": [
+        "beauty-lip-balm"
+      ],
+      "options": [
+        {
+          "name": "Shade",
+          "values": [
+            "Beetroot",
+            "Rosewood",
+            "Fig",
+            "Bare"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "tinted-lip-balm-beetroot",
+          "options": {
+            "Shade": "Beetroot"
+          },
+          "priceMinor": 900,
+          "stock": 18
+        },
+        {
+          "sku": "tinted-lip-balm-rosewood",
+          "options": {
+            "Shade": "Rosewood"
+          },
+          "priceMinor": 900,
+          "stock": 21
+        },
+        {
+          "sku": "tinted-lip-balm-fig",
+          "options": {
+            "Shade": "Fig"
+          },
+          "priceMinor": 900,
+          "stock": 0
+        },
+        {
+          "sku": "tinted-lip-balm-bare",
+          "options": {
+            "Shade": "Bare"
+          },
+          "priceMinor": 900,
+          "stock": 27
+        }
+      ],
+      "tags": [
+        "Make-up",
+        "Lips",
+        "Shade:Beetroot",
+        "Shade:Rosewood",
+        "Shade:Fig",
+        "Shade:Bare"
+      ],
+      "specifications": {
+        "Size": "3.5 g",
+        "Finish": "Sheer, with a soft shine",
+        "How to use": "Apply straight from the stick, as often as you like",
+        "Main ingredients": "Castor oil, shea butter, candelilla wax"
+      }
+    },
+    {
+      "handle": "soft-powder-brush",
+      "title": "Soft powder brush",
+      "type": "Make-up brush",
+      "vendor": "Sample Studio",
+      "collections": [
+        "make-up",
+        "tools"
+      ],
+      "description": "A full, rounded brush for loose powder or blusher. The bristles are dense enough to pick up colour and soft enough to blend it out.",
+      "images": [
+        "beauty-powder-brush"
+      ],
+      "variants": [
+        {
+          "sku": "soft-powder-brush",
+          "options": {},
+          "priceMinor": 1700,
+          "stock": 15
+        }
+      ],
+      "compareAtPriceMinor": 2200,
+      "tags": [
+        "Make-up",
+        "Tools",
+        "Brushes",
+        "Sale"
+      ],
+      "specifications": {
+        "Material": "Synthetic bristles, painted wooden handle",
+        "Length": "17 cm",
+        "How to use": "Tap off the extra powder, then sweep on in circles",
+        "Care": "Wash with mild soap, dry flat"
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "product": "daily-face-cream",
+      "rating": 5,
+      "title": "Good under make-up",
+      "body": "It sinks in while I make a coffee, and my foundation goes on smoothly over it.",
+      "author": "Hannah, Norwich"
+    },
+    {
+      "product": "hydrating-face-serum",
+      "rating": 4,
+      "title": "Light and not sticky",
+      "body": "Nice texture and a little goes a long way. I would like a pump instead of a dropper.",
+      "author": "Aisha, Birmingham"
+    },
+    {
+      "product": "rosemary-body-wash",
+      "rating": 5,
+      "title": "Smells like a garden",
+      "body": "Fresh without being strong. The whole house uses it now.",
+      "author": "Callum, Edinburgh"
+    },
+    {
+      "product": "wide-tooth-comb",
+      "rating": 5,
+      "title": "Great for curls",
+      "body": "Goes through wet curls without pulling, and it feels solid.",
+      "author": "Naomi, Manchester"
+    },
+    {
+      "product": "tinted-lip-balm",
+      "rating": 5,
+      "title": "Beetroot is lovely",
+      "body": "Just enough colour for work, and it is easy to put on without a mirror.",
+      "author": "Beth, Swansea"
+    },
+    {
+      "product": "everyday-shampoo",
+      "rating": 4,
+      "title": "Simple and gentle",
+      "body": "Not much foam, which took some getting used to. My hair feels soft afterwards.",
+      "author": "Rob, Sheffield"
+    }
+  ],
+  "pages": [
+    {
+      "handle": "about",
+      "title": "Our story",
+      "body": [
+        "We sell a small range of skincare, bath, hair and make-up basics, and we explain each one in plain words.",
+        "Replace this text with your own story: who you are, what you make or choose, and why."
+      ]
+    },
+    {
+      "handle": "delivery",
+      "title": "Delivery",
+      "body": [
+        "We send orders tracked, with bottles and jars wrapped for the journey.",
+        "Replace this text with your real delivery times and prices."
+      ]
+    },
+    {
+      "handle": "returns",
+      "title": "Returns",
+      "body": [
+        "Changed your mind? Send it back unopened, with any seal still in place.",
+        "Replace this text with your own returns policy."
+      ]
+    },
+    {
+      "handle": "routine-guide",
+      "title": "Routine guide",
+      "body": [
+        "Morning: cleanse or rinse with water, press in a little serum, then smooth on cream.",
+        "Evening: take off make-up with the cleanser, then use serum and cream again.",
+        "If you are new to a product, try a small patch on your arm first and stop using it if your skin does not like it.",
+        "Replace this text with a routine for your own range."
+      ]
+    }
+  ]
+}

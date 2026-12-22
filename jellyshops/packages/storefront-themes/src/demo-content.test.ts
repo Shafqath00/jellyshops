@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { demoPackPhotos, demoPackProblems, getDemoPack, listDemoPackThemeIds, type DemoPack } from "./demo-content.js";
 
 const themes = join(dirname(fileURLToPath(import.meta.url)), "themes");
-const folderOf = (themeId: string) => themeId; // theme folders are named after their id
+const folderOf = (packId: string) => packId.split(":")[0]; // theme folders are named after their id; a preset uses its theme's photos
 
 describe("sample content packs", () => {
   it("lists the themes that ship one", () => {

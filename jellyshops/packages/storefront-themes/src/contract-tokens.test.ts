@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { CONTRACT_SCHEMES, contractSchemeRoles, CONTRACT_BREAKPOINTS, CONTRACT_PHONE_TOKENS, CONTRACT_SPACE, CONTRACT_TABLET_TOKENS, CONTRACT_TOKENS, CONTRACT_TYPE_PRESETS, contractTokenCss, isContractToken } from "./contract-tokens";
+import { resolveStorefrontThemeTokens } from "./storefront-theme-tokens";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const themesCss = join(appRoot, "src/app/themes");
@@ -53,7 +54,8 @@ describe("design contract tokens", () => {
     for (const scheme of CONTRACT_SCHEMES) {
       const roles = contractSchemeRoles(scheme);
       expect(Object.keys(roles).every(isContractToken)).toBe(true);
-      expect(Object.keys(roles).sort()).toEqual(["--j-color-bg", "--j-color-border", "--j-color-muted", "--j-color-on-primary", "--j-color-on-secondary", "--j-color-primary", "--j-color-secondary", "--j-color-surface", "--j-color-text"]);
+      // A section with its own colours keeps the highlight it had: there is no telling whether it can be read there.
+      expect(Object.keys(roles).sort()).toEqual([...(scheme === "custom" ? [] : ["--j-color-accent"]), "--j-color-bg", "--j-color-border", "--j-color-muted", "--j-color-on-primary", "--j-color-on-secondary", "--j-color-primary", "--j-color-secondary", "--j-color-surface", "--j-color-text"]);
       expect(contractTokenCss()).toContain(`[data-scheme="${scheme}"] {`);
     }
     expect(contractSchemeRoles("scheme3")["--j-color-bg"]).toContain("--jelly-scheme-3-bg");
@@ -62,5 +64,12 @@ describe("design contract tokens", () => {
     // A scheme's own optional colours replace the tints only when set (T7).
     expect(contractSchemeRoles("scheme12")["--j-color-muted"]).toBe("var(--jelly-scheme-12-muted, color-mix(in srgb, var(--j-color-text) 82%, var(--j-color-bg)))");
     expect(contractSchemeRoles("custom")["--j-color-secondary"]).toBe("var(--j-color-text)");
+  });
+
+  it("gives up the highlight colour on a scheme it cannot be read on", () => {
+    const tokens = resolveStorefrontThemeTokens("jelly-origin", { colors: { accent: "#2F4A66" }, colorSchemes: { scheme3: { background: "#2F4A66", text: "#FFFFFF" } } }) as Record<string, string>;
+    expect(tokens["--jelly-scheme-3-accent"]).toBe("var(--jelly-scheme-3-text)");
+    expect(tokens["--jelly-scheme-1-accent"]).toBeUndefined();
+    expect(contractSchemeRoles("scheme3")["--j-color-accent"]).toBe("var(--jelly-scheme-3-accent, var(--theme-accent, var(--j-color-text)))");
   });
 });

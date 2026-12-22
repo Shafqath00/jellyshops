@@ -9,6 +9,7 @@ import { applyBindingValues } from "@/features/storefront/dynamic-settings";
 import { resolveStorefrontRoute, type ResolvedStorefrontRoute } from "@/features/storefront/resource-loader";
 import { RuntimeStorefrontView } from "@/features/storefront/runtime-storefront-view";
 import { themePreviewEntries, type ThemePreviewConfig } from "./configs";
+import { allPreviewEntries } from "./preset-previews";
 import { previewCatalogProduct, snapshotFromStarterPack } from "./preview-fixtures";
 import { TemplatePreview } from "./template-preview";
 
@@ -32,7 +33,7 @@ const request = (type: (typeof pageTypes)[number]) => type === "search"
   ? { type, context: { type: "search" as const, query: "linen", state: "results" as const, resultCount: 0, results: [] } }
   : type === "product" ? { type, handle: "sample-product" } : type === "collection" ? { type, handle: "sample" } : type === "page" ? { type, handle: "about" } : { type };
 
-describe.each(themePreviewEntries().map(({ path, config }) => [path, config] as const))("%s", (_path, config) => {
+describe.each(allPreviewEntries().map(({ path, config }) => [path, config] as const))("%s", (_path, config) => {
   const pack = getStarterPack(config.packId);
   const snapshot = snapshotFromStarterPack(pack, config.themeId);
 

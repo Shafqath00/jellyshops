@@ -1,0 +1,594 @@
+{
+  "currency": "GBP",
+  "collections": [
+    {
+      "handle": "home-new",
+      "title": "New in",
+      "image": "home-lamp",
+      "description": "The latest pieces, a few at a time."
+    },
+    {
+      "handle": "home-kitchen",
+      "title": "Kitchen and table",
+      "image": "home-plates",
+      "description": "Plates, mugs and boards for every meal of the week."
+    },
+    {
+      "handle": "home-lighting",
+      "title": "Lighting",
+      "image": "home-pendant",
+      "description": "Lamps and shades that give a soft, even light."
+    },
+    {
+      "handle": "home-linen",
+      "title": "Linen",
+      "image": "home-throw",
+      "description": "Throws and cushion covers in washed linen."
+    },
+    {
+      "handle": "home-furniture",
+      "title": "Small furniture",
+      "image": "home-side-table",
+      "description": "Oak tables and stools that fit into small corners."
+    }
+  ],
+  "products": [
+    {
+      "handle": "lighting-stoneware-table-lamp",
+      "title": "Stoneware table lamp",
+      "type": "Lamp",
+      "vendor": "Sample Studio",
+      "collections": [
+        "home-lighting",
+        "home-new"
+      ],
+      "description": "A rounded stoneware base with a plain linen shade. The light falls mostly downwards, so it works beside a chair as well as on a chest of drawers.",
+      "images": [
+        "home-lamp",
+        "home-look"
+      ],
+      "options": [
+        {
+          "name": "Colour",
+          "values": [
+            "Chalk",
+            "Indigo"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "home-lamp-chalk",
+          "options": {
+            "Colour": "Chalk"
+          },
+          "priceMinor": 8900,
+          "stock": 9
+        },
+        {
+          "sku": "home-lamp-indigo",
+          "options": {
+            "Colour": "Indigo"
+          },
+          "priceMinor": 8900,
+          "stock": 6
+        }
+      ],
+      "tags": [
+        "Lighting",
+        "Lamps",
+        "Stoneware",
+        "Living room",
+        "Bedroom",
+        "Material:Stoneware",
+        "Colour:Chalk",
+        "Colour:Indigo"
+      ],
+      "specifications": {
+        "Material": "Glazed stoneware, linen shade",
+        "Size (W x D x H)": "32 x 32 x 50 cm",
+        "Bulb": "E27, up to 40 W, not included",
+        "Care": "Wipe the base, brush the shade"
+      }
+    },
+    {
+      "handle": "furniture-oak-side-table",
+      "title": "Oak side table",
+      "type": "Table",
+      "vendor": "Sample Studio",
+      "collections": [
+        "home-furniture",
+        "home-new"
+      ],
+      "description": "A small round table on three legs, with room for a lamp, a book and a cup. The legs unscrew for moving house.",
+      "images": [
+        "home-side-table",
+        "home-look"
+      ],
+      "variants": [
+        {
+          "sku": "home-side-table",
+          "options": {},
+          "priceMinor": 14500,
+          "stock": 7
+        }
+      ],
+      "tags": [
+        "Furniture",
+        "Tables",
+        "Oak",
+        "Living room",
+        "Bedroom",
+        "Material:Oak",
+        "Colour:Natural"
+      ],
+      "specifications": {
+        "Material": "Solid oak, oiled",
+        "Size (W x D x H)": "45 x 45 x 48 cm",
+        "Assembly": "Three legs to screw in by hand",
+        "Care": "Wipe dry, oil once a year"
+      }
+    },
+    {
+      "handle": "kitchen-stoneware-plates",
+      "title": "Stoneware plates, set of four",
+      "type": "Tableware",
+      "vendor": "Sample Studio",
+      "collections": [
+        "home-kitchen",
+        "home-new"
+      ],
+      "description": "Flat plates with a low rim that keeps the sauce in. They stack neatly and sit happily with plates you already own.",
+      "images": [
+        "home-plates",
+        "home-tile-kitchen"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "Side, 20 cm",
+            "Dinner, 27 cm"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "home-plates-side-20-cm",
+          "options": {
+            "Size": "Side, 20 cm"
+          },
+          "priceMinor": 3200,
+          "stock": 18
+        },
+        {
+          "sku": "home-plates-dinner-27-cm",
+          "options": {
+            "Size": "Dinner, 27 cm"
+          },
+          "priceMinor": 4600,
+          "stock": 14
+        }
+      ],
+      "tags": [
+        "Kitchen",
+        "Tableware",
+        "Plates",
+        "Stoneware",
+        "Material:Stoneware",
+        "Colour:Chalk"
+      ],
+      "specifications": {
+        "Material": "Glazed stoneware",
+        "Side plate (W x D x H)": "20 x 20 x 2 cm",
+        "Dinner plate (W x D x H)": "27 x 27 x 2.5 cm",
+        "Care": "Dishwasher and microwave safe"
+      }
+    },
+    {
+      "handle": "kitchen-stoneware-mug",
+      "title": "Stoneware mug",
+      "type": "Tableware",
+      "vendor": "Sample Studio",
+      "collections": [
+        "home-kitchen",
+        "home-new"
+      ],
+      "description": "A straight-sided mug with a handle big enough for three fingers. The foot is left unglazed.",
+      "images": [
+        "home-mug",
+        "home-tile-kitchen"
+      ],
+      "options": [
+        {
+          "name": "Colour",
+          "values": [
+            "Indigo",
+            "Chalk",
+            "Flax"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "home-mug-indigo",
+          "options": {
+            "Colour": "Indigo"
+          },
+          "priceMinor": 1400,
+          "stock": 32
+        },
+        {
+          "sku": "home-mug-chalk",
+          "options": {
+            "Colour": "Chalk"
+          },
+          "priceMinor": 1400,
+          "stock": 24
+        },
+        {
+          "sku": "home-mug-flax",
+          "options": {
+            "Colour": "Flax"
+          },
+          "priceMinor": 1400,
+          "stock": 0
+        }
+      ],
+      "tags": [
+        "Kitchen",
+        "Tableware",
+        "Mugs",
+        "Stoneware",
+        "Material:Stoneware",
+        "Colour:Indigo",
+        "Colour:Chalk",
+        "Colour:Flax"
+      ],
+      "specifications": {
+        "Material": "Glazed stoneware",
+        "Size (W x D x H)": "12 x 8.5 x 9 cm",
+        "Capacity": "300 ml",
+        "Care": "Dishwasher and microwave safe"
+      }
+    },
+    {
+      "handle": "linen-washed-throw",
+      "title": "Washed linen throw",
+      "type": "Throw",
+      "vendor": "Sample Studio",
+      "collections": [
+        "home-linen"
+      ],
+      "description": "A mid-weight throw with a short fringe, washed before it is sewn so it is soft from the start. Large enough for the end of a double bed.",
+      "images": [
+        "home-throw",
+        "home-linen-weave"
+      ],
+      "options": [
+        {
+          "name": "Colour",
+          "values": [
+            "Flax",
+            "Indigo"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "home-throw-flax",
+          "options": {
+            "Colour": "Flax"
+          },
+          "priceMinor": 6800,
+          "stock": 11
+        },
+        {
+          "sku": "home-throw-indigo",
+          "options": {
+            "Colour": "Indigo"
+          },
+          "priceMinor": 6800,
+          "stock": 8
+        }
+      ],
+      "compareAtPriceMinor": 8500,
+      "tags": [
+        "Linen",
+        "Throws",
+        "Sale",
+        "Living room",
+        "Bedroom",
+        "Material:Linen",
+        "Colour:Flax",
+        "Colour:Indigo"
+      ],
+      "specifications": {
+        "Material": "100% linen",
+        "Size (W x L)": "130 x 180 cm",
+        "Care": "Wash at 40°, dry on a line"
+      }
+    },
+    {
+      "handle": "lighting-paper-pendant-shade",
+      "title": "Paper pendant shade",
+      "type": "Lampshade",
+      "vendor": "Sample Studio",
+      "collections": [
+        "home-lighting",
+        "home-new"
+      ],
+      "description": "A wide, light shade in ribbed paper with an oak cap. It folds flat in its box and opens out in a minute.",
+      "images": [
+        "home-pendant",
+        "home-tile-lighting"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "Medium, 40 cm",
+            "Large, 60 cm"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "home-pendant-medium-40-cm",
+          "options": {
+            "Size": "Medium, 40 cm"
+          },
+          "priceMinor": 3600,
+          "stock": 15
+        },
+        {
+          "sku": "home-pendant-large-60-cm",
+          "options": {
+            "Size": "Large, 60 cm"
+          },
+          "priceMinor": 5400,
+          "stock": 0
+        }
+      ],
+      "tags": [
+        "Lighting",
+        "Lampshades",
+        "Living room",
+        "Kitchen",
+        "Material:Paper",
+        "Colour:Chalk"
+      ],
+      "specifications": {
+        "Material": "Paper, oak cap",
+        "Medium (W x D x H)": "40 x 40 x 22 cm",
+        "Large (W x D x H)": "60 x 60 x 32 cm",
+        "Fitting": "For a standard E27 ceiling pendant, cable not included"
+      }
+    },
+    {
+      "handle": "linen-cushion-cover",
+      "title": "Linen cushion cover",
+      "type": "Cushion",
+      "vendor": "Sample Studio",
+      "collections": [
+        "home-linen",
+        "home-new"
+      ],
+      "description": "A plain cover with a hidden zip along one side. Cushion pad not included.",
+      "images": [
+        "home-cushion",
+        "home-tile-linen"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "45 x 45 cm",
+            "60 x 40 cm"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "home-cushion-45-x-45-cm",
+          "options": {
+            "Size": "45 x 45 cm"
+          },
+          "priceMinor": 2900,
+          "stock": 20
+        },
+        {
+          "sku": "home-cushion-60-x-40-cm",
+          "options": {
+            "Size": "60 x 40 cm"
+          },
+          "priceMinor": 3200,
+          "stock": 16
+        }
+      ],
+      "tags": [
+        "Linen",
+        "Cushions",
+        "Living room",
+        "Bedroom",
+        "Material:Linen",
+        "Colour:Indigo"
+      ],
+      "specifications": {
+        "Material": "100% linen",
+        "Fastening": "Hidden zip",
+        "Care": "Wash at 40°, iron damp"
+      }
+    },
+    {
+      "handle": "furniture-oak-stool",
+      "title": "Oak stool",
+      "type": "Stool",
+      "vendor": "Sample Studio",
+      "collections": [
+        "home-furniture"
+      ],
+      "description": "A stool with a shallow curved seat and one rail to rest your feet on. It also does well as a bedside table.",
+      "images": [
+        "home-stool"
+      ],
+      "variants": [
+        {
+          "sku": "home-stool",
+          "options": {},
+          "priceMinor": 9500,
+          "stock": 9
+        }
+      ],
+      "compareAtPriceMinor": 11500,
+      "tags": [
+        "Furniture",
+        "Stools",
+        "Oak",
+        "Sale",
+        "Living room",
+        "Material:Oak",
+        "Colour:Natural"
+      ],
+      "specifications": {
+        "Material": "Solid oak, oiled",
+        "Size (W x D x H)": "42 x 30 x 46 cm",
+        "Care": "Wipe dry, oil once a year"
+      }
+    },
+    {
+      "handle": "kitchen-oak-serving-board",
+      "title": "Oak serving board",
+      "type": "Board",
+      "vendor": "Sample Studio",
+      "collections": [
+        "home-kitchen"
+      ],
+      "description": "A long board for bread and cheese, cut from one piece of oak with a hole for hanging.",
+      "images": [
+        "home-board"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "Medium",
+            "Large"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "home-board-medium",
+          "options": {
+            "Size": "Medium"
+          },
+          "priceMinor": 2800,
+          "stock": 17
+        },
+        {
+          "sku": "home-board-large",
+          "options": {
+            "Size": "Large"
+          },
+          "priceMinor": 3800,
+          "stock": 12
+        }
+      ],
+      "tags": [
+        "Kitchen",
+        "Tableware",
+        "Boards",
+        "Oak",
+        "Material:Oak",
+        "Colour:Natural"
+      ],
+      "specifications": {
+        "Material": "Solid oak, oiled",
+        "Medium (W x D x H)": "16 x 40 x 2 cm",
+        "Large (W x D x H)": "20 x 52 x 2 cm",
+        "Care": "Hand wash and dry straight away"
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "product": "lighting-stoneware-table-lamp",
+      "rating": 5,
+      "title": "Just enough light",
+      "body": "Good for reading and not harsh in the evening. The glaze is nicer than in the photos.",
+      "author": "Hannah, Sheffield"
+    },
+    {
+      "product": "furniture-oak-side-table",
+      "rating": 5,
+      "title": "Fits our awkward corner",
+      "body": "Steady on an old floor and the legs went on in five minutes.",
+      "author": "Callum, Edinburgh"
+    },
+    {
+      "product": "kitchen-stoneware-mug",
+      "rating": 5,
+      "title": "The one everybody picks",
+      "body": "A good weight, and it keeps tea warm long enough to finish it.",
+      "author": "Nadia, Leicester"
+    },
+    {
+      "product": "kitchen-stoneware-plates",
+      "rating": 4,
+      "title": "Simple and solid",
+      "body": "Slightly heavier than our old plates, but they stack well and wash well.",
+      "author": "Owen, Swansea"
+    },
+    {
+      "product": "linen-washed-throw",
+      "rating": 5,
+      "title": "Soft straight away",
+      "body": "It lives on the sofa and has been through the wash a few times without trouble.",
+      "author": "Ruth, Norwich"
+    },
+    {
+      "product": "lighting-paper-pendant-shade",
+      "rating": 4,
+      "title": "Lovely in the kitchen",
+      "body": "Easy to put up. I should have measured first and bought the bigger one.",
+      "author": "Dev, Birmingham"
+    }
+  ],
+  "pages": [
+    {
+      "handle": "about",
+      "title": "Our story",
+      "body": [
+        "We choose plain, useful things for the home: stoneware, linen, lamps and small pieces of oak furniture that go with what you already have.",
+        "Replace this text with your own story: who you are, where your pieces come from and why you chose them."
+      ]
+    },
+    {
+      "handle": "delivery",
+      "title": "Delivery",
+      "body": [
+        "We pack breakable pieces by hand and send orders tracked.",
+        "Replace this text with your real delivery times and prices, including how larger furniture is delivered."
+      ]
+    },
+    {
+      "handle": "returns",
+      "title": "Returns",
+      "body": [
+        "Not right for the room? Send it back unused, in the packaging it came in.",
+        "Replace this text with your own returns policy, and say what to do if something arrives broken."
+      ]
+    },
+    {
+      "handle": "care-guide",
+      "title": "Care guide",
+      "body": [
+        "Stoneware: glazed pieces can go in the dishwasher. Let them cool before you wash them.",
+        "Linen: wash at 40° and dry on a line. It softens with every wash.",
+        "Oak: wipe with a damp cloth, dry straight away and rub in a little oil once a year.",
+        "Replace this text with care advice for your own products."
+      ]
+    }
+  ]
+}

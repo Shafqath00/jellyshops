@@ -260,6 +260,29 @@ The shape is `V4StarterPack` (`globalSections`, `menus`, `templates`). Templates
 
 The lists hold keys of `globalSections` (any key; every shared section sits in exactly one group), and the platform draws them around every page. The templates then hold page sections only. The header and footer groups need exactly one `header` and one `footer` section; which other sections a group takes is in `storefront-registry/src/group-sections.ts`, and overlays are `popup` and `cart-drawer`. Installing the design saves the groups on the store. Working example: `themes/jelly-origin/starter.json`. While a theme is being made, `"draft": true` in `theme.json` keeps it out of Store designs; previews and tests still see it.
 
+#### Presets: one theme, several looks
+
+A theme can ship whole looks for different kinds of shop, like the presets of a Shopify theme. Each is one file,
+`presets/<name>.json`, and never a second stylesheet or a second set of pages:
+
+| Field | What it holds |
+| --- | --- |
+| `name`, `description`, `category`, `swatches` | How the look is offered: four colours for background, text, button, accent |
+| `default` | `true` on the one that is the theme as it is; that file changes nothing |
+| `settings` | Only the theme settings that differ from `settingsDefaults` |
+| `starter` | `{ "<section or block id>": { "<setting>": value } }`: other words, links and photos for the starter's sections. A value bound to a store-kit slot stays bound; the new value becomes its fallback |
+| `omit`, `homeOrder` | Home page sections to leave out, and the order of the rest |
+| `menus` | Its own menus (same shape as in `starter.json`) |
+
+`presets/<name>.demo-content.json` is the look's sample shop (same shape as `demo-content.json`). Photos of every look go in the
+theme's one `assets/` folder, with the look's name in front (`home-lamp.webp`).
+
+Run `node scripts/generate-theme-index.mjs` after adding a file. The look is then a starter pack called `<theme id>:<name>`
+(`getStarterPack("jelly-origin:home")`), can be installed and filled with samples under that id, is offered under Theme styles in the
+editor, and has a preview at `/theme-preview/<theme id>-<name>`, which the design lint and the merchant-edit fuzz check.
+`theme-presets.test.ts` refuses unknown section ids, photos of another look, links and searches that find nothing in the look's sample shop,
+and settings the theme does not accept. Code: `storefront-themes/src/theme-presets.ts`.
+
 ### Step 7: Override markup only when you must
 
 The rule is: **change shared markup, not per-theme copies.** If you need a new option (for example a centred logo), add the setting to the section's registry schema and controls, render it in the shared section, and style it in each theme's CSS. A theme replaces a component only when the markup has to differ:

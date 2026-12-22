@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { applyThemeStyle, listStarterPacks, listThemeStyles } from "@jelly/storefront-themes";
+import { applyThemeStyle, getStarterPack, listStarterPacks, listThemeStyles } from "@jelly/storefront-themes";
 import { useAuth } from "@/features/auth/providers/auth-provider";
 import { createStoreEditorApi } from "../api/client";
 import type { MenuRecord, ThemeCatalogEntry, ThemeConfigurationRecord } from "../api/types";
@@ -101,19 +101,21 @@ export function useStoreDesigns() {
     try {
       // The store's own logo, links and menus are read first: installing a design replaces them in the draft.
       const keep = hasWorkspace && keepContent;
+      // A look with its own words, photos and menu (a theme preset) is installed as a whole; other styles only change the settings.
+      const starter = listStarterPacks().find((item) => item.id === starterId);
+      const styles = listThemeStyles(starter?.theme.themeId);
+      const style = styles.find((item) => item.id === styleId);
+      const packId = style?.packId ?? starterId;
       const [previousConfiguration, previousMenus]: [ThemeConfigurationRecord | null, MenuRecord[]] = keep
         ? await Promise.all([api.getThemeConfiguration(storeId), api.listMenus(storeId)])
         : [null, []];
       if (hasWorkspace) {
         const workspace = await api.loadWorkspace(storeId);
-        await api.installStarterPack(storeId, starterId, { replaceDraft: true, expectedGeneration: workspace.generation });
-      } else await api.installStarterPack(storeId, starterId);
+        await api.installStarterPack(storeId, packId, { replaceDraft: true, expectedGeneration: workspace.generation });
+      } else await api.installStarterPack(storeId, packId);
 
       // A theme style picked in the preview (other than the theme's default look) and the carried values go into one save.
-      const starter = listStarterPacks().find((item) => item.id === starterId);
-      const styles = listThemeStyles(starter?.theme.themeId);
-      const style = styles.find((item) => item.id === styleId);
-      const restyle = Boolean(style && style !== styles[0]);
+      const restyle = Boolean(style && !style.packId && style !== styles[0]);
       const carried = carriedThemeSettings(previousConfiguration?.settings);
       let installed = await api.getThemeConfiguration(storeId);
       if (installed && (restyle || Object.keys(carried).length)) {
@@ -127,7 +129,8 @@ export function useStoreDesigns() {
         // Menus still exactly as the previous design shipped them are its samples; only the merchant's own menus come across.
         const previousTheme = previousConfiguration?.themeId;
         const previousStarter = listStarterPacks().find((item) => item.id === previousTheme || item.theme.themeId === previousTheme);
-        for (const { menu, items } of menusToRestore(previousMenus, await api.listMenus(storeId), previousStarter?.menus ?? [])) { await api.updateMenu(storeId, menu.id, menu.revision, { items }); restoredMenus += 1; }
+        const sampleMenus = [previousStarter, ...listThemeStyles(previousStarter?.theme.themeId).flatMap((item) => item.packId ? [getStarterPack(item.packId)] : [])].flatMap((item) => item?.menus ?? []);
+        for (const { menu, items } of menusToRestore(previousMenus, await api.listMenus(storeId), sampleMenus)) { await api.updateMenu(storeId, menu.id, menu.revision, { items }); restoredMenus += 1; }
       }
       if (!mounted.current) return;
       setConfiguration(installed);

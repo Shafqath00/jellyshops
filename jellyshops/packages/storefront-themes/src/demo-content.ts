@@ -6,6 +6,8 @@
  * replaces it piece by piece. Photos are file names (without `.webp`) in the theme's `assets/` folder, which
  * `scripts/generate-theme-assets.mjs` also copies to the site at `/themes/<id>/<name>.webp`.
  *
+ * A theme's presets have packs of their own, by pack id (`jelly-origin:home`, see theme-presets.ts).
+ *
  * Imported from `@jelly/storefront-themes/demo-content` only (installing and tests): shoppers never download it.
  */
 import { discoveredDemoPacks } from "./themes/demo-packs.generated.js";

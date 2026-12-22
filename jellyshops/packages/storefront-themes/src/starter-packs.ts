@@ -4,6 +4,7 @@ import "./theme-registry-checks.js";
 import { sectionLabel, getV4StarterPack, isV4StarterPackId, listV4StarterPacks, validateV4StarterPack, type V4StarterPack } from "@jelly/storefront-registry";
 import { discoveredThemes as discoveredManifests } from "./themes/index.generated.js";
 import { discoveredStarters } from "./themes/starters.generated.js";
+import { applyThemePresetToPack, listPresetPackIds, presetOfPack, splitPackId } from "./theme-presets.js";
 
 /** Folder themes with their starters (only installing, upgrading and previewing load the starters file). */
 const discoveredThemes: DiscoveredTheme[] = discoveredManifests.map((entry) => ({ ...entry, ...discoveredStarters[entry.manifest.id] }));
@@ -99,9 +100,13 @@ export function listStarterPacks(): V4StarterPack[] {
   return withoutBrandBindings([...listV4StarterPacks(), ...structuredClone([...newest.values()])]);
 }
 export function isStarterPackId(value: unknown): value is string {
-  return isV4StarterPackId(value) || (typeof value === "string" && DISCOVERED_STARTER_PACK_IDS.includes(value));
+  if (typeof value !== "string") return false;
+  return isV4StarterPackId(value) || DISCOVERED_STARTER_PACK_IDS.includes(value) || (presetOfPack(value) !== null && isStarterPackId(splitPackId(value).themeId));
 }
+/** A starter pack by id: a theme's own, or one of its presets (`jelly-origin:home`, see theme-presets.ts). */
 export function getStarterPack(id: string, version?: string | null): V4StarterPack {
+  const preset = presetOfPack(id);
+  if (preset) return applyThemePresetToPack(getStarterPack(splitPackId(id).themeId, version), preset);
   const pack = isV4StarterPackId(id) ? getV4StarterPack(id) : version ? discoveredPacks.find((candidate) => candidate.id === id && candidate.version === version) : listStarterPacks().find((candidate) => candidate.id === id);
   if (pack && version && pack.version !== version) throw new Error(`Unknown starter pack: ${id}@${version}`);
   if (!pack) throw new Error(`Unknown starter pack: ${id}`);
@@ -109,7 +114,7 @@ export function getStarterPack(id: string, version?: string | null): V4StarterPa
 }
 /** Checks a pack the same way for built-in and discovered ones. */
 export function validateStarterPack(value: unknown) {
-  return validateV4StarterPack(value, DISCOVERED_STARTER_PACK_IDS);
+  return validateV4StarterPack(value, [...DISCOVERED_STARTER_PACK_IDS, ...listPresetPackIds()]);
 }
 
 /**

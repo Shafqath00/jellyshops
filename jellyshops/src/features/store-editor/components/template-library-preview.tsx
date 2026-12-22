@@ -61,6 +61,17 @@ export function TemplateLibraryPreview({ starter, config, category, backHref, is
   const themeStyle = styles.find((item) => item.id === styleId);
   const theme = resolveTheme(starter.theme.themeId, themeStyle ? applyThemeStyle(starter.theme.settings, themeStyle) : starter.theme.settings, starter.version);
   const tokens = resolveStorefrontThemeTokens(theme.id as ThemeId, theme.settings, {}, theme.version) as CSSProperties;
+  // A look with its own words and photos (a theme preset) is shown with its own sample shop, loaded when it is first picked.
+  const lookId = themeStyle?.packId && themeStyle.packId !== starter.id ? themeStyle.packId : undefined;
+  const [looks, setLooks] = useState<Record<string, ThemePreviewConfig>>({});
+  useEffect(() => {
+    if (!lookId || looks[lookId]) return;
+    let alive = true;
+    void import("@/features/theme-preview/preset-previews").then(({ presetPreviewConfig }) => { const look = presetPreviewConfig(lookId); if (alive && look) setLooks((current) => ({ ...current, [lookId]: look })); });
+    return () => { alive = false; };
+  }, [lookId, looks]);
+  const look = lookId ? looks[lookId] : undefined;
+  const shown = look ? { ...look, ...(usingStore ? { name: config.name, products: config.products, cart: config.cart } : {}) } : config;
   const width = PREVIEW_DEVICES.find((item) => item.id === device)?.width ?? 1280;
   const pageLabel = PREVIEW_PAGES.find((item) => item.id === page)?.label ?? "Home";
 
@@ -110,7 +121,7 @@ export function TemplateLibraryPreview({ starter, config, category, backHref, is
       <div className="h-full overflow-hidden rounded-xl bg-white shadow-[var(--jk-shadow-raised)]" style={{ width: device === "desktop" ? "100%" : width, maxWidth: "100%" }} data-preview-device={device}>
         <ScaledPreview minWidth={width}>
           <StorefrontPreviewFrame title={`${starter.name}: ${pageLabel} page, ${device} preview`} themeId={starter.theme.themeId} themeVersion={theme.version} style={tokens} className="block h-full w-full border-0 bg-white">
-            <TemplatePreview key={`${page}:${config.packId}`} template={page} config={config} />
+            <TemplatePreview key={`${page}:${shown.packId}`} template={page} config={shown} />
           </StorefrontPreviewFrame>
         </ScaledPreview>
       </div>

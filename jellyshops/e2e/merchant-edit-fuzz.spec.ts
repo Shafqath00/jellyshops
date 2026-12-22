@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { axeOnStyledCopy, describeViolations } from "./fixtures/styled-copy";
 import { measureStorefrontPage } from "../src/lib/design-lint/measure";
-import { themePreviewEntries } from "../src/features/theme-preview/configs";
+import { allPreviewEntries } from "../src/features/theme-preview/preset-previews";
 
 /**
  * Merchant-edit fuzz (Phase 6 quality gate): every theme's home, collection and product pages after the edits a
@@ -11,7 +11,7 @@ import { themePreviewEntries } from "../src/features/theme-preview/configs";
  * (contrast included). Seeds: JELLY_EDIT_SEEDS (default 1,2); a failure is reproduced by its theme and seed.
  */
 const seeds = (process.env.JELLY_EDIT_SEEDS ?? "1,2").split(",").map((value) => Number(value.trim())).filter((value) => value > 0);
-const themes = themePreviewEntries().map(({ path, config }) => ({ path, frame: `${config.name} style guide`, ready: config.name }));
+const themes = allPreviewEntries().map(({ path, config }) => ({ path, frame: `${config.name} style guide`, ready: config.name }));
 const pages = ["Home", "Collection", "Product"] as const;
 const devices = [["Desktop", 1280], ["Mobile", 390]] as const;
 

@@ -1,36 +1,36 @@
 {
-  "$comment": "Sample content for Jelly Origin (fashion and everyday goods). The pictures are plain placeholders drawn by scripts/make-minimal-placeholders.mjs; real photos come in phase F5.",
+  "$comment": "Sample content for Jelly Origin's default look, Fashion (clothes and everyday goods). The pictures are plain placeholders; docs/theme-photos/jelly-origin-fashion.md lists the real photos that replace them.",
   "currency": "GBP",
   "collections": [
     {
       "handle": "new-in",
       "title": "New in",
       "image": "jacket",
-      "description": "The latest arrivals, a few at a time."
+      "description": "The latest pieces to join the shop."
     },
     {
       "handle": "women",
       "title": "Women",
       "image": "shirt",
-      "description": "Shirts, knitwear and trousers in easy shapes."
+      "description": "Shirts, knitwear and trousers in easy shapes, made to mix."
     },
     {
       "handle": "men",
       "title": "Men",
       "image": "knit",
-      "description": "Plain layers for every day of the week."
+      "description": "Plain shirts, jackets and knitwear to layer through the week."
     },
     {
       "handle": "accessories",
       "title": "Accessories",
       "image": "tote",
-      "description": "Bags, hats and shoes that finish an outfit."
+      "description": "Bags, hats, socks and shoes that finish an outfit."
     },
     {
       "handle": "everyday",
       "title": "Everyday things",
       "image": "bottle",
-      "description": "Useful objects that travel with you."
+      "description": "Useful things that leave the house with you."
     }
   ],
   "products": [
@@ -44,7 +44,7 @@
         "women",
         "new-in"
       ],
-      "description": "A straight, boxy jacket in heavy cotton twill with three patch pockets. It softens with every wash and layers easily over a knit.",
+      "description": "A straight, boxy jacket in heavy cotton twill, with one chest pocket and two deep pockets at the hip. The cloth starts firm and softens with washing. There is room for a jumper underneath.",
       "images": [
         "jacket",
         "jacket-back",
@@ -68,7 +68,7 @@
             "Size": "S"
           },
           "priceMinor": 9800,
-          "stock": 12
+          "stock": 6
         },
         {
           "sku": "cotton-work-jacket-m",
@@ -76,7 +76,7 @@
             "Size": "M"
           },
           "priceMinor": 9800,
-          "stock": 12
+          "stock": 14
         },
         {
           "sku": "cotton-work-jacket-l",
@@ -92,11 +92,10 @@
             "Size": "XL"
           },
           "priceMinor": 9800,
-          "stock": 12
+          "stock": 5
         }
       ],
       "tags": [
-        "Jacket",
         "Jackets",
         "Women",
         "Men",
@@ -109,6 +108,7 @@
       "specifications": {
         "Material": "100% cotton twill",
         "Fit": "Relaxed, choose your usual size",
+        "Measurements": "Size M: chest 120 cm, length 72 cm",
         "Care": "Wash at 30°, hang to dry"
       }
     },
@@ -121,10 +121,10 @@
         "women",
         "new-in"
       ],
-      "description": "High-waisted trousers with a clean front and a wide, straight leg. Two side pockets and one at the back.",
+      "description": "High-waisted trousers that fall straight from the hip into a wide leg. The front is flat, with a button at the waist, and there are two side pockets deep enough for a phone.",
       "images": [
         "trousers",
-        "fabric"
+        "trousers-detail"
       ],
       "options": [
         {
@@ -145,7 +145,7 @@
             "Size": "8"
           },
           "priceMinor": 7200,
-          "stock": 12
+          "stock": 0
         },
         {
           "sku": "wide-leg-trousers-10",
@@ -153,7 +153,7 @@
             "Size": "10"
           },
           "priceMinor": 7200,
-          "stock": 12
+          "stock": 9
         },
         {
           "sku": "wide-leg-trousers-12",
@@ -169,7 +169,7 @@
             "Size": "14"
           },
           "priceMinor": 7200,
-          "stock": 12
+          "stock": 10
         },
         {
           "sku": "wide-leg-trousers-16",
@@ -177,12 +177,13 @@
             "Size": "16"
           },
           "priceMinor": 7200,
-          "stock": 12
+          "stock": 4
         }
       ],
       "tags": [
         "Trousers",
         "Women",
+        "family:wide-leg-trousers",
         "Colour:Ink",
         "Size:8",
         "Size:10",
@@ -191,9 +192,10 @@
         "Size:16"
       ],
       "specifications": {
-        "Material": "Cotton and viscose",
+        "Material": "70% cotton, 30% viscose",
         "Fit": "High waist, wide leg",
-        "Care": "Wash at 30°"
+        "Measurements": "Size 12: waist 76 cm, inside leg 78 cm",
+        "Care": "Wash at 30°, iron on the reverse"
       }
     },
     {
@@ -205,10 +207,10 @@
         "men",
         "women"
       ],
-      "description": "A mid-weight jumper with a deep rib and a crew neck. Warm without being bulky.",
+      "description": "A crew-neck jumper in a deep rib that stretches as you move and springs back afterwards. Mid-weight lambswool, so it is warm on its own and still fits under a jacket.",
       "images": [
         "knit",
-        "fabric"
+        "knit-detail"
       ],
       "options": [
         {
@@ -228,7 +230,7 @@
             "Size": "S"
           },
           "priceMinor": 8600,
-          "stock": 12
+          "stock": 3
         },
         {
           "sku": "ribbed-wool-jumper-m",
@@ -236,7 +238,7 @@
             "Size": "M"
           },
           "priceMinor": 8600,
-          "stock": 12
+          "stock": 8
         },
         {
           "sku": "ribbed-wool-jumper-l",
@@ -244,7 +246,7 @@
             "Size": "L"
           },
           "priceMinor": 8600,
-          "stock": 12
+          "stock": 7
         },
         {
           "sku": "ribbed-wool-jumper-xl",
@@ -252,7 +254,7 @@
             "Size": "XL"
           },
           "priceMinor": 8600,
-          "stock": 12
+          "stock": 2
         }
       ],
       "compareAtPriceMinor": 11000,
@@ -270,6 +272,7 @@
       "specifications": {
         "Material": "100% lambswool",
         "Fit": "Regular",
+        "Measurements": "Size M: chest 108 cm, length 66 cm",
         "Care": "Hand wash cool, dry flat"
       }
     },
@@ -283,10 +286,10 @@
         "men",
         "new-in"
       ],
-      "description": "A loose shirt in mid-weight linen with a soft collar. Cool in summer and good under a jumper the rest of the year.",
+      "description": "A loose shirt in mid-weight linen with a soft collar and natural-coloured buttons. Wear it open over a T-shirt in summer, or buttoned up under a jumper when it turns cold.",
       "images": [
         "shirt",
-        "fabric"
+        "shirt-detail"
       ],
       "options": [
         {
@@ -306,7 +309,7 @@
             "Size": "S"
           },
           "priceMinor": 6400,
-          "stock": 12
+          "stock": 10
         },
         {
           "sku": "linen-shirt-m",
@@ -314,7 +317,7 @@
             "Size": "M"
           },
           "priceMinor": 6400,
-          "stock": 12
+          "stock": 16
         },
         {
           "sku": "linen-shirt-l",
@@ -322,7 +325,7 @@
             "Size": "L"
           },
           "priceMinor": 6400,
-          "stock": 12
+          "stock": 14
         },
         {
           "sku": "linen-shirt-xl",
@@ -330,11 +333,10 @@
             "Size": "XL"
           },
           "priceMinor": 6400,
-          "stock": 12
+          "stock": 8
         }
       ],
       "tags": [
-        "Shirt",
         "Shirts",
         "Women",
         "Men",
@@ -347,7 +349,86 @@
       "specifications": {
         "Material": "100% linen",
         "Fit": "Relaxed",
-        "Care": "Wash at 40°, iron damp"
+        "Measurements": "Size M: chest 118 cm, length 76 cm",
+        "Care": "Wash at 40°, iron while damp"
+      }
+    },
+    {
+      "handle": "wool-overshirt",
+      "title": "Wool overshirt",
+      "type": "Overshirt",
+      "vendor": "Sample Studio",
+      "collections": [
+        "men",
+        "women",
+        "new-in"
+      ],
+      "description": "Heavier than a shirt and lighter than a coat, in brushed wool with two buttoned chest pockets. Button it up as a jacket in autumn, or wear it open indoors when the heating is low.",
+      "images": [
+        "overshirt",
+        "overshirt-detail"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "S",
+            "M",
+            "L",
+            "XL"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "wool-overshirt-s",
+          "options": {
+            "Size": "S"
+          },
+          "priceMinor": 12500,
+          "stock": 5
+        },
+        {
+          "sku": "wool-overshirt-m",
+          "options": {
+            "Size": "M"
+          },
+          "priceMinor": 12500,
+          "stock": 11
+        },
+        {
+          "sku": "wool-overshirt-l",
+          "options": {
+            "Size": "L"
+          },
+          "priceMinor": 12500,
+          "stock": 9
+        },
+        {
+          "sku": "wool-overshirt-xl",
+          "options": {
+            "Size": "XL"
+          },
+          "priceMinor": 12500,
+          "stock": 4
+        }
+      ],
+      "tags": [
+        "Jackets",
+        "Shirts",
+        "Women",
+        "Men",
+        "Colour:Slate",
+        "Size:S",
+        "Size:M",
+        "Size:L",
+        "Size:XL"
+      ],
+      "specifications": {
+        "Material": "80% wool, 20% polyamide",
+        "Fit": "Relaxed, with room for a layer underneath",
+        "Measurements": "Size M: chest 122 cm, length 77 cm",
+        "Care": "Dry clean, or brush and air between wears"
       }
     },
     {
@@ -357,9 +438,10 @@
       "vendor": "Sample Studio",
       "collections": [
         "accessories",
-        "everyday"
+        "everyday",
+        "new-in"
       ],
-      "description": "A sturdy cotton canvas bag with a flat base, long handles and an inside pocket for keys.",
+      "description": "A heavy canvas bag with a flat base, so it stands up while you pack it. The handles go over a coat sleeve, and a small inside pocket keeps your keys where you can find them.",
       "images": [
         "tote"
       ],
@@ -368,7 +450,7 @@
           "sku": "canvas-tote-bag",
           "options": {},
           "priceMinor": 2800,
-          "stock": 20
+          "stock": 24
         }
       ],
       "tags": [
@@ -377,9 +459,10 @@
         "Colour:Chalk"
       ],
       "specifications": {
-        "Material": "Heavy cotton canvas",
+        "Material": "100% cotton canvas",
         "Size": "38 x 42 x 12 cm",
-        "Care": "Spot clean"
+        "Handles": "28 cm drop",
+        "Care": "Spot clean with cool water"
       }
     },
     {
@@ -388,9 +471,11 @@
       "type": "Hat",
       "vendor": "Sample Studio",
       "collections": [
-        "accessories"
+        "accessories",
+        "women",
+        "men"
       ],
-      "description": "A close-fitting ribbed hat with a turned-up edge.",
+      "description": "A close-fitting ribbed hat in soft lambswool. Turn the edge up once for a neat fit, or leave it down to cover your ears.",
       "images": [
         "beanie"
       ],
@@ -410,7 +495,7 @@
             "Colour": "Fern"
           },
           "priceMinor": 2200,
-          "stock": 12
+          "stock": 18
         },
         {
           "sku": "wool-beanie-oat",
@@ -418,17 +503,22 @@
             "Colour": "Oat"
           },
           "priceMinor": 2200,
-          "stock": 12
+          "stock": 11
         }
       ],
       "tags": [
-        "Hats",
-        "Accessories"
+        "Hats and scarves",
+        "Knitwear",
+        "Accessories",
+        "Women",
+        "Men",
+        "Colour:Fern",
+        "Colour:Oat"
       ],
       "specifications": {
         "Material": "100% lambswool",
-        "Size": "One size",
-        "Care": "Hand wash cool"
+        "Size": "One size, 21 cm deep with the edge turned up",
+        "Care": "Hand wash cool, dry flat"
       }
     },
     {
@@ -438,9 +528,11 @@
       "vendor": "Sample Studio",
       "collections": [
         "accessories",
+        "women",
+        "men",
         "new-in"
       ],
-      "description": "Plain leather trainers with a stitched rubber sole and a padded collar.",
+      "description": "Plain leather trainers with a padded collar and a stitched rubber sole. There is no logo and no contrast trim, so they go with trousers as easily as jeans.",
       "images": [
         "shoes"
       ],
@@ -465,7 +557,7 @@
             "Size": "UK 4"
           },
           "priceMinor": 11500,
-          "stock": 12
+          "stock": 4
         },
         {
           "sku": "leather-trainers-uk-5",
@@ -473,7 +565,7 @@
             "Size": "UK 5"
           },
           "priceMinor": 11500,
-          "stock": 12
+          "stock": 7
         },
         {
           "sku": "leather-trainers-uk-6",
@@ -481,7 +573,7 @@
             "Size": "UK 6"
           },
           "priceMinor": 11500,
-          "stock": 12
+          "stock": 9
         },
         {
           "sku": "leather-trainers-uk-7",
@@ -497,7 +589,7 @@
             "Size": "UK 8"
           },
           "priceMinor": 11500,
-          "stock": 12
+          "stock": 11
         },
         {
           "sku": "leather-trainers-uk-9",
@@ -505,7 +597,7 @@
             "Size": "UK 9"
           },
           "priceMinor": 11500,
-          "stock": 12
+          "stock": 6
         },
         {
           "sku": "leather-trainers-uk-10",
@@ -513,12 +605,14 @@
             "Size": "UK 10"
           },
           "priceMinor": 11500,
-          "stock": 12
+          "stock": 0
         }
       ],
       "tags": [
-        "Shoes",
+        "Shoes and socks",
         "Accessories",
+        "Women",
+        "Men",
         "Colour:Chalk",
         "Size:UK 4",
         "Size:UK 5",
@@ -530,8 +624,189 @@
       ],
       "specifications": {
         "Material": "Leather upper, rubber sole",
-        "Fit": "True to size",
-        "Care": "Wipe clean"
+        "Fit": "True to size, choose the larger if you are between two",
+        "Measurements": "UK 7: sole 29 cm long, 10 cm wide",
+        "Care": "Wipe with a damp cloth"
+      }
+    },
+    {
+      "handle": "wide-leg-trousers-oat",
+      "title": "Wide-leg trousers in oat",
+      "type": "Trousers",
+      "vendor": "Sample Studio",
+      "collections": [
+        "women"
+      ],
+      "description": "Our wide-leg trousers in a pale oat, with the same high waist, flat front and deep side pockets. The lighter colour works well with the linen shirt in summer and a dark jumper in winter.",
+      "images": [
+        "trousers-oat"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "8",
+            "10",
+            "12",
+            "14",
+            "16"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "wide-leg-trousers-oat-8",
+          "options": {
+            "Size": "8"
+          },
+          "priceMinor": 5600,
+          "stock": 3
+        },
+        {
+          "sku": "wide-leg-trousers-oat-10",
+          "options": {
+            "Size": "10"
+          },
+          "priceMinor": 5600,
+          "stock": 6
+        },
+        {
+          "sku": "wide-leg-trousers-oat-12",
+          "options": {
+            "Size": "12"
+          },
+          "priceMinor": 5600,
+          "stock": 8
+        },
+        {
+          "sku": "wide-leg-trousers-oat-14",
+          "options": {
+            "Size": "14"
+          },
+          "priceMinor": 5600,
+          "stock": 5
+        },
+        {
+          "sku": "wide-leg-trousers-oat-16",
+          "options": {
+            "Size": "16"
+          },
+          "priceMinor": 5600,
+          "stock": 2
+        }
+      ],
+      "compareAtPriceMinor": 7200,
+      "tags": [
+        "Trousers",
+        "Women",
+        "Sale",
+        "family:wide-leg-trousers",
+        "Colour:Oat",
+        "Size:8",
+        "Size:10",
+        "Size:12",
+        "Size:14",
+        "Size:16"
+      ],
+      "specifications": {
+        "Material": "70% cotton, 30% viscose",
+        "Fit": "High waist, wide leg",
+        "Measurements": "Size 12: waist 76 cm, inside leg 78 cm",
+        "Care": "Wash at 30° with pale colours"
+      }
+    },
+    {
+      "handle": "lambswool-scarf",
+      "title": "Lambswool scarf",
+      "type": "Scarf",
+      "vendor": "Sample Studio",
+      "collections": [
+        "accessories",
+        "women",
+        "men",
+        "new-in"
+      ],
+      "description": "A long, soft scarf with a short fringe at each end. Wide enough to cover your shoulders on a cold train, and fine enough to fold into a coat pocket.",
+      "images": [
+        "scarf"
+      ],
+      "variants": [
+        {
+          "sku": "lambswool-scarf",
+          "options": {},
+          "priceMinor": 4200,
+          "stock": 16
+        }
+      ],
+      "tags": [
+        "Hats and scarves",
+        "Accessories",
+        "Women",
+        "Men",
+        "Colour:Slate"
+      ],
+      "specifications": {
+        "Material": "100% lambswool",
+        "Size": "180 x 30 cm, plus fringe",
+        "Care": "Hand wash cool, dry flat"
+      }
+    },
+    {
+      "handle": "cotton-crew-socks",
+      "title": "Cotton crew socks",
+      "type": "Socks",
+      "vendor": "Sample Studio",
+      "collections": [
+        "accessories",
+        "women",
+        "men",
+        "everyday",
+        "new-in"
+      ],
+      "description": "Everyday socks with a ribbed cuff that stays up and a flat seam at the toe. Sold as one pair, in ink or oat.",
+      "images": [
+        "socks"
+      ],
+      "options": [
+        {
+          "name": "Colour",
+          "values": [
+            "Ink",
+            "Oat"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "cotton-crew-socks-ink",
+          "options": {
+            "Colour": "Ink"
+          },
+          "priceMinor": 900,
+          "stock": 40
+        },
+        {
+          "sku": "cotton-crew-socks-oat",
+          "options": {
+            "Colour": "Oat"
+          },
+          "priceMinor": 900,
+          "stock": 32
+        }
+      ],
+      "tags": [
+        "Shoes and socks",
+        "Accessories",
+        "Women",
+        "Men",
+        "Colour:Ink",
+        "Colour:Oat"
+      ],
+      "specifications": {
+        "Material": "78% cotton, 20% polyamide, 2% elastane",
+        "Size": "One size, fits UK 5 to 9",
+        "Length": "18 cm from heel to cuff",
+        "Care": "Wash at 40°"
       }
     },
     {
@@ -540,9 +815,10 @@
       "type": "Bottle",
       "vendor": "Sample Studio",
       "collections": [
+        "accessories",
         "everyday"
       ],
-      "description": "A double-walled bottle that fits a bag pocket and a cup holder.",
+      "description": "A double-walled steel bottle with a screw lid. It is slim enough for the side pocket of a bag and most car cup holders.",
       "images": [
         "bottle"
       ],
@@ -555,14 +831,15 @@
         }
       ],
       "tags": [
-        "Bottle",
+        "Bags and bottles",
         "Accessories",
         "Colour:Fern"
       ],
       "specifications": {
         "Material": "Stainless steel",
         "Capacity": "500 ml",
-        "Care": "Hand wash"
+        "Size": "7 cm across, 24 cm tall",
+        "Care": "Wash by hand"
       }
     }
   ],
@@ -570,44 +847,58 @@
     {
       "product": "cotton-work-jacket",
       "rating": 5,
-      "title": "My everyday jacket",
-      "body": "Heavy enough for spring mornings and it looks better after each wash.",
+      "title": "Worn it most days",
+      "body": "Stiff for the first week, then it settled. The hip pockets take a paperback and gloves with no trouble.",
       "author": "Maya, Bristol"
     },
     {
       "product": "linen-shirt",
       "rating": 5,
-      "title": "Lovely cloth",
-      "body": "Soft from the first wear and the collar sits well.",
+      "title": "Good weight of linen",
+      "body": "It isn't see-through, which is why I sent the last two white shirts back. I'm between sizes and the larger one was right.",
       "author": "Tom, Leeds"
     },
     {
       "product": "ribbed-wool-jumper",
       "rating": 4,
-      "title": "Warm and simple",
-      "body": "A little long in the arm for me, but a great jumper.",
+      "title": "Warm, long in the arm",
+      "body": "I fold the cuffs back once. Otherwise a lovely plain jumper, and it kept its shape after a hand wash.",
       "author": "Priya, London"
     },
     {
       "product": "wide-leg-trousers",
       "rating": 5,
-      "title": "Finally, pockets",
-      "body": "They hang well and the waist is comfortable all day.",
+      "title": "Pockets you can use",
+      "body": "My phone fits and doesn't show. I'm 5 ft 4 and took the hem up by about 4 cm.",
       "author": "Ellen, Cardiff"
+    },
+    {
+      "product": "wool-overshirt",
+      "rating": 5,
+      "title": "Replaced my light coat",
+      "body": "I wear it over a T-shirt at my desk and under a raincoat outside. Room for a thin jumper, not a thick one.",
+      "author": "Daniel, Norwich"
     },
     {
       "product": "canvas-tote-bag",
       "rating": 5,
-      "title": "Carries everything",
-      "body": "Laptop, lunch and a jumper with room left over.",
+      "title": "Stands up on its own",
+      "body": "Laptop, lunch and a jumper with space left over. The flat base makes it easy to pack.",
       "author": "Sam, Glasgow"
     },
     {
       "product": "leather-trainers",
       "rating": 4,
-      "title": "Comfortable quickly",
-      "body": "Stiff on day one, perfect by day three.",
+      "title": "Give them a few days",
+      "body": "A bit stiff at the heel to start with, comfortable by the end of the week. My usual size fits.",
       "author": "Jo, York"
+    },
+    {
+      "product": "lambswool-scarf",
+      "rating": 4,
+      "title": "Soft, not itchy",
+      "body": "Long enough to go round twice. It shed a little fluff on a dark coat the first time I wore it.",
+      "author": "Aisha, Belfast"
     }
   ],
   "pages": [
@@ -615,32 +906,33 @@
       "handle": "about",
       "title": "Our story",
       "body": [
-        "We make a small range of clothes and useful things, and we keep the good ones in the shop year after year.",
-        "Replace this text with your own story: who you are, what you make and why."
+        "We sell a small range of plain clothes and useful things. Each piece is chosen to go with the others, so getting dressed takes less thought.",
+        "Replace this text with your own story: who you are, what you make and why you started."
       ]
     },
     {
       "handle": "delivery",
       "title": "Delivery",
       "body": [
-        "We send orders tracked.",
-        "Replace this text with your real delivery times and prices."
+        "You see the price of delivery at checkout, before you pay.",
+        "Replace this text with where you deliver, how long it takes and what it costs."
       ]
     },
     {
       "handle": "returns",
       "title": "Returns",
       "body": [
-        "Changed your mind? Send it back unworn.",
-        "Replace this text with your own returns policy."
+        "If something doesn't fit or isn't right, write to us with your order number and we will tell you what to do next.",
+        "Replace this text with your own returns policy: how long shoppers have, who pays the postage and when you refund."
       ]
     },
     {
       "handle": "size-guide",
       "title": "Size guide",
       "body": [
-        "Measurements are listed on every product. If you are between sizes, choose the larger.",
-        "Replace this text with measurements for your own range."
+        "Every product lists its measurements under Details and care. Lay something you already own flat, measure it and compare: the chest measurement goes all the way round, so double the width from armpit to armpit.",
+        "If you are between two sizes, choose the larger one for a relaxed fit.",
+        "Replace this text with a size table for your own range."
       ]
     }
   ]

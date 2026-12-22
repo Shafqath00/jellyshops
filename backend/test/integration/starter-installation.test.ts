@@ -1,4 +1,4 @@
-import { resolveTheme } from "@jelly/storefront-themes";
+import { getStarterPack, resolveTheme } from "@jelly/storefront-themes";
 import { describe, expect, it } from "vitest";
 import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -173,6 +173,28 @@ describe("V4 starter installation persistence", () => {
     expect(retained[0].handle).toMatch(/^previous-/);
     expect(sectionTypes(retained[0])).not.toContain("slideshow");
     await expect(database.query(`SELECT "themeId" FROM "ThemeConfiguration" WHERE "storeId" = 'store-a'`)).resolves.toMatchObject({ rows: [{ themeId: "jelly-avenue" }] });
+    await database.close();
+  });
+
+  it("installs one look of a theme with its own words, menu and settings, and remembers which look it was", async () => {
+    const database = await createPGliteDatabase();
+    const customerServices = await readFile(new URL("../../sql/migrations/20261020163817_jelly_signature_customer_services.sql", import.meta.url), "utf8");
+    await database.exec(customerServices.split(/\r?\n/).filter((line) => line.startsWith('ALTER TYPE "StorefrontTemplateType"')).join("\n"));
+    await seedStore(database, "store-a", "store-a");
+    const installer = new StorefrontStarterInstallationService(transactionDatabase(database), () => "look");
+    await expect(installer.install("store-a", "jelly-origin:nope")).rejects.toThrow("Unknown V4 starter pack");
+    await expect(installer.install("store-a", "jelly-origin:home")).resolves.toMatchObject({ starterPackId: "jelly-origin:home", installed: true });
+
+    const look = getStarterPack("jelly-origin:home");
+    await expect(database.query(`SELECT "themeId", "settings" FROM "ThemeConfiguration" WHERE "storeId" = 'store-a'`)).resolves.toMatchObject({ rows: [{ themeId: "jelly-origin", settings: look.theme.settings }] });
+    await expect(database.query(`SELECT "starterPackId" FROM "StorefrontWorkspace" WHERE "storeId" = 'store-a'`)).resolves.toMatchObject({ rows: [{ starterPackId: "jelly-origin:home" }] });
+    const menu = await database.query<{ items: Array<{ label: string }> }>(`SELECT "items" FROM "NavigationMenu" WHERE "storeId" = 'store-a' AND "handle" = 'main'`);
+    expect(menu.rows[0].items.map((item) => item.label)).toEqual(look.menus.find((entry) => entry.handle === "main")!.items.map((item) => item.label));
+    const home = await database.query<{ layout: unknown }>(`SELECT "layout" FROM "StorefrontTemplate" WHERE "storeId" = 'store-a' AND lower("type"::text) = 'home'`);
+    // The words are the look's own; its photos are drawings until the merchant adds theirs.
+    const hero = (look.templates.find((template) => template.type === "home")!.layout.sections.find((placement) => placement.kind === "inline") as { section: { blocks: Array<{ settings: { text?: string } }> } }).section;
+    expect(JSON.stringify(home.rows[0].layout)).toContain(JSON.stringify(hero.blocks.find((block) => block.settings.text)!.settings.text));
+    expect(JSON.stringify(home.rows[0].layout)).not.toContain("/themes/jelly-origin/");
     await database.close();
   });
 
