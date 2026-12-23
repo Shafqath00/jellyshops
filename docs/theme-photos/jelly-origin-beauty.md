@@ -1,7 +1,7 @@
 # Jelly Origin, beauty look: shot list
 
-Sixteen photos that replace the drawings of the same names in `jellyshops/packages/storefront-themes/src/themes/jelly-origin/assets/`
-(`.webp`, quality 82). Keep the names, sizes and the products' positions, and nothing else has to change. The look itself is in
+The prompts behind the sixteen `beauty-*.webp` photos in `jellyshops/packages/storefront-themes/src/themes/jelly-origin/assets/`, made on
+23 December 2026. For new ones, convert with `scripts/theme-photos-to-webp.mjs`. Keep the names, sizes and the products' positions, and nothing else has to change. The look itself is in
 `presets/beauty.json` in the same theme folder.
 
 ## House style

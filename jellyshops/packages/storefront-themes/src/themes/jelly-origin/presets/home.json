@@ -1,5 +1,5 @@
 {
-  "$comment": "Home goods look of Jelly Origin: settings, words and sample shop. Pictures home-*.webp are drawings until the photos in docs/theme-photos/jelly-origin-home.md exist.",
+  "$comment": "Home goods look of Jelly Origin: settings, words and sample shop. The prompts for its photos (home-*.webp) are in docs/theme-photos/jelly-origin-home.md.",
   "name": "Home goods",
   "description": "White and flax with deep indigo and a bookish serif, for ceramics, linen, lighting and small furniture.",
   "category": "home",
@@ -157,8 +157,8 @@
       }
     },
     "origin-hotspot-30": {
-      "x": 41,
-      "y": 26
+      "x": 37,
+      "y": 36
     },
     "origin-hotspot-31": {
       "x": 43

@@ -49,6 +49,7 @@ for (const theme of themes) {
     await page.setViewportSize({ width: 1400, height: 900 });
     await page.goto(`/theme-preview/${theme.path}`);
     await expect(page.frameLocator("iframe").getByRole("heading", { name: theme.ready, level: 1 })).toBeVisible();
+    await page.waitForLoadState("networkidle"); // before the first switch, see useMessyData
     for (const tab of pages) {
       for (const [button, device] of devices) {
         const frame = await show(page, theme.frame, tab, button);

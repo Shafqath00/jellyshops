@@ -1,5 +1,5 @@
 {
-  "$comment": "The beauty look of Jelly Origin: settings, words, pictures and sample products laid over theme.json and starter.json. The pictures are placeholders; docs/theme-photos/jelly-origin-beauty.md lists the photos that replace them.",
+  "$comment": "The beauty look of Jelly Origin: settings, words, pictures and sample products laid over theme.json and starter.json. The prompts for its photos (beauty-*.webp) are in docs/theme-photos/jelly-origin-beauty.md.",
   "name": "Beauty",
   "description": "Porcelain blue, deep beetroot and a fine, tall serif, for skincare, bath, hair and make-up shops.",
   "category": "beauty",

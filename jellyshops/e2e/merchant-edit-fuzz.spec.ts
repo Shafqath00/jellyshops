@@ -36,6 +36,7 @@ for (const theme of themes) {
       await page.setViewportSize({ width: 1400, height: 900 });
       await page.goto(`/theme-preview/${theme.path}?edits=${seed}`);
       await expect(page.frameLocator("iframe").getByRole("heading", { name: theme.ready, level: 1 })).toBeVisible();
+      await page.waitForLoadState("networkidle"); // switching pages while the first one still loads can leave the browser never reporting a quiet network
       const problems: string[] = [];
       for (const tab of pages) {
         for (const [device, width] of devices) {
