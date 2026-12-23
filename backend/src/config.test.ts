@@ -5,7 +5,6 @@ import { randomBytes } from "node:crypto";
 const stripeEnvironment = {
   STRIPE_SECRET_KEY: `rk_test_${randomBytes(24).toString("hex")}`,
   STRIPE_ACCOUNTS_V2_VERSION: "2026-08-26.dahlia",
-  STRIPE_CARD_PAYMENT_METHOD_CONFIGURATION_ID: "pmc_cards",
   STRIPE_ACCOUNTS_V2_WEBHOOK_SECRET: randomBytes(24).toString("hex"),
   STRIPE_CONNECT_PAYMENTS_WEBHOOK_SECRET: randomBytes(24).toString("hex"),
   SCHEDULER_SECRET: randomBytes(32).toString("hex"),
@@ -51,7 +50,7 @@ describe("loadConfig", () => {
   it("loads the server configuration and pins the supported API version", () => {
     expect(loadConfig(productionEnvironment).stripe).toEqual({
       secretKey: stripeEnvironment.STRIPE_SECRET_KEY,
-      apiVersion: "2026-08-26.dahlia", cardPaymentMethodConfigurationId: "pmc_cards",
+      apiVersion: "2026-08-26.dahlia",
       accountsV2WebhookSecret: stripeEnvironment.STRIPE_ACCOUNTS_V2_WEBHOOK_SECRET,
       connectPaymentsWebhookSecret: stripeEnvironment.STRIPE_CONNECT_PAYMENTS_WEBHOOK_SECRET,
       schedulerSecret: stripeEnvironment.SCHEDULER_SECRET,
@@ -65,8 +64,6 @@ describe("loadConfig", () => {
     try { loadConfig({ ...productionEnvironment, STRIPE_SECRET_KEY: invalidKey }); }
     catch (error) { expect(String(error)).not.toContain(invalidKey); }
     expect(() => loadConfig({ ...productionEnvironment, STRIPE_SECRET_KEY: invalidKey })).toThrow("STRIPE_SECRET_KEY");
-    expect(() => loadConfig({ ...productionEnvironment, STRIPE_CARD_PAYMENT_METHOD_CONFIGURATION_ID: "invalid" }))
-      .toThrow("STRIPE_CARD_PAYMENT_METHOD_CONFIGURATION_ID");
   });
 
   it("requires distinct signing secrets for the two event destinations", () => {

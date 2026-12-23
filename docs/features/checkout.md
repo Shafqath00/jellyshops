@@ -98,7 +98,7 @@ Payments go to each store owner's own Stripe account (Stripe Connect, direct cha
    - `4000 0000 0000 0002`: generic decline.
 
    After a successful payment the order page shows "We're confirming your payment" until the webhook arrives, then "Thank you for your order", and the "Order confirmed" email is queued. With the declined cards the checkout says the payment didn't go through, nothing is charged and no email is sent. If the order page keeps waiting, the webhook isn't reaching the backend.
-6. **Going live.** Switch both keys and both webhook secrets to live values, set `STRIPE_CARD_PAYMENT_METHOD_CONFIGURATION_ID` (required in production), and serve stores over https (the return address refuses plain http except on localhost).
+6. **Going live.** Switch both keys and both webhook secrets to live values, and serve stores over https (the return address refuses plain http except on localhost).
 
 ### Security notes
 

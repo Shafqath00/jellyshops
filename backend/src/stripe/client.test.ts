@@ -84,7 +84,7 @@ describe("Stripe server gateway", () => {
     expect(requests[0].headers.get("stripe-account")).toBe("acct_merchant");
     expect(requests[0].headers.get("idempotency-key")).toBe("persisted-attempt-key");
     expect(Object.fromEntries(new URLSearchParams(requests[0].body))).toEqual({
-      amount: "1299", currency: "usd",
+      amount: "1299", currency: "usd", "payment_method_types[0]": "card",
       "metadata[jelly_order_id]": "order-1", "metadata[jelly_checkout_attempt_id]": "attempt-1",
     });
   });

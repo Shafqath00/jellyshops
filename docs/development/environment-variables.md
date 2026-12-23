@@ -28,7 +28,6 @@ Real values live only in git-ignored `.env` files or the hosting provider's secr
 | `FUNCTIONS_REGION` | — | Firebase Functions region. |
 | `STRIPE_SECRET_KEY` | — | Platform secret key. |
 | `STRIPE_ACCOUNTS_V2_VERSION` | — | Stripe API version for Accounts v2. |
-| `STRIPE_CARD_PAYMENT_METHOD_CONFIGURATION_ID` | — | Required in production when Stripe is configured. |
 | `STRIPE_CONNECT_PAYMENTS_WEBHOOK_SECRET` | — | Signing secret for `/webhooks/stripe/connect-payments`. |
 | `STRIPE_ACCOUNTS_V2_WEBHOOK_SECRET` | — | Signing secret for `/webhooks/stripe/accounts-v2` (must differ in production). |
 | `SCHEDULER_SECRET` | — | Value of `x-scheduler-secret` for `/internal/*` routes. |

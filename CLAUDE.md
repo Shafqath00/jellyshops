@@ -271,6 +271,8 @@ Phase 2 built 2026-12-16 (brand kit and content slots, Resthaven first; migratio
 - Known small issues: product form stays "Unsaved product" after saving (can duplicate), variant price-adjustment fields show ₹ on a £ store, variant products show "No SKU", one slow product-list request after a variant save (cleared by restarting the backend).
 - Another developer has uncommitted admin-UI edits in the working tree (admin pages, `app-shell.tsx`, `admin-theme-toggle.tsx`, `shadcn-theme.css`, parts of `globals.css`). Do not commit or revert them; commit only your own files with explicit `git add` paths. Their `admin-theme-toggle.tsx` currently has one lint error.
 
+**Card payments failing on every shop (found 2026-12-24):** the deployed API sent `payment_method_configuration` (a platform id) on direct charges, so Stripe answered "No such payment_method_configuration"; fixed by `payment_method_types: ["card"]` in `stripe/client.ts` (`STRIPE_CARD_PAYMENT_METHOD_CONFIGURATION_ID` is gone). Paid and confirmed locally on `express-bed` and `new`. **Still open:** the live API is not redeployed with this, and Stripe has no webhook endpoint for `/webhooks/stripe/connect-payments` or `/accounts-v2` on the deployed API (only billing), so live paid orders would never turn PAID.
+
 ## Working agreements with this user
 
 - Phase-by-phase: finish a phase, commit, report, ask before the next.
