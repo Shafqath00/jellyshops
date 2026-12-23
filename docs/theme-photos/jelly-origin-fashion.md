@@ -1,14 +1,15 @@
 # Jelly Origin, Fashion look: photo shot list
 
-The pictures in `jellyshops/packages/storefront-themes/src/themes/jelly-origin/assets/` are plain drawings. The photos below replace
-every one of them, under the same file names, at the same pixel size.
+The pictures in `jellyshops/packages/storefront-themes/src/themes/jelly-origin/assets/` were plain drawings. The photos below replaced
+every one of them on 22 December 2026, under the same file names. Kept for making new ones that match.
 
 ## How to use it
 
 1. Make each photo with the house style paragraph pasted in front of its prompt, so the set looks like one shoot.
 2. Make a product's first photo before its detail or back photo, and give the first one as a reference, so the cloth, the
    buttons and the colour match.
-3. Save as WebP, quality 80 to 82, at the size in the table, with the same name. Replace the file; no other change is needed.
+3. Save the photos as `<prefix><name>.png` in one folder and run
+   `node scripts/theme-photos-to-webp.mjs jelly-origin <folder> <prefix> <name> ...`, which writes the WebP files in the right shape.
 4. Run `node scripts/generate-theme-assets.mjs jelly-origin`, which copies the photos to the site.
 5. Record where each photo came from in the theme's `SOURCES.md`.
 

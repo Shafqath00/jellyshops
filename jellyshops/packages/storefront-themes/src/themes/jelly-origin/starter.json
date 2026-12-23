@@ -246,7 +246,7 @@
               "layout": "overlay",
               "height": "large",
               "fullBleed": true,
-              "overlay": 30,
+              "overlay": 10,
               "contentAlignment": "left",
               "eyebrow": "New season",
               "image": {

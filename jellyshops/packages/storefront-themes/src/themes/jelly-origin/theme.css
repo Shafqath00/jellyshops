@@ -35,6 +35,10 @@
 /* Header photo: a tall picture with its words low on the left. */
 .jelly-hero[data-layout="overlay"][data-height="large"] > .jelly-container { min-height: min(720px, 84svh); }
 .jelly-hero-content { gap: 20px; padding-block: clamp(32px, 5vw, 72px); }
+/* The shade sits behind the words only, so the rest of the photo keeps its light. Words placed elsewhere keep the even shade. */
+.jelly-hero[data-layout="overlay"][data-align="left"][data-position="bottom"] .jelly-hero-media::after {
+  background: radial-gradient(ellipse 92% 125% at 0% 100%, rgb(0 0 0 / .66) 0%, rgb(0 0 0 / .56) 50%, rgb(0 0 0 / .36) 72%, transparent 100%);
+}
 
 /* Category tiles: the name under the photo, with an arrow that moves on hover. */
 .jelly-category-card { overflow: visible; }
@@ -59,6 +63,7 @@
 
 @media (max-width: 767px) {
   .jelly-hero[data-layout="overlay"][data-height="large"] > .jelly-container { min-height: min(600px, 78svh); }
+  .jelly-hero[data-layout="overlay"][data-align="left"][data-position="bottom"] .jelly-hero-media::after { background: linear-gradient(to top, rgb(0 0 0 / .68) 0%, rgb(0 0 0 / .56) 50%, transparent 92%); }
   .jelly-category-grid-items { row-gap: 24px; }
   .jelly-category-card > strong { padding-top: 10px; font-size: 17px; }
   .jelly-cart-line { grid-template-columns: 88px minmax(0, 1fr); }

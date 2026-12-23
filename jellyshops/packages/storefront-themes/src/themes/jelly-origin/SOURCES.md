@@ -1,11 +1,12 @@
 # Images
 
-Every picture in `assets/*.webp` is a flat drawing made for this theme with small scripts: no photograph, and no other shop's artwork.
-They hold the place until real photos exist. `docs/theme-photos/jelly-origin-fashion.md`, `-home.md` and `-beauty.md` list the photo for
-each of them, with the words to make it from; a photo saved under the same name replaces the drawing everywhere. Record its source here.
+No picture here comes from another shop.
 
-- Fashion (the default look): `scripts/make-minimal-placeholders.mjs`, and drawings of the same kind for the overshirt, oat trousers,
-  scarf, socks and close-ups.
-- `home-*.webp`: the home goods look. `beauty-*.webp`: the beauty look.
+- **Fashion (the default look):** the 24 pictures without a `home-` or `beauty-` prefix are photos made with ChatGPT's image tool on
+  22 December 2026, in one conversation, from the prompts in `docs/theme-photos/jelly-origin-fashion.md`. They show made-up products.
+  Converted with `scripts/theme-photos-to-webp.mjs` (WebP, quality 82).
+- **Home goods and Beauty:** `home-*.webp` and `beauty-*.webp` are flat drawings made for this theme with small scripts. They hold the
+  place until photos exist; `docs/theme-photos/jelly-origin-home.md` and `-beauty.md` list the photo for each.
 
-`mark.svg` and `preview.svg` are original vector drawings.
+A photo saved under the same name replaces the picture everywhere; record its source here. `mark.svg` and `preview.svg` are original
+vector drawings.

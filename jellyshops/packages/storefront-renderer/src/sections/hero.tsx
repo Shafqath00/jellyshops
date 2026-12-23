@@ -82,7 +82,7 @@ export function HeroSection({ section, editor = false, context, selectedBlockId,
   return <section
     className={`jelly-section jelly-hero${image ? " has-image" : ""}`}
     style={style}
-    {...sectionData(section, { "data-layout": layout, "data-height": choice(settings, "height", ["medium", "large"] as const, "medium"), "data-align": alignment })}
+    {...sectionData(section, { "data-layout": layout, "data-height": choice(settings, "height", ["medium", "large"] as const, "medium"), "data-align": alignment, "data-position": layout === "overlay" ? position : undefined })}
   >
     <StorefrontContainer className={settings.fullBleed === true ? "is-full-bleed" : undefined}>
       <div className="jelly-hero-content" style={contentStyle} data-phone-gap={typeof settings.phoneGap === "number" || undefined} data-custom-gap={contentStyle.gap !== undefined || undefined}>
