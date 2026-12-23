@@ -23,5 +23,5 @@ What exists in the code today, where it lives, and what does not exist yet. “N
 | Content (pages, blogs, custom data, menus) | Built | `app/admin/content/**`, `app/admin/settings/custom-data`, `features/content`, `features/navigation` | `content/`, `custom-data/`, `storefront/workspace/menu-service.ts` | [theme-editor](theme-editor.md) |
 | Domain management | **Not built.** A `StoreDomain` table exists but no backend code reads or writes it | — | — | — |
 | Analytics | **Not built.** Only a dashboard summary (`admin-summary`) | `app/admin/page.tsx` | `admin/` | — |
-| Transactional email beyond order notifications | Not built | — | — | — |
+| Email design (every email Jellyshop sends) | Built | — | `emails/layout.ts` | [emails.md](emails.md) |
 | Payment providers other than Stripe | Not built | — | — | — |

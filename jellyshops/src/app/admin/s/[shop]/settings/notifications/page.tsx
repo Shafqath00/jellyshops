@@ -29,7 +29,7 @@ export default function NotificationSettingsPage() {
       <Field id="email-reply" label="Replies go to" help="Customers who reply to an order email reach this address."><input id="email-reply" type="email" value={replyTo} onChange={e=>setReplyTo(e.target.value)}/></Field>
      </div>
      <Field id="email-logo" label="Logo web address" help="A link to your logo image, starting with https://. Leave empty to show your store name instead."><input id="email-logo" type="url" placeholder="https://" value={logoUrl} onChange={e=>setLogoUrl(e.target.value)}/></Field>
-     <Field id="email-accent" label="Accent colour" help="Used for buttons and headings in the email."><div className="jk-row"><input id="email-accent" type="color" className="jk-color-input" value={accentColor} onChange={e=>setAccentColor(e.target.value)}/><span className="jk-muted tabular-nums">{accentColor}</span></div></Field>
+     <Field id="email-accent" label="Accent colour" help="The big colour block at the top of the email. Text and buttons adjust so they stay easy to read."><div className="jk-row"><input id="email-accent" type="color" className="jk-color-input" value={accentColor} onChange={e=>setAccentColor(e.target.value)}/><span className="jk-muted tabular-nums">{accentColor}</span></div></Field>
     </div>
    </Card>
   </form>

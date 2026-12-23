@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { jellyshopEmail, parts } from "../emails/layout.js";
 
 interface Sql {
   query<Row = Record<string, unknown>>(text: string, values?: unknown[]): Promise<{ rows: Row[] }>;
@@ -15,8 +16,6 @@ interface Candidate {
   id: string; storeId: string; title: string; code: string | null; endsAt: Date | string; uses: number | string; usageLimit: number | null;
   storeName: string; storeSlug: string; ownerEmail: string | null; timezone: string | null;
 }
-
-const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
 
 /**
  * Emails the shop owner once when a switched-on discount is about to end (within three days), so a successful offer
@@ -71,8 +70,18 @@ export function reminderMessage(candidate: Candidate, adminBaseUrl: string): Rem
   const name = candidate.code && candidate.code !== candidate.title ? `${candidate.title} (code ${candidate.code})` : candidate.title;
   const subject = `Your discount "${candidate.title}" ends soon`;
   const text = `${name} in ${candidate.storeName} ends on ${ends}. It has ${used}.\n\nTo keep it going, open it and change or remove the end date:\n${link}\n\nIf it should end, you don't need to do anything.`;
-  const html = `<p><strong>${escapeHtml(name)}</strong> in ${escapeHtml(candidate.storeName)} ends on ${escapeHtml(ends)}. It has ${escapeHtml(used)}.</p>`
-    + `<p>To keep it going, open it and change or remove the end date:</p><p><a href="${escapeHtml(link)}">Open the discount</a></p>`
-    + `<p>If it should end, you don't need to do anything.</p>`;
+  const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone }).format(new Date(candidate.endsAt));
+  const html = jellyshopEmail({
+    subject, preheader: `It ends on ${ends}.`, poster: "grape", picture: "sale", shop: candidate.storeName,
+    headline: `${candidate.title} ends on ${weekday}.`,
+    sentence: "Going well? Move the end date to keep it running. If it should end, you don't need to do anything.",
+    action: { label: "Open the discount", href: link },
+    body: parts.facts([
+      ...(candidate.code ? [["Code", candidate.code] as const] : []),
+      ["Used so far", candidate.usageLimit ? `${uses} of ${candidate.usageLimit}` : `${uses} ${uses === 1 ? "time" : "times"}`],
+      ["Ends", ends],
+    ]),
+    footer: [`You get this email because you own ${candidate.storeName} on Jellyshop.`, "Jellyshop, jellyshop.io"],
+  });
   return { id: `discount-end-${candidate.id}-${randomUUID()}`, to: candidate.ownerEmail!, subject, html, text };
 }

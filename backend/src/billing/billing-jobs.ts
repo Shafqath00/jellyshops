@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { jellyshopEmail, parts } from "../emails/layout.js";
 import { BILLING_CONFIG } from "./limits-config.js";
 import { CLOSED_SINCE_SQL, retentionWarningKey, warnAfterMs } from "./retention.js";
 import type { BillingStatus } from "./store-billing.js";
@@ -92,16 +93,19 @@ export function dueReminder(candidate: BillingCandidate, now: Date, enforced: bo
   return null;
 }
 
-const escape = (value: string) => value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
 const day = (value: Date) => value.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
+const dayAndMonth = (value: Date) => value.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "Europe/London" });
 const pounds = (minor: number) => `£${(minor / 100).toFixed(minor % 100 === 0 ? 0 : 2)}`;
 const PRICE = `${pounds(BILLING_CONFIG.prices.monthMinor)} a month (or ${pounds(BILLING_CONFIG.prices.yearMinor)} a year)`;
+
+const PLAN_PRICES = () => parts.facts([["Monthly plan", `${pounds(BILLING_CONFIG.prices.monthMinor)} a month`], ["Yearly plan", `${pounds(BILLING_CONFIG.prices.yearMinor)} a year`]]);
 
 /** Subject and wording for one email, in plain words. */
 export function reminderMessage(reminder: ReminderKind, candidate: BillingCandidate, billingUrl: string): Omit<BillingMessage, "id" | "to"> {
   const shop = candidate.storeName.replace(/[\r\n]/g, " ");
   let subject: string;
   let lines: string[];
+  let design: Pick<Parameters<typeof jellyshopEmail>[0], "poster" | "picture" | "preheader" | "headline" | "sentence" | "body">;
   switch (reminder.kind) {
     case "trial-day": {
       const left = BILLING_CONFIG.trialDays - reminder.day;
@@ -110,6 +114,12 @@ export function reminderMessage(reminder: ReminderKind, candidate: BillingCandid
         `Your free trial of ${shop} ends on ${candidate.trialEndsAt ? day(candidate.trialEndsAt) : "soon"}.`,
         `To keep your shop open after that, choose a plan: ${PRICE}. Everything you've built stays as it is.`,
       ];
+      design = {
+        poster: "lilac", picture: "clock", preheader: "Choose a plan and everything stays as it is.",
+        headline: `${left} day${left === 1 ? "" : "s"} left on your free trial.`,
+        sentence: `Choose a plan ${candidate.trialEndsAt ? `by ${day(candidate.trialEndsAt)}` : "soon"} and ${shop} stays open. Everything you've built stays as it is.`,
+        body: PLAN_PRICES(),
+      };
       break;
     }
     case "trial-ended":
@@ -118,6 +128,12 @@ export function reminderMessage(reminder: ReminderKind, candidate: BillingCandid
         `Your free trial of ${shop} has ended, so your shop is closed to shoppers for now.`,
         `Nothing has been deleted. Choose a plan (${PRICE}) to open it again. We keep your shop for ${BILLING_CONFIG.retentionDays} days.`,
       ];
+      design = {
+        poster: "ink", picture: "closed", preheader: "Nothing has been deleted. Choose a plan to open again.",
+        headline: "Closed for now. Nothing's gone.",
+        sentence: `Your free trial has ended, so ${shop} is closed to shoppers. Choose a plan to open it again.`,
+        body: PLAN_PRICES() + parts.gap(18) + parts.text(`We keep your shop for ${BILLING_CONFIG.retentionDays} days, with every product, photo and order.`),
+      };
       break;
     case "payment-failed":
       subject = `Payment for ${shop} didn't go through`;
@@ -125,6 +141,12 @@ export function reminderMessage(reminder: ReminderKind, candidate: BillingCandid
         `We couldn't take this month's payment for ${shop}. Your shop stays open while we try again.`,
         `Please update your card by ${day(reminder.graceEndsAt)}, or your shop will close to shoppers on that day.`,
       ];
+      design = {
+        poster: "amber", picture: "card", preheader: `Your shop is still open. Update your card by ${dayAndMonth(reminder.graceEndsAt)}.`,
+        headline: "Your payment didn't go through.",
+        sentence: `${shop} stays open while we try again. Please update your card by ${day(reminder.graceEndsAt)}.`,
+        body: parts.facts([["Your shop", "Open"], ["Closes to shoppers if unpaid", day(reminder.graceEndsAt)]]),
+      };
       break;
     case "retention-warning":
       subject = `We'll delete ${shop} on ${day(reminder.deleteFrom)} unless you choose a plan`;
@@ -133,6 +155,13 @@ export function reminderMessage(reminder: ReminderKind, candidate: BillingCandid
         `We keep closed shops for ${BILLING_CONFIG.retentionDays} days. On or after ${day(reminder.deleteFrom)} we may delete it, with its products, photos, orders and customers. Choose a plan (${PRICE}) before then to keep it.`,
         "If you'd like a copy of your products or orders first, export them from your admin.",
       ];
+      design = {
+        poster: "amber", picture: "clock", preheader: "Choose a plan to keep your products, photos and orders.",
+        headline: `Choose a plan by ${dayAndMonth(reminder.deleteFrom)} to keep your shop.`,
+        sentence: `${shop} has been closed since ${day(reminder.closedSince)}. We may delete it on or after ${day(reminder.deleteFrom)}.`,
+        body: parts.note("Deleting removes your products, photos, orders and customers. It can't be undone.") + parts.gap(22) + PLAN_PRICES()
+          + parts.gap(18) + parts.text("Want a copy first? Export your products and orders from your admin."),
+      };
       break;
     case "shop-closed":
       subject = `${shop} is closed until payment goes through`;
@@ -140,16 +169,20 @@ export function reminderMessage(reminder: ReminderKind, candidate: BillingCandid
         `We still couldn't take payment for ${shop}, so it's now closed to shoppers. Your admin stays open.`,
         `Update your card to open it again. We keep your shop for ${BILLING_CONFIG.retentionDays} days.`,
       ];
+      design = {
+        poster: "ink", picture: "closed", preheader: "Update your card to open it again.",
+        headline: `${shop} is closed.`,
+        sentence: "We still couldn't take payment, so shoppers can't buy from your shop. Update your card to open it again.",
+        body: parts.text(`Your admin stays open, so you can still see your orders and products. We keep your shop for ${BILLING_CONFIG.retentionDays} days.`),
+      };
       break;
   }
   const action = reminder.kind === "trial-day" || reminder.kind === "trial-ended" || reminder.kind === "retention-warning" ? "Choose a plan" : "Update your card";
   const text = [...lines, `${action}: ${billingUrl}`, "Jellyshop"].join("\n\n");
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escape(subject)}</title></head><body style="margin:0;padding:32px 16px;background:#f6f6f4;font-family:Arial,sans-serif;color:#111">`
-    + `<div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #e3e3df;padding:32px">`
-    + `<p style="margin:0 0 20px;font-weight:bold;font-size:18px">Jellyshop</p>`
-    + lines.map((line) => `<p style="margin:0 0 16px;font-size:15px;line-height:24px">${escape(line)}</p>`).join("")
-    + `<p style="margin:24px 0 0"><a href="${escape(billingUrl)}" style="display:inline-block;padding:12px 20px;background:#111;color:#fff;text-decoration:none;border-radius:6px;font-weight:bold">${action}</a></p>`
-    + `<p style="margin:28px 0 0;font-size:12px;color:#555">You get this email because you own ${escape(shop)} on Jellyshop.</p></div></body></html>`;
+  const html = jellyshopEmail({
+    subject, ...design, shop, action: { label: action, href: billingUrl },
+    footer: [`You get this email because you own ${shop} on Jellyshop.`, "Jellyshop, jellyshop.io"],
+  });
   return { subject, text, html };
 }
 

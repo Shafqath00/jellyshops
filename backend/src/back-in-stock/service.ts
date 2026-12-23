@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { ApiError } from "../http/errors.js";
 import type { NotificationTransport } from "../commerce/notifications.js";
+import { emailPhoto, parts, shopEmail } from "../emails/layout.js";
 
 export interface BackInStockSql { query<T = Record<string, unknown>>(text: string, values?: unknown[]): Promise<{ rows: T[] }> }
 
@@ -8,7 +9,9 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_REQUESTS = 5;
 const WINDOW_MS = 10 * 60_000;
 
-const escape = (value: string) => value.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]!);
+interface Restocked { id: string; email: string; storeName: string; storeSlug: string; productTitle: string; productSlug: string; variantTitle: string }
+/** The shop's look and the product's photo and price. Extras: the email goes out without them. */
+interface RestockedExtras { brandName?: string | null; replyTo?: string | null; accentColor?: string | null; logoUrl?: string | null; photo?: string | null; priceMinor?: number | null; currency?: string | null }
 
 /**
  * Back-in-stock alerts. Shoppers ask (`request`) for a sold-out variant of an active product; one email is sent
@@ -23,6 +26,8 @@ export class BackInStockService {
     private readonly transport?: NotificationTransport,
     private readonly publicBaseUrl = "",
     private readonly now: () => number = () => Date.now(),
+    /** The public address of this API, for product photos. */
+    private readonly apiBaseUrl = "",
   ) {}
 
   /** Records a request. The answer is the same whether or not the shopper already asked, so it reveals nothing. */
@@ -71,7 +76,7 @@ export class BackInStockService {
    */
   async notifyAvailable(limit = 50): Promise<{ sent: number; failed: number; configured: boolean }> {
     if (!this.transport) return { sent: 0, failed: 0, configured: false };
-    const { rows } = await this.sql.query<{ id: string; email: string; storeName: string; storeSlug: string; productTitle: string; productSlug: string; variantTitle: string }>(
+    const { rows } = await this.sql.query<Restocked>(
       `UPDATE "BackInStockRequest" r SET "status" = 'notified', "notifiedAt" = NOW()
        FROM "ProductVariant" v, "Product" p, "Store" s
        WHERE r."id" IN (
@@ -91,7 +96,7 @@ export class BackInStockService {
     let failed = 0;
     for (const row of rows) {
       try {
-        await this.transport.send(this.message(row));
+        await this.transport.send(this.message(row, await this.extras(row.id)));
         sent += 1;
       } catch {
         failed += 1;
@@ -101,19 +106,34 @@ export class BackInStockService {
     return { sent, failed, configured: true };
   }
 
-  private message(row: { id: string; email: string; storeName: string; storeSlug: string; productTitle: string; productSlug: string; variantTitle: string }) {
+  private async extras(requestId: string): Promise<RestockedExtras> {
+    try {
+      const { rows } = await this.sql.query<RestockedExtras>(
+        `SELECT b."brandName", b."replyTo", b."accentColor", b."logoUrl", v."priceMinor", s."currency",
+           (SELECT m."url" FROM "ProductMedia" pm JOIN "Media" m ON m."storeId" = pm."storeId" AND m."id" = pm."mediaId"
+            WHERE pm."storeId" = r."storeId" AND pm."productId" = r."productId" ORDER BY pm."position" LIMIT 1) AS "photo"
+         FROM "BackInStockRequest" r JOIN "Store" s ON s."id" = r."storeId"
+         JOIN "ProductVariant" v ON v."storeId" = r."storeId" AND v."id" = r."variantId"
+         LEFT JOIN "StoreNotificationBranding" b ON b."storeId" = r."storeId" WHERE r."id" = $1`, [requestId]);
+      return rows[0] ?? {};
+    } catch { return {}; }
+  }
+
+  private message(row: Restocked, extras: RestockedExtras = {}) {
     const name = row.variantTitle && row.variantTitle !== "Default" && row.variantTitle !== "Standard" ? `${row.productTitle} (${row.variantTitle})` : row.productTitle;
     const url = `${this.publicBaseUrl.replace(/\/$/, "")}/${encodeURIComponent(row.storeSlug)}/products/${encodeURIComponent(row.productSlug)}`;
     const subject = `${name} is back at ${row.storeName}`;
     const text = `Good news: ${name} is back in stock at ${row.storeName}.\n\nBuy it here: ${url}\n\nYou asked us to tell you once. We won't email you about it again.`;
-    const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#f6f4ef;font-family:Arial,Helvetica,sans-serif;color:#14213d">
-<table role="presentation" width="100%" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:8px"><tr><td style="padding:32px">
-<p style="margin:0 0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#45516a">${escape(row.storeName)}</p>
-<h1 style="margin:0 0 16px;font-size:24px;line-height:30px">${escape(name)} is back in stock</h1>
-<p style="margin:0 0 24px;font-size:15px;line-height:23px">You asked us to let you know. It may sell out again, so don't wait too long.</p>
-<p style="margin:0 0 24px"><a href="${escape(url)}" style="display:inline-block;padding:12px 20px;border-radius:6px;background:#14213d;color:#ffffff;text-decoration:none;font-weight:bold">View the product</a></p>
-<p style="margin:0;font-size:13px;line-height:20px;color:#45516a">We only send this email once.</p>
-</td></tr></table></body></html>`;
-    return { id: `back-in-stock-${row.id}`, to: row.email, subject, html, text };
+    const shop = extras.brandName?.trim() || row.storeName;
+    const price = typeof extras.priceMinor === "number" && extras.currency ? new Intl.NumberFormat("en-GB", { style: "currency", currency: extras.currency }).format(extras.priceMinor / 100) : "";
+    const photo = parts.image(emailPhoto(extras.photo, this.apiBaseUrl), row.productTitle);
+    const html = shopEmail({
+      subject, preheader: "You asked us to tell you.", shop: { name: shop, logoUrl: extras.logoUrl, colour: extras.accentColor },
+      headline: `${name} is back.`, sentence: "You asked us to tell you when it's in stock. It may sell out again.",
+      action: { label: "View the product", href: url },
+      body: photo + (photo ? parts.gap(18) : "") + (price ? parts.facts([[name, price]]) : parts.title(name)),
+      footer: [`Sent by ${shop}. We only send this email once.`],
+    });
+    return { id: `back-in-stock-${row.id}`, to: row.email, fromName: shop, ...(extras.replyTo ? { replyTo: extras.replyTo } : {}), subject, html, text };
   }
 }

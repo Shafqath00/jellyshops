@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { CommerceDatabase, SqlExecutor } from "../commerce/repository.js";
 import { ApiError } from "../http/errors.js";
+import { emailPhoto, jellyshopEmail, parts } from "../emails/layout.js";
 
 /**
  * New-order alerts for the shop owner (migration 20261130010000_owner_order_alerts.sql).
@@ -45,9 +46,8 @@ interface AlertOrder {
   number: string; totalMinor: number | string; currency: string; customerSnapshot: { name?: string; email?: string } | null;
   storeName: string; storeSlug: string; status?: string | null; paymentMethod?: string | null; emailEnabled: boolean | null; emailTo: string | null; ownerEmail: string | null;
 }
-interface AlertItem { titleSnapshot: string; quantity: number | string; unitPriceMinor: number | string; configurationSnapshot: unknown }
+interface AlertItem { titleSnapshot: string; quantity: number | string; unitPriceMinor: number | string; configurationSnapshot: unknown; imageSnapshot?: string | null }
 
-const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
 const iso = (value: Date | string) => (value instanceof Date ? value : new Date(value)).toISOString();
 
 export class OwnerOrderAlertService {
@@ -56,7 +56,7 @@ export class OwnerOrderAlertService {
   constructor(
     private readonly database: CommerceDatabase,
     private readonly mailer: AlertMailer | undefined,
-    private readonly options: { adminBaseUrl: string },
+    private readonly options: { adminBaseUrl: string; apiBaseUrl?: string },
   ) {}
 
   /** True once the alert tables exist; looked up again until they do. */
@@ -179,7 +179,7 @@ export class OwnerOrderAlertService {
         [alert.storeId, alert.orderId],
       )).rows[0];
       const items = order ? (await sql.query<AlertItem>(
-        `SELECT "titleSnapshot", quantity, "unitPriceMinor", "configurationSnapshot" FROM "OrderItem" WHERE "storeId" = $1 AND "orderId" = $2 ORDER BY "titleSnapshot"`,
+        `SELECT "titleSnapshot", quantity, "unitPriceMinor", "configurationSnapshot", "imageSnapshot" FROM "OrderItem" WHERE "storeId" = $1 AND "orderId" = $2 ORDER BY "titleSnapshot"`,
         [alert.storeId, alert.orderId],
       )).rows : [];
       return order ? { order, items } : null;
@@ -189,7 +189,7 @@ export class OwnerOrderAlertService {
     const to = loaded.order.emailTo || loaded.order.ownerEmail;
     if (!to) { await finish("SKIPPED", { error: "The shop has no owner email." }); return "skipped"; }
     try {
-      await this.mailer!.send(ownerAlertMessage({ ...loaded.order, orderId: alert.orderId, items: loaded.items }, to, this.options.adminBaseUrl));
+      await this.mailer!.send(ownerAlertMessage({ ...loaded.order, orderId: alert.orderId, items: loaded.items }, to, this.options.adminBaseUrl, this.options.apiBaseUrl));
       await finish("SENT", { to });
       return "sent";
     } catch (error) {
@@ -230,6 +230,8 @@ export function ownerAlertMessage(
   order: Omit<AlertOrder, "emailEnabled" | "emailTo" | "ownerEmail"> & { orderId: string; items: AlertItem[] },
   to: string,
   adminBaseUrl: string,
+  /** The public address of this API, for product photos. */
+  apiBaseUrl = "",
 ): AlertMessage {
   const money = (minor: number) => new Intl.NumberFormat("en-GB", { style: "currency", currency: order.currency || "GBP" }).format(minor / 100);
   const total = money(Number(order.totalMinor));
@@ -254,15 +256,29 @@ export function ownerAlertMessage(
     `Order ${number} · ${total}${who ? `\nFrom ${who}` : ""}`,
     items.map((item) => [item.line, ...item.choices.map((choice) => `  ${choice}`)].join("\n")).join("\n"),
     link ? `Open the order to get it ready:\n${link}` : "Open Orders in your Jellyshop admin to get it ready.",
-    `You get this email because new-order emails are on for ${order.storeName}. To change who gets them, or switch them off, go to Settings > Order emails.`,
+    `You get this email because new-order emails are on for ${order.storeName}. To change who gets them, or switch them off, go to Settings > Notifications.`,
   ].filter(Boolean).join("\n\n");
-  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:22px;color:#14213d;max-width:560px">`
-    + `<p>You have a new ${waiting ? "order waiting for payment" : "paid order"} in <strong>${escapeHtml(order.storeName)}</strong>.</p>`
-    + (waitingNote ? `<p style="background:#fff7e6;padding:10px 12px;border-radius:6px">${escapeHtml(waitingNote)}</p>` : "")
-    + `<p style="font-size:18px;line-height:26px"><strong>Order ${escapeHtml(number)} · ${escapeHtml(total)}</strong>${who ? `<br><span style="font-size:15px;color:#45516a">From ${escapeHtml(who)}</span>` : ""}</p>`
-    + (items.length ? `<ul style="padding-left:20px">${items.map((item) => `<li>${escapeHtml(item.line)}${item.choices.map((choice) => `<br><span style="color:#45516a;font-size:13px">${escapeHtml(choice)}</span>`).join("")}</li>`).join("")}</ul>` : "")
-    + (link ? `<p><a href="${escapeHtml(link)}" style="display:inline-block;padding:12px 20px;background:#14213d;color:#ffffff;border-radius:6px;text-decoration:none;font-weight:bold">Open the order</a></p>` : `<p>Open Orders in your Jellyshop admin to get it ready.</p>`)
-    + `<p style="font-size:13px;color:#45516a">You get this email because new-order emails are on for ${escapeHtml(order.storeName)}. To change who gets them, or switch them off, go to Settings &gt; Order emails.</p>`
-    + `</div>`;
+  const count = order.items.reduce((sum, item) => sum + Number(item.quantity), 0);
+  const bought = `${count} ${count === 1 ? "item" : "items"}`;
+  const name = customer.name?.trim() || "A shopper";
+  const html = jellyshopEmail({
+    subject, shop: order.storeName, picture: "order", poster: waiting ? "lilac" : "grape",
+    preheader: waiting ? `${name} chose to pay by ${how}.` : `${name} just bought ${bought} from ${order.storeName}.`,
+    headline: waiting ? `New order, waiting for ${total}.` : `You made a ${total} sale.`,
+    sentence: waiting ? `${name} chose to pay by ${how}. Nothing has been paid yet.` : `${name} bought ${bought} from ${order.storeName}, and it's paid.`,
+    action: { label: "Open the order", href: link },
+    body: (!waiting ? "" : parts.note(order.paymentMethod === "bank_transfer"
+      ? "Mark the order paid once the money arrives. If it doesn't arrive in time, the order is cancelled and the stock goes back on sale."
+      : "Mark the order paid when you're paid.") + parts.gap(26))
+      + parts.title(`Order ${number}`)
+      + (who ? parts.small(`From ${who}`) + parts.gap(8) : "")
+      + parts.order(order.items.map((item) => ({
+        name: Number(item.quantity) > 1 ? `${item.titleSnapshot} × ${Number(item.quantity)}` : item.titleSnapshot,
+        details: lineChoices(item.configurationSnapshot), price: money(Number(item.unitPriceMinor) * Number(item.quantity)),
+        photo: emailPhoto(item.imageSnapshot, apiBaseUrl),
+      })), [[waiting ? "To pay" : "Total", total, true]])
+      + (link ? "" : parts.gap(18) + parts.text("Open Orders in your Jellyshop admin to get it ready.")),
+    footer: [`You get this email because new-order emails are on for ${order.storeName}. Change this in Settings, Notifications.`],
+  });
   return { id: `owner-order-${order.orderId}-${randomUUID()}`, to, subject, html, text };
 }

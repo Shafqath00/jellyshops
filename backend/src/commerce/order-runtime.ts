@@ -32,7 +32,7 @@ export function createOrderRuntime(database: CommerceDatabase, orders: MerchantO
     : !production ? localPrivateDigitalStorage(env.DIGITAL_STORAGE_DIRECTORY || path.join(config.dataDirectory, "private-digital")) : undefined;
   const digital = storage ? createDigitalService(database, storage) : undefined;
   // Back-in-stock emails use the same sender as order emails; without one, requests are kept and sent later.
-  const backInStock = new BackInStockService({ query: (text: string, values?: unknown[]) => database.transaction((tx) => tx.query(text, values)) } as never, transport && publicBaseUrl ? transport : undefined, publicBaseUrl);
+  const backInStock = new BackInStockService({ query: (text: string, values?: unknown[]) => database.transaction((tx) => tx.query(text, values)) } as never, transport && publicBaseUrl ? transport : undefined, publicBaseUrl, undefined, apiBaseUrl);
   const hooks: PaymentSettlementHooks = {
     async settleChargeRefund(id, tx, account) {
       // Managed refunds settle through refund.updated. charge.refunded also fires
@@ -64,7 +64,7 @@ export function createOrderRuntime(database: CommerceDatabase, orders: MerchantO
     }));
     return { operations, email, restocked, health };
   }
-  return { notifications, digital, hooks, runWorkers, backInStock, transport, publicBaseUrl };
+  return { notifications, digital, hooks, runWorkers, backInStock, transport, publicBaseUrl, apiBaseUrl };
 }
 export type OrderRuntime = ReturnType<typeof createOrderRuntime>;
 

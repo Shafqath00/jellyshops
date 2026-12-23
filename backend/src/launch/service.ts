@@ -18,6 +18,8 @@ export interface LaunchPorts {
   publishDesign(storeId: string, expectedGeneration: number, idempotencyKey: string, actorUserId: string): Promise<{ ok: boolean; diagnostics?: unknown[] }>;
   switchOffPassword(storeId: string): Promise<void>;
   archiveSamples(storeId: string): Promise<{ products: number; reviews: number }>;
+  /** Tells the owner their shop is open, the first time it goes live. */
+  announceLive?(storeId: string): Promise<void>;
 }
 
 export type LaunchState = "setting-up" | "ready" | "live";
@@ -109,7 +111,9 @@ export class LaunchService {
 
     const archived = input.samples === "keep" ? { products: 0, reviews: 0 } : await this.ports.archiveSamples(storeId);
     await this.ports.switchOffPassword(storeId);
-    const launchedAt = await this.markLive(storeId);
+    const { launchedAt, first } = await this.markLive(storeId);
+    // The shop is already open: a failed email must never make Go live look like it failed.
+    if (first && status.state !== "live") await this.ports.announceLive?.(storeId).catch(() => undefined);
     return { state: "live", launchedAt, pagesPublished: pages.length, pagesToWrite: toWrite, samplesArchived: archived.products, passwordSwitchedOff: true };
   }
 
@@ -169,14 +173,17 @@ export class LaunchService {
     return Number(rows[0].generation);
   }
 
-  private async markLive(storeId: string): Promise<string> {
+  /** Records the launch. `first` is true for the one call that set the launch time. */
+  private async markLive(storeId: string): Promise<{ launchedAt: string; first: boolean }> {
     try {
-      const { rows } = await this.ports.sql.query<{ launchedAt: Date }>(
-        `UPDATE "Store" SET "launchState" = 'live', "launchedAt" = COALESCE("launchedAt", NOW()) WHERE "id" = $1 RETURNING "launchedAt"`, [storeId]);
-      return new Date(rows[0]!.launchedAt).toISOString();
+      const { rows } = await this.ports.sql.query<{ launchedAt: Date; first: boolean }>(
+        `UPDATE "Store" s SET "launchState" = 'live', "launchedAt" = COALESCE(s."launchedAt", NOW())
+         FROM (SELECT "id", "launchedAt" IS NULL AS first FROM "Store" WHERE "id" = $1 FOR UPDATE) before
+         WHERE s."id" = before."id" RETURNING s."launchedAt", before.first`, [storeId]);
+      return { launchedAt: new Date(rows[0]!.launchedAt).toISOString(), first: rows[0]!.first };
     } catch (error) {
       if (!missingColumn(error)) throw error;
-      return new Date().toISOString();
+      return { launchedAt: new Date().toISOString(), first: false };
     }
   }
 }
