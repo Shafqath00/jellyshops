@@ -75,7 +75,7 @@ export function useProductMetafields({ api, storeId, productId, variantIds, onCh
         setSaved(clone(loaded));
         setLoadError("");
       } catch (caught) {
-        if (!cancelled) setLoadError(caught instanceof Error ? caught.message : "Custom data could not be loaded.");
+        if (!cancelled) setLoadError(caught instanceof Error ? caught.message : "Your extra fields didn’t load.");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -140,7 +140,7 @@ export function useProductMetafields({ api, storeId, productId, variantIds, onCh
       } catch (caught) {
         const error = caught instanceof MetafieldApiError ? caught : null;
         for (const [definitionId, message] of Object.entries(error?.issues ?? {})) nextProblems[`${owner}|${definitionId}`] = message;
-        failure ||= error?.message ?? (caught instanceof Error ? caught.message : "Custom data could not be saved.");
+        failure ||= error?.message ?? (caught instanceof Error ? caught.message : "Your extra fields weren’t saved.");
       }
     }
     // Combinations created in this session now have saved ids; their values move to the saved id.

@@ -35,7 +35,7 @@ const PANELS: Record<PanelId, { title: string; hint: string }> = {
   questions: { title: "Name or message", hint: "Text shoppers type for this item, like a name to print." },
   google: { title: "Google and web address", hint: "How it looks in search results, and its address in your shop." },
   custom: { title: "Extra fields", hint: "Details you set up yourself and use on many products." },
-  downloads: { title: "Download limits", hint: "How many times a file can be opened, and for how long." },
+  downloads: { title: "Download limits", hint: "How many times a file can be downloaded, and for how long." },
 };
 
 const count = (number: number, one: string) => `${number} ${one}${number === 1 ? "" : "s"}`;
@@ -56,7 +56,7 @@ export function MoreSettings({ b, onOpen }: { b: ProductBuilderState; onOpen: (i
     ["unit", draft.unitPricing.totalAmount ? `${draft.unitPricing.totalAmount} ${draft.unitPricing.totalUnit}, shown per ${draft.unitPricing.baseAmount} ${draft.unitPricing.baseUnit}` : "Not shown", !combinations],
     ["parcel", parcel || "Not set", draft.physical && !combinations],
     ["limits", rule && !quantityRuleProblems(rule).length ? quantityRuleText(rule) : "Shoppers can buy any number"],
-    ["downloads", "How often and how long a file can be opened", !draft.physical],
+    ["downloads", "How often and how long a file can be downloaded", !draft.physical],
     ["google", draft.seoTitle || draft.seoDescription ? "Your own words" : "Uses the name and description"],
     ["custom", b.metafields.productDefinitions.length ? count(b.metafields.productDefinitions.length, "field") : "None yet", Boolean(b.api)],
   ];

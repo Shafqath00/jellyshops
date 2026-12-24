@@ -5,7 +5,7 @@ import { QuantityRuleSection } from "./quantity-rule-section";
 describe("QuantityRuleSection", () => {
   it("says there are no rules until the merchant sets one", () => {
     render(<QuantityRuleSection rule={null} onChange={vi.fn()} />);
-    expect(screen.getByText("No rules. Shoppers can buy any quantity.")).toBeInTheDocument();
+    expect(screen.getByText("No limits. Shoppers can buy any number.")).toBeInTheDocument();
   });
 
   it("sets steps and clears the rule when everything is back to 1", () => {
@@ -22,7 +22,14 @@ describe("QuantityRuleSection", () => {
 
   it("explains a minimum that does not fit the steps", () => {
     render(<QuantityRuleSection rule={{ min: 4, step: 6 }} onChange={vi.fn()} />);
-    expect(screen.getByText("The minimum must be a multiple of the step (6).")).toBeInTheDocument();
-    expect(screen.getByLabelText("Minimum order")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByText("The fewest per order has to fit steps of 6, like 6 or 12.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Fewest per order")).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("explains a most that does not fit, in the same words as the labels", () => {
+    const { rerender } = render(<QuantityRuleSection rule={{ min: 6, step: 6, max: 10 }} onChange={vi.fn()} />);
+    expect(screen.getByText("The most per order has to fit steps of 6, like 6 or 12.")).toBeInTheDocument();
+    rerender(<QuantityRuleSection rule={{ min: 12, step: 6, max: 6 }} onChange={vi.fn()} />);
+    expect(screen.getByText("The most per order can’t be less than the fewest.")).toBeInTheDocument();
   });
 });

@@ -2,8 +2,8 @@ import { majorToMinor, minorToMajor } from "@/lib/domain";
 
 /** Plain names for the types a custom field can have, in the order they are offered. */
 export const SCALAR_TYPE_LABELS = {
-  string: "Single-line text",
-  text: "Multi-line text",
+  string: "Short text",
+  text: "Long text",
   rich_text: "Formatted text",
   integer: "Whole number",
   decimal: "Number with decimals",
@@ -18,7 +18,7 @@ export const SCALAR_TYPE_LABELS = {
   product_reference: "Product",
   collection_reference: "Collection",
   page_reference: "Page",
-  metaobject_reference: "Custom object",
+  metaobject_reference: "Custom content",
 } as const;
 export type ScalarType = keyof typeof SCALAR_TYPE_LABELS;
 export const SCALAR_TYPES = Object.keys(SCALAR_TYPE_LABELS) as ScalarType[];
@@ -71,7 +71,7 @@ export function buildRules(type: string, form: RuleForm): { rules?: Record<strin
     return undefined;
   };
   if (kinds.includes("length")) {
-    const problem = put("minLength", form.minLength, "The shortest length") ?? put("maxLength", form.maxLength, "The longest length");
+    const problem = put("minLength", form.minLength, "The fewest letters") ?? put("maxLength", form.maxLength, "The most letters");
     if (problem) return { error: problem };
   }
   if (kinds.includes("items")) {
@@ -80,7 +80,7 @@ export function buildRules(type: string, form: RuleForm): { rules?: Record<strin
   }
   if (kinds.includes("choices") && form.choices.trim()) {
     const choices = form.choices.split(/\r?\n|,/).map((choice) => choice.trim()).filter(Boolean);
-    if (new Set(choices).size !== choices.length) return { error: "Each allowed value can only be listed once." };
+    if (new Set(choices).size !== choices.length) return { error: "List each answer only once." };
     rules.choices = choices;
   }
   if (kinds.includes("range")) {
@@ -101,10 +101,10 @@ export function buildRules(type: string, form: RuleForm): { rules?: Record<strin
     }
   }
   const low = rules.minLength, high = rules.maxLength;
-  if (typeof low === "number" && typeof high === "number" && low > high) return { error: "The shortest length cannot be longer than the longest." };
-  if (typeof rules.minItems === "number" && typeof rules.maxItems === "number" && rules.minItems > rules.maxItems) return { error: "The fewest items cannot be more than the most." };
-  if (typeof rules.min === "number" && typeof rules.max === "number" && rules.min > rules.max) return { error: "The lowest number cannot be higher than the highest." };
-  if (typeof rules.min === "string" && typeof rules.max === "string" && Date.parse(rules.min) > Date.parse(rules.max)) return { error: "The earliest date cannot be after the latest." };
+  if (typeof low === "number" && typeof high === "number" && low > high) return { error: "The fewest letters can’t be more than the most." };
+  if (typeof rules.minItems === "number" && typeof rules.maxItems === "number" && rules.minItems > rules.maxItems) return { error: "The fewest items can’t be more than the most." };
+  if (typeof rules.min === "number" && typeof rules.max === "number" && rules.min > rules.max) return { error: "The lowest number can’t be higher than the highest." };
+  if (typeof rules.min === "string" && typeof rules.max === "string" && Date.parse(rules.min) > Date.parse(rules.max)) return { error: "The earliest date can’t be after the latest." };
   return Object.keys(rules).length ? { rules } : {};
 }
 

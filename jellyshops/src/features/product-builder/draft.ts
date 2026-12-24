@@ -85,9 +85,9 @@ export const effectiveHandle = (draft: Pick<ProductDraft, "title" | "handle" | "
 export function handleProblem(draft: Pick<ProductDraft, "handle" | "handleManual" | "initialHandle">): string | undefined {
   if (!draft.handleManual) return undefined;
   const handle = draft.handle.trim();
-  if (!handle) return "Enter a URL handle, like organic-linen-shirt.";
+  if (!handle) return "Enter a web address ending, like organic-linen-shirt.";
   if (handle === draft.initialHandle) return undefined;
-  if (handle.length > 255) return "A URL handle can be at most 255 characters.";
+  if (handle.length > 255) return "A web address ending can be up to 255 characters.";
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(handle)) return "Use lowercase letters, numbers and single hyphens, like organic-linen-shirt.";
   return undefined;
 }
@@ -104,7 +104,7 @@ export function validateSimpleDraft(draft: ProductDraft): DraftErrors {
   const price = majorToMinor(draft.price);
   const compareAt = draft.compareAtPrice.trim() ? majorToMinor(draft.compareAtPrice) : undefined;
   if (!draft.title.trim()) errors.title = "Give your product a name.";
-  if (draft.personalisation?.some((field) => !field.label.trim())) errors.personalisation = "Each personalisation field needs a name.";
+  if (draft.personalisation?.some((field) => !field.label.trim())) errors.personalisation = "Say what you want to ask shoppers for.";
   const [quantityIssue] = draft.quantityRule ? quantityRuleProblems(draft.quantityRule) : [];
   if (quantityIssue) errors.quantityRule = quantityIssue;
   const handleIssue = handleProblem(draft);

@@ -30,7 +30,7 @@ export function MetafieldFields({ owner, definitions, state, context, idPrefix }
               <MetafieldInput definition={definition} id={id} value={state.valueOf(owner, definition.id)} onChange={(value) => state.setValue(owner, definition.id, value)} invalid={Boolean(problem)} describedBy={problem ? errorId : hintId} context={context} />
             </div>
             <p id={hintId} className="mt-1 text-[12px] leading-5 text-muted-foreground">
-              {definition.description ? `${definition.description} · ` : ""}{typeLabel(definition.type)} · <code>{definition.namespace}.{definition.key}</code>{definition.storefrontVisible ? " · Available to your theme" : " · Admin only"}
+              {definition.description ? `${definition.description} · ` : ""}{typeLabel(definition.type)}{definition.storefrontVisible ? " · Your shop can show it" : " · Only you see it"}
             </p>
             {problem && <p id={errorId} role="alert" className="mt-1 text-[12px] font-semibold text-destructive">{problem}</p>}
           </div>

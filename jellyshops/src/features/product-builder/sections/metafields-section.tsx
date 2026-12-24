@@ -22,12 +22,12 @@ export function MetafieldsSection({ state, context, canCreate = true, collapsibl
   const { productDefinitions } = state;
 
   return (
-    <Section collapsible={collapsible && !state.loading && productDefinitions.length === 0 && !state.loadError} summary="Add extra product details such as materials and care instructions." title="Custom data" hint="Extra details your theme can show, like material, care instructions or a size guide. Each field is set up once and used on every product.">
-      {state.loading && <FieldsSkeleton label="Loading custom fields…" />}
+    <Section collapsible={collapsible && !state.loading && productDefinitions.length === 0 && !state.loadError} summary="Add extra product details such as materials and care instructions." title="Extra fields" hint="Details your shop can show, like a size guide. Set a field up once, then fill it in on any product.">
+      {state.loading && <FieldsSkeleton label="Loading your extra fields…" />}
       {state.loadError && <p role="alert" className="text-[13px] font-semibold text-destructive">{state.loadError}</p>}
 
       {!state.loading && !state.loadError && productDefinitions.length === 0 && !adding && (
-        <p className="text-[13px] text-muted-foreground">No custom fields yet.{canCreate ? " Add one to keep details like material or care instructions with the product." : ""}</p>
+        <p className="text-[13px] text-muted-foreground">No extra fields yet.{canCreate ? " Add one for a detail you want on many products, like a size guide." : ""}</p>
       )}
 
       {productDefinitions.length > 0 && <MetafieldFields owner="product" definitions={productDefinitions} state={state} context={context} idPrefix="mf-product" />}
@@ -35,7 +35,7 @@ export function MetafieldsSection({ state, context, canCreate = true, collapsibl
       {adding ? (
         <NewDefinitionForm ownerType="product" onCreate={(input) => state.createDefinition(input)} onCreated={() => setAdding(false)} onCancel={() => setAdding(false)} />
       ) : (
-        canCreate && !state.loading && <button type="button" className="h-9 rounded-lg border border-border bg-card px-3.5 text-[13px] font-semibold hover:bg-muted" onClick={() => setAdding(true)}>Add custom field</button>
+        canCreate && !state.loading && <button type="button" className="h-9 rounded-lg border border-border bg-card px-3.5 text-[13px] font-semibold hover:bg-muted" onClick={() => setAdding(true)}>Add an extra field</button>
       )}
     </Section>
   );

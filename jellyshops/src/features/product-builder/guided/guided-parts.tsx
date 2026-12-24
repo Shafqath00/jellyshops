@@ -77,8 +77,8 @@ export function UnitFields({ draft, errors, currency, onChange }: UnitFieldsProp
   const setUnit = (patch: Partial<ProductDraft["unitPricing"]>) => onChange("unitPricing", { ...draft.unitPricing, ...patch });
   return (
       <fieldset className="gp-fieldset">
-        <legend className="gp-label">Price per unit</legend>
-        <p className="gp-hint">For food, drink and refills. Example: 500 g, shown per 100 g.</p>
+        <legend className="gp-label">How much is in it</legend>
+        <p className="gp-hint">First the amount in the pack, then the amount to show a price for. Example: 500 g, shown per 100 g.</p>
         <div className="gp-row">
           <input id="pb-unit-total" className="gp-input" aria-label="How much is in it" inputMode="decimal" placeholder="500" value={draft.unitPricing.totalAmount} aria-invalid={Boolean(errors.unitPricing)} onChange={(event) => setUnit({ totalAmount: event.target.value })} />
           <select className="gp-input gp-unit" aria-label="Unit of the amount in it" value={draft.unitPricing.totalUnit} onChange={(event) => setUnit({ totalUnit: event.target.value, ...(unitGroupOf(event.target.value) !== unitGroupOf(draft.unitPricing.baseUnit) ? { baseUnit: event.target.value } : {}) })}>{unitOptions()}</select>

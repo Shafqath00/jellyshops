@@ -46,13 +46,13 @@ describe("rules", () => {
   });
 
   it("explains rules that cannot work", () => {
-    expect(buildRules("string", { ...emptyRuleForm, minLength: "x" }).error).toMatch(/shortest length/);
-    expect(buildRules("string", { ...emptyRuleForm, minLength: "9", maxLength: "3" }).error).toMatch(/cannot be longer/);
-    expect(buildRules("string", { ...emptyRuleForm, choices: "A\nA" }).error).toMatch(/only be listed once/);
+    expect(buildRules("string", { ...emptyRuleForm, minLength: "x" }).error).toMatch(/fewest letters/);
+    expect(buildRules("string", { ...emptyRuleForm, minLength: "9", maxLength: "3" }).error).toMatch(/can’t be more than the most/);
+    expect(buildRules("string", { ...emptyRuleForm, choices: "A\nA" }).error).toMatch(/only once/);
     expect(buildRules("integer", { ...emptyRuleForm, min: "1.5" }).error).toMatch(/whole number/);
-    expect(buildRules("integer", { ...emptyRuleForm, min: "9", max: "1" }).error).toMatch(/cannot be higher/);
-    expect(buildRules("date", { ...emptyRuleForm, min: "2026-12-31", max: "2026-01-01" }).error).toMatch(/cannot be after/);
-    expect(buildRules("list:string", { ...emptyRuleForm, minItems: "3", maxItems: "1" }).error).toMatch(/cannot be more/);
+    expect(buildRules("integer", { ...emptyRuleForm, min: "9", max: "1" }).error).toMatch(/can’t be higher/);
+    expect(buildRules("date", { ...emptyRuleForm, min: "2026-12-31", max: "2026-01-01" }).error).toMatch(/can’t be after/);
+    expect(buildRules("list:string", { ...emptyRuleForm, minItems: "3", maxItems: "1" }).error).toMatch(/can’t be more/);
   });
 });
 

@@ -26,9 +26,9 @@ describe("search result preview", () => {
   it("follows the seller's title and description as they type", async () => {
     const user = userEvent.setup();
     render(<Harness initial={{ ...emptyDraft, title: "Linen shirt" }} />);
-    await user.click(screen.getByText("Edit search engine listing"));
-    await user.type(screen.getByLabelText("Page title"), "Organic linen shirt");
-    await user.type(screen.getByLabelText("Meta description"), "Breathable organic linen.");
+    await user.click(screen.getByText("Write your own"));
+    await user.type(screen.getByLabelText("Title in search results"), "Organic linen shirt");
+    await user.type(screen.getByLabelText("Description in search results"), "Breathable organic linen.");
     expect(preview().getByText("Organic linen shirt")).toBeVisible();
     expect(preview().getByText("Breathable organic linen.")).toBeVisible();
   });
@@ -45,56 +45,56 @@ describe("guidance", () => {
   it("counts characters and warns when search engines would cut the text off, without blocking", async () => {
     const user = userEvent.setup();
     render(<Harness initial={{ ...emptyDraft, title: "Shirt" }} />);
-    await user.click(screen.getByText("Edit search engine listing"));
-    await user.type(screen.getByLabelText("Page title"), "x".repeat(61));
-    expect(screen.getByText("61 of 60 recommended (255 maximum)")).toBeVisible();
+    await user.click(screen.getByText("Write your own"));
+    await user.type(screen.getByLabelText("Title in search results"), "x".repeat(61));
+    expect(screen.getByText("61 characters. Up to 60 shows best, 255 is the most.")).toBeVisible();
     expect(screen.getByText(/cut titles off after about 60/)).toBeVisible();
-    await user.type(screen.getByLabelText("Meta description"), "Short");
+    await user.type(screen.getByLabelText("Description in search results"), "Short");
     expect(screen.getByText(/at least 70 characters/)).toBeVisible();
     expect(validateSimpleDraft({ ...latest, price: "10" })).toEqual({});
   });
 
   it("does not let more be typed than can be stored", () => {
     render(<Harness initial={emptyDraft} />);
-    expect(screen.getByLabelText("Page title")).toHaveAttribute("maxLength", "255");
-    expect(screen.getByLabelText("Meta description")).toHaveAttribute("maxLength", "500");
+    expect(screen.getByLabelText("Title in search results")).toHaveAttribute("maxLength", "255");
+    expect(screen.getByLabelText("Description in search results")).toHaveAttribute("maxLength", "500");
   });
 
   it("opens the fields when the product already has some", () => {
     render(<Harness initial={saved({ seoTitle: "Organic linen shirt" })} />);
-    expect(screen.getByText("Edit search engine listing").closest("details")).toHaveAttribute("open");
+    expect(screen.getByText("Write your own").closest("details")).toHaveAttribute("open");
   });
 });
 
-describe("URL handle", () => {
+describe("Web address ending", () => {
   it("follows the product name until the seller edits it", async () => {
     const user = userEvent.setup();
     render(<Harness initial={{ ...emptyDraft, title: "Linen shirt" }} />);
-    await user.click(screen.getByText("Edit search engine listing"));
-    expect(screen.getByLabelText("URL handle")).toHaveValue("linen-shirt");
-    await user.clear(screen.getByLabelText("URL handle"));
-    await user.type(screen.getByLabelText("URL handle"), "Organic Linen");
-    expect(screen.getByLabelText("URL handle")).toHaveValue("organic-linen");
+    await user.click(screen.getByText("Write your own"));
+    expect(screen.getByLabelText("Web address ending")).toHaveValue("linen-shirt");
+    await user.clear(screen.getByLabelText("Web address ending"));
+    await user.type(screen.getByLabelText("Web address ending"), "Organic Linen");
+    expect(screen.getByLabelText("Web address ending")).toHaveValue("organic-linen");
     expect(latest.handleManual).toBe(true);
   });
 
   it("explains a handle that cannot be used", async () => {
     const user = userEvent.setup();
     render(<Harness initial={{ ...emptyDraft, title: "Linen shirt" }} />);
-    await user.click(screen.getByText("Edit search engine listing"));
-    await user.clear(screen.getByLabelText("URL handle"));
-    expect(screen.getByRole("alert")).toHaveTextContent("Enter a URL handle");
-    await user.type(screen.getByLabelText("URL handle"), "linen--shirt!");
+    await user.click(screen.getByText("Write your own"));
+    await user.clear(screen.getByLabelText("Web address ending"));
+    expect(screen.getByRole("alert")).toHaveTextContent("Enter a web address ending");
+    await user.type(screen.getByLabelText("Web address ending"), "linen--shirt!");
     expect(screen.getByRole("alert")).toHaveTextContent(/lowercase letters, numbers and single hyphens/);
   });
 
   it("warns that changing a live product's handle breaks old links", async () => {
     const user = userEvent.setup();
     render(<Harness initial={saved()} saved />);
-    await user.click(screen.getByText("Edit search engine listing"));
+    await user.click(screen.getByText("Write your own"));
     expect(screen.queryByRole("note")).not.toBeInTheDocument();
-    await user.type(screen.getByLabelText("URL handle"), "-v2");
-    expect(screen.getByRole("note")).toHaveTextContent(/old links to it, including ones in search results, will stop working/);
+    await user.type(screen.getByLabelText("Web address ending"), "-v2");
+    expect(screen.getByRole("note")).toHaveTextContent(/links people have saved or shared, and links on Google, will stop working/);
   });
 });
 
