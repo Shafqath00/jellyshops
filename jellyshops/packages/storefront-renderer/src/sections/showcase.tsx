@@ -184,7 +184,7 @@ export function FeaturedProductSection({ section, commerce, context }: { section
         {text && <p className="jelly-featured-product-text" {...elementProps(section, "text", editor)}>{text}</p>}
         {product.swatches && product.swatches.length > 0 && <ul className="jelly-featured-product-swatches" aria-label={word("section.colours")}>{product.swatches.slice(0, 6).map((swatch) => <li key={swatch.label} title={swatch.label} style={swatch.color ? { background: swatch.color } : undefined}><span className="jelly-visually-hidden">{swatch.label}</span></li>)}</ul>}
         <a className="jelly-button" href={product.href} {...elementProps(section, "button", editor)}>{label}</a>
-        {waiting && <p className="jelly-editor-hint">Choose a product in this section's settings. Until then shoppers don't see this section.</p>}
+        {waiting && <p className="jelly-editor-hint">Choose a product in this section&apos;s settings. Until then shoppers don&apos;t see this section.</p>}
       </div>
     </div>
   </StorefrontContainer></section>;

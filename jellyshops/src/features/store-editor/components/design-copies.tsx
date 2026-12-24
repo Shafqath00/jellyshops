@@ -9,6 +9,17 @@ import { announceDesignName } from "../active-design-name";
 type DesignCopy = DesignList["designs"][number];
 type Action = { kind: "list" } | { kind: "duplicate" } | { kind: "open"; copy: DesignCopy } | { kind: "rename"; id: string; name: string } | { kind: "delete"; copy: DesignCopy };
 
+const button = "inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-border px-3 text-xs font-medium hover:bg-muted disabled:opacity-50";
+
+function RenameForm({ label, name, busy, onChange, onCancel, onSave }: { label: string; name: string; busy: boolean; onChange(name: string): void; onCancel(): void; onSave(): void }) {
+  return <form className="flex min-w-0 flex-1 gap-2" onSubmit={event => { event.preventDefault(); if (name.trim()) onSave(); }}>
+    <input aria-label={`New name for ${label}`} value={name} maxLength={80} autoFocus onChange={event => onChange(event.target.value)}
+      onKeyDown={event => { if (event.key === "Escape") { event.stopPropagation(); onCancel(); } }}
+      className="h-9 min-w-0 flex-1 rounded-lg border border-border bg-card px-2" />
+    <button className={button} disabled={busy || !name.trim()}>Save</button>
+  </form>;
+}
+
 /** Theme settings > Duplicate design: keep whole copies of the draft (templates, settings, menus, shared sections). */
 export function DesignCopies({ api, storeId, generation, disabled, flush }: {
   api: StoreEditorApi; storeId: string; generation: number; disabled: boolean; flush(): Promise<boolean>;
@@ -22,7 +33,6 @@ export function DesignCopies({ api, storeId, generation, disabled, flush }: {
   const [notice, setNotice] = useState("");
   const lock = useRef(false);
   const modal = useRef<HTMLDialogElement>(null);
-  const button = "inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-border px-3 text-xs font-medium hover:bg-muted disabled:opacity-50";
   const iconButton = "inline-flex size-9 items-center justify-center rounded-lg border border-border hover:bg-muted disabled:opacity-50";
 
   async function run(action: Action) {
@@ -69,14 +79,6 @@ export function DesignCopies({ api, storeId, generation, disabled, flush }: {
     }
   }
 
-  const renameForm = (id: string, label: string) => renaming?.id === id
-    ? <form className="flex min-w-0 flex-1 gap-2" onSubmit={event => { event.preventDefault(); if (renaming.name.trim()) void run({ kind: "rename", ...renaming }); }}>
-        <input aria-label={`New name for ${label}`} value={renaming.name} maxLength={80} autoFocus onChange={event => setRenaming({ id, name: event.target.value })}
-          onKeyDown={event => { if (event.key === "Escape") { event.stopPropagation(); setRenaming(undefined); } }}
-          className="h-9 min-w-0 flex-1 rounded-lg border border-border bg-card px-2" />
-        <button className={button} disabled={busy || !renaming.name.trim()}>Save</button>
-      </form>
-    : null;
   const renameButton = (id: string, label: string) => api.renameDesign
     ? <button type="button" className={iconButton} aria-label={`Rename ${label}`} title="Rename" disabled={disabled || busy} onClick={() => setRenaming({ id, name: label })}><Pencil size={14} /></button>
     : null;
@@ -89,7 +91,7 @@ export function DesignCopies({ api, storeId, generation, disabled, flush }: {
       <p className="leading-5 text-muted-foreground">Copy all templates, settings, shared sections, menus and assignments. Products and uploaded files stay shared. Publishing always publishes the design you are editing.</p>
       {library && <>
         <div className="flex items-center gap-2">
-          {renameForm("active", library.activeName) ?? <>
+          {renaming?.id === "active" ? <RenameForm label={library.activeName} name={renaming.name} busy={busy} onChange={next => setRenaming({ id: "active", name: next })} onCancel={() => setRenaming(undefined)} onSave={() => void run({ kind: "rename", ...renaming })} /> : <>
             <p className="min-w-0 flex-1">Editing <strong className="break-words">{library.activeName}</strong></p>
             {renameButton("active", library.activeName)}
           </>}
@@ -105,7 +107,7 @@ export function DesignCopies({ api, storeId, generation, disabled, flush }: {
               <button autoFocus type="button" className={button} onClick={() => setOpening(undefined)}>Cancel</button>
               <button type="button" className={button} disabled={disabled || busy} onClick={() => void run({ kind: "open", copy })}>Open for editing</button>
             </div>
-          </div> : renameForm(copy.id, copy.name) ?? <>
+          </div> : renaming?.id === copy.id ? <RenameForm label={copy.name} name={renaming.name} busy={busy} onChange={next => setRenaming({ id: copy.id, name: next })} onCancel={() => setRenaming(undefined)} onSave={() => void run({ kind: "rename", ...renaming })} /> : <>
             <div className="min-w-0 flex-1"><p className="break-words font-medium">{copy.name}</p><p className="text-muted-foreground">{copy.templateCount} templates</p></div>
             <button type="button" className={button} aria-label={`Open ${copy.name}`} disabled={disabled || busy} onClick={() => setOpening(copy.id)}>Open</button>
             {renameButton(copy.id, copy.name)}
