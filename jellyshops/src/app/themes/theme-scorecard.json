@@ -63,7 +63,7 @@
     "conformance": true,
     "lintFindings": 2,
     "fixedTexts": 0,
-    "cssGzipKb": 8.8
+    "cssGzipKb": 9.4
   },
   "jelly-forma": {
     "theme": "jelly-forma",
@@ -96,7 +96,7 @@
     "conformance": false,
     "lintFindings": 2,
     "fixedTexts": 0,
-    "cssGzipKb": 6.2
+    "cssGzipKb": 6.8
   },
   "jelly-halo": {
     "theme": "jelly-halo",
@@ -129,7 +129,7 @@
     "conformance": true,
     "lintFindings": 2,
     "fixedTexts": 0,
-    "cssGzipKb": 8.4
+    "cssGzipKb": 9.1
   },
   "jelly-harbour": {
     "theme": "jelly-harbour",
@@ -195,7 +195,7 @@
     "conformance": true,
     "lintFindings": 0,
     "fixedTexts": 0,
-    "cssGzipKb": 0.6
+    "cssGzipKb": 1.5
   },
   "jelly-resthaven": {
     "theme": "jelly-resthaven",
@@ -228,7 +228,7 @@
     "conformance": true,
     "lintFindings": 0,
     "fixedTexts": 0,
-    "cssGzipKb": 4.4
+    "cssGzipKb": 4.8
   },
   "jelly-signature": {
     "theme": "jelly-signature",
