@@ -56,15 +56,26 @@ export function GuidedField({ id, label, error, hint, children }: { id: string; 
 const unitOptions = () => Object.entries(UNIT_GROUPS).map(([key, group]) => <optgroup key={key} label={group.label}>{group.units.map((entry) => <option key={entry.id} value={entry.id}>{entry.label}</option>)}</optgroup>);
 
 /** What the product costs the merchant and its price per unit: the price step's extras. */
-export function CostAndUnitFields({ draft, errors, currency, onChange }: { draft: ProductDraft; errors: DraftErrors; currency: string; onChange: <K extends keyof ProductDraft>(field: K, value: ProductDraft[K]) => void }) {
-  const unit = parseUnitPricing(draft.unitPricing).value;
-  const priceMinor = majorToMinor(draft.price);
-  const setUnit = (patch: Partial<ProductDraft["unitPricing"]>) => onChange("unitPricing", { ...draft.unitPricing, ...patch });
+export function CostAndUnitFields(props: UnitFieldsProps) {
+  const { draft, errors, currency, onChange } = props;
   return (
     <>
       <GuidedField id="pb-cost" label={`What it costs you (${currency})`} error={errors.cost} hint="Only you see this. It works out your profit.">
         <input id="pb-cost" className="gp-input" inputMode="decimal" placeholder="0.00" value={draft.cost} aria-invalid={Boolean(errors.cost)} aria-describedby={errors.cost ? "pb-cost-error" : undefined} onChange={(event) => onChange("cost", event.target.value)} />
       </GuidedField>
+      <UnitFields {...props} />
+    </>
+  );
+}
+
+type UnitFieldsProps = { draft: ProductDraft; errors: DraftErrors; currency: string; onChange: <K extends keyof ProductDraft>(field: K, value: ProductDraft[K]) => void };
+
+/** The price per 100 g, per litre and so on. */
+export function UnitFields({ draft, errors, currency, onChange }: UnitFieldsProps) {
+  const unit = parseUnitPricing(draft.unitPricing).value;
+  const priceMinor = majorToMinor(draft.price);
+  const setUnit = (patch: Partial<ProductDraft["unitPricing"]>) => onChange("unitPricing", { ...draft.unitPricing, ...patch });
+  return (
       <fieldset className="gp-fieldset">
         <legend className="gp-label">Price per unit</legend>
         <p className="gp-hint">For food, drink and refills. Example: 500 g, shown per 100 g.</p>
@@ -79,6 +90,5 @@ export function CostAndUnitFields({ draft, errors, currency, onChange }: { draft
         {errors.unitPricing && <p role="alert" className="gp-error">{errors.unitPricing}</p>}
         {unit && Number.isFinite(priceMinor) && priceMinor > 0 && !errors.unitPricing && <p role="status" className="gp-hint">Shoppers see {unitPriceLabel(formatMoney(unitPriceMinor(priceMinor, unit), currency as Currency), unit)}.</p>}
       </fieldset>
-    </>
   );
 }

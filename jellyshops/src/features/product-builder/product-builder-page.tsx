@@ -10,7 +10,7 @@ import { AddProduct } from "./simple/add-product";
 /**
  * "Add a product". Everyone gets the one simple page, where only a name and a price are needed. The two earlier
  * screens stay reachable: `?guided=1` for the step-by-step flow, `?guided=0` for the page with every setting.
- * Saved products open in the guided summary (see `product-builder-edit.tsx`).
+ * Saved products open on the same page (see `product-builder-edit.tsx`).
  */
 export function ProductBuilderPage() { return <Suspense fallback={<ProductSkeleton />}><Chooser /></Suspense>; }
 

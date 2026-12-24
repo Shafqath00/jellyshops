@@ -27,6 +27,8 @@ type Props = {
   errors: DraftErrors;
   open: ExtraId[];
   hasVersions: boolean;
+  /** Extras kept somewhere else on this page. */
+  hidden?: ExtraId[];
   onOpen: (id: ExtraId) => void;
   onChange: <K extends keyof ProductDraft>(field: K, value: ProductDraft[K]) => void;
   onWeight: (shipping: ProductDraft["shipping"]) => void;
@@ -34,9 +36,9 @@ type Props = {
 };
 
 /** The things that can wait: a button each, which turns into its field. */
-export function ProductExtras({ draft, errors, open, hasVersions, onOpen, onChange, onWeight, onTip }: Props) {
+export function ProductExtras({ draft, errors, open, hasVersions, hidden = [], onOpen, onChange, onWeight, onTip }: Props) {
   // Each version has its own code, set later; a download has no weight.
-  const offered = EXTRAS.filter(({ id }) => !(id === "sku" && hasVersions) && !(id === "weight" && !draft.physical));
+  const offered = EXTRAS.filter(({ id }) => !hidden.includes(id) && !(id === "sku" && hasVersions) && !(id === "weight" && !draft.physical));
   const field = draft.personalisation?.[0];
   function show(id: ExtraId) {
     onOpen(id); onTip(id);

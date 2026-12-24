@@ -47,7 +47,7 @@ html.admin-dark .ap {
 .ap .ap-input.is-price { width: 160px; }
 .ap .ap-input.is-medium { width: min(280px, 100%); }
 .ap .ap-input.is-small { width: 110px; min-height: 44px; }
-.ap .ap-input.is-unit { width: 84px; }
+.ap .ap-input.is-unit { flex: none; width: 84px; }
 .ap-money { position: relative; display: block; width: 160px; }
 .ap-money > span { position: absolute; left: 14px; top: 50%; translate: 0 -50%; color: var(--jk-text-subdued); }
 .ap .ap-money .ap-input { padding-left: 34px; }
@@ -120,6 +120,50 @@ html.admin-dark .ap {
 .ap-tip svg { flex: none; color: var(--jk-accent); }
 .ap-tip p { margin-top: 4px; color: var(--jk-text-subdued); }
 
+/* A saved product: its name and actions, one row per version, and the rarer settings as a list with side panels. */
+.ap-head.is-saved { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.ap-title { display: flex; flex: 1 1 320px; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-width: 0; overflow-wrap: anywhere; }
+.ap-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ap .ap-text-button.ap-start { align-self: flex-start; text-align: left; }
+.ap .ap-version-list { overflow: clip; list-style: none; border: 1px solid var(--jk-border); border-radius: 14px; }
+.ap-version-list > li + li { border-top: 1px solid var(--jk-border); }
+.ap-version { display: flex; align-items: center; gap: 12px; padding: 10px 16px; }
+.ap-version-name { flex: 1 1 0; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
+.ap-version-name strong { font-weight: 600; }
+.ap-version-name > span { display: block; font-size: 13px; color: var(--jk-text-subdued); }
+.ap-version-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--jk-text-subdued); }
+.ap-version-field > .ap-hint { min-width: 90px; min-height: 44px; align-content: center; font-size: 13px; }
+.ap .ap-version-field .ap-money { width: 124px; }
+.ap .ap-version-field .ap-input { min-height: 44px; }
+.ap .ap-version-field .ap-input.is-small { width: 90px; }
+.ap .ap-version-more { min-height: 44px; text-decoration: none; }
+.ap-version-more svg { transition: rotate var(--jk-motion) var(--jk-ease); }
+.ap-version-more[aria-expanded=true] svg { rotate: 180deg; }
+.ap-version-body { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-top: 1px solid var(--jk-border); background: var(--jk-surface-subdued); }
+.ap .ap-version-body .ap-money { width: 100%; }
+.ap .ap-settings { list-style: none; border-top: 1px solid var(--jk-border); }
+.ap .ap-settings li { border-bottom: 1px solid var(--jk-border); }
+.ap .ap-settings li:last-child { border-bottom: 0; }
+.ap .ap-settings button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 4px; border: 0; background: none; color: var(--jk-text); font: 400 14px/1.4 var(--jk-font); text-align: left; cursor: pointer; }
+.ap .ap-settings button:hover { background: var(--jk-surface-hover); }
+.ap .ap-settings button > span { display: grid; flex: 1; grid-template-columns: minmax(0, 210px) minmax(0, 1fr); gap: 2px 16px; min-width: 0; }
+.ap .ap-settings strong { font-weight: 600; }
+.ap .ap-settings span span { overflow: hidden; color: var(--jk-text-subdued); text-overflow: ellipsis; white-space: nowrap; }
+.ap .ap-settings svg { flex: none; color: var(--jk-text-subdued); }
+.ap-plain { margin: 0; padding: 0; border: 0; }
+.ap-plain legend { padding: 0 0 7px; }
+/* Fields that come from the earlier product screens take this page's shape. */
+.ap-embed :is(input:not([type=checkbox], [type=radio], [type=color], [type=file], .gp-money input, .ap-input, .gp-name-input), select:not(.ap-input)) { min-height: 44px; border-radius: 12px; font-size: 15px; }
+.ap-embed textarea:not(.ap-input) { border-radius: 12px; font-size: 15px; }
+.ap-panel .gp-sheet-body > :is(.jk-card, .jk-builder-side) { padding: 0; background: none; box-shadow: none; }
+.ap-panel .gp-sheet-body > .jk-card > .jk-card-header:has(+ .jk-section-body) { display: none; }
+.ap-panel .jk-builder-side > .jk-card { padding: 0; background: none; box-shadow: none; }
+.ap-panel .jk-builder-side > .jk-card > .jk-card-header { display: none; }
+.ap-panel .jk-photo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+.ap-panel .gp-row > input { flex: 1 1 0; width: 0; min-width: 0; }
+.ap-panel .gp-row > select { flex: 0 1 180px; width: 180px; min-width: 0; }
+.ap-panel .gp { display: flex; flex-direction: column; gap: 16px; }
+
 .ap-done { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 72px 24px; text-align: center; }
 .ap-done h1 { overflow-wrap: anywhere; }
 .ap-done p { margin-top: 8px; color: var(--jk-text-subdued); }
@@ -129,13 +173,19 @@ html.admin-dark .ap {
 
 @media (min-width: 768px) and (max-width: 1099px) { .ap-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
 @media (max-width: 767px) {
-  .ap .ap-bar .ap-button { position: fixed; z-index: var(--jk-z-sticky); inset: auto 16px max(12px, env(safe-area-inset-bottom)) 16px; min-height: 52px; font-size: 16px; box-shadow: 0 0 0 12px var(--jk-bg), 0 40px 0 12px var(--jk-bg); }
-  .ap .ap-bar .ap-button:disabled { opacity: 1; background: color-mix(in srgb, var(--jk-accent) 60%, var(--jk-bg)); }
+  .ap .ap-bar .ap-button.is-main { position: fixed; z-index: var(--jk-z-sticky); inset: auto 16px max(12px, env(safe-area-inset-bottom)) 16px; min-height: 52px; font-size: 16px; box-shadow: 0 0 0 12px var(--jk-bg), 0 40px 0 12px var(--jk-bg); }
+  .ap .ap-bar .ap-button.is-main:disabled { opacity: 1; background: color-mix(in srgb, var(--jk-accent) 60%, var(--jk-bg)); }
   .ap form { padding-bottom: 88px; }
   .ap-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; padding: 16px 0; }
   .ap .ap-head h1 { flex: 1 1 100%; font-size: 24px; }
   .ap-section { padding: 20px 16px; }
   .ap-tip { display: none; }
+  .ap .ap-head-actions .jk-button { min-height: 44px; }
+  .ap-version { flex-wrap: wrap; }
+  .ap-version-name { flex: 1 1 calc(100% - 90px); }
+  .ap-version-more { order: 1; }
+  .ap-version-field { order: 2; }
+  .ap .ap-settings button > span { grid-template-columns: minmax(0, 1fr); }
   .ap .ap-fold { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 0; border: 0; background: none; color: var(--jk-text); font: 400 14px/1.4 var(--jk-font); letter-spacing: 0; text-align: left; cursor: pointer; }
   .ap .ap-fold > span { display: flex; flex-direction: column; min-width: 0; }
   .ap .ap-fold strong { font-size: 16px; font-weight: 600; }

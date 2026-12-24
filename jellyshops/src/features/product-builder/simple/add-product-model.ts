@@ -1,5 +1,6 @@
 import { majorToMinor, type ProductOption, type ProductVariant } from "@/lib/domain";
-import { hasVariantAxes, validateSimpleDraft, type DraftErrors, type ProductDraft } from "../draft";
+import { createVariantCombinationKey } from "@/lib/product-variants";
+import { hasVariantAxes, isUnlimitedStock, validateSimpleDraft, type DraftErrors, type ProductDraft } from "../draft";
 import { parseWeight } from "../shipping";
 
 /** The rules behind the one-page "Add a product" screen, apart from the screen itself. */
@@ -21,12 +22,16 @@ function sharedValues(draft: ProductDraft, field: SharedField): Partial<ProductV
   return { trackInventory: draft.trackInventory !== false };
 }
 
+/** The versions sold at the price above them. Taken when the merchant starts typing, so a price passed on the way ("1", "12") never catches a version that has its own. */
+export const priceFollowers = (draft: ProductDraft): ReadonlySet<string> => new Set(draft.variants.filter((variant) => variant.priceMinor === basePrice(draft)).map((variant) => createVariantCombinationKey(variant.options ?? {})));
+
 /** After one shared field changed: every version follows it. A version with a price of its own keeps that price. */
-export function shareField(before: ProductDraft, after: ProductDraft, field: SharedField): ProductDraft {
+export function shareField(before: ProductDraft, after: ProductDraft, field: SharedField, followers = priceFollowers(before)): ProductDraft {
   if (!hasVariantAxes(after)) return after;
   const values = sharedValues(after, field);
-  const old = basePrice(before);
-  return { ...after, variants: after.variants.map((variant) => field === "price" && variant.priceMinor !== old ? variant : { ...variant, ...values }) };
+  return { ...after, variants: after.variants.map((variant) => field === "price" && !followers.has(createVariantCombinationKey(variant.options ?? {})) ? variant
+    // Stock that was never counted has no number yet; counting starts at none.
+    : { ...variant, ...values, ...(field === "trackInventory" && values.trackInventory && isUnlimitedStock(variant.stock) ? { stock: 0 } : {}) }) };
 }
 
 /** Versions that were just made take the shared fields; the ones already there are left as they are. */

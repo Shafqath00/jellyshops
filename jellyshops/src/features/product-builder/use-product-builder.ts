@@ -26,6 +26,8 @@ export type ProductBuilderOptions = {
   onInvalid?: (field: keyof DraftErrors | null) => boolean;
   /** What a new product starts with, besides being empty. Pass a constant. */
   startWith?: Partial<ProductDraft>;
+  /** How a saved product is put on screen, before anything is changed. Pass a constant. */
+  openWith?: (draft: ProductDraft) => ProductDraft;
 };
 
 /** Everything the product editors share: the draft, validation, saving, archiving and duplicating. */
@@ -41,8 +43,8 @@ export function useProductBuilder(initial?: Product, options: ProductBuilderOpti
   const taxonomyClient = useMemo(() => token ? createTaxonomyClient({ baseUrl: API_URL, token }) : null, [token]);
   const metafieldsApi = useMemo(() => token ? createMetafieldsApi({ baseUrl: API_URL, token }) : null, [token]);
   const lookups = useMemo(() => token ? createLookups({ baseUrl: API_URL, token }) : null, [token]);
-  const { startWith } = options;
-  const start = useMemo(() => initial ? productToDraft(initial) : { draft: { ...emptyDraft, published: false, media: [], ...startWith }, persisted: { ...NOTHING_SAVED, media: [] } }, [initial, startWith]);
+  const { startWith, openWith } = options;
+  const start = useMemo(() => initial ? openWith ? { ...productToDraft(initial), draft: openWith(productToDraft(initial).draft) } : productToDraft(initial) : { draft: { ...emptyDraft, published: false, media: [], ...startWith }, persisted: { ...NOTHING_SAVED, media: [] } }, [initial, startWith, openWith]);
 
   const [draft, setDraft] = useState<ProductDraft>(start.draft);
   const [persisted, setPersisted] = useState<PersistedState>(start.persisted);
@@ -235,8 +237,9 @@ export function useProductBuilder(initial?: Product, options: ProductBuilderOpti
     finally { setSaving(false); }
   }
 
-  async function discard() {
-    if (!(await confirmation.ask({ title: "Discard unsaved changes?", description: "Your changes since the last save will be lost.", confirmLabel: "Discard changes", destructive: true }))) return;
+  /** Puts back the last saved version and returns it, or null when the merchant decides to keep the changes. */
+  async function discard(): Promise<ProductDraft | null> {
+    if (!(await confirmation.ask({ title: "Discard unsaved changes?", description: "Your changes since the last save will be lost.", confirmLabel: "Discard changes", destructive: true }))) return null;
     metafields.reset();
     setDraft(baseline.current.draft);
     setPersisted(baseline.current.persisted);
@@ -245,6 +248,7 @@ export function useProductBuilder(initial?: Product, options: ProductBuilderOpti
     setLimitError("");
     setSaveError("");
     setDirty(false);
+    return baseline.current.draft;
   }
 
   function startAnother() {

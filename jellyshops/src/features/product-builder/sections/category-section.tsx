@@ -49,7 +49,7 @@ export function CategorySection({ taxonomy, loading, error, selectedId, onSelect
       ) : (
         <>
           <label htmlFor="pb-category-search" className="sr-only">Search categories</label>
-          <input id="pb-category-search" type="search" className={inputClass} placeholder={loading ? "Loading categories…" : "Choose a category (optional)"} value={query} onFocus={() => setExpanded(true)} onKeyDown={event => { if (event.key === "Escape") setExpanded(false); }} aria-expanded={expanded} aria-controls="pb-category-results" disabled={loading || Boolean(error)} onChange={(event) => setQuery(event.target.value)} />
+          <input id="pb-category-search" type="search" className={inputClass} placeholder={loading ? "Loading categories…" : "Choose a category (optional)"} value={query} onFocus={() => setExpanded(true)} onKeyDown={event => { if (event.key === "Escape") setExpanded(false); }} disabled={loading || Boolean(error)} onChange={(event) => setQuery(event.target.value)} />
       {error && <p role="alert" className="jk-panel text-[12px] leading-5 text-muted-foreground">Categories could not load. You can still save this product without a category.</p>}
           {expanded && !loading && !error && (
             <ul id="pb-category-results" className="gp-cat-list max-h-56 overflow-y-auto rounded-xl border border-border" aria-label="Categories">

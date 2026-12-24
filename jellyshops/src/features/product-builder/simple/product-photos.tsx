@@ -70,7 +70,7 @@ export function ProductPhotos({ media, onAdd, onChange, onUpload, onBusy, onFail
           <li key={photo.id}>
             <span className="ap-photo">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photo.url} alt={photo.altText || caption(index)} />
+              <img src={photo.url} alt={photo.altText || `Photo ${index + 1}`} />
               <button type="button" className="ap-photo-remove" aria-label={`Remove photo: ${caption(index)}`} onClick={() => onChange(media.filter((item) => item.id !== photo.id))}><X size={16} aria-hidden="true" /></button>
             </span>
             <span className="ap-photo-caption">{caption(index)}{index > 0 && <button type="button" className="ap-text-button" aria-label={`Show first: ${caption(index)}`} onClick={() => onChange([photo, ...media.filter((item) => item.id !== photo.id)])}>Show first</button>}</span>

@@ -44,7 +44,7 @@ export function SeoSection({ draft, errors, storeName, storeSlug, saved, onChang
     <Section title="Search engine listing" hint="Add a title and description to control how this product appears in search results and when it is shared.">
       <div role="img" aria-label="Preview of the search result" className="jk-panel is-plain">
         <p className="truncate text-[12px] text-muted-foreground">{/^https?:\/\//.test(path) ? path : `${origin || "https://yourstore.com"}${path}`}</p>
-        <p className="mt-1 truncate text-[18px] leading-6 text-[#1a0dab] dark:text-[#8ab4f8]">{title}</p>
+        <p className="mt-1 truncate text-[18px] leading-6 text-[#1a0dab] [.admin-dark_&]:text-[#8ab4f8]">{title}</p>
         <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-muted-foreground">{description}</p>
       </div>
 

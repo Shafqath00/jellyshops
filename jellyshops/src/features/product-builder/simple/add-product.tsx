@@ -3,27 +3,38 @@
 import { ArrowLeft, ChevronDown, CircleAlert, Eye, Lightbulb, Loader2, Plus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { plainTextToRichTextDocument } from "@jelly/storefront-schema";
+import { MoreActions, StatusBadge } from "@/components/admin";
+import { Sheet, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import Link, { adminPagePath, useAdminRouter, useShopAdminHref } from "@/features/admin/admin-routing";
 import { authApiOrigin, useAuth } from "@/features/auth/providers/auth-provider";
 import { useLaunchStatus } from "@/features/launch/api";
 import { shopPreviewAddress } from "@/features/launch/shop-preview";
 import { FlatMascot } from "@/features/mascot/flat-mascot";
-import { formatMoney, majorToMinor, type Currency, type ProductOption } from "@/lib/domain";
+import { formatMoney, majorToMinor, type Currency, type Product, type ProductOption, type ProductVariant } from "@/lib/domain";
+import { BuyerPreview } from "../buyer-preview";
 import { effectiveHandle, validateBuilderDraft, type DraftErrors, type ProductDraft } from "../draft";
 import { currencySymbol } from "../guided/guided-options";
 import { useDraftBackup } from "../guided/use-draft-backup";
 import { profitSummary } from "../pricing";
+import { ProductSheetContent } from "../product-sheet";
 import { ProductSurface } from "../product-surface";
+import { productReadiness } from "../readiness";
+import { DescriptionEditor } from "../sections/description-editor";
 import { FIELD_IDS, useProductBuilder } from "../use-product-builder";
-import { LINE_STARTERS, TIPS, cleanMoney, inPlainWords, shareField, shareWithNew, sharedFieldErrors, withStarter, type SharedField, type TipId } from "./add-product-model";
+import { LINE_STARTERS, TIPS, cleanMoney, inPlainWords, priceFollowers, shareField, shareWithNew, sharedFieldErrors, withStarter, type SharedField, type TipId } from "./add-product-model";
 import { DownloadFile } from "./download-file";
+import { MoreSettings, SettingPanel } from "./more-settings";
 import { ProductChoices, startChoice } from "./product-choices";
 import { ProductExtras, filledExtras, type ExtraId } from "./product-extras";
 import { ProductPhotos } from "./product-photos";
+import { PANEL_OF, openSaved, ownFields, plainWords, readShared, type PanelId } from "./saved-product";
+import { VersionList } from "./version-list";
 import "./add-product.css";
 
 /** One in stock, so a product put on sale straight away can be bought. */
 const START = { stock: "1" };
+/** These have a panel of their own on a saved product. */
+const IN_PANELS: ExtraId[] = ["message", "google"];
 const PHONE = "(max-width: 767px)";
 const phoneQuery = () => typeof window !== "undefined" && typeof window.matchMedia === "function" ? window.matchMedia(PHONE) : null;
 const watchPhone = (changed: () => void) => { const query = phoneQuery(); query?.addEventListener?.("change", changed); return () => query?.removeEventListener?.("change", changed); };
@@ -33,16 +44,25 @@ const usePhone = () => useSyncExternalStore(watchPhone, () => phoneQuery()?.matc
  * "Add a product" on one page. Only a name and a price are needed; the rest can wait. It saves a draft on its own once
  * it has both, and "Add to shop" puts it on sale. Rarer settings live on the product's own page once it is saved.
  */
-export function AddProduct() {
+export function AddProduct() { return <ProductPage />; }
+
+/** A saved product on the same page, with everything it holds. The rarer settings are a list at the end, each in a panel. */
+export function EditProduct({ product }: { product: Product }) { return <ProductPage initial={product} />; }
+
+const isFormatted = (draft: ProductDraft) => Boolean(draft.descriptionDoc) && plainWords(draft.descriptionDoc) === null;
+
+function ProductPage({ initial }: { initial?: Product }) {
+  const editing = Boolean(initial);
   const router = useAdminRouter();
   const adminHref = useShopAdminHref();
   const phone = usePhone();
   const [tip, setTip] = useState<TipId>("start");
   const [openParts, setOpenParts] = useState<ReadonlySet<string>>(new Set());
-  const [extras, setExtras] = useState<ExtraId[]>([]);
-  const [wasOpen, setWasOpen] = useState(false);
-  const [costOpen, setCostOpen] = useState(false);
-  const [many, setMany] = useState(false);
+  const [panel, setPanel] = useState<{ id: PanelId; focusId: string | null } | null>(null);
+  const [previewing, setPreviewing] = useState(false);
+  const previewButton = useRef<HTMLButtonElement>(null);
+  /** The versions that follow the price at the top, noted when the merchant starts typing in it. */
+  const [followers, setFollowers] = useState<ReadonlySet<string>>();
   const [files, setFiles] = useState<number | null>(null);
   const [fileError, setFileError] = useState("");
   /** Pressed while a photo or a background save was still running; it goes ahead as soon as that is finished. */
@@ -57,11 +77,30 @@ export function AddProduct() {
     if (folded) setOpenParts((current) => new Set(current).add(folded));
     window.requestAnimationFrame(() => document.getElementById(id)?.focus());
   }
-  const { draft, change, currency, dirty, saving, uploading, save, setDraft, combinations: versions, shownErrors, limitError, problems, api, storeId, productId, changeOptions, confirmation, startAnother, touch, saveError, autosaveError, setUploading, form } = useProductBuilder(undefined, {
+  const b = useProductBuilder(initial, {
     startWith: START,
-    onInvalid: (field) => { goTo(field ? FIELD_IDS[field] : "ap-problems"); return true; },
+    openWith: openSaved,
+    onInvalid: (field) => {
+      const id = editing && field ? PANEL_OF[field] : undefined;
+      if (id) setPanel({ id, focusId: field === "personalisation" ? "pb-personalisation-missing" : FIELD_IDS[field!] });
+      else goTo(field ? FIELD_IDS[field] : "ap-problems");
+      return true;
+    },
   });
-  const live = draft.published;
+  const { draft, change, currency, dirty, saving, uploading, save, setDraft, combinations: versions, shownErrors, limitError, problems, api, storeId, productId, changeOptions, confirmation, startAnother, touch, saveError, autosaveError, setUploading, form } = b;
+  // What is open on the page starts from what the product already has.
+  const [extras, setExtras] = useState<ExtraId[]>(() => editing ? filledExtras(draft) : []);
+  const [wasOpen, setWasOpen] = useState(editing && draft.compareAtPrice !== "");
+  const [costOpen, setCostOpen] = useState(editing && draft.cost !== "");
+  const [many, setMany] = useState(draft.options.length > 0);
+  const [formatted, setFormatted] = useState(() => isFormatted(draft));
+  /** Goes up when changes are discarded, so fields that keep their own text start again. */
+  const [round, setRound] = useState(0);
+  function showWhatIsSet(from: ProductDraft) {
+    setMany(from.options.length > 0); setWasOpen(Boolean(from.compareAtPrice)); setCostOpen(Boolean(from.cost)); setExtras(filledExtras(from)); setFormatted(isFormatted(from));
+  }
+  const live = draft.published, archived = Boolean(draft.archived);
+  const differs = useMemo(() => ownFields(draft), [draft]);
   const check = useMemo(() => validateBuilderDraft(draft), [draft]);
   const own = useMemo(() => sharedFieldErrors(draft), [draft]);
   const errors = inPlainWords({ ...shownErrors, ...own });
@@ -69,7 +108,7 @@ export function AddProduct() {
 
   // A draft saves itself a moment after the merchant stops typing. Once it is in the shop, changes wait for the button.
   const failedDraft = useRef<ProductDraft | null>(null);
-  const autosavable = Boolean(api) && !done && !waiting && !live && draft.title.trim() !== "" && complete;
+  const autosavable = Boolean(api) && !done && !waiting && !live && !archived && draft.title.trim() !== "" && complete;
   useEffect(() => {
     if (!autosavable || !dirty || saving || uploading || failedDraft.current === draft) return;
     const timer = window.setTimeout(() => { void save(false, true).then((saved) => { if (!saved) failedDraft.current = draft; }); }, 2000);
@@ -84,16 +123,21 @@ export function AddProduct() {
   /** Changes a field that every size and colour shares. */
   function changeShared<K extends keyof ProductDraft>(field: K, value: ProductDraft[K], shared: SharedField) {
     change(field, value);
-    setDraft((current) => shareField({ ...current, price: draft.price }, current, shared));
+    setDraft((current) => shareField({ ...current, price: draft.price }, current, shared, followers));
   }
   async function changeChoices(options: ProductOption[]) {
     const known = new Set(draft.variants.map((variant) => variant.id));
     await changeOptions(options);
     setDraft((current) => shareWithNew(current, known));
   }
-  function chooseMany(yes: boolean) {
+  function changeVersions(update: (variants: ProductVariant[]) => ProductVariant[]) {
+    setDraft((current) => readShared({ ...current, variants: update(current.variants) }));
+    touch();
+  }
+  async function chooseMany(yes: boolean) {
     setTip(yes ? "choices" : "stock");
     if (yes === many) return;
+    if (editing && !yes && !(await confirmation.ask({ title: "Sell it as just one?", description: "Its sizes and colours go away, with the price and stock of each one. Nothing changes in your shop until you save.", confirmLabel: "Yes, just one", destructive: true }))) return;
     setMany(yes);
     if (yes) void changeChoices(lastChoices.current.length ? lastChoices.current : [startChoice("size", 0, ["Small", "Large"])]);
     else { lastChoices.current = draft.options; void changeChoices([]); }
@@ -115,14 +159,19 @@ export function AddProduct() {
       setFileError(files === null && productId ? "" : "Add the file shoppers will get.");
       if (files !== null || !productId) { goTo("ap-file"); return; }
     }
-    if (await save(true)) { clearBackup(); setDone(true); }
+    // The first time it goes on sale is worth a page of its own; later changes just say they are saved.
+    if (await save(true)) { clearBackup(); if (!live) setDone(true); }
   }
   useEffect(() => {
     if (!waiting || saving || uploading) return;
     const timer = window.setTimeout(() => { setWaiting(false); void addToShop(); }, 0);
     return () => window.clearTimeout(timer);
   });
-  const press = () => { if (saving || uploading) setWaiting(true); else void addToShop(); };
+  const press = () => { if (archived) void save(); else if (saving || uploading) setWaiting(true); else void addToShop(); };
+  async function undo() {
+    const back = await b.discard();
+    if (back) { showWhatIsSet(back); setRound((current) => current + 1); }
+  }
 
   /** A file belongs to a saved product, so the draft is brought up to date before the file is sent. */
   async function prepareForFile(): Promise<string | null> {
@@ -140,11 +189,12 @@ export function AddProduct() {
   }
 
   function again() {
+    if (editing) { router.push("/admin/products/new"); return; }
     startAnother();
     // The saved product keeps its address; this one starts at the "new" address again.
     if (adminPagePath(window.location.pathname).startsWith("/admin/products")) window.history.replaceState(null, "", adminHref("/admin/products/new"));
     lastChoices.current = [];
-    setDone(false); setMany(false); setWasOpen(false); setCostOpen(false); setExtras([]); setFiles(null); setFileError(""); setTip("start"); setOpenParts(new Set());
+    setDone(false); setMany(false); setWasOpen(false); setCostOpen(false); setExtras([]); setFormatted(false); setFiles(null); setFileError(""); setTip("start"); setOpenParts(new Set());
     window.scrollTo?.({ top: 0 });
     window.requestAnimationFrame(() => document.getElementById("pb-title")?.focus());
   }
@@ -152,17 +202,21 @@ export function AddProduct() {
     const kept = backup.offer?.draft;
     if (!kept) return;
     setDraft(kept); touch(); backup.dismissOffer();
-    setMany(kept.options.length > 0); setWasOpen(Boolean(kept.compareAtPrice)); setCostOpen(Boolean(kept.cost)); setExtras(filledExtras(kept));
+    showWhatIsSet(kept);
   }
 
   const money = (minor: number) => formatMoney(minor, currency as Currency);
   const priceMinor = majorToMinor(draft.price), wasMinor = majorToMinor(draft.compareAtPrice);
   const priceText = money(priceMinor > 0 ? priceMinor : 0);
-  const profit = costOpen && !errors.cost ? profitSummary(draft.price, draft.cost) : null;
+  const showWas = (wasOpen || draft.compareAtPrice !== "") && !differs.compareAtPrice, showCost = (costOpen || draft.cost !== "") && !differs.cost;
+  const profit = showCost && !errors.cost ? profitSummary(draft.price, draft.cost) : null;
+  const missing = editing && tip === "start" ? productReadiness(draft).items.find((item) => !item.done) : undefined;
+  const hint = !editing || tip !== "start" ? TIPS[tip] : archived ? { title: "Selling it again?", text: "Bring it back as a draft, check it over, then add it to your shop." } : missing ? { title: "One thing to add", text: missing.hint } : { title: "It has everything it needs", text: "Change anything here. Shoppers see it once you save." };
   const counted = draft.physical && draft.trackInventory !== false;
   const name = draft.title.trim() || "Your product";
   const status = saving ? "Saving…" : uploading ? "Adding your photo…"
     : autosaveError && dirty ? `Not saved. ${autosaveError}`
+    : archived ? dirty ? "Changes not saved yet" : "Archived. Shoppers can’t see it."
     : live ? dirty ? "Changes not saved yet" : "Saved. Shoppers can see it."
     : !dirty && productId ? "Draft saved. Only you can see it."
     : autosavable && dirty ? "Saving…"
@@ -172,7 +226,7 @@ export function AddProduct() {
     <div className="ap-field">
       <label htmlFor={id} className="ap-label">{label}</label>
       <span className="ap-money"><span aria-hidden="true">{currencySymbol(currency)}</span>
-        <input id={id} className="ap-input" inputMode="decimal" placeholder="0.00" value={value} aria-invalid={Boolean(error) || undefined} aria-describedby={error ? `${id}-error` : undefined} aria-required={id === "pb-price" || undefined} onFocus={() => setTip(focusTip)} onChange={(event) => onChange(cleanMoney(event.target.value))} /></span>
+        <input id={id} className="ap-input" inputMode="decimal" placeholder="0.00" value={value} aria-invalid={Boolean(error) || undefined} aria-describedby={error ? `${id}-error` : undefined} aria-required={id === "pb-price" || undefined} onFocus={() => { setTip(focusTip); if (id === "pb-price") setFollowers(priceFollowers(draft)); }} onBlur={() => { setFollowers(undefined); }} onChange={(event) => onChange(cleanMoney(event.target.value))} /></span>
     </div>
   );
   const problem = (id: string, message?: string) => message ? <p id={`${id}-error`} role="alert" className="ap-error"><CircleAlert size={15} aria-hidden="true" />{message}</p> : null;
@@ -192,15 +246,18 @@ export function AddProduct() {
         {problem("pb-title", errors.title)}
       </div>
       <Fold id="description" title="Description" summary={draft.description.trim() || "What it is, and why they’d love it"} phone={phone} open={openParts.has("description")} onToggle={toggle}>
-        <div className="ap-field">
+        {formatted ? <div className="ap-field ap-embed"><span className="ap-label" aria-hidden="true">Describe it</span>
+          <DescriptionEditor key={round} id="pb-description" label="Describe it" value={draft.descriptionDoc ?? null} fallbackText={draft.description} onChange={(document, words) => { change("descriptionDoc", document); change("description", words); }} /></div>
+        : <div className="ap-field">
           <label htmlFor="pb-description" className="ap-label">Describe it</label>
           <textarea id="pb-description" rows={4} className="ap-input" value={draft.description} placeholder="What is it, and why would someone love it?" onFocus={() => setTip("description")} onChange={(event) => describe(event.target.value)} />
           <div className="ap-starters"><span>Add a line about</span>{LINE_STARTERS.map((line) => <button key={line.label} type="button" className="ap-text-button" onClick={() => {
             const text = withStarter(draft.description, line.text);
             describe(text); setTip("description");
             window.requestAnimationFrame(() => { const box = document.getElementById("pb-description") as HTMLTextAreaElement | null; box?.focus(); box?.setSelectionRange(text.length, text.length); });
-          }}>{line.label}</button>)}</div>
-        </div>
+          }}>{line.label}</button>)}
+            {editing && <button type="button" className="ap-text-button" onClick={() => setFormatted(true)}>Add bold, lists or links</button>}</div>
+        </div>}
       </Fold>
     </section>
   );
@@ -211,21 +268,35 @@ export function AddProduct() {
         onUpload={api && storeId ? (file, progress) => api!.uploadMedia(storeId!, file, progress) : undefined}
         onAdd={(photo) => { setDraft((current) => { const list = current.media ?? []; if (list.some((item) => item.id === photo.id)) return current; const media = [...list, { ...photo, appliesTo: {}, position: list.length }]; return { ...current, media, imageUrl: media[0].url }; }); touch(); }}
         onChange={(media) => { setDraft((current) => ({ ...current, media: media.map((photo, position) => ({ ...photo, position })), imageUrl: media[0]?.url ?? "" })); touch(); }} />
+      {editing && (draft.media?.length ?? 0) > 0 && <button type="button" className="ap-text-button ap-start" aria-haspopup="dialog" onClick={() => setPanel({ id: "photos", focusId: null })}>Describe or change your photos</button>}
     </section>
   );
 
   return (
     <ProductSurface className="ap">
-      <form ref={form} aria-label="Add a product" noValidate onSubmit={(event) => event.preventDefault()}>
+      <form ref={form} aria-label={editing ? "Change this product" : "Add a product"} noValidate onSubmit={(event) => event.preventDefault()}>
         <div className="ap-bar">
           <Link href="/admin/products" className="ap-back" onClick={(event: React.MouseEvent) => void leave(event)}><ArrowLeft size={18} aria-hidden="true" />Products</Link>
           <span role="status" className={`ap-status ${autosaveError && dirty ? "is-wrong" : ""}`}>{status}</span>
-          <button type="button" className="ap-button is-main" disabled={waiting || (live && !dirty)} onClick={press}>{waiting && <Loader2 size={16} className="ap-spin" aria-hidden="true" />}{waiting ? "Just a moment…" : live ? "Save changes" : "Add to shop"}</button>
+          {editing && dirty && (live || archived) && <button type="button" className="ap-text-button" disabled={saving || uploading} onClick={() => void undo()}>Undo changes</button>}
+          <button type="button" className="ap-button is-main" disabled={waiting || ((live || archived) && !dirty) || (archived && (saving || uploading))} onClick={press}>{waiting && <Loader2 size={16} className="ap-spin" aria-hidden="true" />}{waiting ? "Just a moment…" : live || archived ? "Save changes" : "Add to shop"}</button>
         </div>
-        <div className="ap-head"><h1>Add a product</h1>
+        {editing ? <div className="ap-head is-saved">
+          <div className="ap-title"><h1>{name}</h1><StatusBadge kind="product" value={archived ? "ARCHIVED" : live ? "ACTIVE" : "DRAFT"} /></div>
+          <div className="ap-head-actions">
+            <button type="button" ref={previewButton} className="jk-button" aria-haspopup="dialog" onClick={() => setPreviewing(true)}><Eye size={16} aria-hidden="true" />See it as a shopper</button>
+            <MoreActions actions={[
+              { label: dirty ? "Make a copy (save first)" : "Make a copy", disabled: saving || dirty, onAction: () => void b.duplicate() },
+              ...(live ? [{ label: dirty ? "Take it off sale (save first)" : "Take it off sale", disabled: saving || dirty, onAction: () => void save(false) }] : []),
+              ...(archived ? [] : [{ label: "Archive", destructive: true, disabled: saving, onAction: () => void b.archive() }]),
+            ]} />
+          </div>
+        </div> : <div className="ap-head"><h1>Add a product</h1>
           {phone && <><p className="ap-hint">You only need a name and a price.</p><button type="button" className="ap-text-button" onClick={() => document.getElementById("ap-preview")?.scrollIntoView?.({ behavior: "smooth" })}><Eye size={16} aria-hidden="true" />See the preview</button></>}
-        </div>
-        {saveError && <div role="alert" className="ap-note is-wrong"><CircleAlert size={18} aria-hidden="true" /><span><strong>It isn’t in your shop yet.</strong> {saveError}</span></div>}
+        </div>}
+        {archived && <div className="ap-note"><span>You archived this product, so shoppers can’t see it.</span><button type="button" className="ap-button" disabled={saving || dirty} onClick={() => void b.restore()}>Bring it back as a draft</button></div>}
+        {b.copy && <div role="status" className="ap-note"><span>Your copy is saved as a draft.</span><Link href={`/admin/products/${b.copy.id}`} className="ap-text-button">Open {b.copy.title}</Link></div>}
+        {saveError && <div role="alert" className="ap-note is-wrong"><CircleAlert size={18} aria-hidden="true" /><span><strong>{live ? "Your changes aren’t saved." : editing ? "That didn’t work." : "It isn’t in your shop yet."}</strong> {saveError}</span></div>}
         {(problems.length > 0 || limitError) && <div id="ap-problems" tabIndex={-1} role="alert" className="ap-note is-wrong"><CircleAlert size={18} aria-hidden="true" /><span>{limitError || problems.map((item) => item.message).join(" ")}</span></div>}
         {backup.offer && !dirty && !productId && backup.offer.draft.title.trim() && (
           <div role="region" aria-label="Unfinished product" className="ap-note"><span>You started <strong>{backup.offer.draft.title}</strong> earlier.</span>
@@ -240,31 +311,36 @@ export function AddProduct() {
               <h2 id="ap-price">Price</h2>
               <div className="ap-row">
                 {moneyField("pb-price", "What shoppers pay", draft.price, errors.price, (value) => changeShared("price", value, "price"), "price")}
-                {wasOpen && moneyField("pb-compare", "Price before", draft.compareAtPrice, errors.compareAtPrice, (value) => changeShared("compareAtPrice", value, "compareAtPrice"), "was")}
-                {costOpen && moneyField("pb-cost", "What it cost you", draft.cost, errors.cost, (value) => changeShared("cost", value, "cost"), "cost")}
+                {showWas && moneyField("pb-compare", "Price before", draft.compareAtPrice, errors.compareAtPrice, (value) => { setWasOpen(true); changeShared("compareAtPrice", value, "compareAtPrice"); }, "was")}
+                {showCost && moneyField("pb-cost", "What it cost you", draft.cost, errors.cost, (value) => { setCostOpen(true); changeShared("cost", value, "cost"); }, "cost")}
               </div>
-              {problem("pb-price", errors.price)}{wasOpen && problem("pb-compare", errors.compareAtPrice)}{costOpen && problem("pb-cost", errors.cost)}
+              {problem("pb-price", errors.price)}{showWas && problem("pb-compare", errors.compareAtPrice)}{showCost && problem("pb-cost", errors.cost)}
               {profit && <p className="ap-hint" role="status">{profit.profitMinor >= 0 ? <>You make <strong>{money(profit.profitMinor)}</strong> on each one.</> : <>You lose <strong>{money(-profit.profitMinor)}</strong> on each one.</>} Only you can see this.</p>}
-              {(!wasOpen || !costOpen) && <div className="ap-chips">
-                {!wasOpen && <button type="button" className="ap-chip" onClick={() => { setWasOpen(true); goTo("pb-compare"); }}><Plus size={16} aria-hidden="true" />Price before a sale</button>}
-                {!costOpen && <button type="button" className="ap-chip" onClick={() => { setCostOpen(true); goTo("pb-cost"); }}><Plus size={16} aria-hidden="true" />What it cost you</button>}
+              {(differs.price || differs.compareAtPrice || differs.cost) && <p className="ap-hint">Some sizes or colours have their own {[differs.price && "price", differs.compareAtPrice && "price before a sale", differs.cost && "cost"].filter(Boolean).join(" and ")}. Change those in the list below.</p>}
+              {((!showWas && !differs.compareAtPrice) || (!showCost && !differs.cost)) && <div className="ap-chips">
+                {!showWas && !differs.compareAtPrice && <button type="button" className="ap-chip" onClick={() => { setWasOpen(true); goTo("pb-compare"); }}><Plus size={16} aria-hidden="true" />Price before a sale</button>}
+                {!showCost && !differs.cost && <button type="button" className="ap-chip" onClick={() => { setCostOpen(true); goTo("pb-cost"); }}><Plus size={16} aria-hidden="true" />What it cost you</button>}
               </div>}
             </section>
 
             <Fold section id="choices" title="Does it come in sizes or colours?" phone={phone} open={openParts.has("choices")} onToggle={toggle}
-              summary={many ? `${draft.variants.length} ${draft.variants.length === 1 ? "version" : "versions"}` : counted ? `Just one, ${draft.stock.trim() || "0"} in stock` : "Just one"}>
+              summary={versions ? `${draft.variants.length} ${draft.variants.length === 1 ? "version" : "versions"}` : counted ? `Just one, ${draft.stock.trim() || "0"} in stock` : "Just one"}>
               <div role="group" aria-label="Does it come in sizes or colours?" className="ap-two">
-                <Option title="No, just one" hint="One price, one stock count" on={!many} onPick={() => chooseMany(false)} />
-                <Option title="Yes, it does" hint="Small and large, blue and white" on={many} onPick={() => chooseMany(true)} />
+                <Option title="No, just one" hint="One price, one stock count" on={!many} onPick={() => void chooseMany(false)} />
+                <Option title="Yes, it does" hint="Small and large, blue and white" on={many} onPick={() => void chooseMany(true)} />
               </div>
-              {!many && draft.physical && <div className="ap-row">
+              {!versions && draft.physical && <div className="ap-row">
                 <div className="ap-field"><label htmlFor="pb-stock" className="ap-label">How many do you have?</label>
                   <input id="pb-stock" className="ap-input is-price" inputMode="numeric" value={counted ? draft.stock : ""} disabled={!counted} aria-invalid={Boolean(errors.stock) || undefined} aria-describedby={errors.stock ? "pb-stock-error" : undefined} onFocus={() => setTip("stock")} onChange={(event) => change("stock", event.target.value)} /></div>
               </div>}
-              {!many && problem("pb-stock", errors.stock)}
-              {many && <ProductChoices options={draft.options} variants={versions ? draft.variants.filter((variant) => Object.keys(variant.options ?? {}).length > 0) : []} counted={counted} priceText={draft.price} priceMinor={priceMinor}
+              {!versions && problem("pb-stock", errors.stock)}
+              {many && <ProductChoices key={round} options={draft.options} money={editing ? money : undefined}
+                list={editing && versions ? <VersionList key={round} options={draft.options} variants={draft.variants} photos={draft.media ?? []} physical={draft.physical} currency={currency} custom={b.metafields} customContext={b.metafieldContext} onChange={changeVersions} /> : undefined}
+                variants={versions ? draft.variants.filter((variant) => Object.keys(variant.options ?? {}).length > 0) : []} counted={counted} priceText={draft.price} priceMinor={priceMinor}
                 onChange={(options) => void changeChoices(options)} onFocus={() => setTip("choices")}
                 onStock={(id, stock) => { setDraft((current) => ({ ...current, variants: current.variants.map((variant) => variant.id === id ? { ...variant, stock } : variant) })); touch(); }} />}
+              {limitError && editing && <p role="alert" className="ap-error">{limitError}</p>}
+              {editing && many && <button type="button" className="ap-text-button ap-start" aria-haspopup="dialog" onClick={() => setPanel({ id: "choices", focusId: null })}>Extra costs, colours and how shoppers choose</button>}
               {draft.physical
                 ? <label className="ap-tick"><input type="checkbox" checked={!counted} onChange={(event) => changeShared("trackInventory", !event.target.checked, "trackInventory")} />Don’t count stock</label>
                 : <p className="ap-hint">A download never runs out, so there is no stock to count.</p>}
@@ -278,10 +354,11 @@ export function AddProduct() {
               {!draft.physical && <DownloadFile productId={productId} error={fileError} prepare={prepareForFile} onCount={setFiles} onFocus={() => setTip("file")} />}
             </Fold>
 
-            <Fold section id="extras" title="Anything else?" hint="Skip this for now if you like. You can add it any time." summary="Collection, weight and more" phone={phone} open={openParts.has("extras")} onToggle={toggle}>
-              <ProductExtras draft={draft} errors={errors} open={extras} hasVersions={many} onOpen={(id) => setExtras((current) => [...current, id])} onChange={change} onTip={setTip}
+            <Fold section id="extras" title={editing ? "More about it" : "Anything else?"} hint={editing ? "Each one shows what it is set to now." : "Skip this for now if you like. You can add it any time."} summary={editing ? "Category, collection, weight and more" : "Collection, weight and more"} phone={phone} open={openParts.has("extras")} onToggle={toggle}>
+              <ProductExtras draft={draft} errors={errors} open={extras} hasVersions={versions} hidden={editing ? [...IN_PANELS, ...(differs.weight ? ["weight" as const] : [])] : undefined} onOpen={(id) => setExtras((current) => [...current, id])} onChange={change} onTip={setTip}
                 onWeight={(shipping) => changeShared("shipping", shipping, "weight")} />
-              {productId && !dirty && !saving && <p className="ap-hint">Looking for category, barcode or something rarer? <Link href={`/admin/products/${productId}`} className="ap-text-button">Open all settings</Link></p>}
+              {editing && <MoreSettings b={b} onOpen={(id) => setPanel({ id, focusId: null })} />}
+              {!editing && productId && !dirty && !saving && <p className="ap-hint">Looking for category, barcode or something rarer? <Link href={`/admin/products/${productId}`} className="ap-text-button">Open all settings</Link></p>}
             </Fold>
           </div>
 
@@ -295,10 +372,18 @@ export function AddProduct() {
               {many && draft.options.filter((option) => option.values.length).map((option) => <span key={option.id} className="ap-preview-options">{option.values.map((value) => <span key={value.id}>{value.label}</span>)}</span>)}
               <span className="ap-preview-button" aria-hidden="true">Add to bag</span>
             </div>
-            <div className="ap-tip"><Lightbulb size={20} aria-hidden="true" /><div><strong>{TIPS[tip].title}</strong><p>{TIPS[tip].text}</p></div></div>
+            <div className="ap-tip"><Lightbulb size={20} aria-hidden="true" /><div><strong>{hint.title}</strong><p>{hint.text}</p></div></div>
           </aside>
         </div>
       </form>
+      {editing && <SettingPanel b={b} open={panel?.id ?? null} focusId={panel?.focusId ?? null} onOptions={(options) => void changeChoices(options)} onClose={() => { setPanel(null); setMany(draft.options.length > 0); }} />}
+      {editing && <Sheet open={previewing} onOpenChange={setPreviewing}>
+        <ProductSheetContent className="ap ap-panel overflow-y-auto" onCloseAutoFocus={(event) => { event.preventDefault(); previewButton.current?.focus(); }}>
+          <SheetTitle>What shoppers will see</SheetTitle>
+          <SheetDescription className="ap-hint">Try the choices. Nothing is ordered.</SheetDescription>
+          <BuyerPreview mediaEnabled={b.taggingEnabled} draft={draft} currency={currency} categoryLabel={b.category?.label} />
+        </ProductSheetContent>
+      </Sheet>}
       {confirmation.dialog}
     </ProductSurface>
   );
