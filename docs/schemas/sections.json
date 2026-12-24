@@ -1634,7 +1634,8 @@
           "type": "segmented",
           "key": "groupPosition",
           "label": "Content groups",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "description": "Place additional groups above or below this section’s main content.",
           "options": [
             {
@@ -2088,7 +2089,12 @@
           "group": "content",
           "dynamicTypes": [
             "image"
-          ]
+          ],
+          "showWhen": {
+            "key": "transparent",
+            "equals": true
+          },
+          "visibleWhenSaved": true
         },
         {
           "type": "checkbox",
@@ -2297,7 +2303,8 @@
           "type": "segmented",
           "key": "groupPosition",
           "label": "Content groups",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "description": "Place additional groups above or below this section’s main content.",
           "options": [
             {
@@ -3200,7 +3207,8 @@
           "type": "segmented",
           "key": "groupPosition",
           "label": "Content groups",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "description": "Place additional groups above or below this section’s main content.",
           "options": [
             {
@@ -4895,7 +4903,8 @@
           "type": "segmented",
           "key": "groupPosition",
           "label": "Content groups",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "description": "Place additional groups above or below this section’s main content.",
           "options": [
             {
@@ -5344,6 +5353,14 @@
         },
         {
           "type": "checkbox",
+          "key": "showImage",
+          "label": "Show each article's photo",
+          "description": "The featured image of the post.",
+          "group": "content",
+          "defaultValue": true
+        },
+        {
+          "type": "checkbox",
           "key": "showExcerpt",
           "label": "Show each article's summary",
           "group": "content"
@@ -5391,6 +5408,9 @@
           "showDate": {
             "type": "boolean"
           },
+          "showImage": {
+            "type": "boolean"
+          },
           "readMoreLabel": {
             "type": "string",
             "maxLength": 40
@@ -5423,6 +5443,14 @@
       "responsiveFields": [],
       "presets": [],
       "controls": [
+        {
+          "type": "checkbox",
+          "key": "showImage",
+          "label": "Show the photo",
+          "description": "The featured image of the post.",
+          "group": "content",
+          "defaultValue": true
+        },
         {
           "type": "checkbox",
           "key": "showDate",
@@ -5462,6 +5490,9 @@
       "settingsSchema": {
         "type": "object",
         "properties": {
+          "showImage": {
+            "type": "boolean"
+          },
           "showDate": {
             "type": "boolean"
           },
@@ -5724,13 +5755,15 @@
           "type": "checkbox",
           "key": "stackImages",
           "label": "Stack images on mobile",
-          "group": "layout"
+          "group": "advanced",
+          "heading": "Fine-tuning"
         },
         {
           "type": "range",
           "key": "contentGap",
           "label": "Space between items",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "min": 0,
           "max": 64,
           "step": 2,
@@ -5740,7 +5773,8 @@
           "type": "range",
           "key": "phoneGap",
           "label": "Space between items on mobile",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "min": 0,
           "max": 64,
           "step": 2,
@@ -5750,7 +5784,8 @@
           "type": "range",
           "key": "copyWidth",
           "label": "Text width",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "min": 240,
           "max": 960,
           "step": 10,
@@ -5926,7 +5961,15 @@
           "min": 0,
           "max": 80,
           "step": 5,
-          "unit": "%"
+          "unit": "%",
+          "visibleIf": {
+            "key": "layout",
+            "oneOf": [
+              "overlay",
+              "countdown"
+            ]
+          },
+          "visibleWhenSaved": true
         },
         {
           "group": "style",
@@ -7214,7 +7257,8 @@
           "type": "segmented",
           "key": "groupPosition",
           "label": "Content groups",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "description": "Place additional groups above or below this section’s main content.",
           "options": [
             {
@@ -8103,7 +8147,8 @@
           "type": "segmented",
           "key": "phoneOrder",
           "label": "Show first on phones",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "options": [
             {
               "value": "photo",
@@ -8119,7 +8164,8 @@
           "type": "range",
           "key": "splitGap",
           "label": "Space between image and text",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "min": 0,
           "max": 120,
           "step": 2,
@@ -10877,7 +10923,8 @@
           "type": "segmented",
           "key": "groupPosition",
           "label": "Content groups",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "description": "Place additional groups above or below this section’s main content.",
           "options": [
             {
@@ -12063,7 +12110,8 @@
           "type": "segmented",
           "key": "groupPosition",
           "label": "Content groups",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "description": "Place additional groups above or below this section’s main content.",
           "options": [
             {
@@ -14875,7 +14923,8 @@
           "type": "segmented",
           "key": "groupPosition",
           "label": "Content groups",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "description": "Place additional groups above or below this section’s main content.",
           "options": [
             {
@@ -15578,7 +15627,8 @@
           "type": "segmented",
           "key": "groupPosition",
           "label": "Content groups",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "description": "Place additional groups above or below this section’s main content.",
           "options": [
             {
@@ -16362,7 +16412,8 @@
           "type": "segmented",
           "key": "groupPosition",
           "label": "Content groups",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "description": "Place additional groups above or below this section’s main content.",
           "options": [
             {
@@ -16552,7 +16603,8 @@
           "type": "segmented",
           "key": "groupPosition",
           "label": "Content groups",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "description": "Place additional groups above or below this section’s main content.",
           "options": [
             {
@@ -16878,158 +16930,22 @@
         {
           "type": "text",
           "key": "eyebrow",
-          "label": "Eyebrow",
+          "label": "Small heading above the title",
+          "description": "Leave empty to hide it.",
           "group": "content",
           "maxLength": 80,
           "dynamicTypes": [
             "string",
             "text"
-          ]
-        },
-        {
-          "type": "textarea",
-          "key": "summary",
-          "label": "Summary",
-          "group": "content",
-          "maxLength": 500,
-          "dynamicTypes": [
-            "string",
-            "text"
-          ]
-        },
-        {
-          "type": "rich-text",
-          "key": "body",
-          "label": "Body",
-          "group": "content",
-          "maxLength": 4000,
-          "dynamicTypes": [
-            "rich_text",
-            "string",
-            "text"
-          ]
-        },
-        {
-          "type": "number",
-          "key": "columns",
-          "label": "Columns",
-          "group": "layout",
-          "min": 1,
-          "max": 6,
-          "step": 1
-        },
-        {
-          "type": "range",
-          "key": "overlay",
-          "label": "Overlay",
-          "group": "style",
-          "min": 0,
-          "max": 100,
-          "step": 5,
-          "unit": "%"
-        },
-        {
-          "type": "select",
-          "key": "layout",
-          "label": "Layout",
-          "group": "layout",
-          "options": [
-            {
-              "label": "Full",
-              "value": "full"
-            }
-          ]
-        },
-        {
-          "type": "segmented",
-          "key": "contentAlignment",
-          "label": "Content alignment",
-          "group": "layout",
-          "responsive": true,
-          "options": [
-            {
-              "label": "left",
-              "value": "left"
-            },
-            {
-              "label": "center",
-              "value": "center"
-            },
-            {
-              "label": "right",
-              "value": "right"
-            }
-          ]
-        },
-        {
-          "type": "checkbox",
-          "key": "fullBleed",
-          "label": "Full bleed",
-          "group": "layout"
-        },
-        {
-          "type": "color",
-          "key": "background",
-          "label": "Background",
-          "group": "style",
-          "allowAlpha": true
-        },
-        {
-          "type": "font",
-          "key": "headingFont",
-          "label": "Heading font",
-          "group": "style",
-          "role": "heading"
-        },
-        {
-          "type": "spacing",
-          "key": "paddingTop",
-          "label": "Top spacing",
-          "group": "layout",
-          "min": 0,
-          "max": 160
-        },
-        {
-          "type": "link",
-          "key": "link",
-          "label": "Link",
-          "group": "advanced",
-          "dynamicTypes": [
-            "url"
-          ]
-        },
-        {
-          "type": "image",
-          "key": "image",
-          "label": "Image",
-          "group": "content",
-          "dynamicTypes": [
-            "image"
-          ]
-        },
-        {
-          "type": "product",
-          "key": "productId",
-          "label": "Product",
-          "group": "content",
-          "dynamicTypes": [
-            "product_reference"
-          ]
-        },
-        {
-          "type": "collection",
-          "key": "collectionId",
-          "label": "Collection",
-          "group": "content",
-          "dynamicTypes": [
-            "collection_reference"
-          ]
+          ],
+          "defaultValue": "404"
         },
         {
           "type": "segmented",
           "key": "groupPosition",
           "label": "Content groups",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "description": "Place additional groups above or below this section’s main content.",
           "options": [
             {
@@ -18181,7 +18097,8 @@
           "type": "segmented",
           "key": "groupPosition",
           "label": "Content groups",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "description": "Place additional groups above or below this section’s main content.",
           "options": [
             {
@@ -20945,7 +20862,8 @@
           "type": "segmented",
           "key": "groupPosition",
           "label": "Content groups",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "description": "Place additional groups above or below this section’s main content.",
           "options": [
             {
@@ -21334,7 +21252,8 @@
           "type": "segmented",
           "key": "groupPosition",
           "label": "Content groups",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "description": "Place additional groups above or below this section’s main content.",
           "options": [
             {
@@ -21797,7 +21716,8 @@
           "type": "segmented",
           "key": "groupPosition",
           "label": "Content groups",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "description": "Place additional groups above or below this section’s main content.",
           "options": [
             {
@@ -22290,7 +22210,8 @@
           "type": "segmented",
           "key": "groupPosition",
           "label": "Content groups",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "description": "Place additional groups above or below this section’s main content.",
           "options": [
             {
@@ -22433,7 +22354,8 @@
           "type": "segmented",
           "key": "groupPosition",
           "label": "Content groups",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "description": "Place additional groups above or below this section’s main content.",
           "options": [
             {
@@ -22515,7 +22437,8 @@
           "type": "segmented",
           "key": "groupPosition",
           "label": "Content groups",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "description": "Place additional groups above or below this section’s main content.",
           "options": [
             {
@@ -22693,7 +22616,8 @@
           "type": "segmented",
           "key": "groupPosition",
           "label": "Content groups",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "description": "Place additional groups above or below this section’s main content.",
           "options": [
             {
@@ -23198,7 +23122,8 @@
           "type": "segmented",
           "key": "groupPosition",
           "label": "Content groups",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "description": "Place additional groups above or below this section’s main content.",
           "options": [
             {
@@ -24868,7 +24793,8 @@
           "type": "range",
           "key": "purchaseGap",
           "label": "Space between buying details",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "min": 0,
           "max": 80,
           "step": 2,
@@ -24879,7 +24805,8 @@
           "type": "range",
           "key": "galleryGap",
           "label": "Space between photos and details",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "min": 0,
           "max": 120,
           "step": 2,
@@ -24890,7 +24817,8 @@
           "type": "segmented",
           "key": "mobileFirst",
           "label": "Show first on phones",
-          "group": "layout",
+          "group": "advanced",
+          "heading": "Fine-tuning",
           "options": [
             {
               "value": "media",

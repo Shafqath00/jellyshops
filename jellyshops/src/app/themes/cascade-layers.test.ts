@@ -62,7 +62,7 @@ describe("storefront cascade layers", () => {
     // In jelly.theme, `p { margin }` would beat every component's own spacing. Those rules are in <theme>-base.css (generated for folder themes).
     const themes = imports("themes/themes.css");
     const moved = themes.filter((entry) => entry.layer === "jelly.theme").map((entry) => entry.name);
-    expect(moved).toEqual(["theme-kit.css", "jelly-minimal.css", "jelly-avenue.css", "jelly-resthaven.css", "jelly-forma.css", "jelly-halo.css", "jelly-diode.css", "theme-kit-late.css"]);
+    expect(moved).toEqual(["theme-kit.css", "jelly-minimal.css", "jelly-avenue.css", "jelly-resthaven.css", "jelly-forma.css", "jelly-halo.css", "jelly-diode.css", "jelly-origin.css", "theme-kit-late.css"]);
     // Nothing else shares the list: a new theme joins the theme layer, with its -base.css before it.
     expect(themes.filter((entry) => entry.layer !== "jelly.theme" && !entry.name.endsWith("-base.css")).map((entry) => entry.name)).toEqual(["app-storefront-late.css"]);
     for (const name of moved) {

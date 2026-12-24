@@ -3,8 +3,8 @@
  * Long ones step down to a size no theme title is smaller than, so a long name takes about three lines, not six.
  * Unbroken words (codes, URLs, long compounds) wrap instead of pushing past the page or card edge.
  */
-[data-jelly-theme] h1[data-title-length="long"] { font-size: min(var(--j-type-h3-size, 2rem), 2rem) !important; line-height: 1.15 !important; max-width: none !important; }
-[data-jelly-theme] h1[data-title-length="very-long"] { font-size: min(var(--j-type-h3-size, 1.5rem), 1.5rem) !important; line-height: 1.2 !important; max-width: none !important; }
+[data-jelly-theme] h1[data-title-length="long"]:where(:not([data-jelly-legacy-styles="off"] .jelly-article-header *)) { font-size: min(var(--j-type-h3-size, 2rem), 2rem) !important; line-height: 1.15 !important; max-width: none !important; }
+[data-jelly-theme] h1[data-title-length="very-long"]:where(:not([data-jelly-legacy-styles="off"] .jelly-article-header *)) { font-size: min(var(--j-type-h3-size, 1.5rem), 1.5rem) !important; line-height: 1.2 !important; max-width: none !important; }
 :where([data-jelly-theme]) :where(h1, h2, h3, .jelly-product-card) { overflow-wrap: anywhere; }
 /* Any text a merchant types may hold one very long word (settings fuzz): it breaks only where it would otherwise run
    past its box, so ordinary words are never split (a stronger rule split prices and Filter labels in tight rows).

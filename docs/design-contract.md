@@ -163,3 +163,14 @@ Built (2026-11-06):
 - A theme = token values + palette and schemes + preset defaults + signature CSS (target ≤ 400 lines for existing themes, ≤ 150 for new ones; no hex, no px except hairlines).
 - A template (starter) = presets + store bindings only; home has 4–8 sections.
 - Never change a theme `id` or an installed theme's `version` in place.
+
+## Tokens added for Jelly Origin (F4, 22 December 2026)
+
+| Token | What it does | Default |
+| --- | --- | --- |
+| `--j-field-bg` | Behind the text of fields and choice buttons, per colour scheme | the surface colour |
+| `--j-panel-bg` | Checkout, order and account cards | the surface colour |
+| `--j-radius-control` | Quantity stepper, Filter, Sort, search box | pill |
+| `--j-radius-input` | Text fields on the platform base design | the theme's button corners |
+| `--j-checkout-radius` | Checkout and order cards | card corners, at least 14px |
+| `--j-bag-photo-ratio` | Product photos in the bag and the slide-out bag | 4 / 3 |

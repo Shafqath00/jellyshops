@@ -19,6 +19,8 @@
 @import "./jelly-halo.css" layer(jelly.theme);
 @import "./jelly-diode-base.css" layer(jelly.components);
 @import "./jelly-diode.css" layer(jelly.theme);
+@import "./jelly-origin-base.css" layer(jelly.components);
+@import "./jelly-origin.css" layer(jelly.theme);
 @import "./theme-kit-late-base.css" layer(jelly.components);
 @import "./theme-kit-late.css" layer(jelly.theme);
 @import "./app-storefront-late.css" layer(jelly.components);

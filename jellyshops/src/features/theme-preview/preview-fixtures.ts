@@ -28,6 +28,7 @@ export function snapshotFromStarterPack(pack: V4StarterPack, themeId: string, se
     theme: { presetId: theme.id, id: theme.id, version: theme.version, settings: structuredClone(theme.settings), artifactId: null },
     templates,
     globalSections: Object.fromEntries(pack.globalSections.map((global) => [global.section.id, { id: global.section.id, section: structuredClone(global.section) }])),
+    ...(pack.sectionGroups ? { sectionGroups: structuredClone(pack.sectionGroups) } : {}),
     menus: Object.fromEntries(pack.menus.map((menu) => [`menu-${menu.key}`, { id: `menu-${menu.key}`, handle: menu.handle, items: structuredClone(menu.items) }])),
     templateDefaults: Object.fromEntries(pack.templates.map((template) => [template.type, `template-${template.type}`])),
     assignments: [],

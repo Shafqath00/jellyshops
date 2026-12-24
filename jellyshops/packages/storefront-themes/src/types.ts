@@ -50,12 +50,16 @@ export interface ThemeManifestInput {
   [key: string]: unknown;
 }
 
+/** Header, footer and overlay groups of a starter: keys of its `globalSections`, in order. */
+export interface StarterGroups { header: string[]; footer: string[]; overlay?: string[] }
+
 /** A theme folder found under src/themes/: its manifest (theme.json) and optional starter content (starter.json). */
 /** A starter layout a theme used before: shared sections and templates exactly as the starter had them. */
 export interface ThemeLayoutRevision {
   revision: number;
   label: string;
   globalSections: Record<string, SectionNode>;
+  groups?: StarterGroups;
   templates: Record<string, { type: PageType; sections: Array<{ kind: "inline"; section: SectionNode } | { kind: "global"; globalSectionId: string }> }>;
 }
 
@@ -71,6 +75,8 @@ export interface DiscoveredTheme {
     /** Optional main menu; without it the store starts with Home and Search. */
     menus?: V4StarterPack["menus"];
     globalSections: Record<string, SectionNode>;
+    /** Shared sections drawn on every page; the templates then hold page sections only. */
+    groups?: StarterGroups;
     templates: Record<string, { type: PageType; sections: Array<{ kind: "inline"; section: SectionNode } | { kind: "global"; globalSectionId: string }> }>;
   };
   /** Earlier starter layouts, oldest first (`layout-history.json`); the starter itself is the newest. */

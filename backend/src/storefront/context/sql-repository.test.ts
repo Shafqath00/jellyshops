@@ -25,4 +25,13 @@ describe("SqlPublicStorefrontContextRepository", () => {
     await expect(repository.findPublishedArticleByHandles("store-a", "other-blog", "launch")).resolves.toBeNull();
     await expect(repository.listPublishedArticles("store-a", "blog-a")).resolves.toMatchObject([{ id: "article-a" }, { id: "article-old" }]);
   });
+
+  it("sends a post's featured image with the post and in the blog's list", async () => {
+    const repository = new SqlPublicStorefrontContextRepository(database);
+    await database.query(`INSERT INTO "Media" ("id", "storeId", "type", "storageKey", "url", "mimeType", "byteSize", "originalName") VALUES ('photo-a', 'store-a', 'image', 'store-a/photo-a', '/p', 'image/webp', 1, 'p.webp')`);
+    await database.query(`UPDATE "Article" SET "featuredMediaId" = 'photo-a' WHERE "id" = 'article-a'`);
+    const url = "/api/public/media/store-a/photo-a";
+    await expect(repository.listPublishedArticles("store-a", "blog-a")).resolves.toMatchObject([{ id: "article-a", imageUrl: url }, { id: "article-old", imageUrl: null }]);
+    await expect(repository.findPublishedArticleByHandles("store-a", "news", "launch")).resolves.toMatchObject({ article: { imageUrl: url } });
+  });
 });

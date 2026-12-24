@@ -78,13 +78,6 @@ export const SECTION_CONTROL_TYPES: Record<string, Record<string, string>> = {
   "multicolumn": {
     "heading": "rich-text"
   },
-  "not-found-message": {
-    "body": "rich-text",
-    "link": "link",
-    "image": "image",
-    "productId": "product",
-    "collectionId": "collection"
-  },
   "offer-panel": {
     "heading": "rich-text",
     "text": "rich-text",

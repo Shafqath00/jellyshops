@@ -49,6 +49,8 @@ export const themeManifestSchema = z.object({
   assets: assetsSchema.default({ stylesheets: [], scripts: [], fonts: [], icons: [], assets: [] }),
   layout: z.enum(["standard", "editorial"]),
   enabled: z.boolean(),
+  /** Still being made: works in previews and tests, but merchants are not offered it (Store designs). */
+  draft: z.boolean().optional(),
   settingsDefaults: z.record(z.string(), z.unknown()),
   settingsSchema: z.array(settingDefinitionSchema).default([]),
   /**

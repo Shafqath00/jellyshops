@@ -81,7 +81,15 @@ export const CONTRACT_TOKENS: Readonly<Record<string, string>> = {
   "--j-radius-lg": "16px",
   "--j-radius-pill": "999px",
   "--j-radius-button": "var(--jelly-radius-button, 0px)",
+  // Small controls: the quantity stepper, filter and sort, the search box.
+  "--j-radius-control": "var(--j-radius-pill)",
   "--j-radius-card": "var(--jelly-radius-card, 4px)",
+  // Shape of the product photos in the bag, on its page and in the slide-out bag.
+  "--j-bag-photo-ratio": "4 / 3",
+  // Checkout, order confirmation: the corners and fill of the step cards.
+  "--j-checkout-radius": "max(var(--j-radius-card), 14px)",
+  // Text fields on the platform base design. Older themes keep their own value; new ones point it at --j-radius-field.
+  "--j-radius-input": "var(--jelly-radius-input, 6px)",
   "--j-radius-field": "var(--jelly-field-radius, var(--jelly-radius-input, var(--j-radius-button)))",
   // Font roles (at most two families in a theme).
   "--j-font-body": "var(--theme-font-body, system-ui, sans-serif)",
@@ -136,6 +144,10 @@ function derivedTokenDefaults(): Record<string, string> {
     "--j-color-divider": "color-mix(in srgb, var(--j-color-text) 13%, transparent)",
     "--j-color-border-strong": "color-mix(in srgb, var(--j-color-text) 28%, transparent)",
     "--j-color-wash": "color-mix(in srgb, var(--j-color-text) 5%, transparent)",
+    // The cards of checkout, the order page and the account pages.
+    "--j-panel-bg": "var(--j-color-surface)",
+    // Behind the text of fields and choice buttons.
+    "--j-field-bg": "var(--j-color-surface)",
     "--j-shadow-overlay": "0 18px 40px -28px color-mix(in srgb, var(--j-color-text) 45%, transparent)",
   };
 }

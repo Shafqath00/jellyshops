@@ -5,6 +5,7 @@ import { getBlockDefinition, listSectionDefinitions } from "@jelly/storefront-re
 import { STOREFRONT_WORDS, type StorefrontWordKey } from "@jelly/storefront-schema";
 import { baselineMenus, baselinePhotos, baselineSections, BASELINE_GROUPS, BaselineSections, fuzzedBaselineSections } from "./section-baseline";
 import { jellyMinimalPreview, themePreviewEntries } from "./configs";
+import { SAMPLE_ARTICLES, sampleArticle } from "./sample-articles";
 import { TemplatePreview } from "./template-preview";
 import { snapshotFromStarterPack } from "./preview-fixtures";
 import { sampleReviews } from "./sample-reviews";
@@ -71,7 +72,7 @@ function drawnTexts(root: Element): Drawn[] {
   return found;
 }
 
-const DATES = /^(?:(?:mon|tue|wed|thu|fri|sat|sun)? ?\d{0,2} ?(?:jan|feb|mar|apr|may|june?|july?|aug|sep|oct|nov|dec)\w*,?(?: \d{4})?[ –]*)+$/i;
+const DATES = /^(?:(?:mon|tue|wed|thu|fri|sat|sun)? ?\d{0,2} ?(?:jan|feb|mar|apr|may|june?|july?|aug|sep|oct|nov|dec)\w*,?(?: \d{1,2},)?(?: \d{4})?[ –]*)+$/i;
 
 /** What is left of a text once shop words, known content, numbers, prices and dates are taken out. */
 function leftover(text: string, known: Known): string {
@@ -87,7 +88,7 @@ const problems = (root: Element, known: Known) => [...new Set(drawnTexts(root).f
 
 const settle = () => act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
 /** Values the sample pages make up. "Colour" names the swatch filter of sample products, which have no filter data (live products always do). */
-const SAMPLE_PAGES = ["Free delivery on orders over £50. Taxes included.", "Small", "Medium", "linen", "Colour"];
+const SAMPLE_PAGES = ["Free delivery on orders over £50. Taxes included.", "Small", "Medium", "linen", "Colour", "Journal"];
 const reviews = await sampleReviews.list("sample", {});
 const sampleMenus = ["Home", "Shop all", "New arrivals", "Best sellers", "Gifts", "Under £50", "About"];
 
@@ -96,7 +97,7 @@ describe("editability: the platform's own sections", () => {
     it(`every text can be changed (${mode}${seed ? `, random settings ${seed}` : ""})`, async () => {
       const photos = baselinePhotos(jellyMinimalPreview);
       const sections = seed ? fuzzedBaselineSections(baselineSections(photos), seed, photos) : baselineSections(photos);
-      const library = new Known(settingDefaults, SETTING_FALLBACKS, jellyMinimalPreview, sections.map((entry) => entry.section), baselineMenus, reviews, SAMPLE_PAGES);
+      const library = new Known(settingDefaults, SETTING_FALLBACKS, jellyMinimalPreview, sections.map((entry) => entry.section), baselineMenus, reviews, SAMPLE_PAGES, SAMPLE_ARTICLES, sampleArticle);
       const found: string[] = [];
       for (const [group] of BASELINE_GROUPS) {
         const { container, unmount } = render(<StoreWordsContext.Provider value={words}><BaselineSections group={group} config={jellyMinimalPreview} sections={sections} mode={mode} /></StoreWordsContext.Provider>);
@@ -142,9 +143,9 @@ describe("editability: every design's pages", () => {
   for (const { path, config } of themePreviewEntries()) {
     it(`${path}: every text can be changed`, async () => {
       const marked = { ...config, themeSettings: { ...config.themeSettings, words } };
-      const known = new Known(settingDefaults, SETTING_FALLBACKS, config, snapshotFromStarterPack(config.pack ?? getStarterPack(config.packId), config.themeId, config.themeSettings), sampleMenus, reviews, SAMPLE_PAGES);
+      const known = new Known(settingDefaults, SETTING_FALLBACKS, config, snapshotFromStarterPack(config.pack ?? getStarterPack(config.packId), config.themeId, config.themeSettings), sampleMenus, reviews, SAMPLE_PAGES, SAMPLE_ARTICLES, sampleArticle);
       const found: string[] = [];
-      for (const template of ["home", "product", "collection", "cart", "search", "page", "not-found"] as const) {
+      for (const template of ["home", "product", "collection", "cart", "search", "page", "blog", "article", "not-found"] as const) {
         const { container, unmount } = render(<TemplatePreview config={marked} template={template} />);
         await settle();
         await settle();

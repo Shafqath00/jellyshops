@@ -1,0 +1,647 @@
+{
+  "$comment": "Sample content for Jelly Origin (fashion and everyday goods). The pictures are plain placeholders drawn by scripts/make-minimal-placeholders.mjs; real photos come in phase F5.",
+  "currency": "GBP",
+  "collections": [
+    {
+      "handle": "new-in",
+      "title": "New in",
+      "image": "jacket",
+      "description": "The latest arrivals, a few at a time."
+    },
+    {
+      "handle": "women",
+      "title": "Women",
+      "image": "shirt",
+      "description": "Shirts, knitwear and trousers in easy shapes."
+    },
+    {
+      "handle": "men",
+      "title": "Men",
+      "image": "knit",
+      "description": "Plain layers for every day of the week."
+    },
+    {
+      "handle": "accessories",
+      "title": "Accessories",
+      "image": "tote",
+      "description": "Bags, hats and shoes that finish an outfit."
+    },
+    {
+      "handle": "everyday",
+      "title": "Everyday things",
+      "image": "bottle",
+      "description": "Useful objects that travel with you."
+    }
+  ],
+  "products": [
+    {
+      "handle": "cotton-work-jacket",
+      "title": "Cotton work jacket",
+      "type": "Jacket",
+      "vendor": "Sample Studio",
+      "collections": [
+        "men",
+        "women",
+        "new-in"
+      ],
+      "description": "A straight, boxy jacket in heavy cotton twill with three patch pockets. It softens with every wash and layers easily over a knit.",
+      "images": [
+        "jacket",
+        "jacket-back",
+        "fabric"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "S",
+            "M",
+            "L",
+            "XL"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "cotton-work-jacket-s",
+          "options": {
+            "Size": "S"
+          },
+          "priceMinor": 9800,
+          "stock": 12
+        },
+        {
+          "sku": "cotton-work-jacket-m",
+          "options": {
+            "Size": "M"
+          },
+          "priceMinor": 9800,
+          "stock": 12
+        },
+        {
+          "sku": "cotton-work-jacket-l",
+          "options": {
+            "Size": "L"
+          },
+          "priceMinor": 9800,
+          "stock": 12
+        },
+        {
+          "sku": "cotton-work-jacket-xl",
+          "options": {
+            "Size": "XL"
+          },
+          "priceMinor": 9800,
+          "stock": 12
+        }
+      ],
+      "tags": [
+        "Jacket",
+        "Jackets",
+        "Women",
+        "Men",
+        "Colour:Fern",
+        "Size:S",
+        "Size:M",
+        "Size:L",
+        "Size:XL"
+      ],
+      "specifications": {
+        "Material": "100% cotton twill",
+        "Fit": "Relaxed, choose your usual size",
+        "Care": "Wash at 30°, hang to dry"
+      }
+    },
+    {
+      "handle": "wide-leg-trousers",
+      "title": "Wide-leg trousers",
+      "type": "Trousers",
+      "vendor": "Sample Studio",
+      "collections": [
+        "women",
+        "new-in"
+      ],
+      "description": "High-waisted trousers with a clean front and a wide, straight leg. Two side pockets and one at the back.",
+      "images": [
+        "trousers",
+        "fabric"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "8",
+            "10",
+            "12",
+            "14",
+            "16"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "wide-leg-trousers-8",
+          "options": {
+            "Size": "8"
+          },
+          "priceMinor": 7200,
+          "stock": 12
+        },
+        {
+          "sku": "wide-leg-trousers-10",
+          "options": {
+            "Size": "10"
+          },
+          "priceMinor": 7200,
+          "stock": 12
+        },
+        {
+          "sku": "wide-leg-trousers-12",
+          "options": {
+            "Size": "12"
+          },
+          "priceMinor": 7200,
+          "stock": 12
+        },
+        {
+          "sku": "wide-leg-trousers-14",
+          "options": {
+            "Size": "14"
+          },
+          "priceMinor": 7200,
+          "stock": 12
+        },
+        {
+          "sku": "wide-leg-trousers-16",
+          "options": {
+            "Size": "16"
+          },
+          "priceMinor": 7200,
+          "stock": 12
+        }
+      ],
+      "tags": [
+        "Trousers",
+        "Women",
+        "Colour:Ink",
+        "Size:8",
+        "Size:10",
+        "Size:12",
+        "Size:14",
+        "Size:16"
+      ],
+      "specifications": {
+        "Material": "Cotton and viscose",
+        "Fit": "High waist, wide leg",
+        "Care": "Wash at 30°"
+      }
+    },
+    {
+      "handle": "ribbed-wool-jumper",
+      "title": "Ribbed wool jumper",
+      "type": "Jumper",
+      "vendor": "Sample Studio",
+      "collections": [
+        "men",
+        "women"
+      ],
+      "description": "A mid-weight jumper with a deep rib and a crew neck. Warm without being bulky.",
+      "images": [
+        "knit",
+        "fabric"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "S",
+            "M",
+            "L",
+            "XL"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "ribbed-wool-jumper-s",
+          "options": {
+            "Size": "S"
+          },
+          "priceMinor": 8600,
+          "stock": 12
+        },
+        {
+          "sku": "ribbed-wool-jumper-m",
+          "options": {
+            "Size": "M"
+          },
+          "priceMinor": 8600,
+          "stock": 12
+        },
+        {
+          "sku": "ribbed-wool-jumper-l",
+          "options": {
+            "Size": "L"
+          },
+          "priceMinor": 8600,
+          "stock": 12
+        },
+        {
+          "sku": "ribbed-wool-jumper-xl",
+          "options": {
+            "Size": "XL"
+          },
+          "priceMinor": 8600,
+          "stock": 12
+        }
+      ],
+      "compareAtPriceMinor": 11000,
+      "tags": [
+        "Knitwear",
+        "Women",
+        "Men",
+        "Sale",
+        "Colour:Oat",
+        "Size:S",
+        "Size:M",
+        "Size:L",
+        "Size:XL"
+      ],
+      "specifications": {
+        "Material": "100% lambswool",
+        "Fit": "Regular",
+        "Care": "Hand wash cool, dry flat"
+      }
+    },
+    {
+      "handle": "linen-shirt",
+      "title": "Linen shirt",
+      "type": "Shirt",
+      "vendor": "Sample Studio",
+      "collections": [
+        "women",
+        "men",
+        "new-in"
+      ],
+      "description": "A loose shirt in mid-weight linen with a soft collar. Cool in summer and good under a jumper the rest of the year.",
+      "images": [
+        "shirt",
+        "fabric"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "S",
+            "M",
+            "L",
+            "XL"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "linen-shirt-s",
+          "options": {
+            "Size": "S"
+          },
+          "priceMinor": 6400,
+          "stock": 12
+        },
+        {
+          "sku": "linen-shirt-m",
+          "options": {
+            "Size": "M"
+          },
+          "priceMinor": 6400,
+          "stock": 12
+        },
+        {
+          "sku": "linen-shirt-l",
+          "options": {
+            "Size": "L"
+          },
+          "priceMinor": 6400,
+          "stock": 12
+        },
+        {
+          "sku": "linen-shirt-xl",
+          "options": {
+            "Size": "XL"
+          },
+          "priceMinor": 6400,
+          "stock": 12
+        }
+      ],
+      "tags": [
+        "Shirt",
+        "Shirts",
+        "Women",
+        "Men",
+        "Colour:Chalk",
+        "Size:S",
+        "Size:M",
+        "Size:L",
+        "Size:XL"
+      ],
+      "specifications": {
+        "Material": "100% linen",
+        "Fit": "Relaxed",
+        "Care": "Wash at 40°, iron damp"
+      }
+    },
+    {
+      "handle": "canvas-tote-bag",
+      "title": "Canvas tote bag",
+      "type": "Bag",
+      "vendor": "Sample Studio",
+      "collections": [
+        "accessories",
+        "everyday"
+      ],
+      "description": "A sturdy cotton canvas bag with a flat base, long handles and an inside pocket for keys.",
+      "images": [
+        "tote"
+      ],
+      "variants": [
+        {
+          "sku": "canvas-tote-bag",
+          "options": {},
+          "priceMinor": 2800,
+          "stock": 20
+        }
+      ],
+      "tags": [
+        "Bags",
+        "Accessories",
+        "Colour:Chalk"
+      ],
+      "specifications": {
+        "Material": "Heavy cotton canvas",
+        "Size": "38 x 42 x 12 cm",
+        "Care": "Spot clean"
+      }
+    },
+    {
+      "handle": "wool-beanie",
+      "title": "Wool beanie",
+      "type": "Hat",
+      "vendor": "Sample Studio",
+      "collections": [
+        "accessories"
+      ],
+      "description": "A close-fitting ribbed hat with a turned-up edge.",
+      "images": [
+        "beanie"
+      ],
+      "options": [
+        {
+          "name": "Colour",
+          "values": [
+            "Fern",
+            "Oat"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "wool-beanie-fern",
+          "options": {
+            "Colour": "Fern"
+          },
+          "priceMinor": 2200,
+          "stock": 12
+        },
+        {
+          "sku": "wool-beanie-oat",
+          "options": {
+            "Colour": "Oat"
+          },
+          "priceMinor": 2200,
+          "stock": 12
+        }
+      ],
+      "tags": [
+        "Hats",
+        "Accessories"
+      ],
+      "specifications": {
+        "Material": "100% lambswool",
+        "Size": "One size",
+        "Care": "Hand wash cool"
+      }
+    },
+    {
+      "handle": "leather-trainers",
+      "title": "Leather trainers",
+      "type": "Shoes",
+      "vendor": "Sample Studio",
+      "collections": [
+        "accessories",
+        "new-in"
+      ],
+      "description": "Plain leather trainers with a stitched rubber sole and a padded collar.",
+      "images": [
+        "shoes"
+      ],
+      "options": [
+        {
+          "name": "Size",
+          "values": [
+            "UK 4",
+            "UK 5",
+            "UK 6",
+            "UK 7",
+            "UK 8",
+            "UK 9",
+            "UK 10"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "leather-trainers-uk-4",
+          "options": {
+            "Size": "UK 4"
+          },
+          "priceMinor": 11500,
+          "stock": 12
+        },
+        {
+          "sku": "leather-trainers-uk-5",
+          "options": {
+            "Size": "UK 5"
+          },
+          "priceMinor": 11500,
+          "stock": 12
+        },
+        {
+          "sku": "leather-trainers-uk-6",
+          "options": {
+            "Size": "UK 6"
+          },
+          "priceMinor": 11500,
+          "stock": 12
+        },
+        {
+          "sku": "leather-trainers-uk-7",
+          "options": {
+            "Size": "UK 7"
+          },
+          "priceMinor": 11500,
+          "stock": 12
+        },
+        {
+          "sku": "leather-trainers-uk-8",
+          "options": {
+            "Size": "UK 8"
+          },
+          "priceMinor": 11500,
+          "stock": 12
+        },
+        {
+          "sku": "leather-trainers-uk-9",
+          "options": {
+            "Size": "UK 9"
+          },
+          "priceMinor": 11500,
+          "stock": 12
+        },
+        {
+          "sku": "leather-trainers-uk-10",
+          "options": {
+            "Size": "UK 10"
+          },
+          "priceMinor": 11500,
+          "stock": 12
+        }
+      ],
+      "tags": [
+        "Shoes",
+        "Accessories",
+        "Colour:Chalk",
+        "Size:UK 4",
+        "Size:UK 5",
+        "Size:UK 6",
+        "Size:UK 7",
+        "Size:UK 8",
+        "Size:UK 9",
+        "Size:UK 10"
+      ],
+      "specifications": {
+        "Material": "Leather upper, rubber sole",
+        "Fit": "True to size",
+        "Care": "Wipe clean"
+      }
+    },
+    {
+      "handle": "steel-water-bottle",
+      "title": "Steel water bottle",
+      "type": "Bottle",
+      "vendor": "Sample Studio",
+      "collections": [
+        "everyday"
+      ],
+      "description": "A double-walled bottle that fits a bag pocket and a cup holder.",
+      "images": [
+        "bottle"
+      ],
+      "variants": [
+        {
+          "sku": "steel-water-bottle",
+          "options": {},
+          "priceMinor": 2400,
+          "stock": 20
+        }
+      ],
+      "tags": [
+        "Bottle",
+        "Accessories",
+        "Colour:Fern"
+      ],
+      "specifications": {
+        "Material": "Stainless steel",
+        "Capacity": "500 ml",
+        "Care": "Hand wash"
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "product": "cotton-work-jacket",
+      "rating": 5,
+      "title": "My everyday jacket",
+      "body": "Heavy enough for spring mornings and it looks better after each wash.",
+      "author": "Maya, Bristol"
+    },
+    {
+      "product": "linen-shirt",
+      "rating": 5,
+      "title": "Lovely cloth",
+      "body": "Soft from the first wear and the collar sits well.",
+      "author": "Tom, Leeds"
+    },
+    {
+      "product": "ribbed-wool-jumper",
+      "rating": 4,
+      "title": "Warm and simple",
+      "body": "A little long in the arm for me, but a great jumper.",
+      "author": "Priya, London"
+    },
+    {
+      "product": "wide-leg-trousers",
+      "rating": 5,
+      "title": "Finally, pockets",
+      "body": "They hang well and the waist is comfortable all day.",
+      "author": "Ellen, Cardiff"
+    },
+    {
+      "product": "canvas-tote-bag",
+      "rating": 5,
+      "title": "Carries everything",
+      "body": "Laptop, lunch and a jumper with room left over.",
+      "author": "Sam, Glasgow"
+    },
+    {
+      "product": "leather-trainers",
+      "rating": 4,
+      "title": "Comfortable quickly",
+      "body": "Stiff on day one, perfect by day three.",
+      "author": "Jo, York"
+    }
+  ],
+  "pages": [
+    {
+      "handle": "about",
+      "title": "Our story",
+      "body": [
+        "We make a small range of clothes and useful things, and we keep the good ones in the shop year after year.",
+        "Replace this text with your own story: who you are, what you make and why."
+      ]
+    },
+    {
+      "handle": "delivery",
+      "title": "Delivery",
+      "body": [
+        "We send orders tracked.",
+        "Replace this text with your real delivery times and prices."
+      ]
+    },
+    {
+      "handle": "returns",
+      "title": "Returns",
+      "body": [
+        "Changed your mind? Send it back unworn.",
+        "Replace this text with your own returns policy."
+      ]
+    },
+    {
+      "handle": "size-guide",
+      "title": "Size guide",
+      "body": [
+        "Measurements are listed on every product. If you are between sizes, choose the larger.",
+        "Replace this text with measurements for your own range."
+      ]
+    }
+  ]
+}

@@ -17,7 +17,7 @@ it("registers every Store Editor theme", () => {
   expect(listThemes().map((theme) => theme.id)).toEqual([
     "jelly-signature", "jelly-avenue", "minimal", "classic", "bold", "elegant", "playful", "fresh-market", "artisan-boutique", "example-boutique",
     // Found in src/themes/ (declarative themes; Harbour is generated from docs/theme-briefs/jelly-harbour.json).
-    "jelly-diode", "jelly-forma", "jelly-halo", "jelly-harbour", "jelly-resthaven",
+    "jelly-diode", "jelly-forma", "jelly-halo", "jelly-harbour", "jelly-origin", "jelly-resthaven",
   ]);
 });
 
@@ -123,5 +123,5 @@ it("gives the section defaults to every theme without the old rules unless it op
   for (const id of ["jelly-forma", "jelly-halo", "jelly-diode"]) expect(usesSectionDefaults(id), id).toBe(false);
   // Themes on the old rules never get them either. A new theme does: see theme-cli scaffold-conformance.test.tsx.
   for (const id of ["jelly-signature", "jelly-avenue", "jelly-harbour"]) expect(usesSectionDefaults(id), id).toBe(false);
-  expect(usesSectionDefaults("jelly-resthaven")).toBe(true);
+  for (const id of ["jelly-resthaven", "jelly-origin"]) expect(usesSectionDefaults(id), id).toBe(true);
 });

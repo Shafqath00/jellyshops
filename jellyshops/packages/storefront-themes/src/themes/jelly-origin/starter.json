@@ -1,0 +1,1121 @@
+{
+  "globalSections": {
+    "announcement": {
+      "id": "origin-announcement",
+      "type": "announcement-bar",
+      "enabled": true,
+      "settings": {
+        "styleScheme": "scheme4",
+        "text": "The new season is here",
+        "link": "/shop"
+      },
+      "blocks": []
+    },
+    "header": {
+      "id": "origin-header",
+      "type": "header",
+      "enabled": true,
+      "settings": {
+        "styleScheme": "scheme1",
+        "layout": "classic",
+        "sticky": true,
+        "showSearch": true,
+        "showAccount": true,
+        "showCart": true,
+        "showWishlist": false,
+        "showToolLabels": false,
+        "menuStyle": "dropdown"
+      },
+      "blocks": [
+        {
+          "id": "origin-menu-1",
+          "type": "menu",
+          "enabled": true,
+          "settings": {
+            "handle": "main"
+          },
+          "blocks": []
+        }
+      ]
+    },
+    "newsletter": {
+      "id": "origin-newsletter",
+      "type": "newsletter",
+      "enabled": true,
+      "settings": {
+        "styleScheme": "scheme2",
+        "buttonLabel": "Sign up",
+        "contentAlignment": "left"
+      },
+      "blocks": [
+        {
+          "id": "origin-heading-2",
+          "type": "heading",
+          "enabled": true,
+          "settings": {
+            "text": "New things, now and then"
+          },
+          "blocks": []
+        },
+        {
+          "id": "origin-text-3",
+          "type": "text",
+          "enabled": true,
+          "settings": {
+            "text": "A short email when something new arrives. Unsubscribe whenever you like."
+          },
+          "blocks": []
+        }
+      ]
+    },
+    "footer": {
+      "id": "origin-footer",
+      "type": "footer",
+      "enabled": true,
+      "settings": {
+        "styleScheme": "scheme4",
+        "text": "Everyday clothes and useful things, chosen to be worn and used for years.",
+        "showNewsletter": false
+      },
+      "blocks": [
+        {
+          "id": "origin-link-heading-4",
+          "type": "link-heading",
+          "enabled": true,
+          "settings": {
+            "text": "Shop"
+          },
+          "blocks": []
+        },
+        {
+          "id": "origin-link-5",
+          "type": "link",
+          "enabled": true,
+          "settings": {
+            "label": "New in",
+            "link": "/shop"
+          },
+          "blocks": []
+        },
+        {
+          "id": "origin-link-6",
+          "type": "link",
+          "enabled": true,
+          "settings": {
+            "label": "Women",
+            "link": "/search?q=women"
+          },
+          "blocks": []
+        },
+        {
+          "id": "origin-link-7",
+          "type": "link",
+          "enabled": true,
+          "settings": {
+            "label": "Men",
+            "link": "/search?q=men"
+          },
+          "blocks": []
+        },
+        {
+          "id": "origin-link-8",
+          "type": "link",
+          "enabled": true,
+          "settings": {
+            "label": "Accessories",
+            "link": "/search?q=accessories"
+          },
+          "blocks": []
+        },
+        {
+          "id": "origin-link-heading-9",
+          "type": "link-heading",
+          "enabled": true,
+          "settings": {
+            "text": "Help"
+          },
+          "blocks": []
+        },
+        {
+          "id": "origin-link-10",
+          "type": "link",
+          "enabled": true,
+          "settings": {
+            "label": "Delivery",
+            "link": "/pages/shipping"
+          },
+          "blocks": []
+        },
+        {
+          "id": "origin-link-11",
+          "type": "link",
+          "enabled": true,
+          "settings": {
+            "label": "Returns",
+            "link": "/pages/returns"
+          },
+          "blocks": []
+        },
+        {
+          "id": "origin-link-12",
+          "type": "link",
+          "enabled": true,
+          "settings": {
+            "label": "Questions",
+            "link": "/pages/faq"
+          },
+          "blocks": []
+        },
+        {
+          "id": "origin-link-heading-13",
+          "type": "link-heading",
+          "enabled": true,
+          "settings": {
+            "text": "About"
+          },
+          "blocks": []
+        },
+        {
+          "id": "origin-link-14",
+          "type": "link",
+          "enabled": true,
+          "settings": {
+            "label": "Our story",
+            "link": "/pages/about"
+          },
+          "blocks": []
+        },
+        {
+          "id": "origin-link-15",
+          "type": "link",
+          "enabled": true,
+          "settings": {
+            "label": "Privacy",
+            "link": "/pages/privacy"
+          },
+          "blocks": []
+        },
+        {
+          "id": "origin-link-16",
+          "type": "link",
+          "enabled": true,
+          "settings": {
+            "label": "Terms",
+            "link": "/pages/terms"
+          },
+          "blocks": []
+        }
+      ]
+    },
+    "bag": {
+      "id": "origin-bag",
+      "type": "cart-drawer",
+      "enabled": true,
+      "settings": {
+        "styleScheme": "scheme1",
+        "heading": "Your bag",
+        "emptyText": "Nothing in here yet."
+      },
+      "blocks": []
+    }
+  },
+  "groups": {
+    "header": [
+      "announcement",
+      "header"
+    ],
+    "footer": [
+      "newsletter",
+      "footer"
+    ],
+    "overlay": [
+      "bag"
+    ]
+  },
+  "templates": {
+    "home": {
+      "type": "home",
+      "sections": [
+        {
+          "kind": "inline",
+          "section": {
+            "id": "origin-hero-20",
+            "type": "hero",
+            "enabled": true,
+            "settings": {
+              "layout": "overlay",
+              "height": "large",
+              "fullBleed": true,
+              "overlay": 30,
+              "contentAlignment": "left",
+              "eyebrow": "New season",
+              "image": {
+                "kind": "dynamic",
+                "binding": {
+                  "kind": "brand",
+                  "slot": "heroPhoto"
+                },
+                "fallback": {
+                  "url": "/themes/jelly-origin/hero.webp",
+                  "alt": "Clothes on a wooden rail beside a tall window",
+                  "fit": "cover",
+                  "focalPoint": {
+                    "x": 60,
+                    "y": 50
+                  }
+                }
+              },
+              "styleScheme": "scheme4",
+              "verticalPosition": "bottom"
+            },
+            "blocks": [
+              {
+                "id": "origin-heading-17",
+                "type": "heading",
+                "enabled": true,
+                "settings": {
+                  "text": {
+                    "kind": "dynamic",
+                    "binding": {
+                      "kind": "brand",
+                      "slot": "tagline"
+                    },
+                    "fallback": "Clothes you reach for first"
+                  }
+                },
+                "blocks": []
+              },
+              {
+                "id": "origin-text-18",
+                "type": "text",
+                "enabled": true,
+                "settings": {
+                  "text": {
+                    "kind": "dynamic",
+                    "binding": {
+                      "kind": "brand",
+                      "slot": "intro"
+                    },
+                    "fallback": "Plain, well-cut pieces that go with what you already own."
+                  }
+                },
+                "blocks": []
+              },
+              {
+                "id": "origin-button-19",
+                "type": "button",
+                "enabled": true,
+                "settings": {
+                  "label": "Shop new in",
+                  "href": "/shop"
+                },
+                "blocks": []
+              }
+            ]
+          }
+        },
+        {
+          "kind": "inline",
+          "section": {
+            "id": "origin-category-grid-24",
+            "type": "category-grid",
+            "enabled": true,
+            "settings": {
+              "heading": "Shop by category",
+              "layout": "grid",
+              "columns": 3,
+              "imageRatio": "portrait"
+            },
+            "blocks": [
+              {
+                "id": "origin-collection-card-21",
+                "type": "collection-card",
+                "enabled": true,
+                "settings": {
+                  "label": "Women",
+                  "image": {
+                    "url": "/themes/jelly-origin/tile-women.webp",
+                    "alt": "A folded shirt and a pair of trousers"
+                  },
+                  "link": "/search?q=women"
+                },
+                "blocks": []
+              },
+              {
+                "id": "origin-collection-card-22",
+                "type": "collection-card",
+                "enabled": true,
+                "settings": {
+                  "label": "Men",
+                  "image": {
+                    "url": "/themes/jelly-origin/tile-men.webp",
+                    "alt": "A jacket on a hanger"
+                  },
+                  "link": "/search?q=men"
+                },
+                "blocks": []
+              },
+              {
+                "id": "origin-collection-card-23",
+                "type": "collection-card",
+                "enabled": true,
+                "settings": {
+                  "label": "Accessories",
+                  "image": {
+                    "url": "/themes/jelly-origin/tile-accessories.webp",
+                    "alt": "A canvas bag and a knitted hat"
+                  },
+                  "link": "/search?q=accessories"
+                },
+                "blocks": []
+              }
+            ]
+          }
+        },
+        {
+          "kind": "inline",
+          "section": {
+            "id": "origin-product-grid-25",
+            "type": "product-grid",
+            "enabled": true,
+            "settings": {
+              "heading": "New in",
+              "contentAlignment": "left",
+              "limit": 8,
+              "columns": 4,
+              "viewAllLabel": "View all",
+              "viewAllLink": "/shop",
+              "emptyMessage": "Your newest products will appear here."
+            },
+            "blocks": []
+          }
+        },
+        {
+          "kind": "inline",
+          "section": {
+            "id": "origin-image-with-text-29",
+            "type": "image-with-text",
+            "enabled": true,
+            "settings": {
+              "styleScheme": "scheme2",
+              "eyebrow": "How it is made",
+              "image": {
+                "kind": "dynamic",
+                "binding": {
+                  "kind": "brand",
+                  "slot": "storyPhoto"
+                },
+                "fallback": {
+                  "url": "/themes/jelly-origin/story.webp",
+                  "alt": "Rolls of fabric on a cutting table"
+                }
+              },
+              "imagePosition": "left"
+            },
+            "blocks": [
+              {
+                "id": "origin-heading-26",
+                "type": "heading",
+                "enabled": true,
+                "settings": {
+                  "text": {
+                    "kind": "dynamic",
+                    "binding": {
+                      "kind": "brand",
+                      "slot": "storyTitle"
+                    },
+                    "fallback": "Cut well, then left alone"
+                  }
+                },
+                "blocks": []
+              },
+              {
+                "id": "origin-text-27",
+                "type": "text",
+                "enabled": true,
+                "settings": {
+                  "text": {
+                    "kind": "dynamic",
+                    "binding": {
+                      "kind": "brand",
+                      "slot": "story"
+                    },
+                    "fallback": "We start with a good cloth and a pattern that fits, and we stop there. No logos, no seasonal tricks, nothing to go out of date."
+                  }
+                },
+                "blocks": []
+              },
+              {
+                "id": "origin-button-28",
+                "type": "button",
+                "enabled": true,
+                "settings": {
+                  "label": "Read our story",
+                  "href": "/pages/about",
+                  "buttonStyle": "secondary"
+                },
+                "blocks": []
+              }
+            ]
+          }
+        },
+        {
+          "kind": "inline",
+          "section": {
+            "id": "origin-shop-the-look-32",
+            "type": "shop-the-look",
+            "enabled": true,
+            "settings": {
+              "eyebrow": "Shop the look",
+              "heading": "One easy outfit",
+              "text": "Tap a pin to see each piece.",
+              "image": {
+                "url": "/themes/jelly-origin/look.webp",
+                "alt": "An outfit laid out flat: a jacket, trousers and shoes"
+              },
+              "imagePosition": "left"
+            },
+            "blocks": [
+              {
+                "id": "origin-hotspot-30",
+                "type": "hotspot",
+                "enabled": true,
+                "settings": {
+                  "x": 36,
+                  "y": 38
+                },
+                "blocks": []
+              },
+              {
+                "id": "origin-hotspot-31",
+                "type": "hotspot",
+                "enabled": true,
+                "settings": {
+                  "x": 66,
+                  "y": 66
+                },
+                "blocks": []
+              }
+            ]
+          }
+        },
+        {
+          "kind": "inline",
+          "section": {
+            "id": "origin-multicolumn-36",
+            "type": "multicolumn",
+            "enabled": true,
+            "settings": {
+              "heading": "How it works",
+              "columns": 3,
+              "contentAlignment": "left"
+            },
+            "blocks": [
+              {
+                "id": "origin-column-33",
+                "type": "column",
+                "enabled": true,
+                "settings": {
+                  "heading": "Find your size",
+                  "text": "Every product lists its measurements, so you can compare it with something you own."
+                },
+                "blocks": []
+              },
+              {
+                "id": "origin-column-34",
+                "type": "column",
+                "enabled": true,
+                "settings": {
+                  "heading": "See it properly",
+                  "text": "Zoom in on each photo to check the cloth, the stitching and the colour."
+                },
+                "blocks": []
+              },
+              {
+                "id": "origin-column-35",
+                "type": "column",
+                "enabled": true,
+                "settings": {
+                  "heading": "Ask us anything",
+                  "text": "A real person reads every message and answers it."
+                },
+                "blocks": []
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "collection": {
+      "type": "collection",
+      "sections": [
+        {
+          "kind": "inline",
+          "section": {
+            "id": "origin-collection-header-37",
+            "type": "collection-header",
+            "enabled": true,
+            "settings": {
+              "layout": "simple",
+              "contentAlignment": "left",
+              "showTitle": true,
+              "showDescription": true,
+              "showImage": false,
+              "showBreadcrumb": true
+            },
+            "blocks": []
+          }
+        },
+        {
+          "kind": "inline",
+          "section": {
+            "id": "origin-collection-product-grid-38",
+            "type": "collection-product-grid",
+            "enabled": true,
+            "settings": {
+              "columns": 4,
+              "limit": 24,
+              "showSort": true,
+              "showFilters": true,
+              "listLayout": "grid",
+              "emptyMessage": "Nothing matches these filters. Try removing one."
+            },
+            "blocks": []
+          }
+        },
+        {
+          "kind": "inline",
+          "section": {
+            "id": "origin-recently-viewed-39",
+            "type": "recently-viewed",
+            "enabled": true,
+            "settings": {
+              "heading": "Recently viewed",
+              "limit": 4,
+              "columns": 4
+            },
+            "blocks": []
+          }
+        }
+      ]
+    },
+    "product": {
+      "type": "product",
+      "sections": [
+        {
+          "kind": "inline",
+          "section": {
+            "id": "origin-main-product-47",
+            "type": "main-product",
+            "enabled": true,
+            "settings": {
+              "layout": "thumbnails",
+              "thumbnailPosition": "left",
+              "mediaRatio": "portrait",
+              "imageFit": "cover",
+              "enableZoom": true,
+              "mediaPosition": "left",
+              "mediaWidth": "wide",
+              "stickyColumn": "media"
+            },
+            "blocks": [
+              {
+                "id": "origin-product-breadcrumbs-40",
+                "type": "product-breadcrumbs",
+                "enabled": true,
+                "settings": {
+                  "shopLabel": "Shop"
+                },
+                "blocks": []
+              },
+              {
+                "id": "origin-part-product-information-41",
+                "type": "part-product-information",
+                "enabled": true,
+                "settings": {
+                  "showVendor": false,
+                  "showSku": false,
+                  "showCompareAtPrice": true,
+                  "showAvailability": false,
+                  "showSpecifications": false
+                },
+                "blocks": []
+              },
+              {
+                "id": "origin-part-product-options-42",
+                "type": "part-product-options",
+                "enabled": true,
+                "settings": {
+                  "style": "buttons",
+                  "showFamily": true
+                },
+                "blocks": []
+              },
+              {
+                "id": "origin-part-product-purchase-43",
+                "type": "part-product-purchase",
+                "enabled": true,
+                "settings": {
+                  "showQuantity": true,
+                  "label": "Add to bag",
+                  "stickyBar": true,
+                  "showPrice": true
+                },
+                "blocks": []
+              },
+              {
+                "id": "origin-delivery-estimate-44",
+                "type": "delivery-estimate",
+                "enabled": true,
+                "settings": {
+                  "style": "line"
+                },
+                "blocks": []
+              },
+              {
+                "id": "origin-part-product-description-45",
+                "type": "part-product-description",
+                "enabled": true,
+                "settings": {
+                  "heading": "Description",
+                  "layout": "expandable",
+                  "startOpen": true
+                },
+                "blocks": []
+              },
+              {
+                "id": "origin-part-product-specifications-46",
+                "type": "part-product-specifications",
+                "enabled": true,
+                "settings": {
+                  "heading": "Details and care",
+                  "showProductSpecifications": true,
+                  "layout": "expandable"
+                },
+                "blocks": []
+              }
+            ]
+          }
+        },
+        {
+          "kind": "inline",
+          "section": {
+            "id": "origin-product-reviews-48",
+            "type": "product-reviews",
+            "enabled": true,
+            "settings": {
+              "heading": "Reviews",
+              "allowWriting": true,
+              "perPage": 5
+            },
+            "blocks": []
+          }
+        },
+        {
+          "kind": "inline",
+          "section": {
+            "id": "origin-related-products-49",
+            "type": "related-products",
+            "enabled": true,
+            "settings": {
+              "heading": "Goes well with",
+              "limit": 4
+            },
+            "blocks": []
+          }
+        },
+        {
+          "kind": "inline",
+          "section": {
+            "id": "origin-recently-viewed-50",
+            "type": "recently-viewed",
+            "enabled": true,
+            "settings": {
+              "heading": "Recently viewed",
+              "limit": 4,
+              "columns": 4
+            },
+            "blocks": []
+          }
+        }
+      ]
+    },
+    "cart": {
+      "type": "cart",
+      "sections": [
+        {
+          "kind": "inline",
+          "section": {
+            "id": "origin-cart-summary-51",
+            "type": "cart-summary",
+            "enabled": true,
+            "settings": {},
+            "blocks": []
+          }
+        },
+        {
+          "kind": "inline",
+          "section": {
+            "id": "origin-recently-viewed-52",
+            "type": "recently-viewed",
+            "enabled": true,
+            "settings": {
+              "heading": "You looked at these",
+              "limit": 4,
+              "columns": 4
+            },
+            "blocks": []
+          }
+        }
+      ]
+    },
+    "search": {
+      "type": "search",
+      "sections": [
+        {
+          "kind": "inline",
+          "section": {
+            "id": "origin-search-results-53",
+            "type": "search-results",
+            "enabled": true,
+            "settings": {
+              "showSort": true,
+              "showFilters": true,
+              "columns": 4
+            },
+            "blocks": []
+          }
+        },
+        {
+          "kind": "inline",
+          "section": {
+            "id": "origin-recently-viewed-54",
+            "type": "recently-viewed",
+            "enabled": true,
+            "settings": {
+              "heading": "Recently viewed",
+              "limit": 4,
+              "columns": 4
+            },
+            "blocks": []
+          }
+        }
+      ]
+    },
+    "page": {
+      "type": "page",
+      "sections": [
+        {
+          "kind": "inline",
+          "section": {
+            "id": "origin-page-content-55",
+            "type": "page-content",
+            "enabled": true,
+            "settings": {},
+            "blocks": []
+          }
+        }
+      ]
+    },
+    "blog": {
+      "type": "blog",
+      "sections": [
+        {
+          "kind": "inline",
+          "section": {
+            "id": "origin-blog-header-56",
+            "type": "blog-header",
+            "enabled": true,
+            "settings": {
+              "contentAlignment": "left"
+            },
+            "blocks": []
+          }
+        },
+        {
+          "kind": "inline",
+          "section": {
+            "id": "origin-article-list-57",
+            "type": "article-list",
+            "enabled": true,
+            "settings": {
+              "layout": "grid",
+              "columns": 3,
+              "showDate": true,
+              "showExcerpt": true,
+              "readMoreLabel": "Read more",
+              "emptyMessage": "Our first story is on its way.",
+              "showImage": true
+            },
+            "blocks": []
+          }
+        }
+      ]
+    },
+    "article": {
+      "type": "article",
+      "sections": [
+        {
+          "kind": "inline",
+          "section": {
+            "id": "origin-article-header-58",
+            "type": "article-header",
+            "enabled": true,
+            "settings": {
+              "contentAlignment": "left",
+              "showDate": true,
+              "showAuthor": true,
+              "showExcerpt": true,
+              "showImage": true
+            },
+            "blocks": []
+          }
+        },
+        {
+          "kind": "inline",
+          "section": {
+            "id": "origin-article-content-59",
+            "type": "article-content",
+            "enabled": true,
+            "settings": {
+              "textWidth": "medium"
+            },
+            "blocks": []
+          }
+        }
+      ]
+    },
+    "not-found": {
+      "type": "not-found",
+      "sections": [
+        {
+          "kind": "inline",
+          "section": {
+            "id": "origin-not-found-message-63",
+            "type": "not-found-message",
+            "enabled": true,
+            "settings": {},
+            "blocks": [
+              {
+                "id": "origin-heading-60",
+                "type": "heading",
+                "enabled": true,
+                "settings": {
+                  "text": "This page has moved on"
+                },
+                "blocks": []
+              },
+              {
+                "id": "origin-text-61",
+                "type": "text",
+                "enabled": true,
+                "settings": {
+                  "text": "The link may be old. The shop and the search will still find what you need."
+                },
+                "blocks": []
+              },
+              {
+                "id": "origin-button-62",
+                "type": "button",
+                "enabled": true,
+                "settings": {
+                  "label": "Go to the shop",
+                  "href": "/shop"
+                },
+                "blocks": []
+              }
+            ]
+          }
+        },
+        {
+          "kind": "inline",
+          "section": {
+            "id": "origin-not-found-products-65",
+            "type": "product-grid",
+            "enabled": true,
+            "settings": {
+              "heading": "New in",
+              "contentAlignment": "left",
+              "limit": 4,
+              "columns": 4,
+              "viewAllLabel": "View all",
+              "viewAllLink": "/shop",
+              "emptyMessage": "Your newest products will appear here."
+            },
+            "blocks": []
+          }
+        },
+        {
+          "kind": "inline",
+          "section": {
+            "id": "origin-recently-viewed-64",
+            "type": "recently-viewed",
+            "enabled": true,
+            "settings": {
+              "heading": "Recently viewed",
+              "limit": 4,
+              "columns": 4
+            },
+            "blocks": []
+          }
+        }
+      ]
+    }
+  },
+  "menus": [
+    {
+      "key": "main",
+      "name": "Main menu",
+      "handle": "main",
+      "items": [
+        {
+          "id": "origin-menu-1",
+          "label": "New in",
+          "target": {
+            "kind": "external",
+            "url": "/shop"
+          },
+          "children": []
+        },
+        {
+          "id": "origin-menu-2",
+          "label": "Women",
+          "target": {
+            "kind": "external",
+            "url": "/search?q=women"
+          },
+          "children": [
+            {
+              "id": "origin-menu-2-1",
+              "label": "Shirts",
+              "target": {
+                "kind": "external",
+                "url": "/search?q=shirts"
+              },
+              "children": []
+            },
+            {
+              "id": "origin-menu-2-2",
+              "label": "Knitwear",
+              "target": {
+                "kind": "external",
+                "url": "/search?q=knitwear"
+              },
+              "children": []
+            },
+            {
+              "id": "origin-menu-2-3",
+              "label": "Trousers",
+              "target": {
+                "kind": "external",
+                "url": "/search?q=trousers"
+              },
+              "children": []
+            },
+            {
+              "id": "origin-menu-2-4",
+              "label": "Jackets",
+              "target": {
+                "kind": "external",
+                "url": "/search?q=jackets"
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "origin-menu-3",
+          "label": "Men",
+          "target": {
+            "kind": "external",
+            "url": "/search?q=men"
+          },
+          "children": [
+            {
+              "id": "origin-menu-3-1",
+              "label": "Shirts",
+              "target": {
+                "kind": "external",
+                "url": "/search?q=shirts"
+              },
+              "children": []
+            },
+            {
+              "id": "origin-menu-3-2",
+              "label": "Knitwear",
+              "target": {
+                "kind": "external",
+                "url": "/search?q=knitwear"
+              },
+              "children": []
+            },
+            {
+              "id": "origin-menu-3-3",
+              "label": "Trousers",
+              "target": {
+                "kind": "external",
+                "url": "/search?q=trousers"
+              },
+              "children": []
+            },
+            {
+              "id": "origin-menu-3-4",
+              "label": "Jackets",
+              "target": {
+                "kind": "external",
+                "url": "/search?q=jackets"
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "origin-menu-4",
+          "label": "Accessories",
+          "target": {
+            "kind": "external",
+            "url": "/search?q=accessories"
+          },
+          "children": [
+            {
+              "id": "origin-menu-4-1",
+              "label": "Bags",
+              "target": {
+                "kind": "external",
+                "url": "/search?q=bags"
+              },
+              "children": []
+            },
+            {
+              "id": "origin-menu-4-2",
+              "label": "Hats",
+              "target": {
+                "kind": "external",
+                "url": "/search?q=hats"
+              },
+              "children": []
+            },
+            {
+              "id": "origin-menu-4-3",
+              "label": "Shoes",
+              "target": {
+                "kind": "external",
+                "url": "/search?q=shoes"
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "origin-menu-5",
+          "label": "Our story",
+          "target": {
+            "kind": "external",
+            "url": "/pages/about"
+          },
+          "children": []
+        }
+      ]
+    }
+  ]
+}

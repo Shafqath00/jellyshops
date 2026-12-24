@@ -47,7 +47,7 @@ function rawRevisionLayouts(themeId: string): RevisionLayout[] {
   const layouts: RevisionLayout[] = history.map((revision) => ({
     revision: revision.revision,
     label: revision.label,
-    pack: createStarterPack({ manifest: theme.manifest, starter: { globalSections: revision.globalSections, templates: revision.templates } })!,
+    pack: createStarterPack({ manifest: theme.manifest, starter: { globalSections: revision.globalSections, groups: revision.groups, templates: revision.templates } })!,
   }));
   layouts.push({ revision: history.length + 1, label: CURRENT_LABEL, pack: createStarterPack(theme)! });
   return layouts;
@@ -82,7 +82,7 @@ export function layoutRevisionIsCurrent(themeId: string, revision: number): bool
   const layouts = revisionLayouts(themeId);
   const at = layouts.find((layout) => layout.revision === revision);
   if (!at || revision >= layouts.length) return true;
-  const shape = (pack: V4StarterPack) => ({ globalSections: pack.globalSections, templates: pack.templates });
+  const shape = (pack: V4StarterPack) => ({ globalSections: pack.globalSections, sectionGroups: pack.sectionGroups, templates: pack.templates });
   return layouts.filter((layout) => layout.revision > revision).every((layout) => same(shape(layout.pack), shape(at.pack)));
 }
 
@@ -358,7 +358,7 @@ function withoutBindings(value: unknown): unknown {
 
 /** True when the newer layout is the older one with the home page tied to Make it yours and nothing else changed. */
 function onlyBindingsDiffer(older: RevisionLayout, newer: RevisionLayout): boolean {
-  const shape = (pack: V4StarterPack) => ({ globalSections: pack.globalSections, templates: pack.templates });
+  const shape = (pack: V4StarterPack) => ({ globalSections: pack.globalSections, sectionGroups: pack.sectionGroups, templates: pack.templates });
   return same(shape(older.pack), withoutBindings(shape(newer.pack)));
 }
 

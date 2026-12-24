@@ -35,7 +35,11 @@
   --j-radius-lg: 16px;
   --j-radius-pill: 999px;
   --j-radius-button: var(--jelly-radius-button, 0px);
+  --j-radius-control: var(--j-radius-pill);
   --j-radius-card: var(--jelly-radius-card, 4px);
+  --j-bag-photo-ratio: 4 / 3;
+  --j-checkout-radius: max(var(--j-radius-card), 14px);
+  --j-radius-input: var(--jelly-radius-input, 6px);
   --j-radius-field: var(--jelly-field-radius, var(--jelly-radius-input, var(--j-radius-button)));
   --j-font-body: var(--theme-font-body, system-ui, sans-serif);
   --j-font-heading: var(--theme-font-heading, var(--j-font-body));
@@ -114,6 +118,8 @@
   --j-color-divider: color-mix(in srgb, var(--j-color-text) 13%, transparent);
   --j-color-border-strong: color-mix(in srgb, var(--j-color-text) 28%, transparent);
   --j-color-wash: color-mix(in srgb, var(--j-color-text) 5%, transparent);
+  --j-panel-bg: var(--j-color-surface);
+  --j-field-bg: var(--j-color-surface);
   --j-shadow-overlay: 0 18px 40px -28px color-mix(in srgb, var(--j-color-text) 45%, transparent);
 }
 @media (max-width: 1023px) {
@@ -352,6 +358,8 @@
   --j-color-divider: color-mix(in srgb, var(--j-color-text) 13%, transparent);
   --j-color-border-strong: color-mix(in srgb, var(--j-color-text) 28%, transparent);
   --j-color-wash: color-mix(in srgb, var(--j-color-text) 5%, transparent);
+  --j-panel-bg: var(--j-color-surface);
+  --j-field-bg: var(--j-color-surface);
   --j-shadow-overlay: 0 18px 40px -28px color-mix(in srgb, var(--j-color-text) 45%, transparent);
 }
 /* contract-tokens:end */

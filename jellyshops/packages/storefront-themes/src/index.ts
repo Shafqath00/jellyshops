@@ -23,7 +23,7 @@ export { THEME_PART_GROUPS, THEME_PARTS, themeCssClasses, themeCssInternals } fr
 export type { ColorSchemeId, LegacySchemeId, TextStyleLevel } from "./theme-style-settings.js";
 export { isBrandBinding, withoutBrandBindings } from "./brand-bindings.js";
 export { isPlaceholderImageUrl, PLACEHOLDER_IMAGE_BASE, placeholderImageUrl, withPlaceholderImages, wordsOverDarkPhoto } from "./placeholder-content.js";
-export { createStarterPack, DISCOVERED_STARTER_PACK_IDS, getStarterPack, isStarterPackId, listStarterPacks, registerThemeProject, validateStarterPack } from "./starter-packs.js";
+export { createStarterPack, DISCOVERED_STARTER_PACK_IDS, getStarterPack, isStarterPackId, listOfferedStarterPacks, listStarterPacks, registerThemeProject, validateStarterPack, withGroupsInTemplates } from "./starter-packs.js";
 export type { DiscoveredTheme, ThemeManifestInput } from "./types.js";
 export { checkThemeManifest, defineTheme } from "./define-theme.js";
 export { buildThemeDefinition } from "./define-theme-core.js";

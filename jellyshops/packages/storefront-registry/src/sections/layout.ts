@@ -45,7 +45,7 @@ const headerControls: SectionDefinition["controls"] = [
   { type: "segmented", key: "logoPosition", label: "Logo position", group: "layout", options: [{ label: "Left", value: "left" }, { label: "Center", value: "center" }] },
   { type: "checkbox", key: "sticky", label: "Keep header visible when scrolling", group: "layout" },
   { type: "checkbox", key: "transparent", label: "Show header over the first image on the home page", group: "layout" },
-  { type: "image", key: "overlayLogo", label: "Logo over images (optional, use a light version)", group: "content", dynamicTypes: ["image"] },
+  { type: "image", key: "overlayLogo", label: "Logo over images (optional, use a light version)", group: "content", dynamicTypes: ["image"], showWhen: { key: "transparent", equals: true }, visibleWhenSaved: true },
   { type: "checkbox", key: "showSearch", label: "Show search", group: "content" },
   { type: "checkbox", key: "showAccount", label: "Show account", group: "content" },
   { type: "checkbox", key: "showWishlist", label: "Show wishlist", group: "content" },

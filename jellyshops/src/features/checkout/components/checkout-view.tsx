@@ -125,7 +125,7 @@ export function CheckoutView({ storeSlug, settings }: { storeSlug: string; setti
           recap={<p>{details.name} · {details.email}{details.phone ? ` · ${details.phone}` : ""}</p>}
         >
           {store.accountMode !== "guest" && !checkout.signedIn && !checkout.authLoading &&
-            <p className="jelly-checkout__note">Already have an account? <Link className="jelly-checkout__link" href={login}>Sign in</Link> or continue as a guest.</p>}
+            <p className="jelly-checkout__note jelly-checkout__note--line">Already have an account? <Link className="jelly-checkout__link" href={login}>Sign in</Link> or continue as a guest.</p>}
           <ContactForm
             {...formProps}
             delivery={delivery}

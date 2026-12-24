@@ -1,13 +1,14 @@
 import { titleLength } from "./shared";
 import { richTextFromStoredContent, type SectionNode, storePath } from "@jelly/storefront-schema";
 import { elementProps } from "../element-style";
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
 import { StorefrontContainer } from "@jelly/storefront-ui";
 import { renderBlocks } from "./rich-text";
 import type { StorefrontRuntimeContext } from "../runtime-context";
 import { choice, numberValue, sectionData, stringValue } from "./shared";
 import { formattedSetting, SettingText } from "./setting-text";
-import { useWords } from "../words";
+import { mediaPhoto } from "../media-photo";
+import { StorefrontLanguage, useWords } from "../words";
 
 /** Saved page/article content: rich text keeps its formatting (unknown parts left out); older plain text becomes paragraphs. */
 function renderContent(value: unknown): ReactNode[] {
@@ -28,7 +29,7 @@ export function PageContentSection({ context }: { context: StorefrontRuntimeCont
   return <section className="jelly-section jelly-page-content"><StorefrontContainer><article className="jelly-prose"><h1 {...titleLength(title)}>{title}</h1>{content}</article></StorefrontContainer></section>;
 }
 
-function blogData(context: StorefrontRuntimeContext): { storeSlug: string; title: string; handle: string; articles: Array<{ id: string; title: string; handle: string; excerpt: string; publishedAt?: string }> } | null {
+function blogData(context: StorefrontRuntimeContext): { storeSlug: string; title: string; handle: string; articles: Array<{ id: string; title: string; handle: string; excerpt: string; publishedAt?: string; imageUrl?: string }> } | null {
   if (context.page?.pageType !== "blog") return null;
   const data = context.page.resource.data;
   const blog = data.blog;
@@ -39,19 +40,24 @@ function blogData(context: StorefrontRuntimeContext): { storeSlug: string; title
     if (!entry || typeof entry !== "object" || Array.isArray(entry)) return [];
     const article = entry as Record<string, unknown>;
     return typeof article.id === "string" && typeof article.title === "string" && typeof article.handle === "string"
-      ? [{ id: article.id, title: article.title, handle: article.handle, excerpt: typeof article.excerpt === "string" ? article.excerpt : "", ...(validDate(article.publishedAt) ? { publishedAt: article.publishedAt } : {}) }]
+      ? [{ id: article.id, title: article.title, handle: article.handle, excerpt: typeof article.excerpt === "string" ? article.excerpt : "", ...(validDate(article.publishedAt) ? { publishedAt: article.publishedAt } : {}), ...photo(article) }]
       : [];
   }) : [];
   return { storeSlug: typeof data.storeSlug === "string" ? data.storeSlug : "", title: record.title, handle: record.handle, articles };
 }
 
+/** The post's featured image (the public page context sends its address as `imageUrl`). */
+const photo = (record: Record<string, unknown>) => typeof record.imageUrl === "string" && record.imageUrl ? { imageUrl: record.imageUrl } : {};
+
 function validDate(value: unknown): value is string {
   return typeof value === "string" && Number.isFinite(Date.parse(value));
 }
 
-/** "March 12, 2026"; dates are stored in UTC so the label never shifts by a day. */
-function dateLabel(value: string): string {
-  return new Intl.DateTimeFormat("en", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(value));
+/** "12 March 2026" in the shopper's language; dates are stored in UTC so the label never shifts by a day. */
+function useDateLabel(): (value: string) => string {
+  const language = useContext(StorefrontLanguage);
+  const locale = !language || language === "en" ? "en-GB" : language;
+  return (value) => new Intl.DateTimeFormat(locale, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(value));
 }
 
 const alignment = (section: SectionNode) => choice(section.settings, "contentAlignment", ["left", "center"] as const, "left");
@@ -70,12 +76,14 @@ export function BlogHeaderSection({ context, section }: { context: StorefrontRun
  * settings existed keep their look: summaries on, dates and "Read more" off.
  */
 export function ArticleListSection({ context, section }: { context: StorefrontRuntimeContext; section?: SectionNode }) {
+  const dateLabel = useDateLabel();
   const blog = blogData(context);
   if (!blog) return null;
   const settings = section?.settings;
   const layout = choice(settings, "layout", ["list", "grid"] as const, "list");
   const showExcerpt = settings?.showExcerpt !== false;
   const showDate = settings?.showDate === true;
+  const showImage = settings?.showImage !== false;
   const readMore = stringValue(settings, "readMoreLabel").trim();
   const empty = stringValue(settings, "emptyMessage").trim() || "No articles have been published yet.";
   const columns = layout === "grid" ? String(numberValue(settings, "columns", 3, 2, 3)) : undefined;
@@ -83,6 +91,9 @@ export function ArticleListSection({ context, section }: { context: StorefrontRu
     {blog.articles.length ? <div className="jelly-article-list-items">{blog.articles.map((article) => {
       const href = storePath(blog.storeSlug, `/blogs/${blog.handle}/${article.handle}`);
       return <article key={article.id}>
+        {/* The title is the link readers hear; the photo repeats it for the mouse. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {showImage && article.imageUrl && <a className="jelly-article-list-photo" href={href} tabIndex={-1} aria-hidden="true"><img src={article.imageUrl} {...mediaPhoto(article.imageUrl, "(min-width: 768px) 33vw, 100vw")} alt="" loading="lazy" /></a>}
         {showDate && article.publishedAt && <time className="jelly-article-published-at" dateTime={article.publishedAt}>{dateLabel(article.publishedAt)}</time>}
         <h2><a href={href}>{article.title}</a></h2>
         {showExcerpt && article.excerpt && <p>{article.excerpt}</p>}
@@ -92,7 +103,7 @@ export function ArticleListSection({ context, section }: { context: StorefrontRu
   </StorefrontContainer></section>;
 }
 
-function articleData(context: StorefrontRuntimeContext): { title: string; excerpt: string; content: unknown; publishedAt?: string; author?: string } | null {
+function articleData(context: StorefrontRuntimeContext): { title: string; excerpt: string; content: unknown; publishedAt?: string; author?: string; imageUrl?: string } | null {
   if (context.page?.pageType !== "article") return null;
   const article = context.page.resource.data.article;
   if (!article || typeof article !== "object" || Array.isArray(article)) return null;
@@ -104,20 +115,28 @@ function articleData(context: StorefrontRuntimeContext): { title: string; excerp
     content: record.content,
     ...(validDate(record.publishedAt) ? { publishedAt: record.publishedAt } : {}),
     ...(typeof record.authorName === "string" && record.authorName.trim() ? { author: record.authorName.trim() } : {}),
+    ...photo(record),
   };
 }
 
 export function ArticleHeaderSection({ context, section }: { context: StorefrontRuntimeContext; section?: SectionNode }) {
   const word = useWords();
+  const dateLabel = useDateLabel();
   const article = articleData(context);
   if (!article) return null;
   const showDate = section?.settings.showDate !== false;
   const showExcerpt = section?.settings.showExcerpt !== false;
+  const date = showDate && article.publishedAt;
+  const author = section?.settings.showAuthor !== false && article.author;
   return <section className="jelly-section jelly-article-header" {...(section ? sectionData(section, { "data-align": alignment(section) }) : {})}><StorefrontContainer>
     <h1 {...titleLength(article.title)}>{article.title}</h1>
-    {showDate && article.publishedAt && <time className="jelly-article-published-at" dateTime={article.publishedAt}>{word("blog.published", { date: dateLabel(article.publishedAt) })}</time>}
-    {section?.settings.showAuthor !== false && article.author && <p className="jelly-article-author">{word("blog.by", { name: article.author })}</p>}
-    {showExcerpt && article.excerpt && <p>{article.excerpt}</p>}
+    {showExcerpt && article.excerpt && <p className="jelly-article-header-summary">{article.excerpt}</p>}
+    {(date || author) && <div className="jelly-article-header-meta">
+      {date && <time className="jelly-article-published-at" dateTime={date}>{word("blog.published", { date: dateLabel(date) })}</time>}
+      {author && <p className="jelly-article-author">{word("blog.by", { name: author })}</p>}
+    </div>}
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    {section?.settings.showImage !== false && article.imageUrl && <div className="jelly-article-header-photo"><img src={article.imageUrl} {...mediaPhoto(article.imageUrl, "(min-width: 1144px) 1080px, 100vw")} alt="" fetchPriority="high" /></div>}
   </StorefrontContainer></section>;
 }
 

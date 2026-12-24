@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { menuImageSchema, sectionNodeSchema, storefrontPageTypes, type MenuImage } from "@jelly/storefront-schema";
+import { MAX_GROUP_SECTIONS, menuImageSchema, sectionNodeSchema, storefrontPageTypes, type MenuImage } from "@jelly/storefront-schema";
 
 /**
  * The shape of a theme's starter.json: shared sections by key (announcement, header, footer) and
  * one template per page, each a list of placements (a section written in place, or a shared one by
- * key). This is the structural check; `validateThemeProject` adds the registry rules (known section
+ * key), and optionally the header, footer and overlay groups. This is the structural check; `validateThemeProject` adds the registry rules (known section
  * types, valid settings, allowed pages and blocks).
  */
 type StarterMenuItemInput = { id: string; label: string; target: { kind: "home" } | { kind: "search" } | { kind: "external"; url: string } | { kind: "anchor"; anchor: string }; image?: MenuImage; children: StarterMenuItemInput[] };
@@ -23,10 +23,17 @@ const starterMenuItemSchema: z.ZodType<StarterMenuItemInput> = z.lazy(() => z.ob
   children: z.array(starterMenuItemSchema).max(20).default([]),
 }).strict()) as z.ZodType<StarterMenuItemInput>;
 
+const groupList = z.array(z.string().min(1)).max(MAX_GROUP_SECTIONS);
+
 export const starterFileSchema = z.object({
   /** Optional main menu the store starts with; without it a store gets Home and Search. */
   menus: z.array(z.object({ key: z.literal("main"), name: z.string().min(1).max(80), handle: z.literal("main"), items: z.array(starterMenuItemSchema).max(20) }).strict()).length(1).optional(),
   globalSections: z.record(z.string(), sectionNodeSchema).default({}),
+  /**
+   * Optional header, footer and overlay groups: keys of globalSections, in order, drawn on every page. With groups the
+   * templates list page sections only (no "global" placements).
+   */
+  groups: z.object({ header: groupList.min(1), footer: groupList.min(1), overlay: groupList.default([]) }).strict().optional(),
   templates: z.record(z.string(), z.object({
     type: z.enum(storefrontPageTypes),
     sections: z.array(z.union([

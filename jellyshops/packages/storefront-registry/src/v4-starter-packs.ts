@@ -1,4 +1,4 @@
-import type { PageType, SectionNode } from "@jelly/storefront-schema";
+import type { PageType, SectionNode, StorefrontSectionGroups } from "@jelly/storefront-schema";
 
 export type V4StarterPackId = "fresh-market" | "artisan-boutique" | "jelly-signature" | "jelly-avenue";
 export const V4_STARTER_PACK_IDS: readonly V4StarterPackId[] = ["jelly-avenue", "jelly-signature", "fresh-market", "artisan-boutique"];
@@ -30,10 +30,13 @@ export interface V4StarterPack {
   previewAsset: string;
   theme: { themeId: string; settings: Record<string, unknown> };
   globalSections: Array<{
-    key: "announcement" | "header" | "footer";
+    /** "announcement", "header", "footer", or any key of its own when the pack has section groups. */
+    key: string;
     name: string;
     section: SectionNode;
   }>;
+  /** Shared section ids drawn above, below and on top of every page. Absent: each template places its own header and footer. */
+  sectionGroups?: StorefrontSectionGroups;
   menus: Array<{
     key: "main";
     name: string;

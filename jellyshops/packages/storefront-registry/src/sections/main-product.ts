@@ -55,9 +55,9 @@ export function mainProductSection(sections: SectionDefinition[]): SectionDefini
       { type: "segmented", key: "mediaPosition", label: "Photos", group: "layout", options: [{ label: "On the left", value: "left" }, { label: "On the right", value: "right" }] },
       { type: "segmented", key: "mediaWidth", label: "Photo column", group: "layout", description: "How much of the width the photos take on large screens.", options: [{ label: "Narrow", value: "narrow" }, { label: "Half", value: "medium" }, { label: "Wide", value: "wide" }] },
       { type: "select", key: "stickyColumn", label: "Keep in view while scrolling", group: "layout", options: [{ label: "Photos", value: "media" }, { label: "Buying details", value: "details" }, { label: "Neither", value: "none" }] },
-      { type: "range", key: "purchaseGap", label: "Space between buying details", group: "layout", min: 0, max: 80, step: 2, unit: "px", mobile: true },
-      { type: "range", key: "galleryGap", label: "Space between photos and details", group: "layout", min: 0, max: 120, step: 2, unit: "px", mobile: true },
-      { type: "segmented", key: "mobileFirst", label: "Show first on phones", group: "layout", options: [{ value: "media", label: "Photos" }, { value: "details", label: "Buying details" }] },
+      { type: "range", key: "purchaseGap", label: "Space between buying details", group: "advanced", heading: "Fine-tuning", min: 0, max: 80, step: 2, unit: "px", mobile: true },
+      { type: "range", key: "galleryGap", label: "Space between photos and details", group: "advanced", heading: "Fine-tuning", min: 0, max: 120, step: 2, unit: "px", mobile: true },
+      { type: "segmented", key: "mobileFirst", label: "Show first on phones", group: "advanced", heading: "Fine-tuning", options: [{ value: "media", label: "Photos" }, { value: "details", label: "Buying details" }] },
       // The page arrangement is this section's own job, so the older page layout picker is left out.
       ...gallery.controls.filter((control) => control.key !== "pageLayout"),
     ],

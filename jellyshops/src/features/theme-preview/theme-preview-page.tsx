@@ -21,7 +21,7 @@ import { merchantEditedSettings } from "@/lib/settings-fuzz/merchant-edits";
  */
 const widths = { desktop: 1280, tablet: 768, mobile: 390 } as const;
 type Device = keyof typeof widths;
-const views = [["guide", "Style guide"], ["home", "Home"], ["collection", "Collection"], ["product", "Product"], ["cart", "Cart"], ["search", "Search"], ["page", "Page"], ["not-found", "404"], ["compare", "Compare"]] as const;
+const views = [["guide", "Style guide"], ["home", "Home"], ["collection", "Collection"], ["product", "Product"], ["cart", "Cart"], ["search", "Search"], ["page", "Page"], ["blog", "Blog"], ["article", "Article"], ["not-found", "404"], ["compare", "Compare"]] as const;
 type View = (typeof views)[number][0];
 
 const commerce: CommerceDataProvider = { async getProducts() { return []; } };

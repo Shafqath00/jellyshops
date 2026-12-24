@@ -116,11 +116,14 @@ function Shell() {
   };
   const patchSection = (change: (section: SectionNode) => void) => selection && editStarter((draft) => { const section = sectionFor(draft, selection); if (section) change(section); });
 
-  const rows = (template?.sections ?? []).map((placement, index) => {
+  // With header and footer groups, those shared sections are listed around the page's own (they are the same on every page).
+  const grouped = (keys: string[] | undefined) => (keys ?? []).map((key) => ({ index: `group-${key}`, section: project.starter?.globalSections[key], shared: true as const, selection: { scope: "global", key } as Selection }));
+  const pageRows = (template?.sections ?? []).map((placement, index) => {
     if (placement.kind === "inline") return { index, section: placement.section, shared: false as const, selection: { scope: "template", index } as Selection };
     const key = Object.keys(project.starter?.globalSections ?? {}).find((candidate) => project.starter!.globalSections[candidate].id === placement.globalSectionId || candidate === placement.globalSectionId);
     return { index, section: key ? project.starter!.globalSections[key] : undefined, shared: true as const, selection: key ? ({ scope: "global", key } as Selection) : null };
   });
+  const rows = [...grouped(project.starter?.groups?.header), ...pageRows, ...grouped(project.starter?.groups?.footer)];
   const allowed = listSectionDefinitionsForPage(pageType, "template", project.manifest.id, project.manifest.version).filter((definition) => !["header", "footer", "announcement-bar"].includes(definition.type));
 
   return <div style={{ ...panel, display: "grid", gridTemplateColumns: "340px 1fr", height: "100vh", background: "#eef0f2" }}>

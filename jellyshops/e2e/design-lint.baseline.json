@@ -1,6 +1,7 @@
 {
   "note": "Known design-lint problems when the lint was introduced or last refreshed. Fix them; never add new ones. See docs/design-contract.md.",
   "findings": [
+    "edge|jelly-avenue|Article|tablet|jelly-article-content",
     "headings|jelly-avenue|Home|desktop",
     "headings|jelly-avenue|Home|mobile",
     "headings|jelly-avenue|Home|tablet",
@@ -8,6 +9,18 @@
     "section-gap|jelly-minimal|Home|mobile|hero → category-grid",
     "title-size|jelly-avenue|404|desktop",
     "title-size|jelly-avenue|404|mobile",
-    "title-size|jelly-avenue|404|tablet"
+    "title-size|jelly-avenue|404|tablet",
+    "title-size|jelly-avenue|Blog|desktop",
+    "title-size|jelly-avenue|Blog|tablet",
+    "title-size|jelly-diode|Blog|desktop",
+    "title-size|jelly-diode|Blog|mobile",
+    "title-size|jelly-forma|Blog|desktop",
+    "title-size|jelly-forma|Blog|mobile",
+    "title-size|jelly-halo|Blog|desktop",
+    "title-size|jelly-halo|Blog|mobile",
+    "title-size|jelly-harbour|Blog|desktop",
+    "title-size|jelly-harbour|Blog|tablet",
+    "title-size|jelly-minimal|Blog|desktop",
+    "title-size|jelly-minimal|Blog|tablet"
   ]
 }

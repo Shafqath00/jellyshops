@@ -54,6 +54,39 @@ describe("section groups (theme plan T6)", () => {
     expect(compiled.snapshot?.sectionGroups).toEqual(groups);
   });
 
+  it("installs a design's own groups, publishes them, and clears them when a design without groups replaces it", async () => {
+    const database = await createPGliteDatabase();
+    await seedStore(database, "store-g", "store-g");
+    let run = 0;
+    const installer = new StorefrontStarterInstallationService(transactionDatabase(database), () => `install-${++run}`);
+    const first = await installer.install("store-g", "jelly-origin");
+    const service = new SectionGroupService(transactionDatabase(database));
+    const state = await service.read("store-g");
+    expect(state).toMatchObject({ saved: true, groups: {
+      header: ["install-1:origin-announcement", "install-1:origin-header"], footer: ["install-1:origin-newsletter", "install-1:origin-footer"], overlay: ["install-1:origin-bag"],
+    } });
+    const compiled = await createLocalV4CompilationService(database as unknown as SqlExecutor).compile("store-g", first.generation);
+    expect(compiled.diagnostics.filter((diagnostic) => diagnostic.severity === "error")).toEqual([]);
+    expect(compiled.snapshot?.sectionGroups).toEqual(state.groups);
+
+    const second = await installer.install("store-g", "jelly-diode", { replaceDraft: true, expectedGeneration: first.generation });
+    expect(await service.read("store-g")).toMatchObject({ saved: false });
+    const replaced = await createLocalV4CompilationService(database as unknown as SqlExecutor).compile("store-g", second.generation);
+    expect(replaced.diagnostics.filter((diagnostic) => diagnostic.severity === "error")).toEqual([]);
+    expect(replaced.snapshot?.sectionGroups).toBeUndefined();
+    await database.close();
+  });
+
+  it("puts the groups into every template when the database has no groups column yet", async () => {
+    const database = await createPGliteDatabase();
+    await seedStore(database, "store-h", "store-h");
+    await database.query(`ALTER TABLE "StorefrontWorkspace" DROP COLUMN "sectionGroups"`);
+    await new StorefrontStarterInstallationService(transactionDatabase(database), () => "install-h").install("store-h", "jelly-origin");
+    const home = (await database.query<{ layout: { sections: Array<{ kind: string; globalSectionId?: string }> } }>(`SELECT "layout" FROM "StorefrontTemplate" WHERE "storeId" = 'store-h' AND lower("type"::text) = 'home'`)).rows[0];
+    expect(home.layout.sections.flatMap((placement) => placement.globalSectionId ?? [])).toEqual(["install-h:origin-announcement", "install-h:origin-header", "install-h:origin-newsletter", "install-h:origin-footer"]);
+    await database.close();
+  });
+
   it("refuses sections that are missing, repeated or not allowed in the group", async () => {
     const database = await createPGliteDatabase();
     await seedStore(database, "store-c", "store-c");

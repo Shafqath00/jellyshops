@@ -62,7 +62,7 @@ function prepareSection(definition: SectionDefinition): SectionDefinition {
       ...definition,
       allowedBlockTypes: [...definition.allowedBlockTypes, "group"],
       controls: [...definition.controls, {
-        type: "segmented", key: "groupPosition", label: "Content groups", group: "layout",
+        type: "segmented", key: "groupPosition", label: "Content groups", group: "advanced", heading: "Fine-tuning",
         description: "Place additional groups above or below this section’s main content.",
         options: [{ value: "before", label: "Above" }, { value: "after", label: "Below" }],
       }],

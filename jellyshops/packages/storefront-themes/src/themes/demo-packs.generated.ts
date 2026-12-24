@@ -3,14 +3,16 @@ import demoPack0 from "./jelly-avenue/demo-content.json" with { type: "json" };
 import demoPack1 from "./jelly-diode/demo-content.json" with { type: "json" };
 import demoPack2 from "./jelly-forma/demo-content.json" with { type: "json" };
 import demoPack3 from "./jelly-halo/demo-content.json" with { type: "json" };
-import demoPack4 from "./jelly-resthaven/demo-content.json" with { type: "json" };
-import demoPack5 from "./jelly-signature/demo-content.json" with { type: "json" };
+import demoPack4 from "./jelly-origin/demo-content.json" with { type: "json" };
+import demoPack5 from "./jelly-resthaven/demo-content.json" with { type: "json" };
+import demoPack6 from "./jelly-signature/demo-content.json" with { type: "json" };
 
 export const discoveredDemoPacks: Record<string, unknown> = {
   "jelly-avenue": demoPack0,
   "jelly-diode": demoPack1,
   "jelly-forma": demoPack2,
   "jelly-halo": demoPack3,
-  "jelly-resthaven": demoPack4,
-  "jelly-signature": demoPack5,
+  "jelly-origin": demoPack4,
+  "jelly-resthaven": demoPack5,
+  "jelly-signature": demoPack6,
 };

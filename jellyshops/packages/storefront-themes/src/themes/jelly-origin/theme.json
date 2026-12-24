@@ -1,0 +1,282 @@
+{
+  "id": "jelly-origin",
+  "name": "Jelly Origin",
+  "version": "1.0.0",
+  "draft": true,
+  "engines": {
+    "jelly": ">=1 <2"
+  },
+  "description": "A clear, calm design for any shop: large photos, plain type and a buying page that answers every question.",
+  "assetPrefix": "/themes/jelly-origin/",
+  "previewAsset": "/themes/jelly-origin/preview.svg",
+  "assets": {
+    "stylesheets": [],
+    "scripts": [],
+    "fonts": [],
+    "icons": [
+      {
+        "id": "mark",
+        "path": "/themes/jelly-origin/mark.svg"
+      }
+    ],
+    "assets": [
+      {
+        "id": "hero",
+        "path": "/themes/jelly-origin/hero.webp"
+      },
+      {
+        "id": "story",
+        "path": "/themes/jelly-origin/story.webp"
+      },
+      {
+        "id": "look",
+        "path": "/themes/jelly-origin/look.webp"
+      },
+      {
+        "id": "tile-women",
+        "path": "/themes/jelly-origin/tile-women.webp"
+      },
+      {
+        "id": "tile-men",
+        "path": "/themes/jelly-origin/tile-men.webp"
+      },
+      {
+        "id": "tile-accessories",
+        "path": "/themes/jelly-origin/tile-accessories.webp"
+      },
+      {
+        "id": "shirt",
+        "path": "/themes/jelly-origin/shirt.webp"
+      },
+      {
+        "id": "jacket",
+        "path": "/themes/jelly-origin/jacket.webp"
+      },
+      {
+        "id": "jacket-back",
+        "path": "/themes/jelly-origin/jacket-back.webp"
+      },
+      {
+        "id": "fabric",
+        "path": "/themes/jelly-origin/fabric.webp"
+      },
+      {
+        "id": "knit",
+        "path": "/themes/jelly-origin/knit.webp"
+      },
+      {
+        "id": "trousers",
+        "path": "/themes/jelly-origin/trousers.webp"
+      },
+      {
+        "id": "tote",
+        "path": "/themes/jelly-origin/tote.webp"
+      },
+      {
+        "id": "beanie",
+        "path": "/themes/jelly-origin/beanie.webp"
+      },
+      {
+        "id": "shoes",
+        "path": "/themes/jelly-origin/shoes.webp"
+      },
+      {
+        "id": "bottle",
+        "path": "/themes/jelly-origin/bottle.webp"
+      }
+    ]
+  },
+  "layout": "standard",
+  "enabled": true,
+  "settingsDefaults": {
+    "colors": {
+      "background": "#FFFFFF",
+      "surface": "#EEF1EE",
+      "text": "#15181A",
+      "secondary": "#565D5A",
+      "primary": "#15181A",
+      "accent": "#2F4F3E"
+    },
+    "typography": {
+      "headingFont": "Jost",
+      "bodyFont": "Inter",
+      "headingScale": "standard",
+      "scale": "default",
+      "headingWeight": 500,
+      "bodyWeight": 400,
+      "bodySize": 16,
+      "headingSize": 64
+    },
+    "buttons": {
+      "style": "solid",
+      "radius": "soft",
+      "size": "theme",
+      "textCase": "theme",
+      "borderWidth": "theme",
+      "hover": "darken"
+    },
+    "layout": {
+      "containerWidth": "wide",
+      "sectionSpacing": "standard",
+      "density": "comfortable",
+      "contentWidth": 1360,
+      "sectionGap": 88
+    },
+    "productCard": {
+      "imageRatio": "portrait",
+      "style": "minimal",
+      "alignment": "left",
+      "showBrand": false,
+      "radius": "theme",
+      "shadow": "none",
+      "hover": "none",
+      "order": "photo-title-price",
+      "showTitle": "show",
+      "titleLines": "theme",
+      "showPrice": "show",
+      "savings": "none",
+      "button": "none",
+      "photoFit": "crop",
+      "swatches": "colors",
+      "layout": "theme",
+      "showRating": false,
+      "hoverImage": true
+    },
+    "header": {
+      "variant": "logo-left",
+      "sticky": true,
+      "showSearch": true,
+      "showCart": true
+    },
+    "footer": {
+      "variant": "simple",
+      "showDescription": true
+    },
+    "branding": {
+      "logoUrl": "",
+      "bannerUrl": "",
+      "faviconUrl": ""
+    },
+    "textStyles": {
+      "h1": {
+        "font": "heading",
+        "lineHeight": "theme",
+        "letterSpacing": "theme",
+        "textCase": "theme"
+      },
+      "h2": {
+        "size": 34,
+        "font": "heading",
+        "lineHeight": "theme",
+        "letterSpacing": "theme",
+        "textCase": "theme"
+      },
+      "h3": {
+        "size": 24,
+        "font": "heading",
+        "lineHeight": "theme",
+        "letterSpacing": "theme",
+        "textCase": "theme"
+      },
+      "h4": {
+        "size": 20,
+        "font": "heading",
+        "lineHeight": "theme",
+        "letterSpacing": "theme",
+        "textCase": "theme"
+      },
+      "body": {
+        "font": "body",
+        "lineHeight": "theme",
+        "letterSpacing": "theme",
+        "textCase": "theme"
+      },
+      "small": {
+        "size": 14,
+        "font": "body",
+        "lineHeight": "theme",
+        "letterSpacing": "theme",
+        "textCase": "theme"
+      }
+    },
+    "colorSchemes": {
+      "count": "4",
+      "scheme1": {
+        "name": "White",
+        "background": "#FFFFFF",
+        "text": "#15181A",
+        "button": "#15181A",
+        "buttonText": "#FFFFFF"
+      },
+      "scheme2": {
+        "name": "Mist",
+        "background": "#EEF1EE",
+        "text": "#15181A",
+        "button": "#15181A",
+        "buttonText": "#FFFFFF"
+      },
+      "scheme3": {
+        "name": "Fern",
+        "background": "#2F4F3E",
+        "text": "#FFFFFF",
+        "button": "#FFFFFF",
+        "buttonText": "#2F4F3E"
+      },
+      "scheme4": {
+        "name": "Ink",
+        "background": "#15181A",
+        "text": "#FFFFFF",
+        "button": "#FFFFFF",
+        "buttonText": "#15181A"
+      }
+    },
+    "fields": {
+      "radius": "theme",
+      "borderWidth": "theme",
+      "height": "theme"
+    },
+    "badges": {
+      "sale": "show",
+      "position": "theme",
+      "shape": "theme",
+      "background": "#B3261E",
+      "text": "#FFFFFF"
+    },
+    "social": {
+      "instagram": "",
+      "facebook": "",
+      "tiktok": "",
+      "youtube": "",
+      "x": "",
+      "pinterest": "",
+      "linkedin": "",
+      "whatsapp": ""
+    },
+    "advanced": {
+      "customCss": ""
+    },
+    "languages": {
+      "defaultName": "English",
+      "extra": ""
+    },
+    "cart": {
+      "type": "drawer",
+      "freeDeliveryFrom": 0
+    },
+    "animations": {
+      "reveal": false,
+      "smoothScroll": false
+    },
+    "textRoles": {
+      "cardTitle": {
+        "weight": "500",
+        "size": "16"
+      },
+      "cardPrice": {
+        "weight": "400",
+        "size": "15"
+      }
+    }
+  },
+  "sections": []
+}

@@ -229,6 +229,7 @@ export function SearchResultsSection({ section, context }: { section: SectionNod
 export function NotFoundMessageSection({ section, context }: { section: SectionNode; context: StorefrontRuntimeContext }) {
   const word = useWords();
   const content = copy(section, word("notFound.heading"), context.mode === "editor");
+  const eyebrow = typeof section.settings.eyebrow === "string" ? section.settings.eyebrow.trim() : "404";
   const href = resolveStorefrontHref(content.href, context.storeSlug);
-  return <section className="jelly-section jelly-not-found"><StorefrontContainer><div><p className="jelly-eyebrow">404</p><h1 {...content.headingProps}>{content.headingContent}</h1><p {...content.bodyProps}>{content.body || word("notFound.body")}</p>{href && <a href={href} {...content.buttonProps}>{content.button || word("notFound.back")}</a>}</div></StorefrontContainer></section>;
+  return <section className="jelly-section jelly-not-found"><StorefrontContainer><div>{eyebrow && <p className="jelly-eyebrow">{eyebrow}</p>}<h1 {...content.headingProps}>{content.headingContent}</h1><p {...content.bodyProps}>{content.body || word("notFound.body")}</p>{href && <a href={href} {...content.buttonProps}>{content.button || word("notFound.back")}</a>}</div></StorefrontContainer></section>;
 }

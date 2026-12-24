@@ -1,19 +1,19 @@
 // Starter packs need recipe sections in the section registry and checked manifests.
 import { withoutBrandBindings } from "./brand-bindings.js";
 import "./theme-registry-checks.js";
-import { getV4StarterPack, isV4StarterPackId, listV4StarterPacks, validateV4StarterPack, type V4StarterPack } from "@jelly/storefront-registry";
+import { sectionLabel, getV4StarterPack, isV4StarterPackId, listV4StarterPacks, validateV4StarterPack, type V4StarterPack } from "@jelly/storefront-registry";
 import { discoveredThemes as discoveredManifests } from "./themes/index.generated.js";
 import { discoveredStarters } from "./themes/starters.generated.js";
 
 /** Folder themes with their starters (only installing, upgrading and previewing load the starters file). */
 const discoveredThemes: DiscoveredTheme[] = discoveredManifests.map((entry) => ({ ...entry, ...discoveredStarters[entry.manifest.id] }));
-import { isManuallyRegistered, registerFolderTheme, setFolderThemeComplete } from "./theme-registry.js";
+import { getThemeDefinition, isManuallyRegistered, registerFolderTheme, setFolderThemeComplete } from "./theme-registry.js";
 import type { SectionNode } from "@jelly/storefront-schema";
 import type { DiscoveredTheme } from "./types.js";
 import { compareThemeVersions } from "@jelly/storefront-schema";
 
 const TEMPLATE_NAMES: Record<string, string> = { home: "Home page", product: "Product page", collection: "Collection page", cart: "Cart", search: "Search", page: "Information page", "not-found": "Page not found" };
-const GLOBAL_NAMES = { announcement: "Announcement bar", header: "Header", footer: "Footer" } as const;
+const GLOBAL_NAMES: Record<string, string> = { announcement: "Announcement bar", header: "Header", footer: "Footer" };
 
 /** Turns a theme folder (theme.json + starter.json) into the pack a new store installs. */
 const node = (id: string, type: string): SectionNode => ({ id, type, enabled: true, settings: {}, blocks: [] });
@@ -26,7 +26,9 @@ export function createStarterPack({ manifest, starter }: DiscoveredTheme): V4Sta
     key, type: template.type, handle: "default" as const, name: TEMPLATE_NAMES[key] ?? key,
     layout: { sections: template.sections.map((placement) => placement.kind === "global" ? { kind: "global" as const, globalSectionId: idOf(placement.globalSectionId) } : placement) },
   }));
-  const frame = ["announcement", "header", "footer"].filter((key) => starter.globalSections[key]);
+  // With groups the header and footer are drawn around every page, so the templates hold page sections only.
+  const sectionGroups = starter.groups && { header: starter.groups.header.map(idOf), footer: starter.groups.footer.map(idOf), overlay: (starter.groups.overlay ?? []).map(idOf) };
+  const frame = sectionGroups ? [] : ["announcement", "header", "footer"].filter((key) => starter.globalSections[key]);
   const around = (middle: SectionNode[]) => [
     ...frame.filter((key) => key !== "footer").map((key) => ({ kind: "global" as const, globalSectionId: idOf(key) })),
     ...middle.map((section) => ({ kind: "inline" as const, section })),
@@ -45,9 +47,10 @@ export function createStarterPack({ manifest, starter }: DiscoveredTheme): V4Sta
     tags: [],
     previewAsset: preview,
     theme: { themeId: manifest.id, settings: {} },
-    globalSections: (Object.keys(GLOBAL_NAMES) as Array<keyof typeof GLOBAL_NAMES>)
+    globalSections: (sectionGroups ? Object.keys(starter.globalSections) : Object.keys(GLOBAL_NAMES))
       .filter((key) => starter.globalSections[key])
-      .map((key) => ({ key, name: GLOBAL_NAMES[key], section: starter.globalSections[key] })),
+      .map((key) => ({ key, name: GLOBAL_NAMES[key] ?? sectionLabel(starter.globalSections[key].type), section: starter.globalSections[key] })),
+    ...(sectionGroups ? { sectionGroups } : {}),
     menus: starter.menus ? structuredClone(starter.menus) : [{ key: "main", name: "Main menu", handle: "main", items: [
       { id: `${manifest.id}-menu-home`, label: "Home", target: { kind: "home" }, children: [] },
       { id: `${manifest.id}-menu-search`, label: "Search", target: { kind: "search" }, children: [] },
@@ -57,8 +60,23 @@ export function createStarterPack({ manifest, starter }: DiscoveredTheme): V4Sta
   };
 }
 
+/**
+ * The same pack with its header and footer groups placed in every template, for places that only know templates (a
+ * database without the section groups column, a page drawn on its own in a test). Overlays have no place there.
+ */
+export function withGroupsInTemplates(pack: V4StarterPack): V4StarterPack {
+  const { sectionGroups, ...rest } = pack;
+  if (!sectionGroups) return pack;
+  const place = (ids: string[]) => ids.map((globalSectionId) => ({ kind: "global" as const, globalSectionId }));
+  return {
+    ...rest,
+    globalSections: rest.globalSections.filter((entry) => !sectionGroups.overlay.includes(entry.section.id)),
+    templates: rest.templates.map((template) => ({ ...template, layout: { sections: [...place(sectionGroups.header), ...template.layout.sections, ...place(sectionGroups.footer)] } })),
+  };
+}
+
 /** A pack with its own header and footer draws the whole store chrome itself. */
-const hasOwnChrome = (pack: V4StarterPack | null): boolean => Boolean(pack && pack.globalSections.some((entry) => entry.key === "header") && pack.globalSections.some((entry) => entry.key === "footer"));
+const hasOwnChrome = (pack: V4StarterPack | null): boolean => Boolean(pack && pack.globalSections.some((entry) => entry.section.type === "header") && pack.globalSections.some((entry) => entry.section.type === "footer"));
 
 const discoveredPacks: V4StarterPack[] = discoveredThemes
   .filter((entry) => !isManuallyRegistered(entry.manifest.id))
@@ -69,6 +87,11 @@ for (const pack of discoveredPacks) setFolderThemeComplete(pack.id, hasOwnChrome
 
 /** Ids of starter packs that come from theme folders (not the built-in ones). */
 export const DISCOVERED_STARTER_PACK_IDS: string[] = discoveredPacks.map((pack) => pack.id);
+
+/** The designs merchants can choose: every starter pack except those of themes still being made (`draft` in theme.json). */
+export function listOfferedStarterPacks(): V4StarterPack[] {
+  return listStarterPacks().filter((pack) => (getThemeDefinition(pack.theme.themeId).manifest as { draft?: boolean }).draft !== true);
+}
 
 export function listStarterPacks(): V4StarterPack[] {
   const newest = new Map<string, V4StarterPack>();
