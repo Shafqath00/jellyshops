@@ -30,7 +30,7 @@ describe("custom data for a combination", () => {
     const user = userEvent.setup();
     render(<Harness definitions={[weave]} setValue={vi.fn()} />);
     await user.click(screen.getByRole("button", { name: "Show details for S" }));
-    expect(screen.getByText("Custom data for S")).toBeVisible();
+    expect(screen.getByText("Extra fields for S")).toBeVisible();
     expect(screen.getByLabelText("Weave")).toHaveValue("Twill");
     await user.click(screen.getByRole("button", { name: "Hide details for S" }));
     await user.click(screen.getByRole("button", { name: "Show details for M" }));
@@ -59,6 +59,6 @@ describe("custom data for a combination", () => {
     const user = userEvent.setup();
     render(<Harness definitions={[]} setValue={vi.fn()} />);
     await user.click(screen.getByRole("button", { name: "Show details for S" }));
-    expect(screen.queryByText(/Custom data for/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Extra fields for/)).not.toBeInTheDocument();
   });
 });

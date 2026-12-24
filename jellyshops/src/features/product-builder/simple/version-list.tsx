@@ -52,7 +52,7 @@ export function VersionList({ options, variants, photos, physical, currency, cus
               {opened && (
                 <div id={more} role="group" aria-label={`More for ${name}`} className="ap-version-body ap-embed">
                   <div className="ap-pair">
-                    <div className="ap-field"><span className="ap-label">Price before a sale</span><MoneyInput label={`Price before for ${name}`} currency={currency} minor={variant.compareAtPriceMinor} optional onCommit={(minor) => patch({ compareAtPriceMinor: minor || undefined })} />
+                    <div className="ap-field"><span className="ap-label">Price before a sale</span><MoneyInput label={`Price before a sale for ${name}`} currency={currency} minor={variant.compareAtPriceMinor} optional onCommit={(minor) => patch({ compareAtPriceMinor: minor || undefined })} />
                       {variant.compareAtPriceMinor != null && variant.compareAtPriceMinor <= variant.priceMinor && <p role="alert" className="ap-error">This should be higher than the price.</p>}</div>
                     <div className="ap-field"><label htmlFor={`${more}-sku`} className="ap-label">Stock code (SKU)</label><input id={`${more}-sku`} className="ap-input" value={variant.sku} onChange={(event) => patch({ sku: event.target.value })} /></div>
                   </div>
