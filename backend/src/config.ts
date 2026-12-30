@@ -13,7 +13,6 @@ const STRIPE_API_VERSION = "2026-08-26.dahlia" as const;
 export interface StripeServerConfig {
   secretKey: string;
   apiVersion: typeof STRIPE_API_VERSION;
-  cardPaymentMethodConfigurationId?: string;
   accountsV2WebhookSecret: string;
   connectPaymentsWebhookSecret: string;
   schedulerSecret: string;
@@ -86,23 +85,6 @@ function loadStripeConfig(
     );
   }
 
-  const cardPaymentMethodConfigurationId =
-    environment.STRIPE_CARD_PAYMENT_METHOD_CONFIGURATION_ID?.trim();
-
-  if (production && !cardPaymentMethodConfigurationId) {
-    throw new Error("STRIPE_CARD_PAYMENT_METHOD_CONFIGURATION_ID is required when Stripe is configured in production");
-  }
-
-  if (
-    cardPaymentMethodConfigurationId && !/^pmc_[A-Za-z0-9]+$/.test(
-      cardPaymentMethodConfigurationId,
-    )
-  ) {
-    throw new Error(
-      "STRIPE_CARD_PAYMENT_METHOD_CONFIGURATION_ID must identify a card-only payment method configuration",
-    );
-  }
-
   const accountsV2WebhookSecret =
     environment
       .STRIPE_ACCOUNTS_V2_WEBHOOK_SECRET!
@@ -130,7 +112,6 @@ function loadStripeConfig(
   return {
     secretKey,
     apiVersion: STRIPE_API_VERSION,
-    cardPaymentMethodConfigurationId,
     accountsV2WebhookSecret,
     connectPaymentsWebhookSecret,
     schedulerSecret:

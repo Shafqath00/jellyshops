@@ -84,7 +84,7 @@ export function VariantDetails({ variant, photos, physical, currency, custom, cu
       <div>
         <label className={label} htmlFor={`photo-${variant.id}`}>{named("Photo", `Photo for ${name}`)}</label>
         <select id={`photo-${variant.id}`} className={field} value={variant.mediaId ?? ""} disabled={photos.length === 0} onChange={(event) => onPatch({ mediaId: event.target.value || undefined })}>
-          <option value="">{photos.length === 0 ? "Add photos to the product first" : "Chosen from the choices"}</option>
+          <option value="">{photos.length === 0 ? "Add photos to the product first" : "Picked for you"}</option>
           {photos.map((photo, index) => <option key={photo.id} value={photo.id}>{photo.altText || `Photo ${index + 1}`}</option>)}
         </select>
       </div>
@@ -95,13 +95,13 @@ export function VariantDetails({ variant, photos, physical, currency, custom, cu
       </div>
 
       <div>
-        <label className={label} htmlFor={`cost-${variant.id}`}>{named(`Cost per item (${currency})`, `Cost per item for ${name} (${currency})`)}</label>
+        <label className={label} htmlFor={`cost-${variant.id}`}>{named(`What it cost you (${currency})`, `Cost per item for ${name} (${currency})`)}</label>
         <input id={`cost-${variant.id}`} inputMode="decimal" className={field} value={cost} aria-invalid={Boolean(problems.cost)} placeholder="0.00" onChange={(event) => changeCost(event.target.value)} />
         {problems.cost && <p role="alert" className={problem}>{problems.cost}</p>}
       </div>
 
       <div>
-        <label className={label} htmlFor={`threshold-${variant.id}`}>{named("Low stock warning", `Low stock warning for ${name}`)}</label>
+        <label className={label} htmlFor={`threshold-${variant.id}`}>{named("Warn me when stock drops to", `Low stock warning for ${name}`)}</label>
         <input id={`threshold-${variant.id}`} inputMode="numeric" className={field} value={threshold} aria-invalid={Boolean(problems.threshold)} placeholder="3" onChange={(event) => changeThreshold(event.target.value)} />
         {problems.threshold && <p role="alert" className={problem}>{problems.threshold}</p>}
       </div>
@@ -120,7 +120,7 @@ export function VariantDetails({ variant, photos, physical, currency, custom, cu
           </div>
 
           <fieldset>
-            <legend className={label}>{named("Package size", `Package size of ${name}`)}</legend>
+            <legend className={label}>{named("Size of the parcel", `Package size of ${name}`)}</legend>
             <div className="flex gap-2">
               <input aria-label={`Length of ${name}`} inputMode="decimal" className={field} placeholder="L" value={size.length} aria-invalid={Boolean(problems.size)} onChange={(event) => changeSize({ ...size, length: event.target.value })} />
               <input aria-label={`Width of ${name}`} inputMode="decimal" className={field} placeholder="W" value={size.width} aria-invalid={Boolean(problems.size)} onChange={(event) => changeSize({ ...size, width: event.target.value })} />
@@ -133,7 +133,7 @@ export function VariantDetails({ variant, photos, physical, currency, custom, cu
           </fieldset>
 
           <div>
-            <label className={label} htmlFor={`origin-${variant.id}`}>{named("Country or region of origin", `Country or region of origin for ${name}`)}</label>
+            <label className={label} htmlFor={`origin-${variant.id}`}>{named("Where it was made", `Country or region of origin for ${name}`)}</label>
             <select id={`origin-${variant.id}`} className={field} value={variant.countryOfOrigin ?? ""} onChange={(event) => onPatch({ countryOfOrigin: event.target.value || undefined })}>
               <option value="">Not set</option>
               {countries.map((country) => <option key={country.code} value={country.code}>{country.name}</option>)}
@@ -141,7 +141,7 @@ export function VariantDetails({ variant, photos, physical, currency, custom, cu
           </div>
 
           <div>
-            <label className={label} htmlFor={`hs-${variant.id}`}>{named("HS code", `HS code for ${name}`)}</label>
+            <label className={label} htmlFor={`hs-${variant.id}`}>{named("Customs code (HS code)", `HS code for ${name}`)}</label>
             <input id={`hs-${variant.id}`} inputMode="numeric" className={field} value={hsCode} aria-invalid={Boolean(problems.hs)} placeholder="6109.10" onChange={(event) => changeHsCode(event.target.value)} />
             {problems.hs && <p role="alert" className={problem}>{problems.hs}</p>}
           </div>
@@ -150,7 +150,7 @@ export function VariantDetails({ variant, photos, physical, currency, custom, cu
 
       {custom && customContext && custom.variantDefinitions.length > 0 && (
         <div className="sm:col-span-2 lg:col-span-3">
-          <p className="mb-3 border-t border-border/70 pt-3 text-[13px] font-semibold text-foreground">Custom data for {name}</p>
+          <p className="mb-3 border-t border-border/70 pt-3 text-[13px] font-semibold text-foreground">Extra fields for {name}</p>
           <MetafieldFields owner={`variant:${variant.id}`} definitions={custom.variantDefinitions} state={custom} context={customContext} idPrefix={`mf-${variant.id}`} />
         </div>
       )}

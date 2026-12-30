@@ -21,7 +21,7 @@ describe("seller photo gallery", () => {
     fireEvent.click(screen.getByRole("button", { name: "Edit photo 1" }));
     const cover = screen.getByRole("dialog");
 
-    expect(within(cover).getByLabelText("Alt text for photo 1")).toBeInTheDocument();
+    expect(within(cover).getByLabelText("Describe this photo (photo 1)")).toBeInTheDocument();
     expect(within(cover).getByRole("button", { name: "Move photo 1 down" })).toBeEnabled();
     expect(within(cover).getByLabelText("Replace photo 1")).toBeInTheDocument();
     expect(within(cover).getByRole("button", { name: "Remove photo 1" })).toBeInTheDocument();
@@ -40,7 +40,7 @@ describe("seller photo gallery", () => {
     const upload = async (_file: File, progress: (percent: number) => void) => { if (++attempts === 1) throw new Error("Connection lost"); progress(50); return { ...photo("three"), width: 200, height: 200 } as MediaRecord; };
     render(<Gallery upload={upload} />);
     fireEvent.change(screen.getByLabelText("Add product photos"), { target: { files: [new File(["x"], "front.jpg", { type: "image/jpeg" })] } });
-    fireEvent.click(await screen.findByRole("button", { name: "Retry front.jpg" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Try front.jpg again" }));
     await waitFor(() => expect(screen.getByLabelText("Gallery order")).toHaveTextContent("one,two,three"));
     fireEvent.click(screen.getByRole("button", { name: "Edit photo 3" }));
     expect(screen.getByText(/Small photo/)).toBeInTheDocument();

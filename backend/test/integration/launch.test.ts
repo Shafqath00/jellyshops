@@ -17,6 +17,7 @@ describe("launch checks and Go live", () => {
   let calls: string[];
   let publishOk: boolean;
   let passwordOn: boolean;
+  let announced: string[];
   let launch: LaunchService;
 
   beforeEach(async () => {
@@ -40,6 +41,7 @@ describe("launch checks and Go live", () => {
       photos: { read: async (_themeId, name) => Buffer.from(name) },
     });
     calls = [];
+    announced = [];
     publishOk = true;
     passwordOn = true;
     const ports: LaunchPorts = {
@@ -50,6 +52,7 @@ describe("launch checks and Go live", () => {
       publishDesign: async (_storeId, generation, key) => { calls.push(`design:${generation}:${key}`); return { ok: publishOk, diagnostics: publishOk ? [] : [{ message: "A section is broken." }] }; },
       switchOffPassword: async () => { calls.push("password"); passwordOn = false; },
       archiveSamples: (storeId) => installer.archiveSamples(storeId),
+      announceLive: async (storeId) => { announced.push(storeId); throw new Error("SMTP down"); },
     };
     launch = new LaunchService(ports);
   });
@@ -137,6 +140,13 @@ describe("launch checks and Go live", () => {
     expect((await launch.status("store-a")).state).not.toBe("live");
     publishOk = true;
     await expect(launch.goLive("store-a", "user-1", { samples: "archive" })).resolves.toMatchObject({ state: "live" });
+  });
+
+  it("tells the owner once that the shop is open, and a failed email does not fail the launch", async () => {
+    await ownProduct();
+    await launch.goLive("store-a", "user-1", {});
+    await launch.goLive("store-a", "user-1", {});
+    expect(announced).toEqual(["store-a"]);
   });
 
   it("explains a shop with no design yet", async () => {

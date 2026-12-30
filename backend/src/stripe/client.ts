@@ -463,9 +463,9 @@ export function createStripeGateway(
               input.currency,
             ),
 
-          ...(settings.cardPaymentMethodConfigurationId
-            ? { payment_method_configuration: settings.cardPaymentMethodConfigurationId }
-            : {}),
+          // Card only. A payment method configuration cannot be used here: it
+          // belongs to the platform, and Stripe looks it up on the merchant's account.
+          payment_method_types: ["card"],
 
           metadata: {
             jelly_order_id:

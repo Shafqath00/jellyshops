@@ -50,12 +50,12 @@ describe("custom data in the product editor", () => {
   it("shows the store's custom fields with their descriptions and types", async () => {
     mockApi();
     render(<ShopProvider><ProductBuilder /></ShopProvider>);
-    expect(await screen.findByRole("heading", { name: "Custom data" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Extra fields" })).toBeVisible();
     expect(await screen.findByLabelText("Material")).toBeVisible();
     const hint = (text: string) => screen.getByText((_, element) => element?.tagName === "P" && element.textContent === text);
-    expect(hint("What it is made of · Single-line text · custom.material · Available to your theme")).toBeVisible();
+    expect(hint("What it is made of · Short text · Your shop can show it")).toBeVisible();
     expect(screen.getByLabelText("Rating")).toBeVisible();
-    expect(hint("Whole number · custom.rating · Admin only")).toBeVisible();
+    expect(hint("Whole number · Only you see it")).toBeVisible();
   });
 
   it("saves the values with the product, under the new product's id", async () => {
@@ -117,22 +117,22 @@ describe("custom data in the product editor", () => {
     const user = userEvent.setup();
     render(<ShopProvider><ProductBuilder /></ShopProvider>);
     await screen.findByLabelText("Material");
-    await user.click(screen.getByRole("button", { name: "Add custom field" }));
+    await user.click(screen.getByRole("button", { name: "Add an extra field" }));
     await user.type(screen.getByLabelText("Name"), "Care guide");
-    await user.selectOptions(screen.getByLabelText("Type"), "url");
+    await user.selectOptions(screen.getByLabelText("What goes in it"), "url");
     await user.click(screen.getByRole("button", { name: "Add field" }));
     expect(await screen.findByLabelText("Care guide")).toBeVisible();
     const post = calls.find((call) => call.method === "POST" && call.url.includes("/custom-data/metafields"));
     expect(post?.body).toMatchObject({ ownerType: "product", namespace: "custom", key: "care_guide", name: "Care guide", type: "url", storefrontVisible: true });
-    expect(screen.queryByRole("group", { name: "New custom field" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "New extra field" })).not.toBeInTheDocument();
   });
 
   it("explains that there are no custom fields yet", async () => {
     mockApi({ definitions: [] });
     render(<ShopProvider><ProductBuilder /></ShopProvider>);
     await userEvent.setup().click(await screen.findByText("Add extra product details such as materials and care instructions."));
-    expect(await screen.findByText(/No custom fields yet/)).toBeVisible();
-    expect(screen.getByRole("button", { name: "Add custom field" })).toBeVisible();
+    expect(await screen.findByText(/No extra fields yet/)).toBeVisible();
+    expect(screen.getByRole("button", { name: "Add an extra field" })).toBeVisible();
   });
 
   it("says when custom data cannot be loaded, without stopping the product from being saved", async () => {

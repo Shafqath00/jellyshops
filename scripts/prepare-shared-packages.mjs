@@ -18,7 +18,11 @@ const lockPath = path.join(backend, "package-lock.json");
 const lock = JSON.parse(readFileSync(lockPath, "utf8"));
 for (const name of ["storefront-schema", "storefront-registry", "storefront-themes"]) {
   const directory = path.join(root, "jellyshops", "packages", name);
-  const pkg = JSON.parse(readFileSync(path.join(directory, "package.json"), "utf8"));
+  const pkgPath = path.join(directory, "package.json");
+  const pkgText = readFileSync(pkgPath, "utf8");
+  // npm packs this file as it is on disk: Windows line endings would give a different archive than on GitHub.
+  if (pkgText.includes("\r\n")) writeFileSync(pkgPath, pkgText.replaceAll("\r\n", "\n"));
+  const pkg = JSON.parse(pkgText);
   const filename = `${pkg.name.replace(/^@/, "").replace("/", "-")}-${pkg.version}.tgz`;
   const archive = path.join(backend, filename);
   const previous = hash(archive);

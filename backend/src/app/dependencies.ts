@@ -346,7 +346,7 @@ export function resolveAppDependencies(dependencies: Partial<AppDependencies> = 
 
   // New-order alerts for the owner: the admin bell, and an email through the same sender and admin address.
   const ownerOrderAlerts = dependencies.ownerOrderAlerts ?? (commerceDatabase
-    ? new OwnerOrderAlertService(commerceDatabase, orderRuntime?.transport, { adminBaseUrl: orderRuntime?.publicBaseUrl || process.env.STOREFRONT_PUBLIC_URL || "" })
+    ? new OwnerOrderAlertService(commerceDatabase, orderRuntime?.transport, { adminBaseUrl: orderRuntime?.publicBaseUrl || process.env.STOREFRONT_PUBLIC_URL || "", apiBaseUrl: orderRuntime?.apiBaseUrl })
     : undefined);
 
   const adminServices = commerceRepository

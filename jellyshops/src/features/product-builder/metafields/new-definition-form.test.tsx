@@ -17,9 +17,9 @@ describe("creating a custom field", () => {
   it("makes the key from the name and creates the field", async () => {
     const { user, onCreate, onCreated } = setup();
     await user.type(screen.getByLabelText("Name"), "Care guide");
-    await user.selectOptions(screen.getByLabelText("Type"), "url");
-    await user.type(screen.getByLabelText(/^Description/), "Link to the PDF");
-    await user.click(screen.getByLabelText("Available to my store's theme"));
+    await user.selectOptions(screen.getByLabelText("What goes in it"), "url");
+    await user.type(screen.getByLabelText(/^Hint/), "Link to the PDF");
+    await user.click(screen.getByLabelText("My shop can show it"));
     await user.click(screen.getByRole("button", { name: "Add field" }));
     await waitFor(() => expect(onCreated).toHaveBeenCalled());
     expect(onCreate).toHaveBeenCalledWith({ ownerType: "product", namespace: "custom", key: "care_guide", name: "Care guide", description: "Link to the PDF", type: "url", storefrontVisible: false });
@@ -28,12 +28,12 @@ describe("creating a custom field", () => {
   it("shows the key the theme will use, and stops following the name once it is edited", async () => {
     const { user, onCreate } = setup();
     await user.type(screen.getByLabelText("Name"), "Material");
-    expect(screen.getByLabelText("Key")).toHaveValue("material");
+    expect(screen.getByLabelText("Code name")).toHaveValue("material");
     expect(screen.getByText(/custom\.material/)).toBeInTheDocument();
-    await user.clear(screen.getByLabelText("Key"));
-    await user.type(screen.getByLabelText("Key"), "fabric");
+    await user.clear(screen.getByLabelText("Code name"));
+    await user.type(screen.getByLabelText("Code name"), "fabric");
     await user.type(screen.getByLabelText("Name"), " type");
-    expect(screen.getByLabelText("Key")).toHaveValue("fabric");
+    expect(screen.getByLabelText("Code name")).toHaveValue("fabric");
     await user.click(screen.getByRole("button", { name: "Add field" }));
     await waitFor(() => expect(onCreate).toHaveBeenCalledWith(expect.objectContaining({ key: "fabric", name: "Material type" })));
   });
@@ -41,7 +41,7 @@ describe("creating a custom field", () => {
   it("makes a list of the chosen type", async () => {
     const { user, onCreate } = setup();
     await user.type(screen.getByLabelText("Name"), "Care steps");
-    await user.click(screen.getByLabelText("It holds a list of values"));
+    await user.click(screen.getByLabelText("It can hold more than one"));
     await user.click(screen.getByRole("button", { name: "Add field" }));
     await waitFor(() => expect(onCreate).toHaveBeenCalledWith(expect.objectContaining({ type: "list:string" })));
   });
@@ -49,16 +49,16 @@ describe("creating a custom field", () => {
   it("sends the rules that were set, and only the ones that fit the type", async () => {
     const { user, onCreate } = setup();
     await user.type(screen.getByLabelText("Name"), "Fabric");
-    await user.type(screen.getByLabelText("Only allow these values"), "Cotton{Enter}Linen");
-    await user.type(screen.getByLabelText("Longest length"), "20");
+    await user.type(screen.getByLabelText("Only allow these answers"), "Cotton{Enter}Linen");
+    await user.type(screen.getByLabelText("Most letters"), "20");
     await user.click(screen.getByRole("button", { name: "Add field" }));
     await waitFor(() => expect(onCreate).toHaveBeenCalledWith(expect.objectContaining({ validations: { maxLength: 20, choices: ["Cotton", "Linen"] } })));
 
     cleanup();
     const number = setup();
     await number.user.type(screen.getByLabelText("Name"), "Rating");
-    await number.user.selectOptions(screen.getByLabelText("Type"), "integer");
-    expect(screen.queryByLabelText("Longest length")).not.toBeInTheDocument();
+    await number.user.selectOptions(screen.getByLabelText("What goes in it"), "integer");
+    expect(screen.queryByLabelText("Most letters")).not.toBeInTheDocument();
     await number.user.type(screen.getByLabelText("Lowest number"), "1");
     await number.user.type(screen.getByLabelText("Highest number"), "5");
     await number.user.click(screen.getByRole("button", { name: "Add field" }));
@@ -67,7 +67,7 @@ describe("creating a custom field", () => {
 
   it("offers no rules for types that have none", async () => {
     const { user } = setup();
-    await user.selectOptions(screen.getByLabelText("Type"), "boolean");
+    await user.selectOptions(screen.getByLabelText("What goes in it"), "boolean");
     expect(screen.queryByText("Rules (optional)")).not.toBeInTheDocument();
   });
 
@@ -77,13 +77,13 @@ describe("creating a custom field", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Give the field a name");
     await user.type(screen.getByLabelText("Name"), "***");
     await user.click(screen.getByRole("button", { name: "Add field" }));
-    expect(screen.getByRole("alert")).toHaveTextContent(/key must start with a letter/);
+    expect(screen.getByRole("alert")).toHaveTextContent(/code name must start with a letter/);
     await user.clear(screen.getByLabelText("Name"));
     await user.type(screen.getByLabelText("Name"), "Fabric");
-    await user.type(screen.getByLabelText("Shortest length"), "9");
-    await user.type(screen.getByLabelText("Longest length"), "3");
+    await user.type(screen.getByLabelText("Fewest letters"), "9");
+    await user.type(screen.getByLabelText("Most letters"), "3");
     await user.click(screen.getByRole("button", { name: "Add field" }));
-    expect(screen.getByRole("alert")).toHaveTextContent(/cannot be longer/);
+    expect(screen.getByRole("alert")).toHaveTextContent(/can’t be more than the most/);
     expect(onCreate).not.toHaveBeenCalled();
   });
 
@@ -92,7 +92,7 @@ describe("creating a custom field", () => {
     const { user, onCreated } = setup(onCreate);
     await user.type(screen.getByLabelText("Name"), "Material");
     await user.click(screen.getByRole("button", { name: "Add field" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("already exists");
+    expect(await screen.findByRole("alert")).toHaveTextContent("You already have a field with that name. Try another name.");
     expect(screen.getByLabelText("Name")).toHaveValue("Material");
     expect(onCreated).not.toHaveBeenCalled();
   });
@@ -106,7 +106,7 @@ describe("creating a custom field", () => {
 
   it("can be cancelled, and says whose field it is", async () => {
     const { user, onCancel } = setup(undefined, "variant");
-    expect(screen.getByText("New custom field for combinations")).toBeVisible();
+    expect(screen.getByText("New extra field for sizes and colours")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(onCancel).toHaveBeenCalled();
   });

@@ -11,10 +11,11 @@ describe("order notification safety", () => {
     const message = renderOrderNotification("SHIPPED", { brandName: "My shop", number: "JS-1", customerName: "Alex", totalMinor: 2500, currency: "GBP", orderUrl: "https://example.test/order", logoUrl: "https://example.test/logo.png", contactEmail: "help@example.test", tracking: [{ carrier: "DHL", number: "ABC123", url: "https://example.test/track" }], items: [{ title: "Mug", quantity: 2, unitPriceMinor: 1250 }] });
     expect(message.html).toContain('role="presentation"');
     expect(message.html).toContain('max-width:600px');
-    expect(message.html).toContain('#fffdf8');
     expect(message.html).toContain('alt="My shop"');
     expect(message.html).toContain('href="https://example.test/track"');
-    expect(message.html).toContain('mailto:help@example.test');
+    expect(message.html).toContain('help@example.test');
+    expect(message.html).toContain('Track your parcel');
+    expect(message.html).toContain('Shop made with Jellyshop');
     expect(message.text).toContain('ABC123');
     expect(message.text).toContain('https://example.test/track');
     expect(message.html).toContain('View your order');
@@ -22,7 +23,9 @@ describe("order notification safety", () => {
   it("avoids unsafe links and keeps readable buttons for light merchant accents", () => {
     const message = renderOrderNotification("DIGITAL_READY", { brandName: "Shop", number: "1", totalMinor: 100, currency: "GBP", orderUrl: "https://example.test/order", accentColor: "#ffffff", downloads: [{ filename: "Guide", url: "javascript:alert(1)" }] });
     expect(message.html).not.toContain('href="javascript:');
-    expect(message.html).toContain('color:#14213d');
+    // Dark words on the shop's white poster, and a dark button on it.
+    expect(message.html).toMatch(/<h1[^>]*color:#0A0A0A/);
+    expect(message.html).toMatch(/bgcolor="#0A0A0A"[^>]*><a href="https:\/\/example.test\/order"[^>]*color:#FFFFFF/);
   });
   it("provides a useful default order confirmation with item details in HTML and text", () => {
     const message = renderOrderNotification("PLACED", { brandName: "Shop", number: "JS-1", customerName: "Alex", totalMinor: 2500, currency: "GBP", orderUrl: "https://example.test/order", items: [{ title: "Mug", quantity: 2, unitPriceMinor: 1250 }] });
@@ -65,8 +68,9 @@ describe("order notification safety", () => {
   });
   it("distinguishes partial refund amount from the order total", () => {
     const message = renderOrderNotification("REFUND_PROCESSED", { brandName: "Store", number: "001", totalMinor: 1000, refundAmountMinor: 200, currency: "GBP", orderUrl: "https://example.test/order" });
-    expect(message.html).toContain("Order total: £10.00");
-    expect(message.html).toContain("Refund amount: £2.00");
+    const words = message.html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    expect(words).toContain("Order total £10.00");
+    expect(words).toContain("Refund amount £2.00");
     expect(message.text).toContain("Refund amount £2.00");
   });
   it("requires a strong secret and binds download tokens to entitlement IDs", () => {

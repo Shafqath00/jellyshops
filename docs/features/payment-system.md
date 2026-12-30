@@ -36,4 +36,4 @@ In production the two secrets must differ (`config.ts`). Each route requires a `
 
 ## Configuration
 
-`STRIPE_SECRET_KEY`, `STRIPE_ACCOUNTS_V2_VERSION`, `STRIPE_CARD_PAYMENT_METHOD_CONFIGURATION_ID` (required in production), the two webhook secrets, and `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` on the frontend. See [environment-variables](../development/environment-variables.md).
+`STRIPE_SECRET_KEY`, `STRIPE_ACCOUNTS_V2_VERSION`, the two webhook secrets, and `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` on the frontend. See [environment-variables](../development/environment-variables.md).

@@ -9,10 +9,10 @@ Short operator notes also live in [../../backend/docs/order-notifications-digita
 | Queue (outbox) | table `OrderNotification` (`QUEUED` → `SENDING` → `ACCEPTED` / `FAILED` / `UNCERTAIN`), unique `dedupeKey` |
 | Producers | PL/pgSQL triggers: order insert → `PLACED`; payment paid → `PAYMENT_CONFIRMED` (+ `DIGITAL_READY` when files are granted); order status → `PROCESSING` / `SHIPPED` / `DELIVERED` / `CANCELLED`; refund or refund event → `REFUND_PROCESSED`. Each uses `jelly_queue_notification`, which snapshots the order and its items and records a `NOTIFICATION_QUEUED` event |
 | Service and worker | `createNotificationService` in `commerce/notifications.ts` (`runWorker`: one job at a time, row lock, five-minute lease, retry back-off via `notificationRetry`) |
-| Templates | `renderOrderNotification(type, data)` |
+| Templates | `renderOrderNotification(type, data)`, drawn with the shared design in [emails.md](emails.md) |
 | Transport | `smtpNotificationTransport` (`commerce/notification-transport.ts`, nodemailer) or `CaptureNotificationTransport` (development only). Chosen in `commerce/order-runtime.ts`: SMTP when `ORDER_SMTP_HOST` is set; capture when not in production; none in production without SMTP |
 | Merchant API | `/api/stores/:storeId/order-notifications` (list, `branding`, `preview`) and `POST /api/stores/:storeId/orders/:orderId/notifications/resend` |
-| Branding | table `StoreNotificationBranding` (brand name, reply-to, accent colour, logo). Branding changes presentation and reply-to only; the sender is the platform address `ORDER_EMAIL_FROM` |
+| Branding | table `StoreNotificationBranding` (brand name, reply-to, accent colour, logo). Branding changes presentation and reply-to only; the sender is the platform address `ORDER_EMAIL_FROM`, shown under the shop's name |
 | Frontend | `app/admin/settings/notifications` |
 
 Delivery guarantees: a rejected recipient or pre-DATA failure is retried; a lost DATA reply or an expired lease becomes `UNCERTAIN` and must be checked in the provider's logs before manual resend. Production SMTP requires credentials and `ORDER_EMAIL_DOMAIN_VERIFIED=true`. The worker runs from `POST /internal/commerce/orders/work` (scheduler secret), intended every minute.

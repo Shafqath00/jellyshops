@@ -35,6 +35,6 @@ describe("optional product details", () => {
   it("explains that category is optional when categories cannot load", () => {
     render(<CategorySection taxonomy={null} loading={false} error="The requested resource was not found" selectedId="" onSelect={() => {}} />);
 
-    expect(screen.getByRole("alert")).toHaveTextContent("You can still save this product without a category.");
+    expect(screen.getByRole("alert")).toHaveTextContent("You can still save this product without one.");
   });
 });

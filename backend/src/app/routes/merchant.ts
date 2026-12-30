@@ -11,6 +11,7 @@ import { storeKitPhotoSource } from "../../store-kit/photo-source.js";
 import { createStoreKitRouter } from "../../store-kit/routes.js";
 import { createLaunchRouter } from "../../launch/routes.js";
 import { LaunchService } from "../../launch/service.js";
+import { announceLive } from "../../launch/live-email.js";
 import { StorefrontAccessService } from "../../storefront/access/service.js";
 import { previewSecret } from "../../storefront/access/preview-secret.js";
 import { PublicOrderRateLimiter } from "../../commerce/rate-limit.js";
@@ -193,6 +194,7 @@ export function mountCatalogRoutes(app: Express, context: AppContext): void {
         publishDesign: (storeId, generation, key, actor) => publication.publish(storeId, generation, key, actor),
         switchOffPassword: async (storeId) => { await access.saveSettings(storeId, { enabled: false }); },
         archiveSamples: (storeId) => installer.archiveSamples(storeId),
+        announceLive: (storeId) => announceLive(supabasePool!, context.routeDependencies.orderRuntime?.transport, context.routeDependencies.orderRuntime?.publicBaseUrl, storeId),
       });
       app.use("/api/stores/:storeId/launch", createLaunchRouter(launch, authProvider));
     }

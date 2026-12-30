@@ -104,7 +104,7 @@ describe("combination photo", () => {
     render(<Harness initial={two()} />);
     await user.click(screen.getByRole("button", { name: "Show details for M" }));
     const select = screen.getByLabelText("Photo for M");
-    expect(within(select).getAllByRole("option").map((option) => option.textContent)).toEqual(["Chosen from the choices", "Front view", "Photo 2"]);
+    expect(within(select).getAllByRole("option").map((option) => option.textContent)).toEqual(["Picked for you", "Front view", "Photo 2"]);
     await user.selectOptions(select, "back");
     expect(probe.variants[1].mediaId).toBe("back");
     await user.selectOptions(select, "");

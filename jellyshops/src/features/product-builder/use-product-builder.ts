@@ -9,7 +9,7 @@ import { catalogProductToStorefrontProduct } from "@/features/commerce/api/clien
 import { createStoreEditorApi } from "@/features/store-editor/api/client";
 import type { Product, ProductOption } from "@/lib/domain";
 import type { DraftIssue } from "@/lib/product-builder";
-import { draftToPayload, emptyDraft, hasVariantAxes, productToDraft, validateBuilderDraft, withOptions, type DraftErrors, type PersistedState, type ProductDraft } from "./draft";
+import { draftToPayload, emptyDraft, hasVariantAxes, inOptionOrder, productToDraft, validateBuilderDraft, withOptions, type DraftErrors, type PersistedState, type ProductDraft } from "./draft";
 import { buildCategoryPaths, createTaxonomyClient, getCategoryTemplates, type Taxonomy } from "./taxonomy";
 import { createMetafieldsApi } from "./metafields/api";
 import { createLookups } from "./metafields/lookups";
@@ -24,6 +24,10 @@ const NOTHING_SAVED: PersistedState = { variantIds: [], imageUrl: "" };
 export type ProductBuilderOptions = {
   /** Called with the first field that blocks saving (null for a problem not tied to one field). Return true to move focus yourself. */
   onInvalid?: (field: keyof DraftErrors | null) => boolean;
+  /** What a new product starts with, besides being empty. Pass a constant. */
+  startWith?: Partial<ProductDraft>;
+  /** How a saved product is put on screen, before anything is changed. Pass a constant. */
+  openWith?: (draft: ProductDraft) => ProductDraft;
 };
 
 /** Everything the product editors share: the draft, validation, saving, archiving and duplicating. */
@@ -39,7 +43,8 @@ export function useProductBuilder(initial?: Product, options: ProductBuilderOpti
   const taxonomyClient = useMemo(() => token ? createTaxonomyClient({ baseUrl: API_URL, token }) : null, [token]);
   const metafieldsApi = useMemo(() => token ? createMetafieldsApi({ baseUrl: API_URL, token }) : null, [token]);
   const lookups = useMemo(() => token ? createLookups({ baseUrl: API_URL, token }) : null, [token]);
-  const start = useMemo(() => initial ? productToDraft(initial) : { draft: { ...emptyDraft, published: false, media: [] }, persisted: { ...NOTHING_SAVED, media: [] } }, [initial]);
+  const { startWith, openWith } = options;
+  const start = useMemo(() => initial ? openWith ? { ...productToDraft(initial), draft: openWith(productToDraft(initial).draft) } : productToDraft(initial) : { draft: { ...emptyDraft, published: false, media: [], ...startWith }, persisted: { ...NOTHING_SAVED, media: [] } }, [initial, startWith, openWith]);
 
   const [draft, setDraft] = useState<ProductDraft>(start.draft);
   const [persisted, setPersisted] = useState<PersistedState>(start.persisted);
@@ -168,9 +173,17 @@ export function useProductBuilder(initial?: Product, options: ProductBuilderOpti
       repository.saveProduct(canonical);
       const saved = productToDraft(canonical).persisted;
       setPersisted({ ...saved, imageUrl: savingDraft.imageUrl, media: canonical.media ?? savingDraft.media });
-      baseline.current = { draft: { ...savingDraft, media: canonical.media ?? savingDraft.media, ...(hasVariantAxes(savingDraft) ? { variants: canonical.variants } : {}) }, persisted: { ...saved, imageUrl: savingDraft.imageUrl, media: canonical.media ?? savingDraft.media } };
+      const savedVariants = inOptionOrder(canonical.variants, savingDraft.options);
+      baseline.current = { draft: { ...savingDraft, media: canonical.media ?? savingDraft.media, ...(hasVariantAxes(savingDraft) ? { variants: savedVariants } : {}) }, persisted: { ...saved, imageUrl: savingDraft.imageUrl, media: canonical.media ?? savingDraft.media } };
       // Adopt the server's variant ids so the next save updates these rows instead of adding new ones.
-      setDraft((current) => ({ ...current, published: savingDraft.published, archived: savingDraft.archived, media: canonical.media ?? current.media, ...(hasVariantAxes(savingDraft) ? { variants: canonical.variants } : {}) }));
+      // Anything typed (or any photo added) while this save was running stays as the merchant left it; only the ids are adopted.
+      const editedSince = editCount.current !== startEdits;
+      const savedIds = new Map(savedVariants.map((variant) => [createVariantCombinationKey(variant.options ?? {}), variant.id]));
+      setDraft((current) => ({
+        ...current, published: savingDraft.published, archived: savingDraft.archived,
+        media: editedSince ? current.media : canonical.media ?? current.media,
+        ...(!hasVariantAxes(savingDraft) ? {} : { variants: editedSince ? current.variants.map((variant) => ({ ...variant, id: savedIds.get(createVariantCombinationKey(variant.options ?? {})) ?? variant.id })) : savedVariants }),
+      }));
       // A new product gets its own address, so reloading the page edits it instead of creating another.
       if (!productId && typeof window !== "undefined" && adminPagePath(window.location.pathname).startsWith("/admin/products")) window.history.replaceState(null, "", adminHref(`/admin/products/${encodeURIComponent(result.id)}`));
       setProductId(result.id);
@@ -224,8 +237,9 @@ export function useProductBuilder(initial?: Product, options: ProductBuilderOpti
     finally { setSaving(false); }
   }
 
-  async function discard() {
-    if (!(await confirmation.ask({ title: "Discard unsaved changes?", description: "Your changes since the last save will be lost.", confirmLabel: "Discard changes", destructive: true }))) return;
+  /** Puts back the last saved version and returns it, or null when the merchant decides to keep the changes. */
+  async function discard(): Promise<ProductDraft | null> {
+    if (!(await confirmation.ask({ title: "Discard unsaved changes?", description: "Your changes since the last save will be lost.", confirmLabel: "Discard changes", destructive: true }))) return null;
     metafields.reset();
     setDraft(baseline.current.draft);
     setPersisted(baseline.current.persisted);
@@ -234,12 +248,14 @@ export function useProductBuilder(initial?: Product, options: ProductBuilderOpti
     setLimitError("");
     setSaveError("");
     setDirty(false);
+    return baseline.current.draft;
   }
 
   function startAnother() {
-    setDraft({ ...emptyDraft, published: false, media: [] });
+    const empty = { ...emptyDraft, published: false, media: [], ...startWith };
+    setDraft(empty);
     setPersisted(NOTHING_SAVED);
-    baseline.current = { draft: { ...emptyDraft, published: false, media: [] }, persisted: NOTHING_SAVED };
+    baseline.current = { draft: empty, persisted: NOTHING_SAVED };
     metafields.clear();
     setProductId(null);
     setErrors({});
